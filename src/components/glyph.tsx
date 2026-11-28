@@ -320,6 +320,16 @@ export type GlyphName = keyof typeof LINE;
 
 // Original filled marks for the public profile statistics, on the same 24px grid.
 const SOLID = {
+  "crescent-star": (
+    <>
+      <path d="M25 5a12 12 0 1 0 0 22 10 10 0 1 1 0-22Z" />
+      <path d="m30 9 2 5.1 5.5.3-4.3 3.4 1.4 5.3-4.6-3-4.6 3 1.4-5.3-4.3-3.4 5.5-.3L30 9Z" />
+    </>
+  ),
+  "arrow-right": <path d="m13 3 9 9-9 9-2-2 5.5-5.5H2v-3h14.5L11 5l2-2Z" />,
+  "arrow-left": <path d="m11 3 2 2-5.5 5.5H22v3H7.5L13 19l-2 2-9-9 9-9Z" />,
+  "arrow-down": <path d="m3 13 2-2 5.5 5.5V2h3v14.5L19 11l2 2-9 9-9-9Z" />,
+  "arrow-up-right": <path d="M6 3h15v15h-3V8.1L4.1 22 2 19.9 15.9 6H6V3Z" />,
   heart: LINE.heart,
   reply: <path d="M10 3 2 10l8 7v-5h3a6 6 0 0 1 6 6v3h3v-3a9 9 0 0 0-9-9h-3V3Z" />,
   pin: <path d="M7 2h10v3h-1v5l3 4v3h-6v4l-1 1-1-1v-4H5v-3l3-4V5H7Z" />,
@@ -342,7 +352,7 @@ export type SolidGlyphName = keyof typeof SOLID;
 
 export function SolidGlyph({ name, className = "size-4" }: { name: SolidGlyphName; className?: string }) {
   return (
-    <svg viewBox="2 2 20 20" fill="currentColor" aria-hidden className={className}>
+    <svg viewBox={name === "crescent-star" ? "0 0 48 32" : "2 2 20 20"} fill="currentColor" aria-hidden className={className}>
       {SOLID[name]}
     </svg>
   );
