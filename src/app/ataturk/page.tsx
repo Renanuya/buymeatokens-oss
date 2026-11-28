@@ -36,41 +36,42 @@ export default function AtaturkPage() {
             alt="Archival portrait of Mustafa Kemal Atatürk in formal dress"
             width={2641}
             height={4043}
-            sizes="(max-width: 600px) calc(100vw - 48px), 520px"
+            sizes="(max-width: 1023px) min(420px, calc(100vw - 48px)), 40vw"
             quality={90}
             preload
           />
         </figure>
 
-        <div className={styles.identity}>
-          <h1>Mustafa Kemal Atatürk</h1>
-          <p>1881 <span>—</span> 1938</p>
+        <div className={styles.reflection}>
+          <div className={styles.identity}>
+            <h1>Mustafa Kemal Atatürk</h1>
+            <p>1881 to 1938</p>
+          </div>
+
+          <blockquote className={styles.quote}>
+            <p className={styles.quoteLead}>“For everything in this world, for civilization, for life, and for success, the truest guide is knowledge and science. Seeking guidance beyond knowledge and science is carelessness, ignorance, and error.</p>
+            <p>“Yet we must understand the development of knowledge and science at every moment of our lives and keep pace with their progress. To try today, thousands of years later, to apply the rules formulated in the scientific language of thousands of years ago exactly as they were is certainly not to act in accordance with knowledge and science.</p>
+            <p>“It gives me great happiness to know that those I am addressing have grasped these truths. My happiness grows because they have pledged to educate the new generation in their care so that it may grow up in the light of truth. This is a source of pride for us all.”</p>
+          </blockquote>
+
+          <section className={styles.remembrance} aria-labelledby="remembrance-title">
+            <h2 id="remembrance-title">In memory</h2>
+            <p>We remember Mustafa Kemal Atatürk, founder of the Republic of Türkiye, with respect and gratitude.</p>
+          </section>
         </div>
-
-        <blockquote className={styles.quote}>
-          <p className={styles.quoteLead}>“For everything in the world—for civilization, for life, for success—the truest guide is knowledge and science. To seek a guide beyond knowledge and science is carelessness, ignorance and error.</p>
-          <p>Yet it is essential to understand how knowledge and science develop at every moment of our lives, and to follow their progress over time. To attempt today, thousands of years later, to apply the rules laid down in the language of knowledge and science thousands of years ago exactly as they were is surely not to live within knowledge and science.</p>
-          <p>It is with great happiness that I understand that those I am addressing have grasped these truths. My happiness grows, for they have pledged to educate the new generation in their care so that it, too, may come into being in the light of truth. This is a source of pride for us all.”</p>
-        </blockquote>
-
-        <section className={styles.remembrance} aria-labelledby="remembrance-title">
-          <h2 id="remembrance-title">In memory</h2>
-          <p>We remember Mustafa Kemal Atatürk, founder of the Republic of Türkiye, with respect and gratitude.</p>
-        </section>
       </main>
 
-      <div className={styles.credits}>
-        <div className="wrap">
-          <details>
+      <LegalFooter
+        lead={
+          <details className={styles.credits}>
             <summary>Sources & credits</summary>
             <div>
               <a href={portraitSource} target="_blank" rel="noopener noreferrer">Portrait · Spaarnestad Photo archive · Public domain</a>
               <a href="https://commons.wikimedia.org/wiki/File:Signature_of_Mustafa_Kemal_Atat%C3%BCrk.svg" target="_blank" rel="noopener noreferrer">Signature · Public domain</a>
             </div>
           </details>
-        </div>
-      </div>
-      <LegalFooter />
+        }
+      />
     </div>
   );
 }
