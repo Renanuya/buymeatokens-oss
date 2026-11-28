@@ -1,76 +1,66 @@
 .tribute {
-  --background: #0b0b0c;
-  --foreground: #f0f0ee;
-  --muted: #a1a1a4;
-  --line: #29292c;
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --muted: var(--color-muted);
+  --line: var(--color-line);
   min-height: 100dvh;
   color: var(--foreground);
   background: var(--background);
   font-size: 16px;
 }
 
-.tribute ::selection { color: #fff; background: #80333b; }
-.tribute :is(a, button, summary):focus-visible { outline: 2px solid #dfdfdf; outline-offset: 6px; }
+.tribute :is(a, button, summary):focus-visible { outline: 2px solid var(--color-iris); outline-offset: 6px; }
 .skipLink { position: fixed; z-index: 80; top: 12px; left: 24px; padding: 12px 18px; color: var(--background); background: var(--foreground); transform: translateY(-180%); }
 .skipLink:focus { transform: translateY(0); }
 
-.header { height: 80px; padding: 0 40px; display: flex; align-items: center; }
-.header a { font-size: 14px; color: var(--muted); }
-.header a:hover { color: var(--foreground); }
-.replay { position: absolute; top: 29px; right: 40px; z-index: 1; display: none; font-size: 14px; color: var(--muted); cursor: pointer; }
+.replay { display: none; font-size: 14px; color: var(--muted); cursor: pointer; }
 :global(.js) .replay { display: block; }
 .replay:hover { color: var(--foreground); }
 
 .intro { position: fixed; z-index: 50; inset: 0; display: none; place-items: center; color: var(--foreground); background: var(--background); opacity: 1; pointer-events: none; transition: opacity 650ms ease; animation: intro-fallback 1ms 7s forwards; }
 :global(.js) .intro { display: grid; }
 .intro[data-phase="leaving"] { opacity: 0; }
-.signatureArtwork { width: min(480px, 78vw); height: auto; overflow: visible; filter: invert(1); }
+.signatureArtwork { width: min(480px, 78vw); height: auto; overflow: visible; }
 .penStroke { stroke-dasharray: 1; stroke-dashoffset: 1; }
 .intro[data-phase="drawing"] .penStroke, .intro[data-phase="leaving"] .penStroke { animation: write-signature var(--stroke-duration) cubic-bezier(.4, 0, .25, 1) var(--stroke-start) both; }
 .signatureSeal { opacity: 0; }
 .intro[data-phase="drawing"] .signatureSeal, .intro[data-phase="leaving"] .signatureSeal { animation: finish-signature 160ms ease 3280ms forwards; }
-.skipIntro { position: fixed; z-index: 60; top: 29px; right: 40px; display: none; color: var(--muted); background: transparent; font-size: 14px; cursor: pointer; }
+.skipIntro { position: fixed; z-index: 60; top: 26px; right: 24px; display: none; color: var(--muted); background: transparent; font-size: 14px; cursor: pointer; }
 :global(.js) .skipIntro { display: block; }
 .skipIntro:hover { color: var(--foreground); }
 
-.memorial { width: min(520px, calc(100% - 48px)); margin-inline: auto; padding-top: 20px; text-align: center; }
-.portrait { margin: 0; background: #252525; }
+.memorial { width: min(520px, calc(100% - 48px)); margin-inline: auto; padding-top: 40px; text-align: center; }
+.portrait { margin: 0; border-radius: 16px; overflow: hidden; background: var(--line); }
 .portrait img { display: block; width: 100%; height: auto; }
 .identity { margin-top: 34px; }
-.identity h1 { font-family: var(--font-inter-tight), var(--font-inter), sans-serif; font-size: clamp(29px, 4vw, 38px); line-height: 1.2; font-weight: 500; letter-spacing: -.035em; }
+.identity h1 { font-family: var(--font-inter-tight), var(--font-inter), sans-serif; font-size: clamp(29px, 4vw, 38px); line-height: 1.2; font-weight: 600; letter-spacing: -.035em; }
 .identity > p { margin-top: 14px; font-size: 16px; color: var(--muted); }
-.identity > p span { margin-inline: 9px; color: #656568; }
+.identity > p span { margin-inline: 9px; }
 .quote { margin: 52px 0 0; font-family: var(--font-inter-tight), var(--font-inter), sans-serif; font-size: clamp(29px, 4vw, 35px); font-weight: 400; line-height: 1.4; letter-spacing: -.025em; }
 .remembrance { margin-top: 45px; padding-top: 36px; padding-bottom: 70px; border-top: 1px solid var(--line); }
-.remembrance h2 { font-size: 20px; font-weight: 500; line-height: 1.5; }
+.remembrance h2 { font-size: 24px; font-weight: 600; line-height: 1.5; }
 .remembrance p { max-width: 470px; margin: 13px auto 0; color: var(--muted); font-size: 15px; line-height: 1.9; }
 
-.credits { padding: 22px 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.65; }
+.credits { padding-block: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.65; }
 .credits summary { width: fit-content; cursor: pointer; }
 .credits details > div { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 20px; }
 .credits a:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
-.legalFooter { border-top: 1px solid var(--line); }
-.legalFooter > footer { border: 0; }
-.legalFooter :global(.wrap) { max-width: none; padding: 24px 40px; color: var(--muted); font-size: 14px; line-height: 1.75; }
-.legalFooter a { color: var(--muted); font-weight: 400; }
-.legalFooter a:hover { color: var(--foreground); }
 
 @keyframes write-signature { to { stroke-dashoffset: 0; } }
 @keyframes finish-signature { to { opacity: 1; } }
 @keyframes intro-fallback { to { opacity: 0; visibility: hidden; } }
 
 @media (max-width: 600px) {
-  .header { height: 70px; padding-inline: 24px; }
-  .replay, .skipIntro { top: 24px; right: 24px; }
-  .memorial { padding-top: 12px; }
+  .memorial { padding-top: 28px; }
   .identity { margin-top: 28px; }
   .identity > p { margin-top: 12px; }
   .quote { margin-top: 39px; }
   .remembrance { margin-top: 35px; padding-top: 30px; padding-bottom: 48px; }
-  .desktopBreak { display: none; }
-  .credits { padding: 20px 24px; }
-  .legalFooter :global(.wrap) { padding: 22px 24px; }
+  .credits { padding-block: 20px; }
 }
+
+@media (min-width: 640px) { .skipIntro { right: 40px; } }
+@media (min-width: 1024px) { .skipIntro { right: max(64px, calc((100vw - 1312px) / 2)); } }
 
 @media (prefers-reduced-motion: reduce) {
   :global(html):has(.tribute) { scroll-behavior: auto; }

@@ -1,8 +1,8 @@
 # Atatürk memorial
 
 `/ataturk` opens with Atatürk’s signature being written, then reveals a high-resolution archival portrait.
-A quotation and a short Turkish dedication sit beneath it. The page uses a plain dark background and
-the site’s existing typography.
+A quotation and a short English dedication sit beneath it. The page uses the site’s paper background,
+ink colors, Inter typography and shared header and legal footer. All visitor-facing copy is in English.
 
 The authentic signature is revealed through nine custom SVG pen guides. The drawing takes approximately
 3.5 seconds, followed by a 650ms fade to the portrait. Visitors can skip or replay it. Reduced-motion
@@ -15,7 +15,7 @@ resolution and served responsively at quality 90. [Asset provenance](../../../pu
 
 [Watch the signature animation and portrait reveal](signature-intro.webm).
 
-![Atatürk’s original signature on the dark opening screen](signature-intro.png)
+![Atatürk’s original signature on the paper opening screen](signature-intro.png)
 
 ## Desktop
 
