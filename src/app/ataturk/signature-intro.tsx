@@ -21,15 +21,10 @@ type Phase = "loading" | "drawing" | "leaving" | "complete";
 
 export function SignatureIntro() {
   const maskId = useId();
-  const [run, setRun] = useState<number | null>(0);
+  const [run, setRun] = useState(0);
   const [phase, setPhase] = useState<Phase>("loading");
 
   useEffect(() => {
-    if (run === null) {
-      setPhase("complete");
-      return;
-    }
-
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) {
       setPhase("complete");
@@ -101,10 +96,9 @@ export function SignatureIntro() {
               <image href="/ataturk/signature.svg" width="572" height="205" className={styles.signatureSeal} />
             </svg>
           </div>
-          {phase !== "leaving" && <button className={styles.skipIntro} type="button" onClick={() => setRun(null)}>Skip introduction</button>}
         </>
       )}
-      <button className={styles.replay} type="button" onClick={() => setRun((previous) => (previous ?? -1) + 1)}>Replay signature</button>
+      <button className={styles.replay} type="button" disabled={phase !== "complete"} onClick={() => setRun((previous) => previous + 1)}>Replay signature</button>
     </>
   );
 }

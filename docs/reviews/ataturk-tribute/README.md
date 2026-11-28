@@ -1,11 +1,12 @@
 # Atatürk memorial
 
 `/ataturk` opens with Atatürk’s signature being written, then reveals a high-resolution archival portrait.
-A quotation and a short English dedication sit beneath it. The page uses the site’s paper background,
+The full passage about knowledge and science, translated into English, and a short dedication sit beneath it.
+The quotation is set in three readable paragraphs. The page uses the site’s paper background,
 ink colors, Inter typography and shared header and legal footer. All visitor-facing copy is in English.
 
 The authentic signature is revealed through nine custom SVG pen guides. The drawing takes approximately
-3.5 seconds, followed by a 650ms fade to the portrait. Visitors can skip or replay it. Reduced-motion
+3.5 seconds, followed by a 650ms fade to the portrait. There is no skip control; visitors can replay it after it finishes. Reduced-motion
 preferences show the portrait immediately; the memorial also works with JavaScript disabled.
 
 The photograph is a 2641 × 4043 image from the Spaarnestad Photo archive, preserved at its original
@@ -38,7 +39,7 @@ animation recording show the local production build. Desktop is 1440px; mobile i
 - `npm test`: 43 files, 866 tests passed.
 - `POSTGRES_URL=postgres://x:y@127.0.0.1:9/none npm run build`: successful static `/ataturk` output.
 - Chromium: no horizontal overflow at 320, 360, 375, 390, 430, 600, 700, 768, 820, 1024, 1280, 1440 and 1920px.
-- Verified progressive pen strokes, automatic reveal, replay, keyboard skip and cancellation without a delayed reappearance.
+- Verified progressive pen strokes, automatic reveal, keyboard replay and the absence of a skip control. Pointer input cannot pass through the intro and replay is disabled while it is playing.
 - Verified reduced motion on first load and when enabled during the animation; switching it off does not restart the intro.
 - Verified the memorial and native source disclosure work with JavaScript disabled.
 - Missing signature assets reveal the memorial. A stalled asset times out after 6.5 seconds; a late response does not reopen the intro.

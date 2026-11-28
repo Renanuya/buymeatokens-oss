@@ -48,7 +48,9 @@ export default function AtaturkPage() {
         </div>
 
         <blockquote className={styles.quote}>
-          <p>“Peace at home,<br />peace in the world.”</p>
+          <p className={styles.quoteLead}>“For everything in the world—for civilization, for life, for success—the truest guide is knowledge and science. To seek a guide beyond knowledge and science is carelessness, ignorance and error.</p>
+          <p>Yet it is essential to understand how knowledge and science develop at every moment of our lives, and to follow their progress over time. To attempt today, thousands of years later, to apply the rules laid down in the language of knowledge and science thousands of years ago exactly as they were is surely not to live within knowledge and science.</p>
+          <p>It is with great happiness that I understand that those I am addressing have grasped these truths. My happiness grows, for they have pledged to educate the new generation in their care so that it, too, may come into being in the light of truth. This is a source of pride for us all.”</p>
         </blockquote>
 
         <section className={styles.remembrance} aria-labelledby="remembrance-title">
@@ -64,7 +66,6 @@ export default function AtaturkPage() {
             <div>
               <a href={portraitSource} target="_blank" rel="noopener noreferrer">Portrait · Spaarnestad Photo archive · Public domain</a>
               <a href="https://commons.wikimedia.org/wiki/File:Signature_of_Mustafa_Kemal_Atat%C3%BCrk.svg" target="_blank" rel="noopener noreferrer">Signature · Public domain</a>
-              <a href="https://www.mfa.gov.tr/turkish-foreign-policy-during-ataturks-era.en.mfa" target="_blank" rel="noopener noreferrer">Peace principle · Ministry of Foreign Affairs</a>
             </div>
           </details>
         </div>

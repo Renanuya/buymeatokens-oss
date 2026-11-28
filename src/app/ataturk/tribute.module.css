@@ -17,7 +17,7 @@
 :global(.js) .replay { display: block; }
 .replay:hover { color: var(--foreground); }
 
-.intro { position: fixed; z-index: 50; inset: 0; display: none; place-items: center; color: var(--foreground); background: var(--background); opacity: 1; pointer-events: none; transition: opacity 650ms ease; animation: intro-fallback 1ms 7s forwards; }
+.intro { position: fixed; z-index: 50; inset: 0; display: none; place-items: center; color: var(--foreground); background: var(--background); opacity: 1; transition: opacity 650ms ease; animation: intro-fallback 1ms 7s forwards; }
 :global(.js) .intro { display: grid; }
 .intro[data-phase="leaving"] { opacity: 0; }
 .signatureArtwork { width: min(480px, 78vw); height: auto; overflow: visible; }
@@ -25,9 +25,6 @@
 .intro[data-phase="drawing"] .penStroke, .intro[data-phase="leaving"] .penStroke { animation: write-signature var(--stroke-duration) cubic-bezier(.4, 0, .25, 1) var(--stroke-start) both; }
 .signatureSeal { opacity: 0; }
 .intro[data-phase="drawing"] .signatureSeal, .intro[data-phase="leaving"] .signatureSeal { animation: finish-signature 160ms ease 3280ms forwards; }
-.skipIntro { position: fixed; z-index: 60; top: 26px; right: 24px; display: none; color: var(--muted); background: transparent; font-size: 14px; cursor: pointer; }
-:global(.js) .skipIntro { display: block; }
-.skipIntro:hover { color: var(--foreground); }
 
 .memorial { width: min(520px, calc(100% - 48px)); margin-inline: auto; padding-top: 40px; text-align: center; }
 .portrait { margin: 0; border-radius: 16px; overflow: hidden; background: var(--line); }
@@ -36,7 +33,9 @@
 .identity h1 { font-family: var(--font-inter-tight), var(--font-inter), sans-serif; font-size: clamp(29px, 4vw, 38px); line-height: 1.2; font-weight: 600; letter-spacing: -.035em; }
 .identity > p { margin-top: 14px; font-size: 16px; color: var(--muted); }
 .identity > p span { margin-inline: 9px; }
-.quote { margin: 52px 0 0; font-family: var(--font-inter-tight), var(--font-inter), sans-serif; font-size: clamp(29px, 4vw, 35px); font-weight: 400; line-height: 1.4; letter-spacing: -.025em; }
+.quote { margin: 52px 0 0; text-align: left; font-size: 17px; line-height: 1.85; }
+.quote p + p { margin-top: 24px; }
+.quoteLead { font-family: var(--font-inter-tight), var(--font-inter), sans-serif; font-size: clamp(22px, 3vw, 26px); line-height: 1.55; letter-spacing: -.02em; }
 .remembrance { margin-top: 45px; padding-top: 36px; padding-bottom: 70px; border-top: 1px solid var(--line); }
 .remembrance h2 { font-size: 24px; font-weight: 600; line-height: 1.5; }
 .remembrance p { max-width: 470px; margin: 13px auto 0; color: var(--muted); font-size: 15px; line-height: 1.9; }
@@ -59,11 +58,8 @@
   .credits { padding-block: 20px; }
 }
 
-@media (min-width: 640px) { .skipIntro { right: 40px; } }
-@media (min-width: 1024px) { .skipIntro { right: max(64px, calc((100vw - 1312px) / 2)); } }
-
 @media (prefers-reduced-motion: reduce) {
   :global(html):has(.tribute) { scroll-behavior: auto; }
-  :global(.js) .intro, :global(.js) .skipIntro, :global(.js) .replay { display: none; }
+  :global(.js) .intro, :global(.js) .replay { display: none; }
   .tribute *, .tribute *::before, .tribute *::after { animation: none !important; transition: none !important; }
 }
