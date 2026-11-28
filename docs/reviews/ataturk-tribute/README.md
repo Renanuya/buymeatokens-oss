@@ -14,7 +14,10 @@ The English translation was compared with the supplied Turkish passage sentence 
 commas instead of dashes, consistent serial commas and the conventional quotation marks for a passage
 spanning multiple paragraphs. The life dates are written as “1881 to 1938.”
 
-The authentic signature is revealed through nine custom SVG pen guides. The drawing takes approximately
+The authentic signature is rendered as one inline SVG path, with its original path data unchanged and
+a subtle 0.8-unit rounded stroke for fuller lines. Nine custom pen guides reveal the ink; a white
+rectangle completes the mask without painting a second copy of the signature over its edges.
+The drawing takes approximately
 3.5 seconds, followed by a 650ms fade to the portrait. There is no skip control; visitors can replay it
 after it finishes. Reduced-motion preferences show the portrait immediately; the memorial also works
 with JavaScript disabled.
@@ -27,6 +30,13 @@ resolution and served responsively at quality 90. [Asset provenance](../../../pu
 [Watch the signature animation and portrait reveal](signature-intro.webm).
 
 ![Atatürk’s original signature on the paper opening screen](signature-intro.png)
+
+| Previous signature | Refined signature |
+| --- | --- |
+| ![Previous thinner signature](signature-before.png) | ![Fuller inline vector signature](signature-after.png) |
+
+Signature comparisons show the complete shape at the same desktop size. The rendering was also
+checked at 2x desktop and 3x mobile pixel densities.
 
 ## Desktop
 
@@ -54,7 +64,7 @@ animation recording show the local production build. Desktop is 1440px; mobile i
 - Verified progressive pen strokes, automatic reveal, keyboard replay and the absence of a skip control. Pointer input cannot pass through the intro and replay is disabled while it is playing.
 - Verified reduced motion on first load and when enabled during the animation; switching it off does not restart the intro.
 - Verified the memorial and native source disclosure work with JavaScript disabled.
-- Missing signature assets reveal the memorial. A stalled asset times out after 6.5 seconds; a late response does not reopen the intro.
+- The inline signature needs no image request. Blocking `/ataturk/signature.svg` does not delay drawing or reveal; the original source remains available for provenance.
 - Production page returns HTTP 200, hydrates and delivers the high-resolution portrait at quality 90 without browser errors.
 
 No database is needed to view the page. The build used an unreachable local database URL in accordance

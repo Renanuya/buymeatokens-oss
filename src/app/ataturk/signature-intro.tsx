@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useState, type CSSProperties } from "react";
+import { SIGNATURE_PATH } from "./signature-path";
 import styles from "./tribute.module.css";
 
-// Pen guides reveal the original archival signature through a mask. The guides
-// are never painted: the visible ink is always the authentic signature asset.
+// Pen guides reveal the original archival outline through a mask. Only the
+// authentic outline is painted, with a subtle rounded stroke for added weight.
 const STROKES = [
   { d: "M7 189 115 71", start: 140, duration: 360 },
   { d: "M152 82 C151 92 122 112 90 128 C66 140 41 146 32 141 C23 137 56 125 72 125 C111 121 146 129 150 153 C160 182 123 207 98 194 C90 190 95 185 100 184", start: 400, duration: 650 },
@@ -31,10 +32,9 @@ export function SignatureIntro() {
       return;
     }
 
-    setPhase("loading");
+    setPhase("drawing");
     let cancelled = false;
     const timers: ReturnType<typeof setTimeout>[] = [];
-    const asset = new window.Image();
     const complete = () => {
       if (cancelled) return;
       cancelled = true;
@@ -42,30 +42,17 @@ export function SignatureIntro() {
       setPhase("complete");
     };
     const onMotionChange = () => { if (motion.matches) complete(); };
-    // A slow or missing asset must never keep the portrait behind the intro.
-    const loadTimeout = setTimeout(complete, 6500);
-    timers.push(loadTimeout);
-
-    asset.onload = () => {
+    timers.push(setTimeout(() => {
       if (cancelled || motion.matches) return;
-      clearTimeout(loadTimeout);
-      setPhase("drawing");
-      timers.push(setTimeout(() => {
-        if (cancelled || motion.matches) return;
-        setPhase("leaving");
-        timers.push(setTimeout(complete, 650));
-      }, 3550));
-    };
-    asset.onerror = complete;
+      setPhase("leaving");
+      timers.push(setTimeout(complete, 650));
+    }, 3550));
     motion.addEventListener("change", onMotionChange);
-    asset.src = "/ataturk/signature.svg";
 
     return () => {
       cancelled = true;
       timers.forEach(clearTimeout);
       motion.removeEventListener("change", onMotionChange);
-      asset.onload = null;
-      asset.onerror = null;
     };
   }, [run]);
 
@@ -74,7 +61,7 @@ export function SignatureIntro() {
       {phase !== "complete" && (
         <>
           <div className={styles.intro} data-phase={phase} aria-hidden="true">
-            <svg className={styles.signatureArtwork} viewBox="0 0 572 205" fill="none">
+            <svg className={styles.signatureArtwork} viewBox="0 0 572 205" width="572" height="205" fill="none" shapeRendering="geometricPrecision">
               <defs>
                 <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="572" height="205">
                   {STROKES.map((stroke, index) => (
@@ -90,10 +77,10 @@ export function SignatureIntro() {
                       style={{ "--stroke-start": `${stroke.start}ms`, "--stroke-duration": `${stroke.duration}ms` } as CSSProperties}
                     />
                   ))}
+                  <rect width="572" height="205" fill="white" className={styles.signatureSeal} />
                 </mask>
               </defs>
-              <image href="/ataturk/signature.svg" width="572" height="205" mask={`url(#${maskId})`} />
-              <image href="/ataturk/signature.svg" width="572" height="205" className={styles.signatureSeal} />
+              <path d={SIGNATURE_PATH} fill="currentColor" stroke="currentColor" strokeWidth={0.8} strokeLinecap="round" strokeLinejoin="round" mask={`url(#${maskId})`} />
             </svg>
           </div>
         </>
