@@ -49,9 +49,9 @@ export default function AtaturkPage() {
           </div>
 
           <blockquote className={styles.quote}>
-            <p className={styles.quoteLead}>“For everything in this world, for civilization, for life, and for success, the truest guide is knowledge and science. Seeking guidance beyond knowledge and science is carelessness, ignorance, and error.</p>
-            <p>“Yet we must understand the development of knowledge and science at every moment of our lives and keep pace with their progress. To try today, thousands of years later, to apply the rules formulated in the scientific language of thousands of years ago exactly as they were is certainly not to act in accordance with knowledge and science.</p>
-            <p>“It gives me great happiness to know that those I am addressing have grasped these truths. My happiness grows because they have pledged to educate the new generation in their care so that it may grow up in the light of truth. This is a source of pride for us all.”</p>
+            <p className={styles.quoteLead}>“For everything in this world, for civilization, for life, and for success, the truest guide is knowledge and science. To seek guidance beyond knowledge and science is carelessness, ignorance, and error.</p>
+            <p>“However, it is essential to understand how knowledge and science develop and mature at every moment of our lives and to follow their progress over time. To attempt today, thousands of years later, to apply unchanged the rules set out in the language of knowledge and science thousands of years ago is certainly not to act in accordance with knowledge and science.</p>
+            <p>“It gives me great happiness to realize that those whom I address have grasped these truths. My happiness grows even greater, for they have pledged to educate and nurture the new generation in their care so that it, too, may grow up in the light of truth. This is a source of pride for us all.”</p>
           </blockquote>
 
           <section className={styles.remembrance} aria-labelledby="remembrance-title">

@@ -1,7 +1,7 @@
 # Atatürk memorial
 
 `/ataturk` opens with Atatürk’s signature being written, then reveals a high-resolution archival portrait.
-The full passage about knowledge and science, translated into English, and a short dedication sit beneath it.
+The full passage about knowledge and science, translated into English, and a short dedication accompany it.
 The quotation is set in three readable paragraphs. The page uses the site’s paper background,
 ink colors, Inter typography and shared header and legal footer. All visitor-facing copy is in English.
 
@@ -49,7 +49,7 @@ animation recording show the local production build. Desktop is 1440px; mobile i
 - `npm test`: 43 files, 866 tests passed.
 - `POSTGRES_URL=postgres://x:y@127.0.0.1:9/none npm run build`: successful static `/ataturk` output.
 - Chromium: no horizontal overflow at 320, 360, 375, 390, 430, 600, 700, 768, 820, 1024, 1280, 1440 and 1920px.
-- Desktop: no vertical scrolling or overlapping content at 108 viewport sizes spanning 1024 to 1920px in width and 600 to 1080px in height.
+- Desktop: no vertical scrolling or overlapping content at 117 viewport sizes spanning 1024 to 1920px in width and 600 to 1080px in height.
 - Full quotation and date label contain no dashes; all three paragraphs remain available on mobile and with JavaScript disabled.
 - Verified progressive pen strokes, automatic reveal, keyboard replay and the absence of a skip control. Pointer input cannot pass through the intro and replay is disabled while it is playing.
 - Verified reduced motion on first load and when enabled during the animation; switching it off does not restart the intro.
