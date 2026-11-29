@@ -1,40 +1,90 @@
 "use client";
 
-import { useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { TokenCoin } from "./icons";
 import styles from "./flippable-token.module.css";
 
-/** A little coin toss: the BMT face has a one-in-ten chance on every click. */
+const METALLIC_KEY = "bmt-token-metallic";
+
+/** A little coin toss: once found, the rare metallic BMT token stays unlocked. */
 export function FlippableToken() {
   const id = useId();
   const busy = useRef(false);
   const [back, setBack] = useState(false);
-  const [flip, setFlip] = useState<{ back: boolean; from: number; to: number } | null>(null);
+  const [flip, setFlip] = useState<{
+    back: boolean; from: number; to: number; x: number; height: number; tilt: number; duration: number;
+  } | null>(null);
+  const [idle, setIdle] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(METALLIC_KEY) === "1") setBack(true);
+    } catch { /* The unlock still lasts for this visit if storage is unavailable. */ }
+  }, []);
+
+  useEffect(() => {
+    if (flip || idle) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: ReturnType<typeof setTimeout>;
+    function schedule() {
+      clearTimeout(timer);
+      if (!motion.matches) {
+        timer = setTimeout(() => {
+          if (document.hidden) schedule();
+          else setIdle(true);
+        }, 10000 + Math.random() * 5000);
+      }
+    }
+    schedule();
+    motion.addEventListener("change", schedule);
+    return () => {
+      clearTimeout(timer);
+      motion.removeEventListener("change", schedule);
+    };
+  }, [flip, idle]);
 
   function land(result: boolean) {
     setBack(result);
     setFlip(null);
     busy.current = false;
-    setAnnouncement(result ? "BMT! You found the rare metallic token." : "AI token. Flip again!");
+    setAnnouncement(result ? (back ? "Metallic BMT token." : "BMT! You found the rare metallic token.") : "AI token. Flip again!");
+    if (result) {
+      try { localStorage.setItem(METALLIC_KEY, "1"); } catch { /* Keep the in-memory unlock. */ }
+    }
   }
 
   function toss() {
     if (busy.current) return;
-    const result = Math.random() < 0.1;
+    const result = back || Math.random() < 0.1;
+    setIdle(false);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       land(result);
       return;
     }
     busy.current = true;
     setAnnouncement("");
-    setFlip({ back: result, from: back ? 180 : 0, to: 1800 + (result ? 180 : 0) });
+    const turns = 3 + Math.floor(Math.random() * 4);
+    const direction = Math.random() < 0.5 ? -1 : 1;
+    setFlip({
+      back: result,
+      from: back ? 180 : 0,
+      to: direction * turns * 360 + (result ? 180 : 0),
+      x: (Math.random() - 0.5) * 1.1,
+      height: 1.25 + Math.random() * 0.85,
+      tilt: (Math.random() - 0.5) * 44,
+      duration: 1250 + Math.random() * 400,
+    });
   }
 
   const style = {
     "--flip-from": `${flip?.from ?? 0}deg`,
     "--flip-to": `${flip?.to ?? 0}deg`,
     "--rest-angle": back ? "180deg" : "0deg",
+    "--toss-x": `${flip?.x ?? 0}em`,
+    "--toss-height": `${-(flip?.height ?? 0)}em`,
+    "--toss-tilt": `${flip?.tilt ?? 0}deg`,
+    "--toss-duration": `${flip?.duration ?? 1450}ms`,
   } as CSSProperties;
 
   return (
@@ -46,6 +96,7 @@ export function FlippableToken() {
         aria-disabled={Boolean(flip)}
         title="Flip the token"
         data-flipping={Boolean(flip)}
+        data-idle={idle}
         data-face={back ? "bmt" : "spark"}
         onClick={toss}
         style={style}
@@ -53,7 +104,9 @@ export function FlippableToken() {
         <span
           className={styles.flight}
           onAnimationEnd={(event) => {
-            if (event.target === event.currentTarget && flip) land(flip.back);
+            if (event.target !== event.currentTarget) return;
+            if (flip) land(flip.back);
+            else setIdle(false);
           }}
         >
           <span className={styles.coin} aria-hidden="true">

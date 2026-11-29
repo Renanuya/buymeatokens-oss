@@ -49,13 +49,16 @@
 .mark { fill: #1c1c1e; font: 700 15px var(--font-display), sans-serif; letter-spacing: 0; }
 .button[data-face="bmt"] .edge { fill: #697586; }
 .button[data-face="bmt"] .mark { fill: #394454; }
+.button[data-face="bmt"] .front { filter: grayscale(1); }
+
+.button[data-idle="true"] .flight { animation: idle-hop .6s ease-in-out both; }
 
 .button[data-flipping="true"] { z-index: 2; cursor: progress; }
 .button[data-flipping="true"] .flight {
-  animation: toss 1.45s both;
+  animation: toss var(--toss-duration) both;
 }
 .button[data-flipping="true"] .coin {
-  animation: spin 1.45s cubic-bezier(.18, .55, .4, 1) both;
+  animation: spin var(--toss-duration) cubic-bezier(.18, .55, .4, 1) both;
 }
 
 /* Let the coin leave the headline's entrance mask during a toss. */
@@ -63,7 +66,7 @@
 
 @keyframes toss {
   0% { transform: translate(0, 0) rotate(0); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
-  42% { transform: translate(.16em, -1.65em) rotate(-14deg) scale(1.12); animation-timing-function: cubic-bezier(.55, 0, .85, .5); }
+  42% { transform: translate(var(--toss-x), var(--toss-height)) rotate(var(--toss-tilt)) scale(1.12); animation-timing-function: cubic-bezier(.55, 0, .85, .5); }
   85% { transform: translate(0, 0) rotate(5deg); animation-timing-function: ease-out; }
   93% { transform: translate(0, -.12em) rotate(-3deg); }
   100% { transform: translate(0, 0) rotate(0); }
@@ -74,7 +77,15 @@
   to { transform: rotateX(var(--flip-to)); }
 }
 
+@keyframes idle-hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-.08em); }
+  72% { transform: translateY(0); }
+  86% { transform: translateY(-.02em); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .button[data-idle="true"] .flight,
   .button[data-flipping="true"] .flight,
   .button[data-flipping="true"] .coin { animation-duration: 1ms; }
 }
