@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { TokenCoin } from "./icons";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./flippable-token.module.css";
 
 const METALLIC_KEY = "bmt-token-metallic";
+const RIM_SEGMENTS = Array.from({ length: 48 }, (_, index) => ({
+  "--rim-angle": `${index * 7.5}deg`,
+  "--rim-light": `${52 + Math.cos(index * Math.PI / 24) * 20}%`,
+})) as CSSProperties[];
 
 /** A little coin toss: once found, the rare metallic BMT token stays unlocked. */
 export function FlippableToken() {
-  const id = useId();
   const busy = useRef(false);
   const [back, setBack] = useState(false);
   const [flip, setFlip] = useState<{
@@ -86,6 +88,7 @@ export function FlippableToken() {
     "--toss-tilt": `${flip?.tilt ?? 0}deg`,
     "--toss-duration": `${flip?.duration ?? 1450}ms`,
   } as CSSProperties;
+  const surface = `${styles.surface} ${back ? `${styles.metallic} early-supporter-badge` : ""}`;
 
   return (
     <>
@@ -110,29 +113,16 @@ export function FlippableToken() {
           }}
         >
           <span className={styles.coin} aria-hidden="true">
-            <span className={styles.front}><TokenCoin className="size-full" /></span>
+            {RIM_SEGMENTS.map((segment, index) => <span key={index} className={styles.rimSegment} style={segment} />)}
+            <span className={styles.front}>
+              <span className={surface}>
+                <svg viewBox="18 16.5 28 28" className={styles.spark}>
+                  <path d="M32 17.5C32.8 24.7 37.8 29.7 45 30.5C37.8 31.3 32.8 36.3 32 43.5C31.2 36.3 26.2 31.3 19 30.5C26.2 29.7 31.2 24.7 32 17.5Z" fill="currentColor" />
+                </svg>
+              </span>
+            </span>
             <span className={styles.back}>
-              <svg viewBox="0 0 64 64" className="size-full">
-                <defs>
-                  <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="1" y2="1">
-                    <stop stopColor="#f9fbff" />
-                    <stop offset=".3" stopColor="#8b94a4" />
-                    <stop offset=".5" stopColor="#f1f5fc" />
-                    <stop offset=".7" stopColor="#9ba5b6" />
-                    <stop offset="1" stopColor="#e3e9f2" />
-                  </linearGradient>
-                  <linearGradient id={`${id}-face`} x1="0" y1="0" x2="1" y2="1">
-                    <stop stopColor="#c0c8d4" />
-                    <stop offset=".42" stopColor="#fff" />
-                    <stop offset=".55" stopColor="#d5dde8" />
-                    <stop offset="1" stopColor="#8a95a6" />
-                  </linearGradient>
-                </defs>
-                <circle cx="32" cy="35" r="26" className={styles.edge} />
-                <circle cx="32" cy="30.5" r="26" className={styles.rim} style={back ? { fill: `url(#${id}-rim)` } : undefined} />
-                <circle cx="32" cy="30.5" r="20.5" className={styles.face} style={back ? { fill: `url(#${id}-face)` } : undefined} />
-                <text x="32" y="31.5" dy=".35em" textAnchor="middle" className={styles.mark}>BMT</text>
-              </svg>
+              <span className={surface}><span className={styles.mark}>BMT</span></span>
             </span>
           </span>
         </span>

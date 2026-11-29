@@ -21,7 +21,7 @@
   border-radius: 50%;
 }
 
-.flight, .coin, .front, .back {
+.flight, .coin {
   display: block;
   width: 100%;
   height: 100%;
@@ -29,27 +29,61 @@
 
 .flight { perspective: 600px; }
 .coin {
+  --coin-radius: max(.349375em, 17.875px);
+  --coin-depth: max(.085em, 4px);
   position: relative;
   transform-style: preserve-3d;
-  transform: rotateX(var(--rest-angle));
+  transform: rotateX(calc(var(--rest-angle) - 10deg)) rotateY(-12deg);
 }
 
 .front, .back {
   position: absolute;
-  inset: 0;
+  inset: 9.375%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
-.front { transform: translateZ(1px); }
-.back { transform: rotateX(180deg) translateZ(1px); }
-.edge { fill: var(--color-iris); }
-.rim { fill: var(--color-lilac); }
-.face { fill: #dfe3fd; }
-.mark { fill: #1c1c1e; font: 700 15px var(--font-display), sans-serif; letter-spacing: 0; }
-.button[data-face="bmt"] .edge { fill: #697586; }
-.button[data-face="bmt"] .mark { fill: #394454; }
-.button[data-face="bmt"] .front { filter: grayscale(1); }
+.front { transform: translateZ(calc(var(--coin-depth) / 2)); }
+.back { transform: rotateX(180deg) translateZ(calc(var(--coin-depth) / 2)); }
+
+/* Tangent panels close the cylinder between its faces, including when seen edge-on. */
+.rimSegment {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5.5%;
+  height: var(--coin-depth);
+  transform: translate(-50%, -50%) rotateZ(var(--rim-angle)) translateY(calc(-1 * var(--coin-radius))) rotateX(90deg);
+  background-color: hsl(230 42% var(--rim-light));
+  background-image: linear-gradient(90deg, #ffffff45, transparent 20% 75%, #25224b55), linear-gradient(0deg, #00000025, transparent 25% 75%, #ffffff60);
+  backface-visibility: hidden;
+}
+.button[data-face="bmt"] .rimSegment { background-color: hsl(250 22% var(--rim-light)); }
+
+.surface {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  border: max(1px, .015em) solid #b4bef7;
+  box-shadow: inset 0 .02em .025em #ffffffd0, inset 0 -.02em .02em #6876ba70;
+}
+.surface:not(.metallic) {
+  color: #1c1c1e;
+  background: radial-gradient(circle, #dfe3fd 0 68%, var(--color-lilac) 69%);
+}
+.surface.metallic {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 .045em #ffffff70, inset 0 0 0 .06em #6b599b40, inset 0 .02em .025em #ffffffd0;
+}
+.surface.metallic::after {
+  animation: glint 4.5s cubic-bezier(.2, .65, .3, 1) infinite;
+  transition: none;
+}
+.spark { width: 53%; height: 53%; }
+.mark { font: 800 .24em var(--font-display); letter-spacing: 0; text-shadow: 0 1px 0 #ffffffa0; }
 
 .button[data-idle="true"] .flight { animation: idle-hop .6s ease-in-out both; }
 
@@ -73,8 +107,13 @@
 }
 
 @keyframes spin {
-  from { transform: rotateX(var(--flip-from)); }
-  to { transform: rotateX(var(--flip-to)); }
+  from { transform: rotateX(calc(var(--flip-from) - 10deg)) rotateY(-12deg); }
+  to { transform: rotateX(calc(var(--flip-to) - 10deg)) rotateY(-12deg); }
+}
+
+@keyframes glint {
+  0%, 18% { transform: translateX(-110%); }
+  62%, 100% { transform: translateX(110%); }
 }
 
 @keyframes idle-hop {
@@ -85,6 +124,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .surface.metallic { animation: none; }
+  .surface.metallic::after { display: none; }
   .button[data-idle="true"] .flight,
   .button[data-flipping="true"] .flight,
   .button[data-flipping="true"] .coin { animation-duration: 1ms; }
