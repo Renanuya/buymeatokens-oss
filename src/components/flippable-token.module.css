@@ -30,10 +30,10 @@
 .flight { perspective: 600px; }
 .coin {
   --coin-radius: max(.349375em, 17.875px);
-  --coin-depth: max(.085em, 4px);
+  --coin-depth: max(.065em, 3px);
   position: relative;
   transform-style: preserve-3d;
-  transform: rotateX(var(--rest-angle));
+  transform: rotateX(calc(var(--rest-angle) - 6deg)) rotateY(-6deg);
 }
 
 .front, .back {
@@ -59,7 +59,6 @@
   backface-visibility: hidden;
 }
 .button[data-face="bmt"] .rimSegment { background-color: hsl(250 22% var(--rim-light)); }
-.button[data-flipping="false"] .rimSegment { visibility: hidden; }
 
 .surface {
   display: grid;
@@ -75,9 +74,6 @@
   color: #1c1c1e;
   border-color: transparent;
   background: radial-gradient(circle closest-side, #dfe3fd 0 78%, var(--color-lilac) 79%);
-}
-.button[data-flipping="false"] .surface:not(.metallic) {
-  box-shadow: 0 .035em 0 var(--color-iris);
 }
 .surface.metallic {
   border-color: transparent;
@@ -112,8 +108,8 @@
 }
 
 @keyframes spin {
-  from { transform: rotateX(var(--flip-from)); }
-  to { transform: rotateX(var(--flip-to)); }
+  from { transform: rotateX(calc(var(--flip-from) - 6deg)) rotateY(-6deg); }
+  to { transform: rotateX(calc(var(--flip-to) - 6deg)) rotateY(-6deg); }
 }
 
 @keyframes glint {
