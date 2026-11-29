@@ -19,7 +19,7 @@ import { SCHEMA, query } from "../src/lib/db";
 import {
   USDC_MAX_AGE_MS,
   VERIFY_LEASE_MS,
-  attemptUsdcPayment,
+  attemptUsdcPayment, createUsdcPayment,
   openUsdcPayment,
   UNCONFIRMED_RETENTION_MS,
   pruneUsdcPayments,
@@ -376,3 +376,92 @@ describe("USDC payment records", () => {
     expect(await recheckUsdcPayments(NOW + 120_000, 20, 50)).toEqual({ checked: 1, confirmed: 0 });
   });
 });
+
+describe("USDC payment records created before the transfer", () => {
+  async function byId(id: string) {
+    return (await query("SELECT * FROM usdc_payments WHERE id = ?", [id])).rows[0] as Record<string, unknown>;
+  }
+
+  const upfront = (overrides: { creatorId?: string; address?: string; expectedAmountCents?: number; expiresInMs?: number } = {}) =>
+    createUsdcPayment({ creatorId: "maker", address: WALLET, expectedAmountCents: 1000, now: NOW, ...overrides });
+
+  it("creates a pending record with the expected amount and no hash", async () => {
+    const p = await upfront();
+    expect(p).toMatchObject({
+      creatorId: "maker",
+      address: WALLET,
+      network: "base",
+      status: "pending",
+      txHash: null,
+      amountCents: 1000,
+      createdAt: NOW,
+      expiresAt: NOW + USDC_MAX_AGE_MS,
+    });
+    expect((await byId(p.id)).tx_hash).toBeNull();
+  });
+
+  it("keeps two upfront records for the same creator apart", async () => {
+    const first = await upfront();
+    const second = await upfront();
+    expect(first.id).not.toBe(second.id);
+    expect((await query("SELECT * FROM usdc_payments")).rows).toHaveLength(2);
+  });
+
+  it("rejects a bad expected amount and a missing creator", async () => {
+    await expect(upfront({ expectedAmountCents: 99 })).rejects.toThrow("expectedAmountCents");
+    await expect(upfront({ expectedAmountCents: 2_147_483_648 })).rejects.toThrow("expectedAmountCents");
+    await expect(upfront({ creatorId: "" })).rejects.toThrow("creatorId");
+  });
+
+  it("is not picked up by the background re-check", async () => {
+    const p = await upfront();
+    expect(await recheckUsdcPayments(NOW + 120_000)).toEqual({ checked: 0, confirmed: 0 });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await byId(p.id)).status).toBe("pending");
+  });
+
+  it("expires through an attempt without touching the chain", async () => {
+    const p = await upfront({ expiresInMs: 1000 });
+    expect(await attemptUsdcPayment(p, CREATOR, NOW + 2000)).toEqual({ state: "expired" });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await byId(p.id)).status).toBe("expired");
+  });
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
