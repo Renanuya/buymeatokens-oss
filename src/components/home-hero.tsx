@@ -1,6 +1,8 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { SolidGlyph } from "./glyph";
 import { HeroDepth } from "./hero-depth";
+import { FlippableToken } from "./flippable-token";
+import tokenStyles from "./flippable-token.module.css";
 import { TokenCoin } from "./icons";
 import { Reveal, RevealLines } from "./reveal";
 import { HeroCta, type CreatorChip } from "./start-cta";
@@ -75,7 +77,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
             afterLoad
             delay={120}
             stagger={140}
-            className="display text-[clamp(2.6rem,13.5vw,4.5rem)] sm:text-[clamp(2rem,min(7.4vw,12svh),6.75rem)]"
+            className={`${tokenStyles.headline} display text-[clamp(2.6rem,13.5vw,4.5rem)] sm:text-[clamp(2rem,min(7.4vw,12svh),6.75rem)]`}
             lines={[
               // Four lines on a phone, so the headline stays big; two from sm up, kept short enough for a laptop screen.
               <Fragment key="ship">
@@ -85,7 +87,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
               <Fragment key="tokens">
                 They cover the
                 <br className="sm:hidden" />{" "}
-                <TokenCoin className="size-[0.86em] -translate-y-[0.07em] align-middle" />{" "}
+                <FlippableToken />{" "}
                 <span className="text-iris">AI tokens.</span>
               </Fragment>,
             ]}
