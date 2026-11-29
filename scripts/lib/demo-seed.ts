@@ -170,11 +170,15 @@ export async function seedDemoData(now = Date.now()): Promise<SeedResult> {
     if (values.goal_units !== undefined) values.goal_started_at = createdAt;
     if (values.project_category !== undefined) values.listed_at = createdAt + HOUR;
     const names = Object.keys(values);
+    // Booleans go in as 1 or 0 behind `(?::int = 1)`, like setLeaderboardOptIn in src/lib/users.ts: postgres.js sends
+    // the string "true" for a boolean parameter as false.
     const rs = await query(
-      `INSERT INTO users (${names.join(", ")}) VALUES (${names.map(() => "?").join(", ")}) ON CONFLICT DO NOTHING`,
+      `INSERT INTO users (${names.join(", ")})
+       VALUES (${names.map((n) => (typeof values[n] === "boolean" ? "(?::int = 1)" : "?")).join(", ")})
+       ON CONFLICT DO NOTHING`,
       names.map((n) => {
         const v = values[n];
-        return typeof v === "boolean" ? String(v) : v;
+        return typeof v === "boolean" ? (v ? 1 : 0) : v;
       }),
     );
     creators += rs.rowsAffected;

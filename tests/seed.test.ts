@@ -1,13 +1,14 @@
 import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ db: null as unknown as PGlite }));
+const mocks = vi.hoisted(() => ({ db: null as unknown as PGlite, args: [] as unknown[][] }));
 
 vi.mock("../src/lib/db", async (importOriginal) => {
   const original = await importOriginal<typeof import("../src/lib/db")>();
   return {
     ...original,
     query: async (sql: string, args: unknown[] = []) => {
+      mocks.args.push(args);
       let index = 0;
       const result = await mocks.db.query(sql.replace(/\?/g, () => `$${++index}`), args);
       return { rows: result.rows, rowsAffected: result.affectedRows ?? 0 };
@@ -93,6 +94,14 @@ describe("seedDemoData", () => {
 
     const pending = await query("SELECT count(*)::int AS n FROM donations WHERE status = 'pending'");
     expect(pending.rows[0].n).toBe(2);
+  });
+
+  it("never sends a boolean as a string, which postgres.js would store as false", async () => {
+    // The PGlite mock skips postgres.js's serialization, so reading the column back can't catch this one.
+    mocks.args = [];
+    await seedDemoData(NOW);
+    const sent = mocks.args.flat();
+    expect(sent.filter((v) => typeof v === "boolean" || v === "true" || v === "false")).toEqual([]);
   });
 
   it("never lets the email worker announce demo support", async () => {
