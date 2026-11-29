@@ -16,7 +16,7 @@ export function FlippableToken() {
   const [flip, setFlip] = useState<{
     back: boolean; from: number; to: number; x: number; height: number; tilt: number; duration: number;
   } | null>(null);
-  const [idle, setIdle] = useState(false);
+  const [idle, setIdle] = useState<"hop" | "spin" | null>(null);
   const [announcement, setAnnouncement] = useState("");
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export function FlippableToken() {
       if (!motion.matches) {
         timer = setTimeout(() => {
           if (document.hidden) schedule();
-          else setIdle(true);
+          else setIdle(Math.random() < 0.4 ? "spin" : "hop");
         }, 10000 + Math.random() * 5000);
       }
     }
@@ -59,7 +59,7 @@ export function FlippableToken() {
   function toss() {
     if (busy.current) return;
     const result = back || Math.random() < 0.1;
-    setIdle(false);
+    setIdle(null);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       land(result);
       return;
@@ -99,7 +99,7 @@ export function FlippableToken() {
         aria-disabled={Boolean(flip)}
         title="Flip the token"
         data-flipping={Boolean(flip)}
-        data-idle={idle}
+        data-idle={idle ?? "none"}
         data-face={back ? "bmt" : "spark"}
         onClick={toss}
         style={style}
@@ -109,10 +109,16 @@ export function FlippableToken() {
           onAnimationEnd={(event) => {
             if (event.target !== event.currentTarget) return;
             if (flip) land(flip.back);
-            else setIdle(false);
+            else setIdle(null);
           }}
         >
-          <span className={styles.coin} aria-hidden="true">
+          <span
+            className={styles.coin}
+            aria-hidden="true"
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget && idle === "spin") setIdle(null);
+            }}
+          >
             {RIM_SEGMENTS.map((segment, index) => <span key={index} className={styles.rimSegment} style={segment} />)}
             <span className={styles.front}>
               <span className={surface}>
