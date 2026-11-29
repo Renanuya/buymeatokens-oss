@@ -140,7 +140,7 @@ export async function attemptUsdcPayment(
   now = Date.now(),
 ): Promise<UsdcAttempt> {
   await expireUsdcPayments(now, payment.id);
-  if (!payment.txHash) return { state: "pending" };
+  
   const claimed = await query(
     `UPDATE usdc_payments SET status = 'verifying', attempts = attempts + 1, last_checked_at = ?
      WHERE id = ? AND (status = 'sent' OR (status = 'verifying' AND last_checked_at < ?)) RETURNING address`,
@@ -153,11 +153,15 @@ export async function attemptUsdcPayment(
       return { state: "confirmed", amountCents: cents, units: unitsFor(cents, creator), counted: false };
     }
     if (current.status === "failed") return { state: "rejected", reason: (current.reason ?? "failed") as "failed" };
+    
+    if (current.status === "pending") return { state: "pending" };
     return { state: current.status === "expired" ? "expired" : "busy" };
   }
 
   // The address as claimed, not the caller's copy: a reopen after a wallet fix may have changed it since.
   const address = String(claimed.rows[0].address);
+  
+  if (!payment.txHash) return { state: "pending" };
   let check;
   try {
     check = await checkUsdcTransfer(payment.txHash, address, USDC_MAX_AGE_MS);
