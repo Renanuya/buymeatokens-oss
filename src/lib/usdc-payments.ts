@@ -6,17 +6,17 @@ import { checkUsdcTransfer } from "./usdc";
 import { getUserById, type User } from "./users";
 
 /**
- * A USDC payment record: written when a transaction hash is submitted, before the chain is asked, so an RPC outage
+ * A USDC payment record: written before the transfer, or when a transaction hash is submitted, before the chain is asked, so an RPC outage
  * leaves a row that can be checked again. The money itself is counted by the `donations` row (unique tx_hash).
  */
-export type UsdcPaymentStatus = "sent" | "verifying" | "confirmed" | "failed" | "expired";
+export type UsdcPaymentStatus = "pending" | "sent" | "verifying" | "confirmed" | "failed" | "expired";
 
 export type UsdcPayment = {
   id: string;
   creatorId: string;
   address: string;
   network: string;
-  txHash: string;
+  txHash: string | null;
   status: UsdcPaymentStatus;
   amountCents: number | null;
   reason: string | null;
@@ -43,7 +43,7 @@ function mapPayment(r: Row): UsdcPayment {
     creatorId: String(r.creator_id),
     address: String(r.address),
     network: String(r.network),
-    txHash: String(r.tx_hash),
+    txHash: str(r.tx_hash),
     status: String(r.status) as UsdcPaymentStatus,
     amountCents: num(r.amount_cents),
     reason: str(r.reason),
@@ -84,7 +84,7 @@ async function getPayment(id: string): Promise<UsdcPayment> {
 /** Records that never got a verdict before their expiry are closed; the transfer would be too old to count anyway. */
 async function expireUsdcPayments(now: number, id?: string) {
   await query(
-    `UPDATE usdc_payments SET status = 'expired' WHERE status IN ('sent', 'verifying') AND expires_at <= ?${id ? " AND id = ?" : ""}`,
+    `UPDATE usdc_payments SET status = 'expired' WHERE status IN ('sent', 'verifying', 'pending') AND expires_at <= ?${id ? " AND id = ?" : ""}`,
     id ? [now, id] : [now],
   );
 }
@@ -140,11 +140,12 @@ export async function attemptUsdcPayment(
   now = Date.now(),
 ): Promise<UsdcAttempt> {
   await expireUsdcPayments(now, payment.id);
+  if (!payment.txHash) return { state: "pending" };
   const claimed = await query(
     `UPDATE usdc_payments SET status = 'verifying', attempts = attempts + 1, last_checked_at = ?
      WHERE id = ? AND (status = 'sent' OR (status = 'verifying' AND last_checked_at < ?)) RETURNING address`,
     [now, payment.id, now - VERIFY_LEASE_MS],
-  );
+      );
   if (claimed.rows.length === 0) {
     const current = await getPayment(payment.id);
     if (current.status === "confirmed") {
@@ -258,3 +259,62 @@ export async function recheckUsdcPayments(
   }
   return { checked, confirmed };
 }
+
+/**
+ * Creates a payment record BEFORE the transfer: the supporter has chosen
+ * an amount, but no transaction hash exists yet, so the record starts as
+ * "pending" with the expected amount and no tx_hash. It is not picked up
+ * by the background re-check (which only looks at "sent"/"verifying"
+ * records with a hash), and attaching a submitted hash to it is a
+ * follow-up. The expected amount is what the supporter picked; the
+ * chain-reported amount replaces it when the transfer is confirmed.
+ */
+export async function createUsdcPayment(input: {
+  creatorId: string;
+  address: string;
+  network?: string;
+  expectedAmountCents: number;
+  supporterName?: string;
+  message?: string;
+  visitSource?: string | null;
+  expiresInMs?: number;
+  now?: number;
+}): Promise<UsdcPayment> {
+  const now = input.now ?? Date.now();
+
+
+if (!input.creatorId) throw new Error("createUsdcPayment: creatorId is required");
+  if (!input.address) throw new Error("createUsdcPayment: address is required");
+  if (
+    !Number.isInteger(input.expectedAmountCents) ||
+    input.expectedAmountCents < 100 ||
+    input.expectedAmountCents > MAX_AMOUNT_CENTS
+  ) {
+    throw new Error(
+      "createUsdcPayment: expectedAmountCents must be between 100 and 2147483647",
+    );
+  }
+  const expiresInMs = input.expiresInMs ?? USDC_MAX_AGE_MS;
+  if (!Number.isInteger(expiresInMs) || expiresInMs <= 0) {
+    throw new Error("createUsdcPayment: expiresInMs must be a positive integer");
+  }
+  const id = newId();
+await query(
+    `INSERT INTO usdc_payments (id, creator_id, address, network, tx_hash, status, amount_cents, supporter_name, message, visit_source, created_at, expires_at)
+     VALUES (?, ?, ?, ?, NULL, 'pending', ?, ?, ?, ?, ?, ?)`,
+    [
+      id,
+      input.creatorId,
+      input.address,
+      input.network ?? "base",
+      input.expectedAmountCents,
+      input.supporterName ?? "",
+      input.message ?? "",
+      input.visitSource ?? null,
+      now,
+      now + expiresInMs,
+    ],
+  );
+  return getPayment(id);
+}
+
