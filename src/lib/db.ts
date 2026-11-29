@@ -373,8 +373,8 @@ CREATE TABLE IF NOT EXISTS webhook_test_limits (
   count INTEGER NOT NULL
 );
 ALTER TABLE webhook_test_limits ENABLE ROW LEVEL SECURITY;
--- USDC payment records (src/lib/usdc-payments.ts): one row per submitted transaction, written before the chain is asked,
--- so an RPC outage leaves something to re-check. status: sent -> verifying -> confirmed | failed | expired.
+-- USDC payment records (src/lib/usdc-payments.ts): one row per payment: created before the transfer ('pending', no hash yet) or when a hash is submitted, written before the chain is asked,
+-- so an RPC outage leaves something to re-check. status: pending -> sent -> verifying -> confirmed | failed | expired.
 -- A verifying row older than its lease is taken over (the process holding it died). The counted payment is still the
 -- donations row; its unique tx_hash is what keeps a transfer from counting twice.
 CREATE TABLE IF NOT EXISTS usdc_payments (
@@ -382,8 +382,8 @@ CREATE TABLE IF NOT EXISTS usdc_payments (
   creator_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   address TEXT NOT NULL,
   network TEXT NOT NULL DEFAULT 'base',
-  tx_hash TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'sent' CHECK (status IN ('sent', 'verifying', 'confirmed', 'failed', 'expired')),
+  tx_hash TEXT,
+  status TEXT NOT NULL DEFAULT 'sent' CHECK (status IN ('sent', 'verifying', 'confirmed', 'failed', 'expired', 'pending')),
   amount_cents INTEGER,
   reason TEXT,
   supporter_name TEXT NOT NULL DEFAULT '',
@@ -397,7 +397,7 @@ CREATE TABLE IF NOT EXISTS usdc_payments (
   -- Hashes are public: a record is per creator, so submitting someone's hash on another page can't block the right one.
   UNIQUE (creator_id, tx_hash)
 );
-CREATE INDEX IF NOT EXISTS usdc_payments_open ON usdc_payments(status, last_checked_at);
+CREATE INDEX IF NOT EXISTS usdc_payments_open ON usdc_payments(status, last_checked_at); ALTER TABLE usdc_payments ALTER COLUMN tx_hash DROP NOT NULL; ALTER TABLE usdc_payments DROP CONSTRAINT IF EXISTS usdc_payments_status_check; ALTER TABLE usdc_payments ADD CONSTRAINT usdc_payments_status_check CHECK (status IN ('sent', 'verifying', 'confirmed', 'failed', 'expired', 'pending'));
 ALTER TABLE usdc_payments ENABLE ROW LEVEL SECURITY;
 -- Stream alerts (src/lib/stream-alerts.ts): SHA-256 of the secret in the creator's browser source URL. NULL = off.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS alerts_token_hash TEXT;
