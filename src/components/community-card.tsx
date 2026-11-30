@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowUpRight } from "@/components/icons";
+import { SolidGlyph } from "@/components/glyph";
 import { SocialIcon } from "@/components/social-icons";
 
 type CardLink = { href: string; label: string };
@@ -40,22 +40,22 @@ export function CommunityCard({
         <p className="mt-2 max-w-2xl leading-relaxed text-white/65">{text}</p>
       </div>
       {primary && (
-        <div className="flex shrink-0 flex-col items-center gap-3 self-start md:self-center">
+        <div className="flex w-full shrink-0 flex-col items-center gap-2 self-start sm:w-auto sm:gap-3 md:self-center">
           <a
             href={primary.href}
             {...external(primary.href)}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-ink transition hover:bg-lilac"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-center text-sm font-semibold text-ink transition hover:bg-lilac sm:w-auto sm:px-6"
           >
-            {primary.label} <ArrowUpRight className="size-3" />
+            {primary.label} <SolidGlyph name="arrow-up-right" className="size-3 shrink-0" />
           </a>
           {more.map((link) => (
             <a
               key={link.href}
               href={link.href}
               {...external(link.href)}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 transition hover:text-white"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-white/70 transition hover:text-white sm:min-h-0"
             >
-              {link.label} <ArrowUpRight className="size-3" />
+              {link.label} <SolidGlyph name="arrow-up-right" className="size-3" />
             </a>
           ))}
         </div>

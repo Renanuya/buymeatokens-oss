@@ -33,10 +33,11 @@ export function DashboardNav({ showAdmin = false, inline = false }: { showAdmin?
   return (
     <nav
       ref={nav}
+      aria-label="Dashboard"
       className={
         inline
           ? "hidden gap-7 self-stretch lg:flex"
-          : "wrap flex gap-7 overflow-x-auto overflow-y-hidden border-t border-line lg:hidden"
+          : "wrap flex gap-1 overflow-x-auto overflow-y-hidden border-t border-line [scrollbar-width:thin] sm:gap-4 lg:hidden"
       }
     >
       {items.map((item) => {
@@ -46,8 +47,8 @@ export function DashboardNav({ showAdmin = false, inline = false }: { showAdmin?
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`-mb-px flex items-center whitespace-nowrap border-b-2 text-[13px] font-semibold transition ${
-              inline ? "" : "py-3.5"
+            className={`-mb-px flex items-center whitespace-nowrap border-b-2 text-sm font-semibold transition ${
+              inline ? "" : "min-h-12 px-3 py-3"
             } ${active ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"}`}
           >
             {item.label}

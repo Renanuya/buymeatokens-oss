@@ -80,11 +80,11 @@ export default async function Home() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
         <HomeHero creators={creators} />
 
-        <section className="wrap flex min-h-svh flex-col justify-center py-12 md:py-16">
+        <section className="wrap flex flex-col justify-center py-10 md:min-h-svh md:py-16">
           <div className="mb-8 md:mb-12">
             <RevealLines className="display text-[clamp(2.5rem,5vw,4.5rem)]" lines={["See it in action."]} />
           </div>
-          <div className="relative overflow-hidden rounded-[18px] bg-night px-6 py-12 text-white max-[360px]:px-4 sm:px-12 md:px-20 md:py-16">
+          <div className="relative overflow-hidden rounded-[18px] bg-night px-4 py-7 text-white sm:px-12 sm:py-12 md:px-20 md:py-16">
             <div
               aria-hidden
               className="pointer-events-none absolute -bottom-72 -left-52 size-[560px] rounded-full border border-white/[0.06]"
@@ -93,8 +93,8 @@ export default async function Home() {
               aria-hidden
               className="pointer-events-none absolute -bottom-96 -left-24 size-[560px] rounded-full border border-white/[0.04]"
             />
-            <div className="relative grid grid-cols-1 gap-14 lg:grid-cols-2 lg:items-stretch lg:gap-16">
-              <div className="flex flex-col justify-between gap-12">
+            <div className="relative grid grid-cols-1 gap-8 sm:gap-14 lg:grid-cols-2 lg:items-stretch lg:gap-16">
+              <div className="flex flex-col justify-between gap-6 sm:gap-12">
                 <div>
                   <p className="eyebrow flex items-center gap-2 text-white/60">
                     <span className="size-1.5 rounded-full bg-fuel" />
@@ -127,7 +127,7 @@ export default async function Home() {
 
         {/* Questions: the title with where to ask beside it, then the questions in two columns. One answer is open at a
             time (details sharing a name close each other). */}
-        <section id="faq" className="wrap flex min-h-svh scroll-mt-0 flex-col justify-center py-16 md:py-24">
+        <section id="faq" className="wrap flex scroll-mt-0 flex-col justify-center py-10 md:min-h-svh md:py-24">
           <div>
             <RevealLines className="display text-[clamp(2.25rem,9vw,2.75rem)] md:text-[clamp(2.5rem,5vw,4.5rem)]" lines={["Questions & answers"]} />
             <Reveal delay={150}>
@@ -174,12 +174,12 @@ export default async function Home() {
 
         {/* The blog and the community card, on the same white as the questions above; the posts are paper cards so
             they still stand out, and the community card sits right under them. */}
-        <div className="min-h-[calc(100svh+4rem)] pb-16 pt-16 md:min-h-[calc(100svh+6rem)] md:pt-24">
+        <div className="pb-12 pt-10 md:min-h-[calc(100svh+6rem)] md:pb-16 md:pt-24">
         {guides.length > 0 && (
           <section id="guides" className="wrap scroll-mt-6">
             <RevealLines className="display text-[clamp(2.5rem,5vw,4.5rem)]" lines={["Fewer tokens.", "Same work."]} />
             {/* Three columns from md; on phones the posts are a swipe row, so the section still fits one screen. */}
-            <ul className="-mx-6 mt-8 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:-mx-10 sm:scroll-px-10 sm:px-10 md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
+            <ul className="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-10 sm:scroll-px-10 sm:px-10 md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
               {guides.map((post, index) => (
                 <li key={post.slug} className="w-[84%] min-w-0 shrink-0 snap-start sm:w-[60%] md:w-auto">
                   <Reveal delay={index * 120} className="h-full">

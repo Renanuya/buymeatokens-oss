@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { SupportForm } from "../src/app/[username]/support-form";
 import { CreatorPageBody } from "../src/components/creator-page";
 import { mobileReviewPage } from "../docs/reviews/mobile-interface/fixture";
+import { EarningsCard } from "../src/app/dashboard/earnings-card";
 
 const actions = vi.hoisted(() => ({ startCheckout: vi.fn(), startPaypal: vi.fn() }));
 vi.mock("../src/app/[username]/actions", () => ({ ...actions, confirmUsdcPayment: vi.fn() }));
@@ -66,5 +67,18 @@ describe("mobile creator content", () => {
     expect(html).toContain("Early supporter");
     expect(html).toContain("Contributor");
     expect(html).toContain('aria-label="Token goal"');
+  });
+});
+
+describe("dashboard range semantics", () => {
+  it("exposes range choices as a labelled toggle group with one selected range", () => {
+    const now = Date.UTC(2026, 10, 30);
+    const buckets = (count: number) => Array.from({ length: count }, (_, i) => ({ start: now - (count - i) * 86400000, cents: 300, units: 1, count: 1 }));
+    const html = renderToStaticMarkup(<EarningsCard history={{ days: buckets(60), months: buckets(24) }} lifetime={{ cents: 2400, units: 8, supporters: 8 }} now={now} />);
+    expect(html).toContain('role="group" aria-label="Range"');
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(html.match(/aria-pressed="false"/g)).toHaveLength(1);
+    expect(html).toContain("12 months");
+    expect(html).not.toContain('role="tab');
   });
 });

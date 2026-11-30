@@ -36,7 +36,7 @@ export default async function LoginPage({
     <div className="flex min-h-dvh flex-col">
       <AppHeader />
       <SignedInHint signedIn={false} />
-      <main className="wrap grid flex-1 grid-cols-1 items-center gap-12 py-16 md:grid-cols-2 md:gap-10 lg:grid-cols-[1fr_400px] lg:gap-20">
+      <main className="wrap grid flex-1 grid-cols-1 items-center gap-7 py-9 sm:gap-12 sm:py-16 md:grid-cols-2 md:gap-10 lg:grid-cols-[1fr_400px] lg:gap-20">
         <div>
           <p className="eyebrow">Early access</p>
           <h1 className="display mt-6 text-[clamp(3rem,7vw,6.5rem)]">

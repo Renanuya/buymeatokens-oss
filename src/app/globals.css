@@ -91,7 +91,7 @@ body {
     @apply rounded-2xl border border-line bg-white;
   }
   .field {
-    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-zinc-400 focus:border-iris focus:ring-4 focus:ring-iris/15;
+    @apply min-h-11 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-zinc-400 focus:border-iris focus:ring-4 focus:ring-iris/15;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink;
@@ -108,6 +108,11 @@ body {
   .link-arrow {
     @apply inline-flex items-center gap-1 border-b border-ink pb-0.5 text-sm font-semibold text-ink transition hover:opacity-70;
   }
+}
+
+:where(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-iris);
+  outline-offset: 3px;
 }
 
 .early-supporter-badge {

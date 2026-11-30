@@ -4,7 +4,7 @@ import { CATEGORIES, LANGUAGES, QUERY_MAX, type DirectoryEntry, type DirectoryRe
 import { Avatar } from "./avatar";
 import { PageTitle } from "./page-title";
 
-const SELECT = "field h-11 py-0";
+const SELECT = "field min-w-0 h-12 py-0";
 
 function Chip({ children }: { children: string }) {
   return <span className="rounded-full bg-lilac-soft px-2.5 py-0.5 text-[11px] font-semibold text-ink">{children}</span>;
@@ -19,7 +19,7 @@ function Card({ entry }: { entry: DirectoryEntry }) {
         <Avatar name={name} url={entry.avatarUrl} className="size-11 text-sm" />
         <div className="min-w-0">
           {/* <bdi>: a right-to-left override in a creator's name can't reorder the text around it. */}
-          <p className="truncate font-semibold">
+          <p className="font-semibold [overflow-wrap:anywhere] sm:truncate">
             <bdi>{entry.projectName || name}</bdi>
           </p>
           <p className="truncate text-xs text-muted">
@@ -55,12 +55,12 @@ export function DirectoryView({ result }: { result: DirectoryResult }) {
   const { filters, entries, hasNext } = result;
   const filtered = Boolean(filters.q || filters.category || filters.language);
   return (
-    <main className="wrap py-16 md:py-24">
+    <main className="wrap py-9 sm:py-16 md:py-24">
       <PageTitle eyebrow="Directory" title="Find a project to support.">
         Projects whose creators chose to be listed. Search by name or description, or filter by category and language.
       </PageTitle>
 
-      <form action="/directory/search" role="search" className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
+      <form action="/directory/search" role="search" className="mt-7 grid grid-cols-2 gap-3 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
         <input
           type="search"
           name="q"
@@ -68,7 +68,7 @@ export function DirectoryView({ result }: { result: DirectoryResult }) {
           maxLength={QUERY_MAX}
           placeholder="Search projects"
           aria-label="Search projects"
-          className="field h-11 py-0"
+          className="field col-span-2 h-12 min-w-0 py-0 lg:col-span-1"
         />
         <select name="category" defaultValue={filters.category} aria-label="Category" className={SELECT}>
           <option value="">All categories</option>
@@ -78,7 +78,7 @@ export function DirectoryView({ result }: { result: DirectoryResult }) {
           <option value="">All languages</option>
           {LANGUAGES.map((l) => <option key={l}>{l}</option>)}
         </select>
-        <button type="submit" className="btn-dark h-11 py-0">Search</button>
+        <button type="submit" className="btn-dark col-span-2 h-12 py-0 lg:col-span-1">Search</button>
       </form>
 
       {entries.length > 0 ? (

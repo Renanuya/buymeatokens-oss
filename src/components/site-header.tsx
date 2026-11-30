@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "./icons";
+import { SolidGlyph } from "./glyph";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { SignedInHint } from "./signed-in";
@@ -13,7 +13,7 @@ const LINKS = [
 ];
 
 const CTA =
-  "btn-dark hidden gap-2.5 whitespace-nowrap py-2 pl-4 pr-3 text-[12px] min-[400px]:inline-flex md:gap-4 md:py-2.5 md:pl-5 md:pr-4 md:text-[13px]";
+  "btn-dark hidden min-h-11 gap-2.5 whitespace-nowrap py-2 pl-4 pr-3 text-sm min-[400px]:inline-flex md:gap-4 md:py-2.5 md:pl-5 md:pr-4";
 
 /** The marketing header. Signed-in visitors get a single Dashboard action. On the homepage it sits on the white hero. */
 export function SiteHeader({ surface = "paper" }: { surface?: "paper" | "white" }) {
@@ -22,7 +22,7 @@ export function SiteHeader({ surface = "paper" }: { surface?: "paper" | "white" 
       <div className="wrap flex h-[68px] items-center md:h-[84px] justify-between gap-3 md:gap-6">
         <Logo />
         <div className="flex items-center gap-3 md:gap-10">
-          <nav className="hidden items-center gap-6 whitespace-nowrap text-[13px] font-medium lg:flex xl:gap-10">
+          <nav className="hidden items-center gap-6 whitespace-nowrap text-sm font-medium lg:flex xl:gap-10">
             {LINKS.map((link) => (
               <a key={link.href} href={link.href} className="transition hover:opacity-60">
                 {link.label}
@@ -33,12 +33,12 @@ export function SiteHeader({ surface = "paper" }: { surface?: "paper" | "white" 
             <SignedInSwitch
               signedOut={
                 <>
-                  <Link href="/login" className="hidden whitespace-nowrap text-[13px] font-medium transition hover:opacity-60 md:block">
+                  <Link href="/login" className="hidden min-h-11 items-center whitespace-nowrap text-sm font-medium transition hover:opacity-60 md:inline-flex">
                     Log in
                   </Link>
                   <Link href="/apply" className={CTA}>
                     <span className="sm:hidden">Create page</span>
-                    <span className="hidden sm:inline">Create your page</span> <ArrowUpRight className="size-3" />
+                    <span className="hidden sm:inline">Create your page</span> <SolidGlyph name="arrow-up-right" className="size-3" />
                   </Link>
                   <MobileMenu links={[...LINKS, { href: "/apply", label: "Create your page" }, { href: "/login", label: "Log in" }]} />
                 </>
@@ -46,7 +46,7 @@ export function SiteHeader({ surface = "paper" }: { surface?: "paper" | "white" 
               signedIn={
                 <>
                   <Link href="/dashboard" className={CTA}>
-                    Dashboard <ArrowUpRight className="size-3" />
+                    Dashboard <SolidGlyph name="arrow-up-right" className="size-3" />
                   </Link>
                   <MobileMenu links={[...LINKS, { href: "/dashboard", label: "Dashboard" }]} />
                 </>

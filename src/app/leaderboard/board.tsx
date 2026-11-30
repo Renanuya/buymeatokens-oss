@@ -30,7 +30,7 @@ export async function Board({ period }: { period: Period }) {
       });
   const tab = TABS.find((t) => t.period === period)!;
   return (
-    <main className="wrap py-16 md:py-24">
+    <main className="wrap py-9 sm:py-16 md:py-24">
       <div className="max-w-3xl">
         <p className="eyebrow">Leaderboard</p>
         <h1 className="display mt-4 text-[clamp(2.5rem,5vw,4rem)]">Most supported.</h1>
@@ -44,7 +44,7 @@ export async function Board({ period }: { period: Period }) {
               key={t.period}
               href={t.href}
               aria-current={t.period === period ? "page" : undefined}
-              className={`rounded-full border px-4 py-2 text-[13px] font-semibold transition ${
+              className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold transition ${
                 t.period === period ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-ink/40"
               }`}
             >

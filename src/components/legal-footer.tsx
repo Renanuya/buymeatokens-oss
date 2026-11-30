@@ -33,7 +33,7 @@ export function LegalFooter({ lead }: { lead?: ReactNode }) {
           {lead ?? <span>© {new Date().getFullYear()} buymeatokens</span>}
           <LegalLinks
             className="flex flex-wrap gap-x-5 gap-y-2"
-            linkClassName="font-semibold text-ink/75 underline-offset-4 transition hover:text-ink hover:underline"
+            linkClassName="inline-flex min-h-11 items-center text-sm font-semibold text-ink/75 underline-offset-4 transition hover:text-ink hover:underline sm:min-h-0 sm:text-xs"
           />
         </div>
         <FooterNotice className="max-w-[78ch]" />

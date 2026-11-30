@@ -22,16 +22,28 @@ The findings below come from source inspection and the existing 390px screenshot
 
 Paper background, white cards, ink headings, iris selection/primary action and lilac supporting surfaces. Keep the existing content order and payment calculations. No new dependencies, sticky payment overlay or payment/backend changes. Use the shared `ProfileStat` marks and spacing. Section headings remain 24px on phones and 28px on larger screens. Shared page gutters become 16px below 640px; larger breakpoints retain their existing gutters. This shared change also needs regression checks on other phone screens.
 
-## Reproducible local preview
+## Full-site local preview
 
 Run `node scripts/review-mobile.mjs` after `npm ci`. The baseline commit `6835ec8` must be present in the local Git history.
 
-- After: http://localhost:3031
-- Before: http://localhost:3032
+- Review desk: http://localhost:3031/mobile-review
 
-Each page includes 320/360/390/430px frames, a full-width view, and default, long-content, empty, disabled-payments and site-navigation scenarios. Use full-width view at 768/1024/1440px for desktop comparison. Both versions use the same synthetic data in `fixture.ts` and their own source/CSS. Payments are disabled by the existing preview mode.
+The compact toolbar selects the page, phone model, orientation, fit/100% scale and before/new version. One iframe remains on screen and its links navigate within that viewport. Resizing the viewport does not reload its content. The viewport dimensions are CSS pixels; this is a responsive review tool, not Safari/Chrome device emulation.
 
-The script creates separate temporary review apps next to the checkout, outside tracked source. It does not copy environment files, and its child processes receive an unreachable localhost database URL. Ctrl+C stops both servers. No preview route is shipped in the product.
+The desk contains Home, creator profiles, Directory/search, Leaderboard, Roadmap, Blog/article, About, platform comparisons, Atatürk, all five dashboard tabs, Login, all eight setup steps, Taxes, Terms and Privacy. Both versions render their real page components and layouts. A review-only in-memory PGlite adapter supplies synthetic creators, support, replies and visit analytics. A review-only persona route opens visitor/creator/setup screens without real sign-in. Payment controls use preview mode; provider calls are blocked in the disposable copies.
+
+The script creates separate temporary review apps next to the checkout, outside tracked source. It copies only source, public assets and content, never environment files. It reuses cached font assets from a previous build when available. The database, session and GitHub adapters are written only into those copies. Ctrl+C stops both servers. No preview route, authentication override or database adapter is shipped in the product.
+
+HTTP smoke check: `node scripts/mobile-review/smoke.mjs` (new) or append `http://127.0.0.1:3032` (before). It checks all 30 selected routes using local demo personas and refuses remote hosts.
+
+## Additional site audit
+
+- The homepage guide carousel still used 24px negative margins after shared gutters became 16px; align its margins and scroll padding with the phone gutter.
+- Large full-screen section minimums, generous section spacing and nested demo padding make the phone homepage unnecessarily tall; reduce those phone-only values and retain desktop rhythm.
+- Marketing/footer links, demo payment choices, analytics ranges, dashboard tabs and copy/open controls need consistent touch sizes and focus visibility.
+- Directory filters consume four stacked phone rows and have intrinsic-width selects at tablet widths; use a two-column filter row and keep search/action full-width until desktop.
+- Earnings range controls also used incomplete tab semantics; use native toggle buttons, matching the support form.
+- Account menus need a viewport-relative maximum height/width so long menus remain reachable on short phones and landscape screens.
 
 ## Validation matrix
 
@@ -39,8 +51,8 @@ Target widths: 320, 360, 390, 430, 768, 1024 and 1440px. Check normal and long n
 
 Browser connection was unavailable during this review. Fresh mobile Chrome/Safari checks and before/after captures are pending; the historical screenshot is a reference, not a new baseline capture. HTTP 200 responses for both isolated fixtures verify server rendering, not layout, interaction or hydration.
 
-Automated checks passed on Node 26.13.1: typography policy, TypeScript, full Vitest suite (50 files / 942 tests, `--maxWorkers=4`), and production build with the unreachable localhost database URL. Five new tests cover disclosure associations, label associations across multiple forms, payment-selector semantics, disabled-payment state and preservation/escaping of long supporter content.
+Automated checks passed on Node 26.13.1: typography policy, TypeScript, full Vitest suite (50 files / 943 tests, `--maxWorkers=4`), and production build with the unreachable localhost database URL. Six new tests cover disclosure associations, label associations across multiple forms, support/earnings selector semantics, disabled-payment state and preservation/escaping of long supporter content.
 
 The first Node 26 test run overlapped the build and hit the existing account-deletion test's 5-second timeout. The full suite passed when rerun after the build with four workers; the timeout was not raised and no unrelated test was changed.
 
-Browser verification must additionally cover amount/method switching, optional-field value preservation, focus order, menu dismissal, horizontal overflow and the wider impact of shared gutters. HTTP smoke checks passed for all five after scenarios and the before fixture; this does not substitute for those browser checks.
+Browser verification must additionally cover amount/method switching, optional-field value preservation, focus order, menu dismissal, horizontal overflow and the wider impact of shared gutters. All 30 screen routes passed HTTP checks in both the new and baseline apps. The demo persona redirect was also checked for creator and visitor states; this does not substitute for browser checks.

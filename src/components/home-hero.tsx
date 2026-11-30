@@ -47,10 +47,10 @@ const VALUE = "font-display text-[17px] font-semibold leading-none tracking-[-0.
 export function HomeHero({ creators }: { creators: CreatorChip[] }) {
   return (
     <section className="relative isolate overflow-hidden bg-white">
-      <HeroDepth className="wrap relative flex min-h-[calc(100svh-69px)] flex-col items-center justify-center py-12 text-center md:min-h-[calc(100svh-85px)]">
+      <HeroDepth className="wrap relative flex min-h-[calc(100svh-69px)] flex-col items-center justify-center py-7 text-center sm:py-12 md:min-h-[calc(100svh-85px)]">
         <div className="mx-auto w-full max-w-[1240px]">
           {/* Above the line: new support on the left, the page link on the right. */}
-          <div className="mb-7 flex items-end justify-center lg:mb-6 lg:justify-between lg:px-[2%] [@media(max-height:720px)]:lg:mb-3">
+          <div className="mb-5 flex items-end justify-center sm:mb-7 lg:mb-6 lg:justify-between lg:px-[2%] [@media(max-height:720px)]:lg:mb-3">
             <Piece className="" depth={1} rotate={-5} delay={160}>
               <div className="flex items-center gap-3 pr-2">
                 <TokenCoin className="size-10" />
@@ -101,12 +101,12 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
               </Fragment>,
             ]}
           />
-          <Reveal afterLoad delay={380} className="mx-auto mt-7 max-w-[35rem] text-base leading-relaxed text-muted md:mt-8 md:text-xl [@media(max-height:720px)]:md:mt-5">
+          <Reveal afterLoad delay={380} className="mx-auto mt-5 max-w-[35rem] text-base leading-relaxed text-muted sm:mt-7 md:mt-8 md:text-xl [@media(max-height:720px)]:md:mt-5">
             A support page and README badge for developers who build with AI. Every payment goes straight to you.
           </Reveal>
 
           {/* Under it: the amount picker, the call to action, the monthly goal. */}
-          <div className="mt-10 grid items-center gap-8 md:mt-12 lg:grid-cols-[1fr_auto_1fr] [@media(max-height:720px)]:md:mt-6">
+          <div className="mt-6 grid items-center gap-8 sm:mt-10 md:mt-12 lg:grid-cols-[1fr_auto_1fr] [@media(max-height:720px)]:md:mt-6">
             <Piece className="justify-self-start max-lg:hidden lg:ml-[4%]" depth={0.6} rotate={4} delay={240}>
               <p className={LABEL}>Choose an amount</p>
               <div className="mt-2.5 flex gap-1.5">

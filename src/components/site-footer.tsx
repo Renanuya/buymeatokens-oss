@@ -25,7 +25,7 @@ const COLUMNS = [
   },
 ];
 
-const LINK = "text-sm text-white/70 transition hover:text-white";
+const LINK = "inline-flex min-h-11 items-center py-2 text-sm text-white/70 transition hover:text-white sm:min-h-0 sm:py-0";
 const HEADING = "text-sm font-medium text-white/60";
 
 /**
@@ -35,10 +35,10 @@ const HEADING = "text-sm font-medium text-white/60";
 export function SiteFooter() {
   return (
     <footer className="bg-coal text-white print:hidden">
-      <div className="wrap pb-10 pt-24 md:pb-12 md:pt-36">
+      <div className="wrap pb-8 pt-12 sm:pb-10 sm:pt-24 md:pb-12 md:pt-36">
         <p className="display text-[clamp(2.5rem,11vw,9.5rem)] leading-[0.9]">buymeatokens.</p>
 
-        <div className="mt-16 grid grid-cols-1 gap-12 border-t border-white/15 pt-10 md:mt-20 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-9 grid grid-cols-1 gap-8 border-t border-white/15 pt-8 sm:mt-16 sm:gap-12 sm:pt-10 md:mt-20 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
             <p className={HEADING}>Payments</p>
             <FooterNotice className="mt-4 max-w-md text-[13px] leading-relaxed text-white/55" />
@@ -48,7 +48,7 @@ export function SiteFooter() {
             {COLUMNS.map((column) => (
               <nav key={column.title} aria-label={column.title}>
                 <p className={HEADING}>{column.title}</p>
-                <div className="mt-4 flex flex-col items-start gap-3">
+                <div className="mt-2 flex flex-col items-start sm:mt-4 sm:gap-3">
                   {column.links.map((link) => (
                     <a key={link.href} href={link.href} className={LINK}>
                       {link.label}
@@ -59,7 +59,7 @@ export function SiteFooter() {
             ))}
             <div>
               <p className={HEADING}>Legal</p>
-              <LegalLinks className="mt-4 flex flex-col items-start gap-3" linkClassName={LINK} />
+              <LegalLinks className="mt-2 flex flex-col items-start sm:mt-4 sm:gap-3" linkClassName={LINK} />
             </div>
           </div>
         </div>

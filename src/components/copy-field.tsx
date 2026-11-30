@@ -55,13 +55,13 @@ export function CopyButton({
   );
 }
 
-const fieldIcon = "size-9 rounded-lg text-ink/60 hover:bg-white hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]";
+const fieldIcon = "size-11 rounded-lg text-ink/60 hover:bg-white hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)] sm:size-9";
 
 /** A link shown as a field, with "open" and "copy" icon buttons inside its right edge. */
 export function LinkField({ href, children }: { href: string; children: ReactNode }) {
   return (
     <div className="flex h-12 min-w-0 items-center gap-2.5 rounded-xl border border-line bg-paper pl-3.5 pr-1.5 text-sm">
-      <Glyph name="link" className="size-4 shrink-0 text-muted" />
+      <SolidGlyph name="link" className="size-4 shrink-0 text-muted" />
       <span className="min-w-0 flex-1 truncate">{children}</span>
       <a
         href={href}
@@ -71,9 +71,9 @@ export function LinkField({ href, children }: { href: string; children: ReactNod
         aria-label="Open in a new tab"
         className={`grid shrink-0 place-items-center transition ${fieldIcon}`}
       >
-        <Glyph name="external-link" className="size-4" />
+        <SolidGlyph name="arrow-up-right" className="size-4" />
       </a>
-      <CopyButton value={href} label="Copy link" className={fieldIcon} />
+      <CopyButton value={href} label="Copy link" filled className={fieldIcon} />
     </div>
   );
 }

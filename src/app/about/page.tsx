@@ -24,7 +24,7 @@ export default function AboutPage() {
   return (
     <>
       <SiteHeader />
-      <main className="wrap py-16 md:py-24">
+      <main className="wrap py-9 sm:py-16 md:py-24">
         <div className="max-w-3xl">
           <p className="eyebrow">About &amp; transparency · Updated November 26, 2026</p>
           <h1 className="display mt-7 text-[clamp(2.75rem,7vw,5.5rem)]">Know what<br />you&apos;re joining.</h1>

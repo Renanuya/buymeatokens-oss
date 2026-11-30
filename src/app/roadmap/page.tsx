@@ -42,7 +42,7 @@ export default async function RoadmapPage() {
   return (
     <>
       <SiteHeader />
-      <main className="wrap py-16 md:py-24">
+      <main className="wrap py-9 sm:py-16 md:py-24">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end lg:gap-16">
           <div className="lg:col-span-7">
             <p className="eyebrow">Roadmap</p>

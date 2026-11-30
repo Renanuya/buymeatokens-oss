@@ -14,7 +14,7 @@ function Item({ href, icon, children, onPick }: { href: string; icon: GlyphName;
     <Link
       href={href}
       onClick={onPick}
-      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-paper"
+      className="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-paper"
     >
       <Glyph name={icon} className="size-4 text-ink/60" />
       {children}
@@ -49,7 +49,7 @@ export function AccountMenu({ name, username, avatarUrl }: { name: string; usern
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={`flex items-center gap-2 rounded-full border bg-white py-1 pl-1 pr-2.5 transition ${
+        className={`flex min-h-11 items-center gap-2 rounded-full border bg-white py-1 pl-1 pr-2.5 transition ${
           open ? "border-ink/30" : "border-line hover:border-ink/30"
         }`}
       >
@@ -60,7 +60,7 @@ export function AccountMenu({ name, username, avatarUrl }: { name: string; usern
       <div
         role="menu"
         inert={!open}
-        className={`absolute right-0 top-[calc(100%+8px)] z-30 w-64 origin-top-right rounded-2xl border border-line bg-white p-1.5 shadow-[0_24px_50px_-20px_rgba(28,28,30,0.35)] transition duration-150 ${
+        className={`absolute right-0 top-[calc(100%+8px)] z-30 max-h-[calc(100dvh-100px)] w-[min(16rem,calc(100vw-2rem))] origin-top-right overflow-y-auto overscroll-contain rounded-2xl border border-line bg-white p-1.5 shadow-[0_24px_50px_-20px_rgba(28,28,30,0.35)] transition duration-150 ${
           open ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"
         }`}
       >

@@ -337,7 +337,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
 
         <div role="group" aria-label="Demo payment method" className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
           {(["paypal", "usdc"] as const).map((option) => (
-            <button key={option} type="button" aria-pressed={method === option} disabled={busy} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`inline-flex items-center justify-center gap-2 rounded-full py-1.5 text-sm font-semibold ${method === option ? "bg-white text-ink shadow-sm" : "text-muted"}`}>
+            <button key={option} type="button" aria-pressed={method === option} disabled={busy} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full py-1.5 text-sm font-semibold ${method === option ? "bg-white text-ink shadow-sm" : "text-muted"}`}>
               <PaymentMark method={option} className="size-3.5" />
               {option === "paypal" ? "PayPal" : "USDC"}
             </button>

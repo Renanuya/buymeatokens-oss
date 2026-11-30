@@ -15,7 +15,7 @@ export default function AlternativesPage() {
   return (
     <>
       <SiteHeader />
-      <main className="wrap py-16 md:py-24">
+      <main className="wrap py-9 sm:py-16 md:py-24">
         <div className="max-w-3xl">
           <h1 className="display text-[clamp(2.5rem,6vw,4.5rem)]">Support for the tools behind your code.</h1>
           <p className="mt-6 text-lg leading-relaxed text-muted">

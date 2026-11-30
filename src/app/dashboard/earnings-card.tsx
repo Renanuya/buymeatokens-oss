@@ -94,18 +94,17 @@ export function EarningsCard({
           <span className="size-1.5 rounded-full bg-fuel" />
           Earnings
         </p>
-        <div role="tablist" aria-label="Range" className="flex rounded-full bg-white/[0.08] p-1">
+        <div role="group" aria-label="Range" className="flex w-full rounded-full bg-white/[0.08] p-1 sm:w-auto">
           {RANGES.map((r) => (
             <button
               key={r.key}
               type="button"
-              role="tab"
-              aria-selected={range === r.key}
+              aria-pressed={range === r.key}
               onClick={() => {
                 setRange(r.key);
                 setHover(null);
               }}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`min-h-11 flex-1 rounded-full px-3.5 py-1.5 text-sm font-semibold transition sm:flex-none ${
                 range === r.key ? "bg-white text-ink" : "text-white/60 hover:text-white"
               }`}
             >

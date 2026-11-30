@@ -60,11 +60,11 @@ export default function BlogIndexPage() {
   return (
     <>
       <SiteHeader />
-      <main className="wrap py-16 md:py-24">
+      <main className="wrap py-9 sm:py-16 md:py-24">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
         <div className="max-w-3xl">
           <p className="eyebrow">Blog · {posts.length} guides</p>
-          <h1 className="display mt-6 text-[clamp(3rem,8vw,7rem)]">Fewer tokens.<br />Same work.</h1>
+          <h1 className="display mt-6 text-[clamp(2.5rem,8vw,7rem)]">Fewer tokens.<br />Same work.</h1>
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted">
             Practical guides to getting more out of every AI token: coding agents, API bills, prompts, and how
             open source maintainers can pay for it all.
@@ -74,7 +74,7 @@ export default function BlogIndexPage() {
               <a
                 key={category.slug}
                 href={`#${category.slug}`}
-                className="rounded-full border border-line bg-white px-4 py-2 text-[13px] font-semibold transition hover:border-ink/40"
+                className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold transition hover:border-ink/40"
               >
                 {category.name}
               </a>
