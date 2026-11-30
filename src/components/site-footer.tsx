@@ -1,11 +1,12 @@
 import { DISCORD_URL, SOURCE_URL } from "@/lib/config";
 import { FooterNotice, LegalLinks } from "./legal-footer";
+import { CompactSiteFooter } from "./compact-site-footer";
 
 const COLUMNS = [
   {
     title: "Product",
     links: [
-      { href: "/#faq", label: "FAQs" },
+      { href: "/faq", label: "FAQs" },
       { href: "/directory", label: "Project directory" },
       { href: "/leaderboard", label: "Leaderboard" },
       { href: "/alternatives/buy-me-a-coffee", label: "Buy Me a Coffee alternative" },
@@ -34,7 +35,9 @@ const HEADING = "text-sm font-medium text-white/60";
  */
 export function SiteFooter() {
   return (
-    <footer className="bg-coal text-white print:hidden">
+    <>
+    <div className="lg:hidden print:hidden"><CompactSiteFooter /></div>
+    <footer className="hidden bg-coal text-white lg:block print:hidden">
       <div className="wrap pb-8 pt-12 sm:pb-10 sm:pt-24 md:pb-12 md:pt-36">
         <p className="display text-[clamp(2.5rem,11vw,9.5rem)] leading-[0.9]">buymeatokens.</p>
 
@@ -70,5 +73,6 @@ export function SiteFooter() {
         </div>
       </div>
     </footer>
+    </>
   );
 }

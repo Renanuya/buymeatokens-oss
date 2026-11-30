@@ -36,6 +36,7 @@ const pages = [
   { group: "Account & setup", id: "login", name: "Log in", path: "/login", user: "visitor" },
   ...["name", "payments", "price", "project", "description", "tokens", "goal", "socials"].map((step) => ({ group: "Account & setup", id: "setup-" + step, name: "Setup · " + step, path: "/onboarding/" + step, user: "setup" })),
   { group: "Help & legal", id: "taxes", name: "Taxes FAQ", path: "/faq/taxes", user: "visitor" },
+  { group: "Help & legal", id: "faq", name: "FAQs", path: "/faq", user: "visitor" },
   { group: "Help & legal", id: "terms", name: "Terms", path: "/terms", user: "visitor" },
   { group: "Help & legal", id: "privacy", name: "Privacy", path: "/privacy", user: "visitor" },
 ];
@@ -87,7 +88,7 @@ export default function MobileReview() {
     if (version === "before") url.port = "3032";
     url.searchParams.set("host", url.host);
     url.searchParams.set("user", persona);
-    url.searchParams.set("next", target);
+    url.searchParams.set("next", version === "before" && target.split(/[?#]/)[0] === "/faq" ? "/#faq" : target);
     url.searchParams.set("refresh", String(revision));
     return url.href;
   }, [origin, version, target, persona, revision]);

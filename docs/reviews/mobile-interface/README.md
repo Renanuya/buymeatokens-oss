@@ -45,14 +45,22 @@ HTTP smoke check: `node scripts/mobile-review/smoke.mjs` (new) or append `http:/
 - Earnings range controls also used incomplete tab semantics; use native toggle buttons, matching the support form.
 - Account menus need a viewport-relative maximum height/width so long menus remain reachable on short phones and landscape screens.
 
+## Compact landing content
+
+Below 1024px the homepage now has its own content hierarchy: a short value statement and creation action, one card explaining the support page/README badge, and one real creator link (Directory when there is no creator data). The large demo form, FAQ list, guide cards and community promotion belong to the desktop presentation rather than the compact landing flow. The mobile introduction is immediate; its preloader is hidden.
+
+The public-page phone footer uses Explore, FAQs and About links, plus a native disclosure containing the unchanged payments notice and the existing legal links. Questions are available at `/faq`, sharing the original answers and access-state copy with desktop. FAQ structured data lives on that dedicated page; the sitemap and internal help links point there. Older mobile `/#faq` links redirect to it.
+
+The review desk includes FAQs. In Before mode this selection opens the old homepage's FAQ anchor, because that baseline has no standalone FAQ route. Responsive content uses CSS visibility; no claim is made that hidden desktop JavaScript is removed from the mobile bundle.
+
 ## Validation matrix
 
 Target widths: 320, 360, 390, 430, 768, 1024 and 1440px. Check normal and long names, both badges, long URLs, multiline messages/replies, empty support, all payment methods, disabled payments, keyboard focus and menu dismissal.
 
 Browser connection was unavailable during this review. Fresh mobile Chrome/Safari checks and before/after captures are pending; the historical screenshot is a reference, not a new baseline capture. HTTP 200 responses for both isolated fixtures verify server rendering, not layout, interaction or hydration.
 
-Automated checks passed on Node 26.13.1: typography policy, TypeScript, full Vitest suite (50 files / 943 tests, `--maxWorkers=4`), and production build with the unreachable localhost database URL. Six new tests cover disclosure associations, label associations across multiple forms, support/earnings selector semantics, disabled-payment state and preservation/escaping of long supporter content.
+Automated checks passed on Node 26.13.1: typography policy, TypeScript, full Vitest suite (51 files / 947 tests, `--maxWorkers=4`), and production build with the unreachable localhost database URL. Regression coverage includes disclosure/label associations, support/earnings selector semantics, disabled-payment state, long supporter content, compact landing links/fallbacks and FAQ structured data/access-state wording.
 
 The first Node 26 test run overlapped the build and hit the existing account-deletion test's 5-second timeout. The full suite passed when rerun after the build with four workers; the timeout was not raised and no unrelated test was changed.
 
-Browser verification must additionally cover amount/method switching, optional-field value preservation, focus order, menu dismissal, horizontal overflow and the wider impact of shared gutters. All 30 screen routes passed HTTP checks in both the new and baseline apps. The demo persona redirect was also checked for creator and visitor states; this does not substitute for browser checks.
+Browser verification must additionally cover amount/method switching, optional-field value preservation, focus order, menu dismissal, horizontal overflow and the wider impact of shared gutters. The review HTTP matrix now contains 31 routes including FAQs; these checks do not substitute for browser checks. The demo persona redirect was also checked for creator and visitor states.

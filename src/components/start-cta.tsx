@@ -10,23 +10,23 @@ const BUTTON =
 export type CreatorChip = { username: string; displayName: string; avatarUrl: string | null };
 
 /** Straight into GitHub sign-in, then onboarding. A visitor who is signed in already gets their dashboard. */
-export function StartButton() {
+export function StartButton({ compact = false }: { compact?: boolean }) {
+  const buttonClass = compact ? "btn-dark min-h-13 w-full justify-between px-5 py-3.5 text-[15px]" : BUTTON;
   return (
     <SignedInSwitch
       signedOut={
-        <a href="/api/auth/github" className={BUTTON}>
+        <a href="/api/auth/github" className={buttonClass}>
           <span className="inline-flex items-center gap-3">
             <GitHubIcon className="size-5 shrink-0" />
-            <span className="sm:hidden">Continue with GitHub</span>
-            <span className="hidden sm:inline">Create your page with GitHub</span>
+            {compact ? <span>Create your page</span> : <><span className="sm:hidden">Continue with GitHub</span><span className="hidden sm:inline">Create your page with GitHub</span></>}
           </span>
-          <SolidGlyph name="arrow-up-right" className="size-3.5 shrink-0 max-[360px]:hidden" />
+          <SolidGlyph name="arrow-up-right" className={`size-3.5 shrink-0 ${compact ? "" : "max-[360px]:hidden"}`} />
         </a>
       }
       signedIn={
-        <a href="/dashboard" className={BUTTON}>
-          <span>Go to your dashboard</span>
-          <SolidGlyph name="arrow-up-right" className="size-3.5 shrink-0 max-[360px]:hidden" />
+        <a href="/dashboard" className={buttonClass}>
+          <span>{compact ? "Open dashboard" : "Go to your dashboard"}</span>
+          <SolidGlyph name="arrow-up-right" className={`size-3.5 shrink-0 ${compact ? "" : "max-[360px]:hidden"}`} />
         </a>
       }
     />

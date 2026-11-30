@@ -122,7 +122,7 @@ export default function AboutPage() {
             will operate forever. Because buymeatokens does not hold funds, money you have already received remains
             in your connected account or wallet, subject to your provider&apos;s own rules.
           </p>
-          <Link href="/#faq" className="link-arrow mt-8">More questions? Read the FAQs</Link>
+          <Link href="/faq" className="link-arrow mt-8">More questions? Read the FAQs</Link>
         </section>
       </main>
       <SiteFooter />
