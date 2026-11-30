@@ -9,7 +9,7 @@ const REPLY_MAX = 500;
 
 export type ThreadCreator = { name: string; avatarUrl: string | null };
 
-const action = "inline-flex min-h-8 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition disabled:opacity-50";
+const action = "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris disabled:opacity-50 sm:min-h-8";
 
 /**
  * The creator's like and reply under a supporter's message. Visitors see them; the creator (`owner`) also gets the
@@ -141,7 +141,7 @@ export function SupportThread({
                 <button type="button" onClick={() => setEditing(false)} className={`${action} text-muted hover:bg-paper hover:text-ink`}>
                   Cancel
                 </button>
-                <button type="submit" disabled={pending || !draft.trim()} className="btn-dark min-h-8 gap-2 px-4 py-1.5 text-sm">
+                <button type="submit" disabled={pending || !draft.trim()} className="btn-dark min-h-11 gap-2 px-4 py-1.5 text-sm sm:min-h-8">
                   {pending && <Spinner className="size-3" />}
                   {reply ? "Save" : "Reply"}
                 </button>
@@ -152,7 +152,7 @@ export function SupportThread({
       </div>
 
       {reply && !editing && (
-        <div data-support-reply role="group" aria-label={`Reply from ${creator.name} to ${supporterName || "supporter"}`} className="support-reply rise-in mt-3 min-w-0 pl-5">
+        <div data-support-reply role="group" aria-label={`Reply from ${creator.name} to ${supporterName || "supporter"}`} className="support-reply rise-in mt-3 min-w-0 border-l-2 border-lilac pl-3 sm:border-l-0 sm:pl-5">
           <p className="support-reply-meta flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm leading-5">
             <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{creator.name}</span>
             {repliedAt && <span className="text-xs text-muted" suppressHydrationWarning>{timeAgo(repliedAt)}</span>}
@@ -185,7 +185,7 @@ export function SupportThread({
         </div>
       )}
 
-      {error && <p className="mt-2 text-xs text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
     </div>
   );
 }

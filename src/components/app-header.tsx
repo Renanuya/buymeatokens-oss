@@ -5,7 +5,7 @@ import { Logo } from "./logo";
 export function AppHeader({ children }: { children?: ReactNode }) {
   return (
     <header className="border-b border-line">
-      <div className="wrap flex h-[72px] items-center justify-between gap-6">
+      <div className="wrap flex h-[72px] items-center justify-between gap-3 sm:gap-6">
         <Logo />
         {children}
       </div>

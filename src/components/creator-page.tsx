@@ -7,7 +7,7 @@ import { SupportForm } from "@/app/[username]/support-form";
 import { Avatar } from "@/components/avatar";
 import { GoalProgress, ProfileStat, ProjectCard, SocialLinks, SupportItem, TokenCount, TokenUse } from "@/components/creator-profile";
 import { CreatorBadges } from "@/components/early-supporter-badge";
-import { Glyph, SolidGlyph } from "@/components/glyph";
+import { SolidGlyph } from "@/components/glyph";
 import { ProfileMarkdown } from "@/components/profile-markdown";
 import { Reveal } from "@/components/reveal";
 import { shortName } from "@/lib/format";
@@ -70,19 +70,21 @@ export function CreatorPageBody({ page, owner = false, preview = false }: { page
   const creator = { name: page.name, avatarUrl: page.avatarUrl };
 
   return (
-    <div className="grid grid-cols-1 gap-10 pt-8 md:pt-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:gap-x-16 xl:gap-x-24">
+    <div className="creator-page grid grid-cols-1 gap-7 pt-6 sm:gap-10 sm:pt-8 md:pt-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:gap-x-16 xl:gap-x-24">
       <section className="min-w-0 lg:col-start-1 lg:row-start-1">
         <Reveal>
-          <div className="flex items-center gap-4 sm:gap-6 lg:gap-4 xl:gap-6">
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 sm:flex sm:gap-6 lg:gap-4 xl:gap-6">
             <Avatar name={page.name} url={page.avatarUrl} className="size-20 rounded-[20px]! text-2xl max-[360px]:size-16 max-[360px]:rounded-2xl! max-[360px]:text-xl sm:size-32 sm:rounded-[26px]! sm:text-[32px]" />
-            <div className="min-w-0">
+            <div className="contents sm:block sm:min-w-0">
               <h1 className="display text-[clamp(2rem,3vw,3rem)] [overflow-wrap:anywhere]">{page.name}.</h1>
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-                <TokenCount units={page.stats.units} label="AI tokens received" />
-                <ProfileStat icon="users" value={page.stats.supporters} label={page.stats.supporters === 1 ? "supporter" : "supporters"} />
-              </div>
-              <div className="mt-2.5 empty:hidden">
-                <CreatorBadges lifetimeFreeAt={page.lifetimeFreeAt} contributor={page.contributor} />
+              <div className="col-span-2 min-w-0 sm:mt-2">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <TokenCount units={page.stats.units} label="AI tokens received" />
+                  <ProfileStat icon="users" value={page.stats.supporters} label={page.stats.supporters === 1 ? "supporter" : "supporters"} />
+                </div>
+                <div className="mt-3 empty:hidden sm:mt-2.5">
+                  <CreatorBadges lifetimeFreeAt={page.lifetimeFreeAt} contributor={page.contributor} />
+                </div>
               </div>
             </div>
           </div>
@@ -113,7 +115,7 @@ export function CreatorPageBody({ page, owner = false, preview = false }: { page
         </div>
       </aside>
 
-      <div className="min-w-0 space-y-12 lg:col-start-1 lg:row-start-2">
+      <div className="min-w-0 space-y-9 sm:space-y-12 lg:col-start-1 lg:row-start-2">
         {page.projectUrl && (
           <Reveal>
             <ProjectCard url={page.projectUrl} name={page.projectName} stats={repo} />
@@ -123,7 +125,7 @@ export function CreatorPageBody({ page, owner = false, preview = false }: { page
         {page.bio.trim() && (
           <Reveal>
             <Section title="About">
-              <div className="text-lg leading-relaxed text-ink/85 [&_p]:text-justify">
+              <div className="text-base leading-relaxed text-ink/85 sm:text-lg sm:[&_p]:text-justify">
                 <ProfileMarkdown>{page.bio}</ProfileMarkdown>
               </div>
             </Section>
@@ -149,26 +151,26 @@ export function CreatorPageBody({ page, owner = false, preview = false }: { page
             <h2 className="text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]">
               Supporters <span className="text-muted">{page.stats.supporters}</span>
             </h2>
-            <div className="mt-4 rounded-[18px] border border-line bg-white p-5 sm:p-7">
+            <div className="mt-4 rounded-[18px] border border-line bg-white p-4 sm:p-7">
               {page.thankYou && (
                 // The creator's own words, with their face and name on it, so it can't pass for a message from the site.
-                <div className="flex items-start gap-3 rounded-2xl border border-lilac/60 bg-lilac-soft/50 p-4 sm:p-5">
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-3 rounded-2xl border border-lilac/60 bg-lilac-soft/50 p-3.5 sm:flex sm:items-start sm:gap-3 sm:p-5">
                   <Avatar name={page.name} url={page.avatarUrl} className="size-10 shrink-0 rounded-xl! text-sm" />
-                  <div className="min-w-0 flex-1">
+                  <div className="contents sm:block sm:min-w-0 sm:flex-1">
                     <p className="flex items-start gap-2 text-sm font-semibold leading-5 text-ink">
                       <SolidGlyph name="pin" className="mt-0.5 size-4 shrink-0 text-muted" />
                       <span>Pinned note from {firstName}</span>
                     </p>
-                    <p className="mt-2 text-sm leading-relaxed text-ink/85 [overflow-wrap:anywhere]">{page.thankYou}</p>
+                    <p className="col-span-2 text-[15px] leading-relaxed text-ink/85 [overflow-wrap:anywhere] sm:mt-2 sm:text-sm">{page.thankYou}</p>
                   </div>
                 </div>
               )}
               {page.supporters.length === 0 ? (
-                <div className={`flex items-center gap-4 rounded-2xl bg-paper p-5 ${page.thankYou ? "mt-5" : ""}`}>
-                  <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-lilac text-ink">
-                    <Glyph name="heart" strokeWidth={2} className="size-5" />
+                <div className={`flex items-start gap-3 rounded-2xl bg-paper p-4 sm:items-center sm:gap-4 sm:p-5 ${page.thankYou ? "mt-5" : ""}`}>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-lilac text-ink sm:size-12">
+                    <SolidGlyph name="heart" className="size-5" />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-semibold">No supporters yet</p>
                     <p className="mt-0.5 text-sm text-muted">Be the first to fuel {firstName}&apos;s work.</p>
                   </div>

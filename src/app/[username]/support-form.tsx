@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
-import { Glyph, PaymentMark } from "@/components/glyph";
-import { ArrowUpRight } from "@/components/icons";
+import { SolidGlyph, PaymentMark } from "@/components/glyph";
 import { SupporterPaymentNotice } from "@/components/payment-notices";
 import { SubmitButton } from "@/components/submit-button";
 import { formatUsd, shortName } from "@/lib/format";
@@ -53,14 +52,16 @@ export function SupportForm({
   const [custom, setCustom] = useState("");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [picked, setPicked] = useState<Method | null>(null);
+  const fieldId = useId();
   const method: Method = picked && methods.includes(picked) ? picked : (methods[0] ?? "card");
 
   const customUnits = Number.parseInt(custom, 10);
   const units = custom ? Math.min(MAX_UNITS, Math.max(1, Number.isFinite(customUnits) ? customUnits : 1)) : preset;
   const amountCents = unitPriceCents * units;
   const firstName = shortName(displayName) || displayName;
-  const showTabs = methods.length > 1 && !disabledReason;
+  const showMethods = methods.length > 1 && !disabledReason;
 
   const hidden = (
     <>
@@ -81,21 +82,21 @@ export function SupportForm({
     reportVisit(username, "start");
   };
   const payClass = "btn-iris group mt-5 w-full py-4 text-[15px]";
-  const arrow = <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />;
+  const arrow = <SolidGlyph name="arrow-up-right" className="size-3.5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />;
 
   return (
-    <div className="rounded-[18px] border border-line bg-white p-6 shadow-[0_30px_70px_-40px_rgba(28,28,30,0.45)] sm:p-7">
+    <div className="rounded-[18px] border border-line bg-white p-4 shadow-[0_30px_70px_-40px_rgba(28,28,30,0.45)] min-[390px]:p-5 sm:p-7">
       <div className="flex items-center gap-3.5">
         <Avatar name={displayName} url={avatarUrl} className="size-11 text-sm" />
         <div className="min-w-0">
-          <p className="truncate font-display text-xl font-semibold leading-tight tracking-[-0.035em]">
+          <p className="font-display text-xl font-semibold leading-tight tracking-[-0.035em] [overflow-wrap:anywhere] sm:truncate">
             Buy {firstName} some AI tokens
           </p>
-          <p className="mt-0.5 text-xs text-muted">{formatUsd(unitPriceCents)} per 1M AI tokens</p>
+          <p className="mt-1 text-sm text-muted">{formatUsd(unitPriceCents)} per 1M AI tokens</p>
         </div>
       </div>
 
-      <div role="group" aria-label="How many AI tokens" className="mt-6 grid grid-cols-4 gap-2">
+      <div role="group" aria-label="How many AI tokens" className="mt-5 grid grid-cols-3 gap-2 sm:mt-6 sm:grid-cols-4">
         {BUNDLES.map((n) => {
           const active = !custom && preset === n;
           return (
@@ -108,19 +109,21 @@ export function SupportForm({
                 setPreset(n);
                 setCustom("");
               }}
-              className={tile(active)}
+              className={`${tile(active)} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris`}
             >
               <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{n}M</span>
-              <span className={`mt-1 text-[11px] font-medium ${active ? "text-iris" : "text-muted"}`}>
+              <span className={`mt-1 text-sm font-medium ${active ? "text-iris" : "text-muted"}`}>
                 {formatUsd(unitPriceCents * n)}
               </span>
             </button>
           );
         })}
-        <label className={`${tile(Boolean(custom))} cursor-text`}>
-          <span className="flex items-baseline justify-center font-display text-lg font-semibold leading-none tracking-[-0.04em] max-[360px]:text-base">
+        <label className={`${tile(Boolean(custom))} col-span-3 h-auto! min-h-12 cursor-text flex-row! flex-wrap justify-between! gap-2 px-3 py-2 focus-within:border-iris focus-within:ring-4 focus-within:ring-iris/10 sm:col-span-1 sm:h-[60px]! sm:flex-col! sm:flex-nowrap sm:justify-center! sm:gap-0 sm:px-0 sm:py-0`}>
+          <span className="text-sm font-medium text-muted sm:sr-only">Other amount</span>
+          <span className="flex items-baseline justify-center font-display text-lg font-semibold leading-none tracking-[-0.04em]">
             <input
               inputMode="numeric"
+              pattern="[0-9]*"
               aria-label="Custom amount in millions of AI tokens"
               placeholder="Other"
               value={custom}
@@ -130,40 +133,61 @@ export function SupportForm({
             />
             {custom && "M"}
           </span>
-          {custom && <span className="mt-1 text-[11px] font-medium text-iris">{formatUsd(amountCents)}</span>}
+          {custom && <span className="text-sm font-medium text-iris sm:mt-1">{formatUsd(amountCents)}</span>}
         </label>
       </div>
 
-      <div className="mt-5 space-y-2.5">
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={60}
-          placeholder="Your name (optional)"
-          aria-label="Your name"
-          className="field"
-        />
-        <div className="relative">
-          <textarea
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            maxLength={MESSAGE_MAX}
-            rows={3}
-            placeholder={`Say something nice to ${firstName} (optional)`}
-            aria-label="Message"
-            className="field resize-none pb-6"
-          />
-          {message && (
-            <span className="pointer-events-none absolute bottom-2 right-3 text-[11px] tabular-nums text-muted">
-              {message.length}/{MESSAGE_MAX}
-            </span>
-          )}
+      <div className="mt-5">
+        <button
+          type="button"
+          aria-expanded={detailsOpen}
+          aria-controls={`${fieldId}-details`}
+          onClick={() => setDetailsOpen((open) => !open)}
+          className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-paper px-3.5 py-3 text-left text-sm font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris sm:hidden"
+        >
+          <span>{name || message ? "Edit your name or message" : "Add your name or a message"}</span>
+          <SolidGlyph name={detailsOpen ? "minus" : "plus"} className="size-3.5 shrink-0 text-muted" />
+        </button>
+        <div id={`${fieldId}-details`} className={`space-y-4 sm:block ${detailsOpen ? "mt-4" : "hidden"} sm:mt-0`}>
+          <div>
+            <label htmlFor={`${fieldId}-name`} className="label">Your name <span className="font-normal text-muted">(optional)</span></label>
+            <input
+              id={`${fieldId}-name`}
+              autoComplete="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={60}
+              placeholder="Anonymous"
+              aria-label="Your name"
+              className="field min-h-11"
+            />
+          </div>
+          <div>
+            <label htmlFor={`${fieldId}-message`} className="label">Message <span className="font-normal text-muted">(optional)</span></label>
+            <div className="relative">
+              <textarea
+                id={`${fieldId}-message`}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                maxLength={MESSAGE_MAX}
+                rows={3}
+                placeholder={`Say something nice to ${firstName}`}
+                aria-label="Message"
+                className="field resize-none pb-6"
+              />
+              {message && (
+                <span className="pointer-events-none absolute bottom-2 right-3 text-[11px] tabular-nums text-muted">
+                  {message.length}/{MESSAGE_MAX}
+                </span>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
-      {showTabs && (
+      {showMethods && (
         <div
-          role="tablist"
+          role="group"
           aria-label="Payment method"
           className="mt-5 grid gap-1 rounded-full bg-paper p-1"
           style={{ gridTemplateColumns: `repeat(${methods.length}, minmax(0, 1fr))` }}
@@ -172,14 +196,13 @@ export function SupportForm({
             <button
               key={m}
               type="button"
-              role="tab"
-              aria-selected={method === m}
+              aria-pressed={method === m}
               onClick={() => setPicked(m)}
-              className={`inline-flex items-center justify-center gap-2 rounded-full py-2 text-sm font-semibold transition ${
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-1 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris ${
                 method === m ? "bg-white text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
               }`}
             >
-              {m === "card" ? <Glyph name="card" className="size-4" /> : <PaymentMark method={m} className="size-3.5" />}
+              {m === "card" ? <SolidGlyph name="card" className="size-4 shrink-0" /> : <PaymentMark method={m} className="size-3.5 shrink-0" />}
               {LABELS[m]}
             </button>
           ))}
@@ -237,7 +260,7 @@ function SecureNote({ children }: { children: ReactNode }) {
   return (
     <>
       <p className="mt-3 text-balance text-center text-[13px] leading-relaxed text-muted">
-        <Glyph name="lock" strokeWidth={2} className="mr-1 inline size-3.5 -translate-y-px align-middle text-ink" />
+        <SolidGlyph name="lock" className="mr-1 inline size-3.5 -translate-y-px align-middle text-ink" />
         <span className="font-semibold text-ink">0% platform fee.</span> {children}
       </p>
       <SupporterPaymentNotice className="mt-2" />

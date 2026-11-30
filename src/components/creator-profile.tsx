@@ -76,7 +76,7 @@ export function ProjectCard({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-xs font-medium text-muted">Building</span>
-          <span className="mt-0.5 block truncate font-display text-xl font-semibold tracking-[-0.03em]">
+          <span className="mt-0.5 block font-display text-xl font-semibold tracking-[-0.03em] [overflow-wrap:anywhere] sm:truncate">
             {name || displayUrl(url)}
           </span>
         </span>
@@ -243,7 +243,7 @@ export function SupportItem({
   thread?: { donationId: string; reply: string | null; repliedAt: number | null; liked: boolean; creator: ThreadCreator; owner: boolean };
 }) {
   return (
-    <li className={`support-item flex items-start gap-3.5 ${compact ? "py-3.5" : "py-4"}`}>
+    <li className={`support-item grid grid-cols-[40px_minmax(0,1fr)] items-start gap-x-3.5 ${compact ? "py-3.5" : "py-4"}`}>
       <SupporterAvatar name={name} />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
@@ -265,18 +265,22 @@ export function SupportItem({
           <p className="text-xs text-muted">{timeAgo(at)}</p>
           {!message && thread?.liked && !thread.owner && <SupportReaction creatorName={thread.creator.name} />}
         </div>
-        {message && (
-          <p
-            className={`support-message mt-2 w-fit max-w-full break-words rounded-2xl rounded-tl-md bg-paper leading-relaxed text-ink/85 [overflow-wrap:anywhere] ${
-              compact ? "px-3 py-2 text-sm" : "px-3.5 py-2.5 text-[15px]"
-            }`}
-          >
-            {message}
-            {thread?.liked && !thread.owner && <SupportReaction creatorName={thread.creator.name} className="absolute -bottom-1 -right-1" />}
-          </p>
-        )}
-        {thread && <SupportThread supporterName={name} {...thread} />}
       </div>
+      {(message || thread) && (
+        <div className="support-content col-span-2 min-w-0 sm:col-span-1 sm:col-start-2">
+          {message && (
+            <p
+              className={`support-message mt-3 w-fit max-w-full whitespace-pre-line break-words rounded-2xl rounded-tl-md bg-paper leading-relaxed text-ink/85 [overflow-wrap:anywhere] sm:mt-2 ${
+                compact ? "px-3 py-2 text-sm" : "px-3.5 py-2.5 text-[15px]"
+              }`}
+            >
+              {message}
+              {thread?.liked && !thread.owner && <SupportReaction creatorName={thread.creator.name} className="absolute -bottom-1 -right-1" />}
+            </p>
+          )}
+          {thread && <SupportThread supporterName={name} {...thread} />}
+        </div>
+      )}
     </li>
   );
 }

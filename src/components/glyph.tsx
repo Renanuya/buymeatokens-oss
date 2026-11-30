@@ -320,6 +320,8 @@ export type GlyphName = keyof typeof LINE;
 
 // Original filled marks for the public profile statistics, on the same 24px grid.
 const SOLID = {
+  menu: <path d="M3 4h18v3H3V4Zm0 6.5h18v3H3v-3ZM3 17h18v3H3v-3Z" />,
+  minus: <path d="M3 10.5h18v3H3v-3Z" />,
   "arrow-up-right": <path d="M6 3h15v15h-3V8.1L4.1 22 2 19.9 15.9 6H6V3Z" />,
   plus: <path d="M10.5 3h3v7.5H21v3h-7.5V21h-3v-7.5H3v-3h7.5V3Z" />,
   check: <path d="m3 11 3-3 5 5L19 3l3 3-11 15L3 11Z" />,
