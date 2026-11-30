@@ -71,7 +71,7 @@ export default async function BlogPostPage({ params }: Props) {
       wordCount: post.words,
       inLanguage: "en",
       author: { "@type": "Organization", "@id": `${base}/#organization`, name: "buymeatokens", url: `${base}/about` },
-      publisher: { "@type": "Organization", "@id": `${base}/#organization`, name: "buymeatokens", url: base, logo: { "@type": "ImageObject", url: `${base}/icon.svg` } },
+      publisher: { "@type": "Organization", "@id": `${base}/#organization`, name: "buymeatokens", url: base, logo: { "@type": "ImageObject", url: `${base}/images/logo.png`, width: 512, height: 512 } },
     },
     {
       "@context": "https://schema.org",
@@ -121,7 +121,7 @@ export default async function BlogPostPage({ params }: Props) {
             <div className="min-w-0 max-w-[720px]">
               {post.answer && (
                 <section aria-label="Short answer" className="mb-10 rounded-2xl border border-iris/15 bg-lilac-soft p-5 sm:p-6">
-                  <p className="eyebrow text-iris">Short answer</p>
+                  <p className="eyebrow text-iris-ink">Short answer</p>
                   <p className="mt-3 text-[17px] leading-relaxed text-ink">{post.answer}</p>
                 </section>
               )}
@@ -159,8 +159,8 @@ export default async function BlogPostPage({ params }: Props) {
                       </Link>
                     }
                   />
-                  <Link href="/#how" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/50">
-                    How it works
+                  <Link href="/#faq" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/50">
+                    Questions & answers
                   </Link>
                 </div>
               </aside>
