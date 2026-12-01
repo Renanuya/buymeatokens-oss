@@ -1,7 +1,7 @@
 import { isUniqueViolation, num, query, str, type Arg, type Row } from "./db";
 import { newId } from "./crypto";
 import { earlyAccessOpen } from "./config";
-import { SETUP_STEPS } from "./setup";
+import { SETUP_FLOW_VERSION, SETUP_STEPS, type ActivationCohort, type SetupCompletionSource } from "./setup";
 import { validateProjectName, type GoalPeriod } from "./profile";
 import { parseSocials, type Socials } from "./socials";
 
@@ -36,6 +36,9 @@ export type User = {
   /** Guided setup steps finished (see src/lib/setup.ts). */
   setupProgress: number;
   setupDoneAt: number | null;
+  setupFlowVersion: string | null;
+  setupCompletionSource: SetupCompletionSource;
+  activationCohort: ActivationCohort;
   /** When the creator ticked the Terms/Privacy and tax acknowledgement (Unix ms, UTC), and which version. */
   termsAcceptedAt: number | null;
   termsVersion: string | null;
@@ -92,6 +95,11 @@ function mapUser(r: Row): User {
     socials: parseSocials(r.socials),
     setupProgress: num(r.setup_progress) ?? 0,
     setupDoneAt: num(r.setup_done_at),
+    setupFlowVersion: str(r.setup_flow_version),
+    setupCompletionSource: r.setup_completion_source === "observed" || r.setup_completion_source === "legacy_backfill"
+      ? r.setup_completion_source : "unknown",
+    activationCohort: r.activation_cohort === "live" || r.activation_cohort === "test" || r.activation_cohort === "internal"
+      ? r.activation_cohort : "unknown",
     termsAcceptedAt: num(r.terms_accepted_at),
     termsVersion: str(r.terms_version),
     ageConfirmedAt: num(r.age_confirmed_at),
@@ -206,8 +214,8 @@ export async function upsertAuthUser(input: {
   avatarUrl: string | null;
 }): Promise<User & { newlyCreated: boolean }> {
   const inserted = await run(
-    `INSERT INTO users (id, auth_id, login, email, display_name, avatar_url, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO users (id, auth_id, login, email, display_name, avatar_url, created_at, setup_flow_version, activation_cohort)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(auth_id) DO NOTHING`,
     [
       newId(),
@@ -217,6 +225,8 @@ export async function upsertAuthUser(input: {
       input.name || input.login || "",
       input.avatarUrl,
       Date.now(),
+      SETUP_FLOW_VERSION,
+      input.authId.startsWith("dev:") ? "test" : input.authId.startsWith("github:") ? "live" : "unknown",
     ],
   );
   if (!inserted) {
@@ -291,9 +301,11 @@ export async function advanceSetup(id: string, finished: number) {
   const steps = Math.min(total, Math.max(0, Math.floor(finished)));
   await run(
     `UPDATE users SET setup_progress = GREATEST(setup_progress, ?::int),
-     setup_done_at = CASE WHEN ?::int >= ?::int THEN COALESCE(setup_done_at, ?::bigint) ELSE setup_done_at END
+     setup_done_at = CASE WHEN ?::int >= ?::int THEN COALESCE(setup_done_at, ?::bigint) ELSE setup_done_at END,
+     setup_completion_source = CASE WHEN setup_done_at IS NULL AND ?::int >= ?::int
+       THEN 'observed' ELSE setup_completion_source END
      WHERE id = ?`,
-    [steps, steps, total, Date.now(), id],
+    [steps, steps, total, Date.now(), steps, total, id],
   );
 }
 

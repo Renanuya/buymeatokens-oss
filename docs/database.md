@@ -46,6 +46,9 @@ key) from reading anything. The app connects as the table owner, which bypasses 
 Pull requests that touch `src/lib/db.ts` need a maintainer's review ([CODEOWNERS](../.github/CODEOWNERS)) and are
 deployed on their own, never bundled with unrelated changes.
 
+Activation states, unknown historical provenance and live/test/internal classifications are defined in
+[the creator activation contract](creator-activation.md).
+
 ## Where this is going
 
 Applying the schema automatically was the right call for a one-person project. It's risky once many people can

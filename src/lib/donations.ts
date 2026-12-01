@@ -79,13 +79,15 @@ export async function createPendingDonation(input: {
   supporterName: string;
   message: string;
   method?: "stripe" | "paypal";
+  /** Server-owned annotation for synthetic/internal traffic; never read from a supporter form. */
+  activationCohort?: "test" | "internal";
   /** Where the supporter's visit came from, for Analytics (src/lib/visit-source.ts). */
   visitSource?: string | null;
 }): Promise<string> {
   const id = newId();
   await query(
-    `INSERT INTO donations (id, creator_id, stripe_mode, method, units, amount_cents, currency, supporter_name, message, status, created_at, visit_source)
-     VALUES (?, ?, ?, ?, ?, ?, 'usd', ?, ?, 'pending', ?, ?)`,
+    `INSERT INTO donations (id, creator_id, stripe_mode, method, units, amount_cents, currency, supporter_name, message, status, created_at, visit_source, activation_cohort)
+     VALUES (?, ?, ?, ?, ?, ?, 'usd', ?, ?, 'pending', ?, ?, ?)`,
     [
       id,
       input.creatorId,
@@ -97,6 +99,7 @@ export async function createPendingDonation(input: {
       input.message,
       Date.now(),
       input.visitSource ?? null,
+      input.stripeMode === "test" ? "test" : input.activationCohort ?? "live",
     ],
   );
   return id;
@@ -148,18 +151,20 @@ export async function recordUsdcDonation(input: {
   amountCents: number;
   supporterName: string;
   message: string;
+  activationCohort?: "test" | "internal";
   visitSource?: string | null;
 }): Promise<boolean> {
   const now = Date.now();
   const rs = await query(
     `WITH moved AS (
-       INSERT INTO donations (id, creator_id, stripe_mode, method, tx_hash, units, amount_cents, currency, supporter_name, message, status, created_at, paid_at, visit_source)
-       VALUES (?, ?, 'live', 'usdc', ?, ?, ?, 'usd', ?, ?, 'paid', ?, ?, ?)
+       INSERT INTO donations (id, creator_id, stripe_mode, method, tx_hash, units, amount_cents, currency, supporter_name, message, status, created_at, paid_at, visit_source, activation_cohort)
+       VALUES (?, ?, 'live', 'usdc', ?, ?, ?, 'usd', ?, ?, 'paid', ?, ?, ?, ?)
        ON CONFLICT (tx_hash) DO NOTHING
        RETURNING ${SUPPORT_RETURNING}
      ), ${enqueueWebhooksCte("support.confirmed")}
      SELECT id FROM moved`,
-    [newId(), input.creatorId, input.txHash, input.units, input.amountCents, input.supporterName, input.message, now, now, input.visitSource ?? null, now],
+    [newId(), input.creatorId, input.txHash, input.units, input.amountCents, input.supporterName, input.message, now, now,
+      input.visitSource ?? null, input.activationCohort ?? "live", now],
   );
   return rs.rows.length > 0;
 }

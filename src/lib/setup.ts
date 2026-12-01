@@ -15,6 +15,11 @@ export const SETUP_STEPS = [
 
 export type SetupSlug = (typeof SETUP_STEPS)[number]["slug"];
 
+/** Version observed at signup, not a retrospective label for existing accounts. */
+export const SETUP_FLOW_VERSION = "guided-v1";
+export type ActivationCohort = "live" | "test" | "internal" | "unknown";
+export type SetupCompletionSource = "observed" | "legacy_backfill" | "unknown";
+
 type SetupState = { username: string | null; setupProgress: number; setupDoneAt: number | null };
 
 export function stepIndex(slug: string): number {

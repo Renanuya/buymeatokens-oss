@@ -163,6 +163,7 @@ export async function seedDemoData(now = Date.now()): Promise<SeedResult> {
       age_confirmed_at: createdAt,
       setup_progress: c.setupProgress,
       setup_done_at: done ? createdAt + HOUR : null,
+      activation_cohort: "test",
       created_at: createdAt,
       ...c.columns,
     };
@@ -198,8 +199,8 @@ export async function seedDemoData(now = Date.now()): Promise<SeedResult> {
     const paid = s.status === "paid";
     const rs = await query(
       `INSERT INTO donations (id, creator_id, stripe_mode, method, tx_hash, units, amount_cents, currency, supporter_name,
-         message, status, created_at, paid_at, reply, replied_at, liked_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', ?, ?, ?, ?, ?, ?, ?, ?)
+         message, status, created_at, paid_at, reply, replied_at, liked_at, activation_cohort)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', ?, ?, ?, ?, ?, ?, ?, ?, 'test')
        ON CONFLICT DO NOTHING`,
       [
         `seed-${s.id}`,

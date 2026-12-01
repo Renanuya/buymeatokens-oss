@@ -239,6 +239,16 @@ UPDATE users SET setup_done_at = first_run.applied_at
 FROM first_run
 WHERE username IS NOT NULL AND setup_done_at IS NULL;
 
+-- Activation provenance is separate from legacy progress. Unknown historical data stays unknown;
+-- do not infer which accounts were backfilled from matching timestamps. No one-time data update.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS setup_flow_version TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS setup_completion_source TEXT NOT NULL DEFAULT 'unknown'
+  CHECK (setup_completion_source IN ('observed', 'legacy_backfill', 'unknown'));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS activation_cohort TEXT NOT NULL DEFAULT 'unknown'
+  CHECK (activation_cohort IN ('live', 'test', 'internal', 'unknown'));
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS activation_cohort TEXT NOT NULL DEFAULT 'unknown'
+  CHECK (activation_cohort IN ('live', 'test', 'internal', 'unknown'));
+
 -- Creators reply to and like (heart) supporters' messages. Both show under the message on their page.
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS reply TEXT;
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS replied_at BIGINT;

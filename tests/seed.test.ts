@@ -19,6 +19,7 @@ vi.mock("../src/lib/db", async (importOriginal) => {
 import { DEMO_CREATORS, DEMO_STRIPE_KEY, seedDatabaseUrl, seedDemoData } from "../scripts/lib/demo-seed";
 import { decrypt } from "../src/lib/crypto";
 import { SCHEMA, query } from "../src/lib/db";
+import { getCreatorActivation } from "../src/lib/creator-activation";
 import { getStats, goalReached, unitsSince } from "../src/lib/donations";
 import { getUserByUsername, hasPaymentMethod } from "../src/lib/users";
 import { validateUsername } from "../src/lib/validation";
@@ -88,6 +89,10 @@ describe("seedDemoData", () => {
     expect(full.socials.github).toBe("https://github.com/octocat");
     // Only this month's support counts toward the monthly goal of 50: 8 + 12 + 5.
     expect(await goalReached(full, NOW)).toBe(25);
+    expect(await getCreatorActivation(full.id)).toMatchObject({
+      cohort: { classification: "test", eligibleForLiveMetrics: false },
+      firstSupport: { status: "none_recorded", confirmedAt: null },
+    });
     const listed = await query("SELECT listed_at, leaderboard_opt_in FROM users WHERE id = ?", [full.id]);
     expect(listed.rows[0]).toMatchObject({ leaderboard_opt_in: true });
     expect(listed.rows[0].listed_at).not.toBeNull();
