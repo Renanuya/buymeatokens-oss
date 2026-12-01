@@ -1,10 +1,8 @@
 # Clipboard failure feedback
 
-This is a separate visual follow-up to contributor PR #164. The contributor's
-clipboard failure handling remains in that PR; this change is kept in a draft
-for design review and should follow it. Its temporary base branch mirrors
-PR #164 without these visual changes. After #164 is merged, rebase this change
-onto `main` and update the pull request's base before merging it.
+This is a separate visual follow-up to the clipboard failure handling merged in
+contributor PR #164. It updates the notification's presentation and recovery
+controls while preserving the clipboard helper and successful-copy tracking.
 
 The original notification in PR #164 was a narrow red bubble above the copy
 control. The refined notification uses the site's paper, ink, lilac and iris
