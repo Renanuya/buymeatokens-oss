@@ -320,6 +320,14 @@ export type GlyphName = keyof typeof LINE;
 
 // Original filled marks for the public profile statistics, on the same 24px grid.
 const SOLID = {
+  overview: <path d="M3 3h8v8H3V3Zm10 0h8v5h-8V3Zm0 7h8v11h-8V10ZM3 13h8v8H3v-8Z" />,
+  chart: <path d="M3 13h4v8H3v-8Zm7-6h4v14h-4V7Zm7-4h4v18h-4V3Z" />,
+  eye: <path d="M12 4C7 4 3.5 8 2 12c1.5 4 5 8 10 8s8.5-4 10-8c-1.5-4-5-8-10-8Zm0 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" fillRule="evenodd" />,
+  user: <><circle cx="12" cy="7" r="5" /><path d="M3 22v-2a9 9 0 0 1 18 0v2H3Z" /></>,
+  "arrow-left": <path d="m11 3 2 2-5.5 5.5H22v3H7.5L13 19l-2 2-9-9 9-9Z" />,
+  "arrow-right": <path d="m13 3 9 9-9 9-2-2 5.5-5.5H2v-3h14.5L11 5l2-2Z" />,
+  "chevron-down": <path d="m3 7 3-3 6 6 6-6 3 3-9 9-9-9Z" />,
+  "log-out": <path d="M3 2h9v3H6v14h6v3H3V2Zm12 3 7 7-7 7-2-2 3.5-3.5H9v-3h7.5L13 7l2-2Z" />,
   menu: <path d="M3 4h18v3H3V4Zm0 6.5h18v3H3v-3ZM3 17h18v3H3v-3Z" />,
   minus: <path d="M3 10.5h18v3H3v-3Z" />,
   "arrow-up-right": <path d="M6 3h15v15h-3V8.1L4.1 22 2 19.9 15.9 6H6V3Z" />,

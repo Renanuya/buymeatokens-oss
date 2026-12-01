@@ -53,13 +53,27 @@ The public-page phone footer uses Explore, FAQs and About links, plus a native d
 
 The review desk includes FAQs. In Before mode this selection opens the old homepage's FAQ anchor, because that baseline has no standalone FAQ route. Responsive content uses CSS visibility; no claim is made that hidden desktop JavaScript is removed from the mobile bundle.
 
+## Navigation and transition review
+
+The dashboard's horizontal phone row hid destinations off-screen. One responsive navigation now keeps Overview, Analytics, Page, Payments and Account visible in a fixed phone bottom bar, in the same order as desktop. Filled icons accompany readable labels; the current section has a background, darker text and `aria-current="page"`. Matching respects path boundaries and keeps Overview exclusive to its own route. Admin remains available in the account disclosure for authorized users and in desktop navigation.
+
+The shell reserves the bottom bar's height and device safe area. The editor's sticky Save/Preview actions sit above it, and focus/anchor scrolling leaves room for it. A skip link reaches the dashboard content. The public-page action is reachable from the phone header as a labelled icon button.
+
+Public and dashboard navigation use Next links with pending feedback. Site navigation identifies the current section, including blog articles. The avatar dropdown is an ordinary navigation disclosure rather than an incomplete ARIA menu: it has a named trigger, a connected hidden panel, Escape focus return, outside-pointer dismissal and dismissal when focus or navigation leaves it. The native phone disclosure also closes when focus leaves or the route changes.
+
+Setup Back, Skip and Continue retain their actions and logical order, with a full-width primary row on phones when Skip is present. All three controls are 48px tall. Dashboard card actions have explicit labels and 44px minimum targets. README tabs implement arrow, Home and End navigation, one tab stop, connected panels and URL hashes; all builders remain mounted so switching tools preserves their options. The page preview uses a native modal dialog for focus containment and background inertness, with Back and Save controls; Save closes the dialog before form validation runs. The preview brand is static so it cannot accidentally navigate away from an unsaved draft.
+
+References: [WAI disclosure navigation](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/), [WAI tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/), [WAI modal dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). These guide the interaction choices; this review is not a WCAG conformance certification. The server-side dashboard reconciliation delay tracked in #147 is separate from the navigation feedback.
+
+Manual checks still required: all five phone destinations at 320–430px, active states on direct/nested URLs, pending feedback during slow transitions, keyboard Tab/Shift+Tab and menu Escape return, tab arrow wrapping and selection persistence, native Back/Forward/hash navigation, preview focus containment/return and invalid-field focus after Save, sticky actions above bottom navigation, and portrait/landscape safe areas.
+
 ## Validation matrix
 
 Target widths: 320, 360, 390, 430, 768, 1024 and 1440px. Check normal and long names, both badges, long URLs, multiline messages/replies, empty support, all payment methods, disabled payments, keyboard focus and menu dismissal.
 
 Browser connection was unavailable during this review. Fresh mobile Chrome/Safari checks and before/after captures are pending; the historical screenshot is a reference, not a new baseline capture. HTTP 200 responses for both isolated fixtures verify server rendering, not layout, interaction or hydration.
 
-Automated checks passed on Node 26.13.1: typography policy, TypeScript, full Vitest suite (51 files / 947 tests, `--maxWorkers=4`), and production build with the unreachable localhost database URL. Regression coverage includes disclosure/label associations, support/earnings selector semantics, disabled-payment state, long supporter content, compact landing links/fallbacks and FAQ structured data/access-state wording.
+Automated checks passed on Node 26.13.1: typography policy, TypeScript, full Vitest suite (52 files / 970 tests, `--maxWorkers=4`), and production build with the unreachable localhost database URL. Regression coverage includes disclosure/label associations, support/earnings selector semantics, disabled-payment state, long supporter content, compact landing links/fallbacks, FAQ structured data/access-state wording, navigation route boundaries/current states, admin-link visibility, named account disclosure controls and tab/panel associations. Navigation tests verify server-rendered semantics; keyboard and native-dialog behavior still need browser verification.
 
 The first Node 26 test run overlapped the build and hit the existing account-deletion test's 5-second timeout. The full suite passed when rerun after the build with four workers; the timeout was not raised and no unrelated test was changed.
 

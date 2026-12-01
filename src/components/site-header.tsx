@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SolidGlyph } from "./glyph";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
+import { NavigationLink } from "./navigation-link";
 import { SignedInHint } from "./signed-in";
 import { SignedInSwitch } from "./signed-in-switch";
 
@@ -22,11 +23,11 @@ export function SiteHeader({ surface = "paper" }: { surface?: "paper" | "white" 
       <div className="wrap flex h-[68px] items-center md:h-[84px] justify-between gap-3 md:gap-6">
         <Logo />
         <div className="flex items-center gap-3 md:gap-10">
-          <nav className="hidden items-center gap-6 whitespace-nowrap text-sm font-medium lg:flex xl:gap-10">
+          <nav aria-label="Site navigation" className="hidden items-center gap-3 whitespace-nowrap text-sm font-medium lg:flex xl:gap-6">
             {LINKS.map((link) => (
-              <a key={link.href} href={link.href} className="transition hover:opacity-60">
+              <NavigationLink key={link.href} href={link.href} className="inline-flex min-h-11 items-center rounded-full px-3 transition hover:bg-lilac-soft aria-[current=page]:bg-lilac-soft aria-[current=page]:text-iris-ink">
                 {link.label}
-              </a>
+              </NavigationLink>
             ))}
           </nav>
           <div className="flex items-center gap-3 md:gap-6">

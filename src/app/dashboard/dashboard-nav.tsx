@@ -1,60 +1,28 @@
-"use client";
+import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
+import { NavigationLink } from "@/components/navigation-link";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
-
-const ITEMS = [
-  { href: "/dashboard", label: "Overview" },
-  { href: "/dashboard/analytics", label: "Analytics" },
-  { href: "/dashboard/settings", label: "Page" },
-  { href: "/dashboard/stripe", label: "Payments" },
-  { href: "/dashboard/account", label: "Account" },
+const ITEMS: { href: string; label: string; icon: SolidGlyphName }[] = [
+  { href: "/dashboard", label: "Overview", icon: "overview" },
+  { href: "/dashboard/analytics", label: "Analytics", icon: "chart" },
+  { href: "/dashboard/settings", label: "Page", icon: "code" },
+  { href: "/dashboard/stripe", label: "Payments", icon: "wallet" },
+  { href: "/dashboard/account", label: "Account", icon: "user" },
 ];
 
-/**
- * The dashboard tabs. `inline` sits in the header row on wide screens, its underline on the header's bottom
- * border; otherwise it is its own scrollable row under the header.
- */
-export function DashboardNav({ showAdmin = false, inline = false }: { showAdmin?: boolean; inline?: boolean }) {
-  const pathname = usePathname();
-  const items = showAdmin ? [...ITEMS, { href: "/admin", label: "Admin" }] : ITEMS;
-  const nav = useRef<HTMLElement>(null);
-
-  // On narrow phones the tab row scrolls sideways: keep the current tab in view.
-  useEffect(() => {
-    const row = nav.current;
-    const current = row?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!row || !current) return;
-    const offset = current.getBoundingClientRect().left - row.getBoundingClientRect().left;
-    row.scrollLeft += offset - (row.clientWidth - current.offsetWidth) / 2;
-  }, [pathname]);
-
+/** The same five destinations in a phone bottom bar and a desktop header row. */
+export function DashboardNav({ showAdmin = false }: { showAdmin?: boolean }) {
+  const items = showAdmin ? [...ITEMS, { href: "/admin", label: "Admin", icon: "lock" as const }] : ITEMS;
   return (
-    <nav
-      ref={nav}
-      aria-label="Dashboard"
-      className={
-        inline
-          ? "hidden gap-7 self-stretch lg:flex"
-          : "wrap flex gap-1 overflow-x-auto overflow-y-hidden border-t border-line [scrollbar-width:thin] sm:gap-4 lg:hidden"
-      }
-    >
-      {items.map((item) => {
-        const active = item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={active ? "page" : undefined}
-            className={`-mb-px flex items-center whitespace-nowrap border-b-2 text-sm font-semibold transition ${
-              inline ? "" : "min-h-12 px-3 py-3"
-            } ${active ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"}`}
-          >
+    <nav aria-label="Dashboard" className="dashboard-navigation fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper lg:static lg:border-t-0">
+      <div className="grid min-h-20 grid-cols-5 items-center lg:mx-auto lg:flex lg:min-h-14 lg:w-full lg:max-w-[1440px] lg:gap-2 lg:px-16">
+        {items.map((item) => (
+          <NavigationLink key={item.href} href={item.href} exact={item.href === "/dashboard"}
+            className={`${item.href === "/admin" ? "hidden lg:flex" : "flex"} min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-sm font-semibold text-muted transition hover:bg-lilac-soft hover:text-ink aria-[current=page]:bg-lilac-soft aria-[current=page]:text-iris-ink lg:min-h-11 lg:flex-row lg:gap-2 lg:px-4`}>
+            <SolidGlyph name={item.icon} className="size-5 shrink-0 lg:size-4" />
             {item.label}
-          </Link>
-        );
-      })}
+          </NavigationLink>
+        ))}
+      </div>
     </nav>
   );
 }

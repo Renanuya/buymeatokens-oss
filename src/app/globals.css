@@ -1,5 +1,28 @@
 @import "tailwindcss";
 
+/* Reserve room for the phone navigation, including its safe area. Sticky form actions sit above it. */
+.dashboard-shell {
+  --dashboard-nav-height: calc(81px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--dashboard-nav-height) + 16px);
+}
+.dashboard-navigation {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.dashboard-actions {
+  bottom: var(--dashboard-nav-height);
+}
+.dashboard-shell :is(a, button, input, select, textarea, [tabindex]) {
+  scroll-margin-bottom: calc(var(--dashboard-nav-height) + 24px);
+}
+html:has(.dashboard-shell) {
+  scroll-padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 1024px) {
+  .dashboard-shell { --dashboard-nav-height: 0px; padding-bottom: 0; }
+  .dashboard-navigation { padding-bottom: 0; }
+  html:has(.dashboard-shell) { scroll-padding-bottom: 24px; }
+}
+
 @theme {
   --color-paper: #f5f5f7;
   --color-ink: #1c1c1e;

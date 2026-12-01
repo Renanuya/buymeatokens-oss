@@ -9,7 +9,7 @@ import { UsdcAddressForm } from "@/app/dashboard/stripe/usdc-form";
 import { ConsentFields } from "@/components/consent-fields";
 import { FormMessage, type ActionState } from "@/components/form-message";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
-import { Glyph, PaymentMark, Spinner } from "@/components/glyph";
+import { Glyph, PaymentMark, SolidGlyph, Spinner } from "@/components/glyph";
 import { CheckDot } from "@/components/icons";
 import {
   DescriptionField,
@@ -41,8 +41,8 @@ import {
 export type StepNav = { back: string | null; finished: boolean };
 
 /**
- * The same bar under every step: a round back button on the left; "skip" and the main button on the right.
- * All three are 48px tall, the height of the site's btn-dark.
+ * Back and skip stay secondary; the primary action gets its own row on phones when both are present.
+ * All controls are 48px tall.
  */
 function StepFooter({
   step,
@@ -67,7 +67,7 @@ function StepFooter({
   const label = nav.finished ? (step === "payments" ? "Done" : "Save") : submitLabel;
   const skip = nav.finished ? undefined : skipLabel;
   return (
-    <div className="mt-8 flex items-center gap-3 border-t border-line pt-6">
+    <div className="mt-8 grid grid-cols-[auto_1fr] items-center gap-3 border-t border-line pt-6 sm:grid-cols-[auto_1fr_auto]">
       <input type="hidden" name="step" value={step} />
       {nav.back && (
         <Link
@@ -76,44 +76,41 @@ function StepFooter({
           title="Back"
           className="group grid size-12 shrink-0 place-items-center rounded-full border border-ink/15 bg-white text-ink transition hover:border-ink/40"
         >
-          <Glyph name="arrow-left" className="size-[18px] transition-transform duration-300 group-hover:-translate-x-0.5" />
+          <SolidGlyph name="arrow-left" className="size-[18px] transition-transform duration-300 group-hover:-translate-x-0.5" />
         </Link>
       )}
-      <div className="ml-auto flex items-center gap-1 sm:gap-2">
-        {skip && (
-          <button
-            type="submit"
-            formAction={advanceStepAction}
-            formNoValidate
-            disabled={pending}
-            onClick={() => setSkipping(true)}
-            className="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink disabled:opacity-50 max-[360px]:px-2.5 sm:px-5"
-          >
-            {pending && skipping && <Spinner className="size-3.5" />}
-            {skip}
-          </button>
-        )}
+      {skip && (
         <button
           type="submit"
+          formAction={advanceStepAction}
+          formNoValidate
           disabled={pending}
-          className={`group whitespace-nowrap max-[360px]:gap-2 max-[360px]:px-5 sm:min-w-[9.5rem] ${quiet ? "btn-line h-12 py-0" : "btn-dark"}`}
+          onClick={() => setSkipping(true)}
+          className="col-start-2 inline-flex h-12 items-center justify-self-end gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink disabled:opacity-50 sm:px-5"
         >
-          {pending && !skipping ? (
-            <>
-              <Spinner /> Saving
-            </>
-          ) : (
-            <>
-              {label}
-              <Glyph
-                name={nav.finished ? "check" : "arrow-right"}
-                strokeWidth={2}
-                className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
-              />
-            </>
-          )}
+          {pending && skipping && <Spinner className="size-3.5" />}
+          {skip}
         </button>
-      </div>
+      )}
+      <button
+        type="submit"
+        disabled={pending}
+        className={`group w-full justify-self-end gap-2 whitespace-nowrap px-4 sm:col-start-3 sm:w-auto sm:min-w-[9.5rem] ${skip ? "col-span-2 sm:col-span-1" : "col-start-2"} ${quiet ? "btn-line h-12 py-0" : "btn-dark"}`}
+      >
+        {pending && !skipping ? (
+          <>
+            <Spinner /> Saving
+          </>
+        ) : (
+          <>
+            {label}
+            <SolidGlyph
+              name={nav.finished ? "check" : "arrow-right"}
+              className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+            />
+          </>
+        )}
+      </button>
     </div>
   );
 }

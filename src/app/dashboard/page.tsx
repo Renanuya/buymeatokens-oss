@@ -8,8 +8,8 @@ import { ReadmeTools } from "@/components/readme-tools";
 import { CreatorBadges } from "@/components/early-supporter-badge";
 import { EarningsCard } from "./earnings-card";
 import { AlertsCard } from "./alerts-card";
-import { Glyph, PaymentMark } from "@/components/glyph";
-import { ArrowUpRight, CheckDot } from "@/components/icons";
+import { Glyph, PaymentMark, SolidGlyph } from "@/components/glyph";
+import { CheckDot } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
 import { ShareButtons } from "@/components/share-buttons";
 import { signupsGated } from "@/lib/access";
@@ -151,8 +151,8 @@ export default async function DashboardPage() {
             <div className="card p-6 sm:p-7">
               <CardHead title="Token goal">
                 {hasGoal && (
-                  <Link href="/dashboard/settings" className="text-[13px] font-semibold text-muted transition hover:text-ink">
-                    Edit
+                  <Link href="/dashboard/settings" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink">
+                    Edit goal
                   </Link>
                 )}
               </CardHead>
@@ -183,10 +183,10 @@ export default async function DashboardPage() {
                     <p className="mt-1 text-sm text-muted">A goal adds a progress bar to your page.</p>
                     <Link
                       href="/dashboard/settings"
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-ink transition hover:text-iris"
+                      className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-lilac px-3 text-sm font-semibold text-ink transition hover:bg-lilac-soft"
                     >
                       Set a goal
-                      <Glyph name="arrow-right" strokeWidth={2} className="size-3.5" />
+                      <SolidGlyph name="arrow-right" className="size-3.5" />
                     </Link>
                   </div>
                 </div>
@@ -197,7 +197,7 @@ export default async function DashboardPage() {
             <div className="card h-full p-6 sm:p-7">
               <CardHead title="Your page">
                 {visitors !== null && (
-                  <Link href="/dashboard/analytics" className="text-[13px] font-semibold text-muted transition hover:text-ink">
+                  <Link href="/dashboard/analytics" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink">
                     {visitors.toLocaleString("en-US")} {visitors === 1 ? "visitor" : "visitors"} · 30 days
                   </Link>
                 )}
@@ -216,8 +216,8 @@ export default async function DashboardPage() {
         <Reveal delay={120} className="lg:col-span-7">
           <div className="card h-full p-6 sm:p-7">
             <CardHead title="Recent support" id="recent-support">
-              <Link href={`/${username}#supporters`} className="link-arrow text-[13px]">
-                See on your page <ArrowUpRight className="size-3" />
+              <Link href={`/${username}#supporters`} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-ink transition hover:bg-paper">
+                See on your page <SolidGlyph name="arrow-up-right" className="size-3" />
               </Link>
             </CardHead>
             {recent.length === 0 ? (
@@ -261,8 +261,8 @@ export default async function DashboardPage() {
           <Reveal delay={210}>
             <div className="card p-6 sm:p-7">
               <CardHead title="Payments">
-                <Link href="/dashboard/stripe" className="text-[13px] font-semibold text-muted transition hover:text-ink">
-                  Manage
+                <Link href="/dashboard/stripe" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink">
+                  Manage payments
                 </Link>
               </CardHead>
               <ul className="mt-4 space-y-2">
@@ -278,7 +278,7 @@ export default async function DashboardPage() {
                     {m.detail ? (
                       <CheckDot on className="size-[18px]" />
                     ) : (
-                      <Link href="/dashboard/stripe" className="text-xs font-semibold text-iris transition hover:text-ink">
+                      <Link href="/dashboard/stripe" className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-iris-ink transition hover:bg-paper">
                         Set up
                       </Link>
                     )}

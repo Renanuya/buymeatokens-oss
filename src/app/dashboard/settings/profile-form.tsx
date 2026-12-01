@@ -3,7 +3,7 @@
 import { useActionState, useRef, useState, type ReactNode } from "react";
 import type { CreatorPageModel } from "@/components/creator-page";
 import { FormMessage, type ActionState } from "@/components/form-message";
-import { Glyph } from "@/components/glyph";
+import { SolidGlyph } from "@/components/glyph";
 import {
   DescriptionField,
   GoalField,
@@ -108,7 +108,7 @@ export function ProfileForm({
         <SocialFields defaultValue={defaults.socials} />
       </Section>
 
-      <div className="sticky bottom-0 z-10 -mx-5 -mb-5 space-y-3 rounded-b-2xl border-t border-line bg-white/95 px-5 py-4 backdrop-blur max-[360px]:px-3 sm:-mx-8 sm:-mb-8 sm:px-8 sm:py-5">
+      <div className="dashboard-actions sticky z-10 -mx-5 -mb-5 space-y-3 rounded-b-2xl border-t border-line bg-white/95 px-5 py-4 backdrop-blur max-[360px]:px-3 sm:-mx-8 sm:-mb-8 sm:px-8 sm:py-5">
         <FormMessage state={state} />
         <div className="flex flex-wrap items-center gap-2.5 max-[360px]:grid max-[360px]:grid-cols-2 max-[360px]:gap-2">
           <SubmitButton pendingText="Saving…" className="btn-dark max-[360px]:px-2">
@@ -119,7 +119,7 @@ export function ProfileForm({
             onClick={() => form.current && setPreview(draftPage(page, new FormData(form.current)))}
             className="btn-line h-12 gap-2 py-0 max-[360px]:px-2"
           >
-            <Glyph name="eye" className="size-4" />
+            <SolidGlyph name="eye" className="size-4" />
             Preview
           </button>
           <p className="hidden text-xs text-muted sm:block">See your page with these changes before you save.</p>

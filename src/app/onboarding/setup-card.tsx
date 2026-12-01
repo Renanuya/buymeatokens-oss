@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { ArrowUpRight } from "@/components/icons";
+import { SolidGlyph } from "@/components/glyph";
 import { SETUP_STEPS, isSetupSlug, stepIndex } from "@/lib/setup";
 
 function currentSlug(pathname: string) {
@@ -21,8 +21,8 @@ function progressOf(pathname: string): number {
 export function HeaderLink() {
   const done = currentSlug(usePathname()) === "done";
   return (
-    <Link href="/dashboard" className="link-arrow whitespace-nowrap">
-      {done ? "Dashboard" : "Finish later"} <ArrowUpRight className="size-3" />
+    <Link href="/dashboard" className="link-arrow min-h-11 whitespace-nowrap text-sm">
+      {done ? "Dashboard" : "Finish later"} <SolidGlyph name="arrow-right" className="size-3" />
     </Link>
   );
 }

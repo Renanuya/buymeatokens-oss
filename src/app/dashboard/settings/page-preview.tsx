@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AppHeader } from "@/components/app-header";
 import { CreatorPageBody, type CreatorPageModel } from "@/components/creator-page";
-import { Glyph } from "@/components/glyph";
-import { ArrowUpRight } from "@/components/icons";
+import { SolidGlyph } from "@/components/glyph";
 import { LogoMark } from "@/components/logo";
 import {
   githubRepo,
@@ -53,6 +51,7 @@ export function draftPage(saved: CreatorPageModel, form: FormData): CreatorPageM
  */
 export function PagePreview({ page, onClose, onSave }: { page: CreatorPageModel; onClose: () => void; onSave: () => void }) {
   const [shown, setShown] = useState(page);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   // A project link that differs from the saved one gets its GitHub numbers fetched for the preview.
   useEffect(() => {
@@ -68,23 +67,25 @@ export function PagePreview({ page, onClose, onSave }: { page: CreatorPageModel;
   }, [page]);
 
   useEffect(() => {
+    const element = dialog.current!;
+    const previousFocus = document.activeElement;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
+    element.showModal();
     return () => {
+      element.close();
       document.body.style.overflow = overflow;
-      document.removeEventListener("keydown", onKey);
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected
+        && (document.activeElement === document.body || element.contains(document.activeElement))) {
+        previousFocus.focus({ preventScroll: true });
+      }
     };
-  }, [onClose]);
+  }, []);
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Page preview" className="rise-in fixed inset-0 z-50 flex flex-col bg-paper">
-      <div className="flex items-center gap-3 bg-night px-4 py-3 text-white sm:px-6">
-        <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold max-[400px]:p-2">
-          <Glyph name="eye" className="size-4 text-fuel" />
-          <span className="max-[400px]:sr-only">Preview</span>
-        </span>
+    <dialog ref={dialog} aria-modal="true" aria-label="Page preview" onCancel={(event) => { event.preventDefault(); onClose(); }}
+      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-paper p-0 text-ink open:flex open:flex-col">
+      <div className="flex flex-wrap items-center gap-2 bg-night px-4 py-3 text-white sm:px-6">
         <p className="hidden min-w-0 truncate text-sm text-white/65 md:block">
           Your page with the changes you haven&apos;t saved yet. Paying is switched off here.
         </p>
@@ -92,27 +93,27 @@ export function PagePreview({ page, onClose, onSave }: { page: CreatorPageModel;
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-white/20 px-4 text-[13px] font-semibold transition hover:border-white/50"
+            className="inline-flex h-12 items-center gap-2 rounded-full border border-white/20 px-3 text-sm font-semibold transition hover:border-white/50 sm:px-4"
           >
-            <Glyph name="arrow-left" strokeWidth={2} className="size-3.5" />
+            <SolidGlyph name="arrow-left" className="size-3.5" />
             <span className="hidden sm:inline">Back to editing</span>
             <span className="sm:hidden">Back</span>
           </button>
-          <button type="button" onClick={onSave} className="btn-iris h-10 gap-2 px-4 py-0 text-[13px]">
-            <Glyph name="check" strokeWidth={2.4} className="size-3.5" />
+          <button type="button" onClick={() => { dialog.current?.close(); onSave(); }} className="btn-iris h-12 gap-2 bg-iris-ink px-3 py-0 text-sm sm:px-4">
+            <SolidGlyph name="check" className="size-3.5" />
             Save changes
           </button>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="flex min-h-full flex-col">
-          <AppHeader>
-            <span className="link-arrow whitespace-nowrap">
-              <span className="sm:hidden">Get yours</span>
-              <span className="hidden sm:inline">Get your own page</span> <ArrowUpRight className="size-3" />
-            </span>
-          </AppHeader>
+          <header className="border-b border-line">
+            <div className="wrap flex min-h-[72px] flex-wrap items-center justify-between gap-3 py-3">
+              <span className="inline-flex items-center gap-2 font-display text-[17px] font-bold"><LogoMark /> buymeatokens</span>
+              <span className="text-sm font-medium text-muted">Page preview</span>
+            </div>
+          </header>
           <main className="wrap flex-1 pb-24">
             <CreatorPageBody page={shown} preview />
           </main>
@@ -126,7 +127,7 @@ export function PagePreview({ page, onClose, onSave }: { page: CreatorPageModel;
           </footer>
         </div>
       </div>
-    </div>,
+    </dialog>,
     document.body,
   );
 }
