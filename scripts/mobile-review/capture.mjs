@@ -175,13 +175,20 @@ try {
     assert.equal(await trigger.getAttribute("aria-expanded"), "false");
   });
   await open("after", "/", 390, 844, "visitor");
-  await check("Phone site menu closes on Escape, then navigates with a current-page marker", async () => {
+  await check("Phone site menu handles Escape, Tab, outside pointers and link navigation", async () => {
     const trigger = page.locator('summary[aria-label="Menu"]:visible');
     await trigger.click();
     const directory = page.getByRole("navigation", { name: "Site navigation", exact: true }).getByRole("link", { name: "Directory", exact: true });
     await directory.focus();
     await page.keyboard.press("Escape");
     assert.equal(await trigger.evaluate(element => element === document.activeElement), true);
+    assert.equal(await page.locator("details[open]").count(), 0);
+    await trigger.click();
+    await page.getByRole("navigation", { name: "Site navigation", exact: true }).getByRole("link").last().focus();
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator("details[open]").count(), 0);
+    await trigger.click();
+    await page.locator("main h1:visible").first().click();
     assert.equal(await page.locator("details[open]").count(), 0);
     await trigger.click();
     await directory.click();

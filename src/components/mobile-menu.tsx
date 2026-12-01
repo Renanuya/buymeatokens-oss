@@ -27,15 +27,20 @@ export function MobileMenu({ links }: { links: { href: string; label: string }[]
     };
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
+    window.addEventListener("blur", close);
     return () => {
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener("blur", close);
     };
   }, []);
 
   return (
     <details ref={menu} className="relative lg:hidden" onBlur={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) close();
+      // WebKit may blur the summary to no element on link mousedown. Closing then
+      // hides the link before mouseup/click, so navigation never happens. Outside
+      // pointers/window blur are handled above; Tab to another element still closes.
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close();
     }}>
       <summary
         aria-label="Menu"
