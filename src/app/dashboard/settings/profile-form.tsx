@@ -66,6 +66,7 @@ export function ProfileForm({
   const [projectUrl, setProjectUrl] = useState(defaults.projectUrl);
   const ai = aiDrafts ? { projectUrl } : undefined;
   const form = useRef<HTMLFormElement>(null);
+  const previewTrigger = useRef<HTMLButtonElement>(null);
   const [preview, setPreview] = useState<CreatorPageModel | null>(null);
 
   return (
@@ -115,6 +116,7 @@ export function ProfileForm({
             Save changes
           </SubmitButton>
           <button
+            ref={previewTrigger}
             type="button"
             onClick={() => form.current && setPreview(draftPage(page, new FormData(form.current)))}
             className="btn-line h-12 gap-2 py-0 max-[360px]:px-2"
@@ -128,6 +130,7 @@ export function ProfileForm({
       {preview && (
         <PagePreview
           page={preview}
+          returnFocusRef={previewTrigger}
           onClose={() => setPreview(null)}
           onSave={() => {
             setPreview(null);

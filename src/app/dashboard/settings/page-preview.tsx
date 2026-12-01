@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { CreatorPageBody, type CreatorPageModel } from "@/components/creator-page";
 import { SolidGlyph } from "@/components/glyph";
@@ -49,9 +49,10 @@ export function draftPage(saved: CreatorPageModel, form: FormData): CreatorPageM
  * Full-screen preview of the public page with unsaved changes, rendered by the same component as the real page.
  * Only paying is switched off.
  */
-export function PagePreview({ page, onClose, onSave }: { page: CreatorPageModel; onClose: () => void; onSave: () => void }) {
+export function PagePreview({ page, onClose, onSave, returnFocusRef }: { page: CreatorPageModel; onClose: () => void; onSave: () => void; returnFocusRef: RefObject<HTMLButtonElement | null> }) {
   const [shown, setShown] = useState(page);
   const dialog = useRef<HTMLDialogElement>(null);
+  const saving = useRef(false);
 
   // A project link that differs from the saved one gets its GitHub numbers fetched for the preview.
   useEffect(() => {
@@ -68,19 +69,19 @@ export function PagePreview({ page, onClose, onSave }: { page: CreatorPageModel;
 
   useEffect(() => {
     const element = dialog.current!;
-    const previousFocus = document.activeElement;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     element.showModal();
     return () => {
       element.close();
       document.body.style.overflow = overflow;
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected
-        && (document.activeElement === document.body || element.contains(document.activeElement))) {
-        previousFocus.focus({ preventScroll: true });
+      // WebKit pointer clicks need not focus buttons. Restore the actual invoker on
+      // Back/Escape, but leave Save's native invalid-field focus in the editor alone.
+      if (!saving.current && returnFocusRef.current?.isConnected) {
+        returnFocusRef.current.focus({ preventScroll: true });
       }
     };
-  }, []);
+  }, [returnFocusRef]);
 
   return createPortal(
     <dialog ref={dialog} aria-modal="true" aria-label="Page preview" onCancel={(event) => { event.preventDefault(); onClose(); }}
@@ -99,7 +100,7 @@ export function PagePreview({ page, onClose, onSave }: { page: CreatorPageModel;
             <span className="hidden sm:inline">Back to editing</span>
             <span className="sm:hidden">Back</span>
           </button>
-          <button type="button" onClick={() => { dialog.current?.close(); onSave(); }} className="btn-iris h-12 gap-2 bg-iris-ink px-3 py-0 text-sm sm:px-4">
+          <button type="button" onClick={() => { saving.current = true; dialog.current?.close(); onSave(); }} className="btn-iris h-12 gap-2 bg-iris-ink px-3 py-0 text-sm sm:px-4">
             <SolidGlyph name="check" className="size-3.5" />
             Save changes
           </button>

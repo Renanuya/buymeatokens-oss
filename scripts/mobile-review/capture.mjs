@@ -12,6 +12,8 @@ const engine = process.argv.includes("--webkit") ? "webkit" : "chromium";
 const output = join(repo, "docs/reviews/mobile-interface/screenshots", engine === "webkit" ? "webkit" : "");
 mkdirSync(output, { recursive: true });
 const checksOnly = process.argv.includes("--checks-only");
+const previousResults = checksOnly && existsSync(join(output, "browser-results.json"))
+  ? JSON.parse(readFileSync(join(output, "browser-results.json"), "utf8")) : null;
 const packageBin = process.env.PATH.split(delimiter).find(directory => existsSync(resolve(directory, "../playwright/package.json")));
 if (!packageBin) throw new Error("Run with npx --yes --package=playwright -- node scripts/mobile-review/capture.mjs");
 const browsers = await import(pathToFileURL(resolve(packageBin, "../playwright/index.mjs")).href);
@@ -26,7 +28,7 @@ const results = {
   implementation: execFileSync("git", ["rev-parse", "HEAD"], { cwd: repo, encoding: "utf8" }).trim(),
   workingTreeDiffSha256: createHash("sha256").update(execFileSync("git", ["diff", "HEAD", "--", "src", "scripts/mobile-review"], { cwd: repo, maxBuffer: 4 * 1024 * 1024 })).digest("hex"),
   note: "Fresh headless browser on Windows, CSS viewports and synthetic in-memory data. WebKit is not Safari/iOS. No real-device certification.",
-  screenshots: checksOnly ? JSON.parse(readFileSync(join(output, "browser-results.json"), "utf8")).screenshots : [], checks: [], consoleErrors: [],
+  screenshots: previousResults ? previousResults.screenshots.map(shot => ({ ...shot, implementation: shot.implementation ?? previousResults.implementation })) : [], checks: [], consoleErrors: [],
 };
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
 await context.addCookies([3031, 3032].map(port => ({ name: "__review_user", value: "creator", url: `http://localhost:${port}` })));
@@ -55,7 +57,7 @@ async function open(version, pathname, width = 390, height = 844, persona = "cre
 }
 async function capture(name, { fullPage = false } = {}) {
   await page.screenshot({ path: join(output, name), fullPage, animations: "disabled" });
-  results.screenshots.push({ name, url: page.url(), viewport: page.viewportSize(), fullPage });
+  results.screenshots.push({ name, url: page.url(), viewport: page.viewportSize(), fullPage, implementation: results.implementation });
   console.log("Captured", name);
 }
 async function check(label, run) {
@@ -94,12 +96,16 @@ try {
   const dialog = page.getByRole("dialog", { name: "Page preview" });
   await dialog.waitFor();
   if (!checksOnly) await capture("after-preview-390.png");
-  await check("Preview contains keyboard focus and Escape returns it to the invoker", async () => {
+  await check("Preview contains keyboard focus and Escape/Back return it to the invoker", async () => {
     for (let i = 0; i < 16; i++) {
       await page.keyboard.press(i % 2 ? "Shift+Tab" : "Tab");
       assert.equal(await dialog.evaluate(element => element.contains(document.activeElement)), true);
     }
     await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    assert.equal(await previewButton.evaluate(element => document.activeElement === element), true);
+    await previewButton.click();
+    await dialog.getByRole("button", { name: "Back", exact: true }).click();
     await dialog.waitFor({ state: "hidden" });
     assert.equal(await previewButton.evaluate(element => document.activeElement === element), true);
   });
