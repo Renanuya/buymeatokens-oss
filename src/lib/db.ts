@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import postgres from "postgres";
+import { slowOperation } from "./slow-operation";
 
 // Timestamps are Unix milliseconds, hence BIGINT.
 // RLS is enabled with no policies so Supabase's public Data API (anon key) can't
@@ -47,6 +48,25 @@ CREATE TABLE IF NOT EXISTS readme_scan_control (
 );
 ALTER TABLE readme_scan_control ENABLE ROW LEVEL SECURITY;
 INSERT INTO readme_scan_control (id) VALUES (1) ON CONFLICT DO NOTHING;
+
+-- One automatic adoption check per completed GitHub signup, resumed across minute ticks.
+CREATE TABLE IF NOT EXISTS creator_readme_checks (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  due_at BIGINT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'integrated', 'not_integrated', 'check_failed')),
+  phase TEXT NOT NULL DEFAULT 'selected' CHECK (phase IN ('selected', 'recent')),
+  selected_repo TEXT,
+  matched_repo TEXT,
+  window_end_at BIGINT,
+  repositories TEXT NOT NULL DEFAULT '[]',
+  next_page INTEGER NOT NULL DEFAULT 1,
+  checked_count INTEGER NOT NULL DEFAULT 0,
+  attempted_at BIGINT,
+  completed_at BIGINT,
+  retry_at BIGINT NOT NULL DEFAULT 0
+);
+ALTER TABLE creator_readme_checks ENABLE ROW LEVEL SECURITY;
+CREATE INDEX IF NOT EXISTS creator_readme_checks_due ON creator_readme_checks(due_at, retry_at) WHERE completed_at IS NULL;
 
 -- Successful README badge copies, aggregated by creator and badge style.
 CREATE TABLE IF NOT EXISTS badge_copy_stats (
@@ -505,9 +525,9 @@ COMMENT ON TABLE users IS '${SCHEMA_VERSION}';
 `;
 
 async function applySchema(sql: postgres.Sql, url: string) {
-  const [row] = await sql.unsafe<{ v: string | null }[]>(
+  const [row] = await slowOperation("schema version", () => sql.unsafe<{ v: string | null }[]>(
     "SELECT obj_description(to_regclass('public.users'), 'pg_class') AS v",
-  );
+  ));
   if (row?.v === SCHEMA_VERSION) return;
   if (!mayApplySchema(url)) {
     await sql.end({ timeout: 1 });
@@ -516,7 +536,7 @@ async function applySchema(sql: postgres.Sql, url: string) {
         "Use the local Postgres from compose.yaml, or set ALLOW_REMOTE_SCHEMA=1 if you really mean to migrate it.",
     );
   }
-  await sql.unsafe(MIGRATE).simple();
+  await slowOperation("schema migration", () => sql.unsafe(MIGRATE).simple());
 }
 
 /** Returns a Postgres client with the schema applied (once per process). */
@@ -539,12 +559,12 @@ function getSql(): Promise<postgres.Sql> {
 
 /** Runs one statement. Write placeholders as `?`; they become `$1, $2, ...`. */
 export async function query(text: string, args: Arg[] = []): Promise<Result> {
-  const sql = await getSql();
+  const sql = await slowOperation("client initialization", getSql);
   let n = 0;
-  const res = await sql.unsafe(
+  const res = await slowOperation("query", () => sql.unsafe(
     text.replace(/\?/g, () => `$${++n}`),
     args as postgres.ParameterOrJSON<never>[],
-  );
+  ));
   return { rows: res as unknown as Row[], rowsAffected: res.count };
 }
 
