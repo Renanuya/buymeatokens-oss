@@ -6,8 +6,18 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ## [Unreleased]
 
+### Removed
+
+- Retired branded platform comparisons and their blog post, removed promotional comparison copy and links,
+  and updated search discovery materials to describe the product neutrally ([#171](https://github.com/Renanuya/buymeatokens-oss/issues/171)).
+
 ### Added
 
+- **Analytics share links:** ready-to-copy X and LinkedIn links credit visits to the corresponding source
+  ([#167](https://github.com/Renanuya/buymeatokens-oss/pull/167)).
+- **Automatic README adoption checks:** one hour after completing signup, the minute worker checks the creator's
+  selected project, then their public repositories updated in the preceding two hours. Admin registrations show
+  whether their own link or badge was found and link to the matching repository.
 - **README integration checks:** admins can queue public GitHub repositories, track integration and removal,
   filter initial outreach candidates and export CSV. Creators can check their saved project from the dashboard;
   its stored README status appears on their public profile ([#132](https://github.com/Renanuya/buymeatokens-oss/issues/132)).
@@ -140,6 +150,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **Copy error notifications:** a compact notice in the site palette adds retry and dismiss controls,
+  stays within mobile screens and remains visible above clipped previews.
 - **New pages start on the leaderboard and in the project directory.** Both are turned on when a creator
   claims their page during onboarding, and each can be turned off on its own. Pages that already exist keep their
   choice, and the usual rules (a payment method, a description, live mode) still decide who shows
@@ -190,6 +202,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **Clipboard failures:** copy controls announce denied or unavailable clipboard access, allow retrying,
+  and record badge copies only after a successful write ([#164](https://github.com/Renanuya/buymeatokens-oss/pull/164)).
 - Restore the previous PostgreSQL client after production dashboard and creator-page requests exceeded the
   function time limit. Slow database initialization, migrations and queries now log their stage without SQL,
   connection URLs or user data.
