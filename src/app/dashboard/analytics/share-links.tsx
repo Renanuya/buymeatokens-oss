@@ -6,10 +6,12 @@ import { Glyph } from "@/components/glyph";
 import { SocialIcon } from "@/components/social-icons";
 import { tagName } from "@/lib/visit-source";
 
-// Places that don't tell the browser where a visit came from (apps, email), so the link has to say it.
+// Places that don't tell the browser where a visitor came from (apps, email), so the link has to say it.
 const PLACES: { tag: string; label: string; icon: ReactNode }[] = [
   { tag: "discord", label: "Discord", icon: <SocialIcon network="discord" className="size-4 text-[#5865f2]" /> },
   { tag: "youtube", label: "YouTube", icon: <SocialIcon network="youtube" className="size-4 text-[#ff0000]" /> },
+  { tag: "x", label: "X", icon: <SocialIcon network="x" className="size-4" /> },
+  { tag: "linkedin", label: "LinkedIn", icon: <SocialIcon network="linkedin" className="size-4" /> },
   { tag: "newsletter", label: "Newsletter", icon: <Glyph name="at-sign" className="size-4" /> },
 ];
 
@@ -20,7 +22,7 @@ const copy = "size-9 rounded-lg border border-line bg-white hover:border-ink/30"
 /** A ready link for each place the creator posts their page. Visits through it show up under that place's name. */
 export function ShareLinks({ pageUrl, display }: { pageUrl: string; display: string }) {
   const [name, setName] = useState("");
-  const custom = name.replace(/[-_]+$/, "");
+  const custom = name.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32);
   return (
     <ul className="mt-4 space-y-2">
       {PLACES.map((place) => (
