@@ -19,7 +19,8 @@ import { SCHEMA, query } from "../src/lib/db";
 import {
   USDC_MAX_AGE_MS,
   VERIFY_LEASE_MS,
-  attemptUsdcPayment, createUsdcPayment,
+  attemptUsdcPayment,
+  createUsdcPayment,
   openUsdcPayment,
   UNCONFIRMED_RETENTION_MS,
   pruneUsdcPayments,
@@ -427,4 +428,3 @@ describe("USDC payment records created before the transfer", () => {
     expect((await byId(p.id)).status).toBe("expired");
   });
 });
-

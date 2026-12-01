@@ -397,7 +397,11 @@ CREATE TABLE IF NOT EXISTS usdc_payments (
   -- Hashes are public: a record is per creator, so submitting someone's hash on another page can't block the right one.
   UNIQUE (creator_id, tx_hash)
 );
-CREATE INDEX IF NOT EXISTS usdc_payments_open ON usdc_payments(status, last_checked_at); ALTER TABLE usdc_payments ALTER COLUMN tx_hash DROP NOT NULL; ALTER TABLE usdc_payments DROP CONSTRAINT IF EXISTS usdc_payments_status_check; ALTER TABLE usdc_payments ADD CONSTRAINT usdc_payments_status_check CHECK (status IN ('sent', 'verifying', 'confirmed', 'failed', 'expired', 'pending'));
+CREATE INDEX IF NOT EXISTS usdc_payments_open ON usdc_payments(status, last_checked_at);
+ALTER TABLE usdc_payments ALTER COLUMN tx_hash DROP NOT NULL;
+ALTER TABLE usdc_payments DROP CONSTRAINT IF EXISTS usdc_payments_status_check;
+ALTER TABLE usdc_payments ADD CONSTRAINT usdc_payments_status_check
+  CHECK (status IN ('sent', 'verifying', 'confirmed', 'failed', 'expired', 'pending'));
 ALTER TABLE usdc_payments ENABLE ROW LEVEL SECURITY;
 -- Stream alerts (src/lib/stream-alerts.ts): SHA-256 of the secret in the creator's browser source URL. NULL = off.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS alerts_token_hash TEXT;

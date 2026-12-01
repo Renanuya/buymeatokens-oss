@@ -61,7 +61,11 @@ This is an MVP. These limitations are known and documented, and are tracked on t
 - **The sender isn't verified.** We don't ask for a wallet signature, so someone who finds another person's
   unrecorded transfer could claim it under their own name. A transaction hash alone must not be used as proof of
   identity or for perks such as supporter roles.
-- **The record can start before the transfer.** `createUsdcPayment` (`src/lib/usdc-payments.ts`) creates a `pending` record with the expected amount and an expiry before any hash exists; the support page doesn't create one yet, and attaching a submitted hash to a pending record is still to do. For a record created from a submitted hash, the expected amount isn't known up front: the
+- **Upfront records are not connected to the support page yet.** `createUsdcPayment` (`src/lib/usdc-payments.ts`)
+  creates a `pending` record with the expected amount and an expiry before any hash exists. The support page still
+  calls `openUsdcPayment` after hash submission. Calling `createUsdcPayment` before the transfer and attaching the
+  submitted hash to that same record remain follow-ups in [#17](https://github.com/Renanuya/buymeatokens-oss/issues/17).
+  For a record created from a submitted hash, the expected amount isn't known up front: the
   record stores what the chain reports. An RPC error no longer loses the submission (see above), but re-checks run
   once a day plus whenever the supporter retries. If a payment doesn't show up, re-check the same hash; don't pay
   again.
@@ -70,8 +74,8 @@ This is an MVP. These limitations are known and documented, and are tracked on t
 - **Wallet support is basic.** Automatic payment relies on `window.ethereum`. Mobile wallets and wallet error
   handling need a fuller flow.
 
-The planned fix continues with a one-time
-wallet signature tied to the payment record, a written finality policy, and better wallet UX.
+The remaining work in #17 also includes a one-time wallet signature tied to the payment record, a written finality
+policy, and better wallet UX. The library support for upfront records does not complete the issue.
 
 References: [Circle USDC contract addresses](https://developers.circle.com/stablecoins/usdc-contract-addresses),
 [Base transaction finality](https://docs.base.org/base-chain/network-information/transaction-finality).

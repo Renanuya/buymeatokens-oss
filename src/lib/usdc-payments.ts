@@ -140,12 +140,12 @@ export async function attemptUsdcPayment(
   now = Date.now(),
 ): Promise<UsdcAttempt> {
   await expireUsdcPayments(now, payment.id);
-  
+
   const claimed = await query(
     `UPDATE usdc_payments SET status = 'verifying', attempts = attempts + 1, last_checked_at = ?
      WHERE id = ? AND (status = 'sent' OR (status = 'verifying' AND last_checked_at < ?)) RETURNING address`,
     [now, payment.id, now - VERIFY_LEASE_MS],
-      );
+  );
   if (claimed.rows.length === 0) {
     const current = await getPayment(payment.id);
     if (current.status === "confirmed") {
@@ -153,14 +153,14 @@ export async function attemptUsdcPayment(
       return { state: "confirmed", amountCents: cents, units: unitsFor(cents, creator), counted: false };
     }
     if (current.status === "failed") return { state: "rejected", reason: (current.reason ?? "failed") as "failed" };
-    
+
     if (current.status === "pending") return { state: "pending" };
     return { state: current.status === "expired" ? "expired" : "busy" };
   }
 
   // The address as claimed, not the caller's copy: a reopen after a wallet fix may have changed it since.
   const address = String(claimed.rows[0].address);
-  
+
   if (!payment.txHash) return { state: "pending" };
   let check;
   try {
@@ -286,8 +286,7 @@ export async function createUsdcPayment(input: {
 }): Promise<UsdcPayment> {
   const now = input.now ?? Date.now();
 
-
-if (!input.creatorId) throw new Error("createUsdcPayment: creatorId is required");
+  if (!input.creatorId) throw new Error("createUsdcPayment: creatorId is required");
   if (!input.address) throw new Error("createUsdcPayment: address is required");
   if (
     !Number.isInteger(input.expectedAmountCents) ||
@@ -303,7 +302,7 @@ if (!input.creatorId) throw new Error("createUsdcPayment: creatorId is required"
     throw new Error("createUsdcPayment: expiresInMs must be a positive integer");
   }
   const id = newId();
-await query(
+  await query(
     `INSERT INTO usdc_payments (id, creator_id, address, network, tx_hash, status, amount_cents, supporter_name, message, visit_source, created_at, expires_at)
      VALUES (?, ?, ?, ?, NULL, 'pending', ?, ?, ?, ?, ?, ?)`,
     [
@@ -321,4 +320,3 @@ await query(
   );
   return getPayment(id);
 }
-
