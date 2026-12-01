@@ -188,7 +188,8 @@ try {
     await page.keyboard.press("Tab");
     assert.equal(await page.locator("details[open]").count(), 0);
     await trigger.click();
-    await page.locator("main h1:visible").first().click();
+    const panel = await page.getByRole("navigation", { name: "Site navigation", exact: true }).boundingBox();
+    await page.mouse.click(Math.max(1, panel.x - 8), panel.y + 8);
     assert.equal(await page.locator("details[open]").count(), 0);
     await trigger.click();
     await directory.click();
