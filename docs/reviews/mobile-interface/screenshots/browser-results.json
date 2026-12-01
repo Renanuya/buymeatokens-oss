@@ -1,9 +1,13 @@
 {
-  "capturedAt": "2026-12-01T07:59:04.879Z",
+  "capturedAt": "2026-12-01T15:46:30.096Z",
+  "engine": "chromium",
   "browser": "158.0.8127.37",
-  "baseline": "4cd04b38841c0b7b0e9b501a4962ac1390b34b15",
-  "implementation": "2f7db6eb90eb21b4ac176d498d8e7ecad03fb675",
-  "note": "Fresh headless Chromium, CSS viewports and synthetic in-memory data. No Safari/device certification.",
+  "platform": "win32",
+  "completed": true,
+  "baseline": "1017ffa0871768a2df1b12de64ab55f2add6d48f",
+  "implementation": "e1537051e89fa36894d2e215deda1dfde5e2ed19",
+  "workingTreeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "note": "Fresh headless browser on Windows, CSS viewports and synthetic in-memory data. WebKit is not Safari/iOS. No real-device certification.",
   "screenshots": [
     {
       "name": "before-home-390.png",
@@ -12,7 +16,8 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "before-profile-390.png",
@@ -21,7 +26,8 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "before-supporters-390.png",
@@ -30,7 +36,8 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "before-dashboard-390.png",
@@ -39,7 +46,8 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "before-settings-390.png",
@@ -48,7 +56,8 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "before-setup-390.png",
@@ -57,7 +66,18 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
+    },
+    {
+      "name": "before-owner-390.png",
+      "url": "http://localhost:3032/demo-full",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "before-home-1440.png",
@@ -66,7 +86,8 @@
         "width": 1440,
         "height": 1000
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "before-profile-1440.png",
@@ -75,7 +96,8 @@
         "width": 1440,
         "height": 1000
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "before-supporters-1440.png",
@@ -84,7 +106,8 @@
         "width": 1440,
         "height": 1000
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "before-dashboard-1440.png",
@@ -93,7 +116,8 @@
         "width": 1440,
         "height": 1000
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "before-settings-1440.png",
@@ -102,7 +126,8 @@
         "width": 1440,
         "height": 1000
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "before-setup-1440.png",
@@ -111,7 +136,18 @@
         "width": 1440,
         "height": 1000
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
+    },
+    {
+      "name": "before-owner-1440.png",
+      "url": "http://localhost:3032/demo-full",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-home-390.png",
@@ -120,7 +156,8 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-profile-390.png",
@@ -129,7 +166,8 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-supporters-390.png",
@@ -138,7 +176,8 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-dashboard-390.png",
@@ -147,7 +186,8 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-settings-390.png",
@@ -156,7 +196,8 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-setup-390.png",
@@ -165,7 +206,18 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
+    },
+    {
+      "name": "after-owner-390.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-home-1440.png",
@@ -174,7 +226,8 @@
         "width": 1440,
         "height": 1000
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-profile-1440.png",
@@ -183,7 +236,8 @@
         "width": 1440,
         "height": 1000
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-supporters-1440.png",
@@ -192,7 +246,8 @@
         "width": 1440,
         "height": 1000
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-dashboard-1440.png",
@@ -201,7 +256,8 @@
         "width": 1440,
         "height": 1000
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-settings-1440.png",
@@ -210,7 +266,8 @@
         "width": 1440,
         "height": 1000
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-setup-1440.png",
@@ -219,7 +276,18 @@
         "width": 1440,
         "height": 1000
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
+    },
+    {
+      "name": "after-owner-1440.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-home-full-390.png",
@@ -228,7 +296,8 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": true
+      "fullPage": true,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-faq-390.png",
@@ -237,7 +306,8 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     },
     {
       "name": "after-preview-390.png",
@@ -246,18 +316,135 @@
         "width": 390,
         "height": 844
       },
-      "fullPage": false
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
+    },
+    {
+      "name": "after-owner-reply-320x568.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
+    },
+    {
+      "name": "after-owner-reply-360x780.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 360,
+        "height": 780
+      },
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
+    },
+    {
+      "name": "after-owner-reply-390x844.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
+    },
+    {
+      "name": "after-owner-reply-430x932.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
+    },
+    {
+      "name": "after-owner-reply-844x390.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
+    },
+    {
+      "name": "after-owner-reply-1440x1000.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
+    },
+    {
+      "name": "after-neutral-home-1440.png",
+      "url": "http://localhost:3031/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
+    },
+    {
+      "name": "after-neutral-faq-1440.png",
+      "url": "http://localhost:3031/faq",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
+    },
+    {
+      "name": "after-neutral-faq-390.png",
+      "url": "http://localhost:3031/faq",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false,
+      "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c"
     }
   ],
   "checks": [
-    "Preview contains keyboard focus and Escape returns it to the invoker",
+    "Preview contains keyboard focus and Escape/Back return it to the invoker",
     "Preview Save closes the dialog before invalid-field validation focuses the editor",
     "All five phone destinations fit the viewport and select the correct route",
     "README tabs support arrows/Home/End and retain badge choices",
     "Account disclosure closes with Escape and returns focus",
     "Account disclosure closes when Tab leaves the last control",
-    "Phone site menu closes on Escape, then navigates with a current-page marker",
+    "Phone site menu handles Escape, Tab, outside pointers and link navigation",
     "Support details survive collapse and PayPal/USDC choices update the displayed amount",
+    "Owner like/unlike persists after reload at 320x568",
+    "Owner reply saves and persists at 320x568",
+    "Owner edit and cancel preserve the saved reply at 320x568",
+    "Owner delete removes the reply after reload at 320x568",
+    "Owner like/unlike persists after reload at 360x780",
+    "Owner reply saves and persists at 360x780",
+    "Owner edit and cancel preserve the saved reply at 360x780",
+    "Owner delete removes the reply after reload at 360x780",
+    "Owner like/unlike persists after reload at 390x844",
+    "Owner reply saves and persists at 390x844",
+    "Owner edit and cancel preserve the saved reply at 390x844",
+    "Owner delete removes the reply after reload at 390x844",
+    "Owner like/unlike persists after reload at 430x932",
+    "Owner reply saves and persists at 430x932",
+    "Owner edit and cancel preserve the saved reply at 430x932",
+    "Owner delete removes the reply after reload at 430x932",
+    "Owner like/unlike persists after reload at 844x390",
+    "Owner reply saves and persists at 844x390",
+    "Owner edit and cancel preserve the saved reply at 844x390",
+    "Owner delete removes the reply after reload at 844x390",
+    "Owner like/unlike persists after reload at 1440x1000",
+    "Owner reply saves and persists at 1440x1000",
+    "Owner edit and cancel preserve the saved reply at 1440x1000",
+    "Owner delete removes the reply after reload at 1440x1000",
+    "Retired comparison routes and article keep 410/noindex",
+    "Homepage and standalone FAQ retain neutral answers and structured data",
     "No document overflow: / at 320px",
     "No document overflow: /demo-full at 320px",
     "No document overflow: /directory at 320px",
@@ -266,7 +453,15 @@
     "No document overflow: /dashboard/settings at 320px",
     "No document overflow: /dashboard/stripe at 320px",
     "No document overflow: /dashboard/account at 320px",
+    "No document overflow: /login at 320px",
+    "No document overflow: /onboarding/name at 320px",
+    "No document overflow: /onboarding/payments at 320px",
+    "No document overflow: /onboarding/price at 320px",
     "No document overflow: /onboarding/project at 320px",
+    "No document overflow: /onboarding/description at 320px",
+    "No document overflow: /onboarding/tokens at 320px",
+    "No document overflow: /onboarding/goal at 320px",
+    "No document overflow: /onboarding/socials at 320px",
     "No document overflow: / at 360px",
     "No document overflow: /demo-full at 360px",
     "No document overflow: /directory at 360px",
@@ -275,7 +470,15 @@
     "No document overflow: /dashboard/settings at 360px",
     "No document overflow: /dashboard/stripe at 360px",
     "No document overflow: /dashboard/account at 360px",
+    "No document overflow: /login at 360px",
+    "No document overflow: /onboarding/name at 360px",
+    "No document overflow: /onboarding/payments at 360px",
+    "No document overflow: /onboarding/price at 360px",
     "No document overflow: /onboarding/project at 360px",
+    "No document overflow: /onboarding/description at 360px",
+    "No document overflow: /onboarding/tokens at 360px",
+    "No document overflow: /onboarding/goal at 360px",
+    "No document overflow: /onboarding/socials at 360px",
     "No document overflow: / at 390px",
     "No document overflow: /demo-full at 390px",
     "No document overflow: /directory at 390px",
@@ -284,7 +487,15 @@
     "No document overflow: /dashboard/settings at 390px",
     "No document overflow: /dashboard/stripe at 390px",
     "No document overflow: /dashboard/account at 390px",
+    "No document overflow: /login at 390px",
+    "No document overflow: /onboarding/name at 390px",
+    "No document overflow: /onboarding/payments at 390px",
+    "No document overflow: /onboarding/price at 390px",
     "No document overflow: /onboarding/project at 390px",
+    "No document overflow: /onboarding/description at 390px",
+    "No document overflow: /onboarding/tokens at 390px",
+    "No document overflow: /onboarding/goal at 390px",
+    "No document overflow: /onboarding/socials at 390px",
     "No document overflow: / at 430px",
     "No document overflow: /demo-full at 430px",
     "No document overflow: /directory at 430px",
@@ -293,7 +504,15 @@
     "No document overflow: /dashboard/settings at 430px",
     "No document overflow: /dashboard/stripe at 430px",
     "No document overflow: /dashboard/account at 430px",
+    "No document overflow: /login at 430px",
+    "No document overflow: /onboarding/name at 430px",
+    "No document overflow: /onboarding/payments at 430px",
+    "No document overflow: /onboarding/price at 430px",
     "No document overflow: /onboarding/project at 430px",
+    "No document overflow: /onboarding/description at 430px",
+    "No document overflow: /onboarding/tokens at 430px",
+    "No document overflow: /onboarding/goal at 430px",
+    "No document overflow: /onboarding/socials at 430px",
     "No document overflow: / at 768px",
     "No document overflow: /demo-full at 768px",
     "No document overflow: /directory at 768px",
@@ -302,7 +521,15 @@
     "No document overflow: /dashboard/settings at 768px",
     "No document overflow: /dashboard/stripe at 768px",
     "No document overflow: /dashboard/account at 768px",
+    "No document overflow: /login at 768px",
+    "No document overflow: /onboarding/name at 768px",
+    "No document overflow: /onboarding/payments at 768px",
+    "No document overflow: /onboarding/price at 768px",
     "No document overflow: /onboarding/project at 768px",
+    "No document overflow: /onboarding/description at 768px",
+    "No document overflow: /onboarding/tokens at 768px",
+    "No document overflow: /onboarding/goal at 768px",
+    "No document overflow: /onboarding/socials at 768px",
     "No document overflow: / at 1024px",
     "No document overflow: /demo-full at 1024px",
     "No document overflow: /directory at 1024px",
@@ -311,7 +538,15 @@
     "No document overflow: /dashboard/settings at 1024px",
     "No document overflow: /dashboard/stripe at 1024px",
     "No document overflow: /dashboard/account at 1024px",
+    "No document overflow: /login at 1024px",
+    "No document overflow: /onboarding/name at 1024px",
+    "No document overflow: /onboarding/payments at 1024px",
+    "No document overflow: /onboarding/price at 1024px",
     "No document overflow: /onboarding/project at 1024px",
+    "No document overflow: /onboarding/description at 1024px",
+    "No document overflow: /onboarding/tokens at 1024px",
+    "No document overflow: /onboarding/goal at 1024px",
+    "No document overflow: /onboarding/socials at 1024px",
     "No document overflow: / at 1440px",
     "No document overflow: /demo-full at 1440px",
     "No document overflow: /directory at 1440px",
@@ -320,7 +555,15 @@
     "No document overflow: /dashboard/settings at 1440px",
     "No document overflow: /dashboard/stripe at 1440px",
     "No document overflow: /dashboard/account at 1440px",
-    "No document overflow: /onboarding/project at 1440px"
+    "No document overflow: /login at 1440px",
+    "No document overflow: /onboarding/name at 1440px",
+    "No document overflow: /onboarding/payments at 1440px",
+    "No document overflow: /onboarding/price at 1440px",
+    "No document overflow: /onboarding/project at 1440px",
+    "No document overflow: /onboarding/description at 1440px",
+    "No document overflow: /onboarding/tokens at 1440px",
+    "No document overflow: /onboarding/goal at 1440px",
+    "No document overflow: /onboarding/socials at 1440px"
   ],
   "consoleErrors": []
 }

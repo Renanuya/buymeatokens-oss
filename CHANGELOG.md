@@ -151,7 +151,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 ### Changed
 
 - **Mobile interface:** a compact homepage and footer, a dedicated FAQ page, roomier creator/support content,
-  visible dashboard destinations, clearer setup actions and keyboard navigation for menus and README tools
+  visible dashboard destinations, clearer setup actions, keyboard navigation for menus and README tools,
+  and reliable WebKit menu navigation and preview focus return
   ([#122](https://github.com/Renanuya/buymeatokens-oss/issues/122)).
 
 - **Copy error notifications:** a compact notice in the site palette adds retry and dismiss controls,

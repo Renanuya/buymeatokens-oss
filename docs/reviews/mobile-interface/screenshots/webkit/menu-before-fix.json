@@ -1,0 +1,101 @@
+{
+  "browser": "27.2",
+  "platform": "win32",
+  "url": "http://localhost:3031/",
+  "events": [
+    {
+      "type": "pointerdown",
+      "target": "path:",
+      "open": false
+    },
+    {
+      "type": "mousedown",
+      "target": "path:",
+      "open": false
+    },
+    {
+      "type": "focus",
+      "target": "SUMMARY:",
+      "open": false
+    },
+    {
+      "type": "mouseup",
+      "target": "path:",
+      "open": false
+    },
+    {
+      "type": "click",
+      "target": "path:",
+      "open": false
+    },
+    {
+      "type": "blur",
+      "target": "SUMMARY:",
+      "related": "A",
+      "open": true
+    },
+    {
+      "type": "focus",
+      "target": "A:Directory",
+      "related": "SUMMARY",
+      "open": true
+    },
+    {
+      "type": "blur",
+      "target": "A:Directory",
+      "related": "SUMMARY",
+      "open": false
+    },
+    {
+      "type": "focus",
+      "target": "SUMMARY:",
+      "related": "A",
+      "open": false
+    },
+    {
+      "type": "pointerdown",
+      "target": "path:",
+      "open": false
+    },
+    {
+      "type": "mousedown",
+      "target": "path:",
+      "open": false
+    },
+    {
+      "type": "mouseup",
+      "target": "path:",
+      "open": false
+    },
+    {
+      "type": "click",
+      "target": "path:",
+      "open": false
+    },
+    {
+      "type": "pointerdown",
+      "target": "A:Directory",
+      "open": true
+    },
+    {
+      "type": "mousedown",
+      "target": "A:Directory",
+      "open": true
+    },
+    {
+      "type": "blur",
+      "target": "SUMMARY:",
+      "open": true
+    },
+    {
+      "type": "mouseup",
+      "target": "H1:Good code.More fuel.",
+      "open": false
+    },
+    {
+      "type": "click",
+      "target": "BODY:buymeatokensbuymeatokensRoadmapDire",
+      "open": false
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 # Mobile interface proposal — issue #122
 
-The original audit started at `6835ec8`. The fresh before/after evidence compares upstream `4cd04b3` with the implementation after merging that same upstream revision. This remains a design proposal for maintainer review; #122 is marked `status: needs design`.
+The original audit started at `6835ec8`. The refreshed before/after evidence compares upstream `1017ffa` with implementation `c14b7c4`, after merging that same upstream revision and addressing the December 1 review. This remains a design proposal for maintainer review; #122 is marked `status: needs design`.
+
+The subsequent focus-only fix is `ae6524a`. Interaction rechecks include that fix; the exact tested revision and each screenshot's original implementation revision are recorded separately in the result files.
 
 ## Audit before implementation
 
@@ -24,21 +26,21 @@ Paper background, white cards, ink headings, iris selection/primary action and l
 
 ## Full-site local preview
 
-Run `node scripts/review-mobile.mjs` after `npm ci`, using Node 26. The baseline commit `4cd04b3` must be present in the local Git history.
+Run `node scripts/review-mobile.mjs` after `npm ci`, using Node 26. The baseline commit `1017ffa` must be present in the local Git history.
 
 - Review desk: http://localhost:3031/mobile-review
 
 The compact toolbar selects the page, phone model, orientation, fit/100% scale and before/new version. One iframe remains on screen and its links navigate within that viewport. Resizing the viewport does not reload its content. The viewport dimensions are CSS pixels; this is a responsive review tool, not Safari/Chrome device emulation.
 
-The desk contains Home, creator profiles, Directory/search, Leaderboard, Roadmap, Blog/article, About, platform comparisons, Atatürk, all five dashboard tabs, Login, all eight setup steps, Taxes, Terms and Privacy. Both versions render their real page components and layouts. A review-only in-memory PGlite adapter supplies synthetic creators, support, replies and visit analytics. A review-only persona route opens visitor/creator/setup screens without real sign-in. Payment controls use preview mode; provider calls are blocked in the disposable copies.
+The desk contains Home, creator profiles, Directory/search, Leaderboard, Roadmap, Blog/article, About, Atatürk, all five dashboard tabs, Login, all eight setup steps, Taxes, Terms and Privacy. Both versions render their real page components and layouts. A review-only in-memory PGlite adapter supplies synthetic creators, support, replies and visit analytics. A review-only persona route opens visitor/creator/setup screens without real sign-in. Only payment controls use preview mode; provider calls are blocked in the disposable copies. The public creator page retains its owner controls and real like/reply server actions, with all mutations confined to the synthetic local database. CreatorPageBody itself is not put into preview mode.
 
 The script creates separate temporary review apps next to the checkout, outside tracked source. It copies only source, public assets and content, never environment files. It reuses cached font assets from a previous build when available. The database, session and GitHub adapters are written only into those copies. Ctrl+C stops both servers. No preview route, authentication override or database adapter is shipped in the product.
 
-HTTP smoke check: `node scripts/mobile-review/smoke.mjs` (new) or append `http://127.0.0.1:3032` (before). It checks all 31 selected routes using local demo personas and refuses remote hosts.
+HTTP smoke check: `node scripts/mobile-review/smoke.mjs` (new) or append `http://127.0.0.1:3032` (before). It checks all 29 selected routes using local demo personas and refuses remote hosts. Retired comparison routes are deliberately absent from the desk; the browser runner separately checks their 410/noindex responses.
 
 ## Before and after screenshots
 
-All captures use the real page components in the disposable local apps, with the same synthetic dataset, local/test settings and payment-provider calls disabled. The browser is a fresh headless Chromium session; no saved personal browser profile or real account is used. Images are unedited viewport captures at 390×844 and 1440×1000 CSS pixels. The full mobile homepage is additionally captured as a full-page image.
+All captures use the real page components in the disposable local apps, with the same synthetic dataset, local/test settings and payment-provider calls disabled. The browser sessions are fresh and headless; no saved personal browser profile or real account is used. Images are unedited viewport captures at 390×844 and 1440×1000 CSS pixels, with additional owner-reply evidence at the narrow/landscape sizes below. The full mobile homepage is additionally captured as a full-page image. WebKit results and captures live in the separate `screenshots/webkit/` directory.
 
 | Screen | Mobile before → after | Desktop before → after |
 | --- | --- | --- |
@@ -48,6 +50,7 @@ All captures use the real page components in the disposable local apps, with the
 | Dashboard navigation | [Before](screenshots/before-dashboard-390.png) → [After](screenshots/after-dashboard-390.png) | [Before](screenshots/before-dashboard-1440.png) → [After](screenshots/after-dashboard-1440.png) |
 | Editor actions | [Before](screenshots/before-settings-390.png) → [After](screenshots/after-settings-390.png) | [Before](screenshots/before-settings-1440.png) → [After](screenshots/after-settings-1440.png) |
 | Setup actions | [Before](screenshots/before-setup-390.png) → [After](screenshots/after-setup-390.png) | [Before](screenshots/before-setup-1440.png) → [After](screenshots/after-setup-1440.png) |
+| Owner controls | [Before](screenshots/before-owner-390.png) → [After](screenshots/after-owner-390.png) | [Before](screenshots/before-owner-1440.png) → [After](screenshots/after-owner-1440.png) |
 
 Additional views: [complete mobile homepage](screenshots/after-home-full-390.png), [dedicated FAQs](screenshots/after-faq-390.png), [page-preview dialog](screenshots/after-preview-390.png).
 
@@ -55,9 +58,14 @@ Reproduce captures and browser assertions with the local review servers running:
 
 ```sh
 npx --yes --package=playwright -- node scripts/mobile-review/capture.mjs
+# Supplemental Windows WebKit engine coverage (not Safari/iOS):
+npx --yes --package=playwright -- playwright install webkit
+npx --yes --package=playwright -- node scripts/mobile-review/capture.mjs --webkit
+# Recheck interactions/layout while preserving each existing capture's source revision:
+npx --yes --package=playwright -- node scripts/mobile-review/capture.mjs --checks-only
 ```
 
-Playwright is an optional temporary evidence runner, not an application dependency. The runner uses an installed Chrome/Edge on Windows or a Playwright-managed Chromium; `MOBILE_REVIEW_BROWSER` can select an executable. It only allows browser requests to the two local review ports. Persona cookies in the fresh context are synthetic. [Browser results](screenshots/browser-results.json) record the exact browser, implementation and baseline revisions, viewport sizes, screenshots and successful assertions.
+Playwright is an optional temporary evidence runner, not an application dependency. The runner uses an installed Chrome/Edge on Windows or a Playwright-managed Chromium; `MOBILE_REVIEW_BROWSER` can select an executable. `--webkit` selects the Playwright-managed WebKit engine. It only allows browser requests to the two local review ports. Persona cookies in the fresh context are synthetic. [Chromium results](screenshots/browser-results.json) and [WebKit results](screenshots/webkit/browser-results.json) record the exact engine version, host platform, implementation/baseline revisions, viewport sizes, screenshots and assertions. A run is successful only when `completed` is true; partial runs are not passing evidence.
 
 ## Additional site audit
 
@@ -88,16 +96,35 @@ Setup Back, Skip and Continue retain their actions and logical order, with a ful
 
 References: [WAI disclosure navigation](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/), [WAI tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/), [WAI modal dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). These guide the interaction choices; this review is not a WCAG conformance certification. The upstream dashboard dependency fix from #151 is retained by the merge; the mobile diff does not change payment reconciliation.
 
-Remaining manual checks: mobile Safari and real-device Chrome, throttled-network pending feedback, native Back/Forward history, owner reply/like mutation flows, empty/long-content combinations and portrait/landscape safe areas. The browser assertions below cover the exercised Chromium scenarios rather than every interactive control on the site.
+Remaining manual checks: mobile Safari/iOS and real-device Android Chrome, throttled-network pending feedback, native Back/Forward history, additional empty/long-content combinations and physical-device safe areas. Owner like/reply/edit/delete mutations are now exercised through the actual local server actions, including persistence after reload and a landscape viewport. Browser assertions do not cover every interactive control on the site.
 
 ## Validation matrix
 
 Target widths: 320, 360, 390, 430, 768, 1024 and 1440px. Check normal and long names, both badges, long URLs, multiline messages/replies, empty support, all payment methods, disabled payments, keyboard focus and menu dismissal.
 
-The connected in-app browser was unavailable. An isolated headless Chromium 158 session supplied 27 fresh before/after screenshots and 71 passing browser checks, with no uncaught page errors. Document overflow was checked on Home, creator profile, Directory, all five dashboard screens and the Project setup step at 320, 360, 390, 430, 768, 1024 and 1440px (63 viewport/route combinations). Eight interaction scenarios cover the controls listed below. These CSS-viewport checks are not Safari or real-device certification.
+The browser matrix now checks Home, the creator profile, Directory, all five dashboard screens, Login and all eight setup steps at 320, 360, 390, 430, 768, 1024 and 1440px (119 viewport/route combinations per engine). This expands the regression evidence for the shared `.wrap` gutter change beyond the original creator-page fixture. These CSS-viewport checks are not Safari or real-device certification.
 
-Automated checks passed on Node 26.13.1 after merging upstream `4cd04b3`: typography policy, TypeScript, the full Vitest suite (55 files / 1003 tests, `--maxWorkers=4`), and production build with the unreachable localhost database URL. Regression coverage includes disclosure/label associations, support/earnings selector semantics, disabled-payment state, long supporter content, compact landing links/fallbacks, FAQ structured data/access-state wording, navigation route boundaries/current states, admin-link visibility, named account disclosure controls and tab/panel associations.
+Automated checks passed on Node 26.14.0 after merging upstream `1017ffa`: typography policy, TypeScript, the full Vitest suite (55 files / 1004 tests, `--maxWorkers=2`), and production build with `POSTGRES_URL=postgres://x:y@127.0.0.1:9/none`. The new regression test checks neutral copy on both FAQ surfaces and their JSON-LD, and keeps comparison links out of both footers. Main's retirement-response tests also remain in place.
 
-The first Node 26 test run overlapped the build and hit the existing account-deletion test's 5-second timeout. The full suite passed when rerun after the build with four workers; the timeout was not raised and no unrelated test was changed.
+The first four-worker test run hit the existing account-deletion test's 5-second timeout (1003 passed, one timed out). The entire suite passed when rerun with two workers before the build; the timeout was not raised and no unrelated test was changed. Deleted route types from the previous build were refreshed with `next typegen` before typecheck.
 
-The browser runner checks all five phone destinations and their active markers, README arrow/Home/End navigation and preserved options, account Escape/focus return and Tab dismissal, phone menu dismissal/navigation/current state, preview focus containment/Escape return, invalid-field focus after preview Save, and support-field value preservation with PayPal/USDC amount updates. It never submits a payment. The separate 31-route HTTP smoke matrix verifies server rendering and demo-persona redirects; HTTP responses alone do not establish layout or interaction correctness.
+The browser runner checks all five phone destinations and their active markers, README arrow/Home/End navigation and preserved options, account Escape/focus return and Tab dismissal, phone menu dismissal/navigation/current state, preview focus containment/Escape return, invalid-field focus after preview Save, and support-field value preservation with PayPal/USDC amount updates. It never submits a payment. The separate 29-route HTTP smoke matrix passed for server rendering and demo-persona redirects; HTTP responses alone do not establish layout or interaction correctness.
+
+## December 1 review response
+
+Final checks use `e153705` (application fixes are in `ae6524a` and `2952e54`). Capture source revisions are retained per image rather than relabelled after the focus/menu fixes.
+
+| Windows browser/engine | UI and layout assertions | Uncaught errors | Run status |
+| --- | --- | --- | --- |
+| Chrome 158.0.8127.37 | 153 passed | 0 | Passed |
+| Playwright WebKit 27.2 | 153 passed | 24 | Not a clean pass: final error gate failed |
+
+The supplemental WebKit run records repeated `Load failed` and access-control errors for Next's development-only `__nextjs_original-stack-frames` endpoint. These remain visible in its result file (`completed: false`); the run is not presented as error-free Safari coverage. All asserted navigation, focus, local owner mutations and layout scenarios completed, but the development-diagnostics errors and physical-device checks remain outstanding.
+
+- **Current main and retired routes:** merged `1017ffa` into the PR without restoring the comparison pages deleted in #174. `/alternatives`, both former branded detail URLs and the retired article continue returning 410 with `X-Robots-Tag: noindex`. The review desk no longer offers those removed pages.
+- **Neutral FAQ and footer:** the shared product FAQ uses main's neutral support-platform wording. The runner opens the first answer on Home and `/faq`, checks their JSON-LD and verifies the removal of comparison links. [Desktop FAQ](screenshots/after-neutral-faq-1440.png) · [Phone FAQ](screenshots/after-neutral-faq-390.png).
+- **Actual owner interactions:** likes/unlikes and replies are saved through `support-actions.ts` into the local PGlite database, not mocked success responses. Reply creation, edit, cancellation and deletion run at 320×568, 360×780, 390×844, 430×932, 844×390 and 1440×1000. Each saved mutation is checked after a full page reload. Phone actions must be at least 44px tall and fit the viewport. [320px reply](screenshots/after-owner-reply-320x568.png) · [390px reply](screenshots/after-owner-reply-390x844.png) · [Landscape reply](screenshots/after-owner-reply-844x390.png) · [Desktop reply](screenshots/after-owner-reply-1440x1000.png).
+- **Release notes and published evidence:** the existing Unreleased mobile-interface entry is retained, and owner before/after comparisons are added above.
+- **WebKit defect found and fixed:** the first WebKit run failed Escape focus restoration because pointer-clicking Preview need not focus its button in WebKit. The preview now retains the actual invoking button and explicitly restores it on Back/Escape. Save keeps native invalid-field focus in the editor. [Failing pre-fix run](screenshots/webkit/focus-before-fix.json); the runner checks Escape, Back and invalid Save on both engines.
+- **WebKit phone-menu defect found and fixed:** WebKit blurs the focused summary with a null related target on link mousedown. The menu used to close before mouseup, so the click landed on the page behind it and never navigated. Null-target blur no longer prematurely closes the menu; outside pointers, window blur, Tab to another element and Escape still close it. An isolated event trace reproduces the failed navigation [before](screenshots/webkit/menu-before-fix.json) and successful `/directory` navigation [after](screenshots/webkit/menu-after-fix.json). The full browser runner checks pointer navigation and keyboard/outside dismissal.
+- **Still pending:** actual mobile Safari on iOS and Chrome on a physical Android device. No such device/session is connected to this Windows environment. Windows WebKit is supplementary engine coverage, not a substitute for those requested device results. The PR remains draft while these checks and design acceptance are outstanding.

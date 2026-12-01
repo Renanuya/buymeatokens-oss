@@ -1,0 +1,300 @@
+{
+  "capturedAt": "2026-12-01T15:26:51.144Z",
+  "engine": "webkit",
+  "browser": "27.2",
+  "platform": "win32",
+  "completed": false,
+  "baseline": "1017ffa0871768a2df1b12de64ab55f2add6d48f",
+  "implementation": "c14b7c42acc12b4e0d14200ea552fa8d0ff8b54c",
+  "workingTreeDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "note": "Fresh headless browser on Windows, CSS viewports and synthetic in-memory data. WebKit is not Safari/iOS. No real-device certification.",
+  "screenshots": [
+    {
+      "name": "before-home-390.png",
+      "url": "http://localhost:3032/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-profile-390.png",
+      "url": "http://localhost:3032/demo-full",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-supporters-390.png",
+      "url": "http://localhost:3032/demo-full",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-dashboard-390.png",
+      "url": "http://localhost:3032/dashboard",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-settings-390.png",
+      "url": "http://localhost:3032/dashboard/settings",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-setup-390.png",
+      "url": "http://localhost:3032/onboarding/project",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-owner-390.png",
+      "url": "http://localhost:3032/demo-full",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-home-1440.png",
+      "url": "http://localhost:3032/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-profile-1440.png",
+      "url": "http://localhost:3032/demo-full",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-supporters-1440.png",
+      "url": "http://localhost:3032/demo-full",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-dashboard-1440.png",
+      "url": "http://localhost:3032/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-settings-1440.png",
+      "url": "http://localhost:3032/dashboard/settings",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-setup-1440.png",
+      "url": "http://localhost:3032/onboarding/project",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-owner-1440.png",
+      "url": "http://localhost:3032/demo-full",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-home-390.png",
+      "url": "http://localhost:3031/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-profile-390.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-supporters-390.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-dashboard-390.png",
+      "url": "http://localhost:3031/dashboard",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-settings-390.png",
+      "url": "http://localhost:3031/dashboard/settings",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-setup-390.png",
+      "url": "http://localhost:3031/onboarding/project",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-owner-390.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-home-1440.png",
+      "url": "http://localhost:3031/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-profile-1440.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-supporters-1440.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-dashboard-1440.png",
+      "url": "http://localhost:3031/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-settings-1440.png",
+      "url": "http://localhost:3031/dashboard/settings",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-setup-1440.png",
+      "url": "http://localhost:3031/onboarding/project",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-owner-1440.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-home-full-390.png",
+      "url": "http://localhost:3031/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": true
+    },
+    {
+      "name": "after-faq-390.png",
+      "url": "http://localhost:3031/faq",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-preview-390.png",
+      "url": "http://localhost:3031/dashboard/settings",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    }
+  ],
+  "checks": [],
+  "consoleErrors": [],
+  "failure": {
+    "check": "Preview Escape returns focus to its invoker",
+    "expected": true,
+    "actual": false,
+    "assertion": "capture.mjs:104 at c14b7c4"
+  }
+}
