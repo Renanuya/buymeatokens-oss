@@ -135,7 +135,7 @@ try {
       assert(box && box.x >= 0 && box.x + box.width <= 390 && box.height >= 44);
       const href = await link.getAttribute("href");
       await link.click();
-      await page.waitForURL(url => url.pathname === href);
+      await page.waitForURL(url => url.pathname === href, { waitUntil: "commit" });
       await page.waitForFunction(href => document.querySelector('nav[aria-label="Dashboard"] a[aria-current="page"]')?.getAttribute("href") === href, href);
       // Next prefetch requests can remain active after WebKit has committed the route.
       // URL and aria-current above are the observable navigation completion criteria.
@@ -185,7 +185,8 @@ try {
     assert.equal(await page.locator("details[open]").count(), 0);
     await trigger.click();
     await directory.click();
-    await page.waitForURL("**/directory");
+    await page.waitForURL("**/directory", { waitUntil: "commit" });
+    await ready();
     assert.equal(await page.locator("details[open]").count(), 0);
     await trigger.click();
     assert.equal(await directory.getAttribute("aria-current"), "page");
