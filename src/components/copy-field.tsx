@@ -1,8 +1,7 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { trackBadgeCopy } from "@/app/dashboard/badge-actions";
-import { CopyFailure } from "@/components/copy-failure";
 import { copyToClipboard } from "@/lib/clipboard";
 import { Glyph, SolidGlyph } from "@/components/glyph";
 import type { BadgeStyle } from "@/lib/creator-activity";
@@ -15,6 +14,7 @@ export function CopyButton({
   value,
   label = "Copy",
   badgeStyle,
+  filled = false,
   className = "size-[42px] rounded-xl border border-line bg-white hover:border-ink/30",
 }: {
   value: string;
@@ -26,7 +26,7 @@ export function CopyButton({
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
+  const Icon = filled ? SolidGlyph : Glyph;
   async function copy() {
     if (pending) return;
     setPending(true);
@@ -43,29 +43,31 @@ export function CopyButton({
     }
   }
   return (
-    <span className="inline-flex shrink-0">
+    <span className="relative inline-flex shrink-0">
       <button
-        ref={button}
         type="button"
         onClick={copy}
         disabled={pending}
         aria-busy={pending}
         title={copied ? "Copied" : failed ? "Copy failed. Try again." : label}
         aria-label={copied ? "Copied" : failed ? "Copy failed. Try again." : label}
-        className={`relative grid shrink-0 place-items-center text-ink transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris ${copied ? "text-iris" : ""} ${className}`}
+        className={`relative grid shrink-0 place-items-center text-ink transition duration-200 ${copied ? "text-iris" : ""} ${className}`}
       >
-        <SolidGlyph
+        <Icon
           name="copy"
           className={`absolute size-4 transition duration-200 ${copied ? "scale-50 opacity-0" : "scale-100 opacity-100"}`}
         />
-        <SolidGlyph
+        <Icon
           name="check"
+          {...(filled ? {} : { strokeWidth: 2.5 })}
           className={`absolute size-4 transition duration-200 ${copied ? "scale-100 opacity-100" : "scale-50 opacity-0"}`}
         />
       </button>
       <span role="status" className="sr-only">{copied ? "Copied to clipboard." : ""}</span>
       {failed ? (
-        <CopyFailure triggerRef={button} onRetry={() => void copy()} onDismiss={() => setFailed(false)} />
+        <span role="alert" className="absolute right-0 bottom-full z-10 mb-2 w-56 rounded-lg border border-red-200 bg-white px-3 py-2 text-left text-sm text-red-800 shadow-sm">
+          Couldn’t copy. Please try again.
+        </span>
       ) : null}
     </span>
   );
