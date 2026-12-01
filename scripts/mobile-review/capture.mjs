@@ -129,7 +129,8 @@ try {
       await link.click();
       await page.waitForURL(url => url.pathname === href);
       await page.waitForFunction(href => document.querySelector('nav[aria-label="Dashboard"] a[aria-current="page"]')?.getAttribute("href") === href, href);
-      await page.waitForLoadState("networkidle");
+      // Next prefetch requests can remain active after WebKit has committed the route.
+      // URL and aria-current above are the observable navigation completion criteria.
       assert.equal(await link.getAttribute("aria-current"), "page");
       assert.equal(await navigation.locator('[aria-current="page"]').count(), 1);
     }
@@ -308,6 +309,9 @@ try {
   }
   assert.equal(results.consoleErrors.length, 0, results.consoleErrors.join("\n"));
   results.completed = true;
+} catch (error) {
+  results.failure = { message: error.message, url: page.url() };
+  throw error;
 } finally {
   writeFileSync(join(output, "browser-results.json"), JSON.stringify(results, null, 2) + "\n");
   await browser.close();
