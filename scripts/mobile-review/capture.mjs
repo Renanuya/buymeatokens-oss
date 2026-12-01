@@ -5,24 +5,27 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, delimiter, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const output = join(repo, "docs/reviews/mobile-interface/screenshots");
+const engine = process.argv.includes("--webkit") ? "webkit" : "chromium";
+const output = join(repo, "docs/reviews/mobile-interface/screenshots", engine === "webkit" ? "webkit" : "");
 mkdirSync(output, { recursive: true });
 const checksOnly = process.argv.includes("--checks-only");
 const packageBin = process.env.PATH.split(delimiter).find(directory => existsSync(resolve(directory, "../playwright/package.json")));
 if (!packageBin) throw new Error("Run with npx --yes --package=playwright -- node scripts/mobile-review/capture.mjs");
-const { chromium } = await import(pathToFileURL(resolve(packageBin, "../playwright/index.mjs")).href);
+const browsers = await import(pathToFileURL(resolve(packageBin, "../playwright/index.mjs")).href);
 const executablePath = process.env.MOBILE_REVIEW_BROWSER || [
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
 ].find(existsSync);
-const browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
+const browser = await browsers[engine].launch({ headless: true, ...(engine === "chromium" && executablePath ? { executablePath } : {}) });
 const results = {
-  capturedAt: new Date().toISOString(), browser: browser.version(),
-  baseline: execFileSync("git", ["rev-parse", "4cd04b3"], { cwd: repo, encoding: "utf8" }).trim(),
+  capturedAt: new Date().toISOString(), engine, browser: browser.version(), platform: process.platform, completed: false,
+  baseline: execFileSync("git", ["rev-parse", "1017ffa"], { cwd: repo, encoding: "utf8" }).trim(),
   implementation: execFileSync("git", ["rev-parse", "HEAD"], { cwd: repo, encoding: "utf8" }).trim(),
-  note: "Fresh headless Chromium, CSS viewports and synthetic in-memory data. No Safari/device certification.",
+  workingTreeDiffSha256: createHash("sha256").update(execFileSync("git", ["diff", "HEAD", "--", "src", "scripts/mobile-review"], { cwd: repo, maxBuffer: 4 * 1024 * 1024 })).digest("hex"),
+  note: "Fresh headless browser on Windows, CSS viewports and synthetic in-memory data. WebKit is not Safari/iOS. No real-device certification.",
   screenshots: checksOnly ? JSON.parse(readFileSync(join(output, "browser-results.json"), "utf8")).screenshots : [], checks: [], consoleErrors: [],
 };
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
@@ -68,11 +71,11 @@ try {
       for (const [name, pathname, persona] of [
         ["home", "/", "visitor"], ["profile", "/demo-full", "visitor"], ["supporters", "/demo-full", "visitor"],
         ["dashboard", "/dashboard", "creator"], ["settings", "/dashboard/settings", "creator"],
-        ["setup", "/onboarding/project", "setup"],
+        ["setup", "/onboarding/project", "setup"], ["owner", "/demo-full", "creator"],
       ]) {
         await open(version, pathname, width, height, persona);
         if (name === "home") await page.waitForTimeout(1800);
-        if (name === "supporters") await page.locator("#supporters").evaluate(element => element.scrollIntoView({ block: "start", behavior: "instant" }));
+        if (["supporters", "owner"].includes(name)) await page.locator("#supporters").evaluate(element => element.scrollIntoView({ block: "start", behavior: "instant" }));
         if (name === "settings") await page.getByRole("button", { name: "Preview", exact: true }).last().scrollIntoViewIfNeeded();
         if (name === "setup") await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         await capture(`${version}-${name}-${width}.png`);
@@ -190,11 +193,105 @@ try {
     await methods.getByRole("button", { name: "PayPal", exact: true }).click();
     assert.equal(await page.getByRole("button", { name: "Pay $21 with PayPal", exact: true }).count(), 1);
   });
+  // These are the actual owner controls, real server actions and persisted local rows,
+  // rather than CreatorPageBody preview (which intentionally hides owner actions).
+  for (const [width, height] of [[320, 568], [360, 780], [390, 844], [430, 932], [844, 390], [1440, 1000]]) {
+    await open("after", "/demo-full", width, height, "creator");
+    const item = page.locator(".support-item").nth(1);
+    const like = item.getByRole("button", { name: /^(Like|Liked)$/ });
+    const reply = item.getByRole("button", { name: "Reply", exact: true });
+    const message = `Local review reply at ${width} x ${height}.`;
+    const edited = `${message} Updated.`;
+    const assertLayout = async () => {
+      const dimensions = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, viewport: innerWidth }));
+      assert(dimensions.scroll <= dimensions.viewport + 1, JSON.stringify(dimensions));
+      for (const button of await item.getByRole("button").all()) {
+        const box = await button.boundingBox();
+        assert(box && box.x >= 0 && box.x + box.width <= width + 1, "Owner control must fit the viewport");
+        if (width < 640) assert(box.height >= 44, "Owner control must have a 44px phone target");
+      }
+      assert.equal(await item.getByRole("alert").count(), 0);
+    };
+    await check(`Owner like/unlike persists after reload at ${width}x${height}`, async () => {
+      assert.equal(await like.getAttribute("aria-pressed"), "false");
+      await like.click();
+      await like.waitFor({ state: "visible" });
+      await page.waitForFunction(() => !document.querySelectorAll(".support-item")[1].querySelector("button").disabled);
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(await like.getAttribute("aria-pressed"), "true");
+      await like.click();
+      await page.waitForFunction(() => !document.querySelectorAll(".support-item")[1].querySelector("button").disabled);
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(await like.getAttribute("aria-pressed"), "false");
+      await assertLayout();
+    });
+    await check(`Owner reply saves and persists at ${width}x${height}`, async () => {
+      await reply.click();
+      const input = item.getByRole("textbox", { name: "Your reply" });
+      await input.fill(message);
+      await assertLayout();
+      await item.locator("form").getByRole("button", { name: "Reply", exact: true }).click();
+      await item.getByText(message, { exact: true }).waitFor();
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(await item.getByText(message, { exact: true }).count(), 1);
+      await assertLayout();
+    });
+    await check(`Owner edit and cancel preserve the saved reply at ${width}x${height}`, async () => {
+      await item.getByRole("button", { name: "Edit", exact: true }).click();
+      const input = item.getByRole("textbox", { name: "Your reply" });
+      assert.equal(await input.inputValue(), message);
+      await input.fill("This cancelled edit must not be saved.");
+      await item.getByRole("button", { name: "Cancel", exact: true }).click();
+      await item.getByText(message, { exact: true }).waitFor();
+      await item.getByRole("button", { name: "Edit", exact: true }).click();
+      await input.fill(edited);
+      await item.getByRole("button", { name: "Save", exact: true }).click();
+      await item.getByText(edited, { exact: true }).waitFor();
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(await item.getByText(edited, { exact: true }).count(), 1);
+      await assertLayout();
+      await item.scrollIntoViewIfNeeded();
+      if (!checksOnly) await capture(`after-owner-reply-${width}x${height}.png`);
+    });
+    await check(`Owner delete removes the reply after reload at ${width}x${height}`, async () => {
+      await item.getByRole("button", { name: "Delete", exact: true }).click();
+      await reply.waitFor({ state: "visible" });
+      await page.reload({ waitUntil: "networkidle" });
+      assert.equal(await item.locator("[data-support-reply]").count(), 0);
+      assert.equal(await reply.count(), 1);
+      await assertLayout();
+    });
+  }
+  await check("Retired comparison routes and article keep 410/noindex", async () => {
+    for (const pathname of ["/alternatives", "/alternatives/buy-me-a-coffee", "/alternatives/ko-fi", "/blog/buy-me-a-coffee-alternatives-developers"]) {
+      const response = await context.request.get(`http://localhost:3031${pathname}`);
+      assert.equal(response.status(), 410);
+      assert.equal(response.headers()["x-robots-tag"], "noindex");
+    }
+  });
+  await check("Homepage and standalone FAQ retain neutral answers and structured data", async () => {
+    for (const pathname of ["/", "/faq"]) {
+      await open("after", pathname, 1440, 1000, "visitor");
+      const answer = page.locator("details").filter({ has: page.getByText("What is Buy Me a Tokens?", { exact: true }) });
+      await answer.locator("summary").click();
+      assert.match(await answer.innerText(), /open-source support platform/);
+      assert.doesNotMatch(await page.locator("body").innerText(), /buy[ -]?me[ -]?a[ -]?coffee|ko[ -]?fi/i);
+      for (const json of await page.locator('script[type="application/ld+json"]').allTextContents()) {
+        assert.doesNotMatch(JSON.stringify(JSON.parse(json)), /buy[ -]?me[ -]?a[ -]?coffee|ko[ -]?fi/i);
+      }
+      assert.equal(await page.locator('a[href^="/alternatives"]').count(), 0);
+      if (!checksOnly) await capture(`after-neutral-${pathname === "/" ? "home" : "faq"}-1440.png`);
+    }
+    await open("after", "/faq", 390, 844, "visitor");
+    await page.getByText("What is Buy Me a Tokens?", { exact: true }).click();
+    if (!checksOnly) await capture("after-neutral-faq-390.png");
+  });
   for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
     for (const [pathname, persona] of [
       ["/", "visitor"], ["/demo-full", "visitor"], ["/directory", "visitor"],
       ["/dashboard", "creator"], ["/dashboard/analytics", "creator"], ["/dashboard/settings", "creator"],
-      ["/dashboard/stripe", "creator"], ["/dashboard/account", "creator"], ["/onboarding/project", "setup"],
+      ["/dashboard/stripe", "creator"], ["/dashboard/account", "creator"], ["/login", "visitor"],
+      ...["name", "payments", "price", "project", "description", "tokens", "goal", "socials"].map(step => ["/onboarding/" + step, "setup"]),
     ]) {
       await open("after", pathname, width, width === 1440 ? 1000 : 844, persona);
       await check(`No document overflow: ${pathname} at ${width}px`, async () => {
@@ -204,6 +301,7 @@ try {
     }
   }
   assert.equal(results.consoleErrors.length, 0, results.consoleErrors.join("\n"));
+  results.completed = true;
 } finally {
   writeFileSync(join(output, "browser-results.json"), JSON.stringify(results, null, 2) + "\n");
   await browser.close();

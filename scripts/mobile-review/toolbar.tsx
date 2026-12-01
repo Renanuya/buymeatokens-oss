@@ -25,8 +25,6 @@ const pages = [
   { group: "Website", id: "blog", name: "Blog", path: "/blog", user: "visitor" },
   { group: "Website", id: "article", name: "Blog article", path: "/blog/reduce-llm-api-costs", user: "visitor" },
   { group: "Website", id: "about", name: "About", path: "/about", user: "visitor" },
-  { group: "Website", id: "alternatives", name: "Compare platforms", path: "/alternatives", user: "visitor" },
-  { group: "Website", id: "comparison", name: "Comparison detail", path: "/alternatives/buy-me-a-coffee", user: "visitor" },
   { group: "Website", id: "ataturk", name: "Atatürk", path: "/ataturk", user: "visitor" },
   { group: "Dashboard", id: "dashboard", name: "Overview", path: "/dashboard", user: "creator" },
   { group: "Dashboard", id: "analytics", name: "Analytics", path: "/dashboard/analytics", user: "creator" },

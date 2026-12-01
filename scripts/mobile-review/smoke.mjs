@@ -6,7 +6,7 @@ const screens = [
   ["/mobile-review", "visitor"], ["/", "visitor"], ["/demo-full", "visitor"],
   ["/directory", "visitor"], ["/directory/search?q=Open", "visitor"], ["/leaderboard", "visitor"],
   ["/roadmap", "visitor"], ["/blog", "visitor"], ["/blog/reduce-llm-api-costs", "visitor"],
-  ["/about", "visitor"], ["/alternatives", "visitor"], ["/alternatives/buy-me-a-coffee", "visitor"],
+  ["/about", "visitor"],
   ["/ataturk", "visitor"], ["/login", "visitor"], [url.port === "3032" ? "/#faq" : "/faq", "visitor"], ["/faq/taxes", "visitor"], ["/terms", "visitor"], ["/privacy", "visitor"],
   ...["", "/analytics", "/settings", "/stripe", "/account"].map(tab => ["/dashboard" + tab, "creator"]),
   ...["name", "payments", "price", "project", "description", "tokens", "goal", "socials"].map(step => ["/onboarding/" + step, "setup"]),

@@ -10,7 +10,7 @@ export function buildReviewApp({ repo, scratch, version }) {
   mkdirSync(root, { recursive: true });
   if (version === "before") {
     const archive = join(scratch, "baseline.tar");
-    execFileSync("git", ["archive", "--format=tar", `--output=${archive}`, "4cd04b3", "src", "content", "public"], { cwd: repo });
+    execFileSync("git", ["archive", "--format=tar", `--output=${archive}`, "1017ffa", "src", "content", "public"], { cwd: repo });
     execFileSync("tar", ["-xf", archive, "-C", root]);
   } else {
     for (const folder of ["src", "content", "public"]) cpSync(join(repo, folder), join(root, folder), { recursive: true });
@@ -39,7 +39,8 @@ export function buildReviewApp({ repo, scratch, version }) {
   const userId = readUserId(jar.get(SESSION_COOKIE)?.value) ?? (persona === "setup" ? "review-setup" : "review-main");`);
   write("src/lib/session.ts", session);
 
-  // All financial controls stay in the existing preview mode in this disposable copy.
+  // Only payment controls use preview mode. CreatorPageBody's owner flag and the real
+  // like/reply server actions remain active against the synthetic in-memory database.
   const creator = readFileSync(join(root, "src/components/creator-page.tsx"), "utf8");
   write("src/components/creator-page.tsx", creator.replace("preview={preview}", "preview={true}"));
   for (const file of ["stripe.ts", "paypal.ts"]) {

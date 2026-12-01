@@ -6,6 +6,7 @@ import FaqPage from "@/app/faq/page";
 import sitemap from "@/app/sitemap";
 import { accessCopy } from "@/lib/access-copy";
 import { productFaqs } from "@/lib/product-faq";
+import Home from "@/app/page";
 
 vi.mock("@/lib/db", () => ({ query: vi.fn().mockResolvedValue({ rows: [], rowsAffected: 0 }), str: (value: unknown) => String(value ?? "") }));
 afterEach(() => vi.unstubAllEnvs());
@@ -34,6 +35,21 @@ describe("compact mobile landing content", () => {
 });
 
 describe("dedicated FAQs", () => {
+  it("preserves neutral product copy in both FAQ surfaces, structured data and footers", async () => {
+    const home = renderToStaticMarkup(await Home());
+    const faq = renderToStaticMarkup(<FaqPage />);
+    const neutralAnswer = productFaqs(accessCopy())[0].a;
+    for (const html of [home, faq, renderToStaticMarkup(<CompactSiteFooter />)]) {
+      expect(html).not.toMatch(/buy[ -]?me[ -]?a[ -]?coffee|ko[ -]?fi|href="\/alternatives/i);
+    }
+    for (const html of [home, faq]) {
+      expect(html).toContain(neutralAnswer);
+      for (const match of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) {
+        expect(JSON.stringify(JSON.parse(match[1]))).not.toMatch(/buy[ -]?me[ -]?a[ -]?coffee|ko[ -]?fi/i);
+      }
+    }
+  });
+
   it("keeps every answer visible on demand with matching structured data and a sitemap entry", async () => {
     const html = renderToStaticMarkup(<FaqPage />);
     const match = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(html);
