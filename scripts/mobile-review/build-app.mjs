@@ -10,7 +10,7 @@ export function buildReviewApp({ repo, scratch, version }) {
   mkdirSync(root, { recursive: true });
   if (version === "before") {
     const archive = join(scratch, "baseline.tar");
-    execFileSync("git", ["archive", "--format=tar", `--output=${archive}`, "6835ec8", "src", "content", "public"], { cwd: repo });
+    execFileSync("git", ["archive", "--format=tar", `--output=${archive}`, "4cd04b3", "src", "content", "public"], { cwd: repo });
     execFileSync("tar", ["-xf", archive, "-C", root]);
   } else {
     for (const folder of ["src", "content", "public"]) cpSync(join(repo, folder), join(root, folder), { recursive: true });

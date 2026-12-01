@@ -1,0 +1,326 @@
+{
+  "capturedAt": "2026-12-01T07:59:04.879Z",
+  "browser": "158.0.8127.37",
+  "baseline": "4cd04b38841c0b7b0e9b501a4962ac1390b34b15",
+  "implementation": "2f7db6eb90eb21b4ac176d498d8e7ecad03fb675",
+  "note": "Fresh headless Chromium, CSS viewports and synthetic in-memory data. No Safari/device certification.",
+  "screenshots": [
+    {
+      "name": "before-home-390.png",
+      "url": "http://localhost:3032/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-profile-390.png",
+      "url": "http://localhost:3032/demo-full",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-supporters-390.png",
+      "url": "http://localhost:3032/demo-full",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-dashboard-390.png",
+      "url": "http://localhost:3032/dashboard",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-settings-390.png",
+      "url": "http://localhost:3032/dashboard/settings",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-setup-390.png",
+      "url": "http://localhost:3032/onboarding/project",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-home-1440.png",
+      "url": "http://localhost:3032/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-profile-1440.png",
+      "url": "http://localhost:3032/demo-full",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-supporters-1440.png",
+      "url": "http://localhost:3032/demo-full",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-dashboard-1440.png",
+      "url": "http://localhost:3032/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-settings-1440.png",
+      "url": "http://localhost:3032/dashboard/settings",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "before-setup-1440.png",
+      "url": "http://localhost:3032/onboarding/project",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-home-390.png",
+      "url": "http://localhost:3031/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-profile-390.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-supporters-390.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-dashboard-390.png",
+      "url": "http://localhost:3031/dashboard",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-settings-390.png",
+      "url": "http://localhost:3031/dashboard/settings",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-setup-390.png",
+      "url": "http://localhost:3031/onboarding/project",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-home-1440.png",
+      "url": "http://localhost:3031/",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-profile-1440.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-supporters-1440.png",
+      "url": "http://localhost:3031/demo-full",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-dashboard-1440.png",
+      "url": "http://localhost:3031/dashboard",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-settings-1440.png",
+      "url": "http://localhost:3031/dashboard/settings",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-setup-1440.png",
+      "url": "http://localhost:3031/onboarding/project",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-home-full-390.png",
+      "url": "http://localhost:3031/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": true
+    },
+    {
+      "name": "after-faq-390.png",
+      "url": "http://localhost:3031/faq",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    },
+    {
+      "name": "after-preview-390.png",
+      "url": "http://localhost:3031/dashboard/settings",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "fullPage": false
+    }
+  ],
+  "checks": [
+    "Preview contains keyboard focus and Escape returns it to the invoker",
+    "Preview Save closes the dialog before invalid-field validation focuses the editor",
+    "All five phone destinations fit the viewport and select the correct route",
+    "README tabs support arrows/Home/End and retain badge choices",
+    "Account disclosure closes with Escape and returns focus",
+    "Account disclosure closes when Tab leaves the last control",
+    "Phone site menu closes on Escape, then navigates with a current-page marker",
+    "Support details survive collapse and PayPal/USDC choices update the displayed amount",
+    "No document overflow: / at 320px",
+    "No document overflow: /demo-full at 320px",
+    "No document overflow: /directory at 320px",
+    "No document overflow: /dashboard at 320px",
+    "No document overflow: /dashboard/analytics at 320px",
+    "No document overflow: /dashboard/settings at 320px",
+    "No document overflow: /dashboard/stripe at 320px",
+    "No document overflow: /dashboard/account at 320px",
+    "No document overflow: /onboarding/project at 320px",
+    "No document overflow: / at 360px",
+    "No document overflow: /demo-full at 360px",
+    "No document overflow: /directory at 360px",
+    "No document overflow: /dashboard at 360px",
+    "No document overflow: /dashboard/analytics at 360px",
+    "No document overflow: /dashboard/settings at 360px",
+    "No document overflow: /dashboard/stripe at 360px",
+    "No document overflow: /dashboard/account at 360px",
+    "No document overflow: /onboarding/project at 360px",
+    "No document overflow: / at 390px",
+    "No document overflow: /demo-full at 390px",
+    "No document overflow: /directory at 390px",
+    "No document overflow: /dashboard at 390px",
+    "No document overflow: /dashboard/analytics at 390px",
+    "No document overflow: /dashboard/settings at 390px",
+    "No document overflow: /dashboard/stripe at 390px",
+    "No document overflow: /dashboard/account at 390px",
+    "No document overflow: /onboarding/project at 390px",
+    "No document overflow: / at 430px",
+    "No document overflow: /demo-full at 430px",
+    "No document overflow: /directory at 430px",
+    "No document overflow: /dashboard at 430px",
+    "No document overflow: /dashboard/analytics at 430px",
+    "No document overflow: /dashboard/settings at 430px",
+    "No document overflow: /dashboard/stripe at 430px",
+    "No document overflow: /dashboard/account at 430px",
+    "No document overflow: /onboarding/project at 430px",
+    "No document overflow: / at 768px",
+    "No document overflow: /demo-full at 768px",
+    "No document overflow: /directory at 768px",
+    "No document overflow: /dashboard at 768px",
+    "No document overflow: /dashboard/analytics at 768px",
+    "No document overflow: /dashboard/settings at 768px",
+    "No document overflow: /dashboard/stripe at 768px",
+    "No document overflow: /dashboard/account at 768px",
+    "No document overflow: /onboarding/project at 768px",
+    "No document overflow: / at 1024px",
+    "No document overflow: /demo-full at 1024px",
+    "No document overflow: /directory at 1024px",
+    "No document overflow: /dashboard at 1024px",
+    "No document overflow: /dashboard/analytics at 1024px",
+    "No document overflow: /dashboard/settings at 1024px",
+    "No document overflow: /dashboard/stripe at 1024px",
+    "No document overflow: /dashboard/account at 1024px",
+    "No document overflow: /onboarding/project at 1024px",
+    "No document overflow: / at 1440px",
+    "No document overflow: /demo-full at 1440px",
+    "No document overflow: /directory at 1440px",
+    "No document overflow: /dashboard at 1440px",
+    "No document overflow: /dashboard/analytics at 1440px",
+    "No document overflow: /dashboard/settings at 1440px",
+    "No document overflow: /dashboard/stripe at 1440px",
+    "No document overflow: /dashboard/account at 1440px",
+    "No document overflow: /onboarding/project at 1440px"
+  ],
+  "consoleErrors": []
+}

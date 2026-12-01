@@ -1,10 +1,10 @@
 # Mobile interface proposal — issue #122
 
-Baseline: `6835ec8` on upstream `main`. This is a design proposal for maintainer review; #122 is currently marked `status: needs design`.
+The original audit started at `6835ec8`. The fresh before/after evidence compares upstream `4cd04b3` with the implementation after merging that same upstream revision. This remains a design proposal for maintainer review; #122 is marked `status: needs design`.
 
 ## Audit before implementation
 
-The findings below come from source inspection and the existing 390px screenshot in `../creator-profile-ui/after-mobile.png`. They are not a claim that new browser checks have passed.
+The findings below were recorded from source inspection and the existing 390px screenshot in `../creator-profile-ui/after-mobile.png` before implementation. Fresh Chromium captures and interaction results are linked below.
 
 | Area | Concrete finding | Proposed correction |
 | --- | --- | --- |
@@ -20,11 +20,11 @@ The findings below come from source inspection and the existing 390px screenshot
 
 ## Design constraints
 
-Paper background, white cards, ink headings, iris selection/primary action and lilac supporting surfaces. Keep the existing content order and payment calculations. No new dependencies, sticky payment overlay or payment/backend changes. Use the shared `ProfileStat` marks and spacing. Section headings remain 24px on phones and 28px on larger screens. Shared page gutters become 16px below 640px; larger breakpoints retain their existing gutters. This shared change also needs regression checks on other phone screens.
+Paper background, white cards, ink headings, iris selection/primary action and lilac supporting surfaces. Keep the creator page's content order and payment calculations. No new application dependencies, sticky payment overlay or payment/backend changes. Use the shared `ProfileStat` marks and spacing. Section headings remain 24px on phones and 28px on larger screens. Shared page gutters become 16px below 640px; larger breakpoints retain their existing gutters.
 
 ## Full-site local preview
 
-Run `node scripts/review-mobile.mjs` after `npm ci`. The baseline commit `6835ec8` must be present in the local Git history.
+Run `node scripts/review-mobile.mjs` after `npm ci`, using Node 26. The baseline commit `4cd04b3` must be present in the local Git history.
 
 - Review desk: http://localhost:3031/mobile-review
 
@@ -34,7 +34,30 @@ The desk contains Home, creator profiles, Directory/search, Leaderboard, Roadmap
 
 The script creates separate temporary review apps next to the checkout, outside tracked source. It copies only source, public assets and content, never environment files. It reuses cached font assets from a previous build when available. The database, session and GitHub adapters are written only into those copies. Ctrl+C stops both servers. No preview route, authentication override or database adapter is shipped in the product.
 
-HTTP smoke check: `node scripts/mobile-review/smoke.mjs` (new) or append `http://127.0.0.1:3032` (before). It checks all 30 selected routes using local demo personas and refuses remote hosts.
+HTTP smoke check: `node scripts/mobile-review/smoke.mjs` (new) or append `http://127.0.0.1:3032` (before). It checks all 31 selected routes using local demo personas and refuses remote hosts.
+
+## Before and after screenshots
+
+All captures use the real page components in the disposable local apps, with the same synthetic dataset, local/test settings and payment-provider calls disabled. The browser is a fresh headless Chromium session; no saved personal browser profile or real account is used. Images are unedited viewport captures at 390×844 and 1440×1000 CSS pixels. The full mobile homepage is additionally captured as a full-page image.
+
+| Screen | Mobile before → after | Desktop before → after |
+| --- | --- | --- |
+| Homepage | [Before](screenshots/before-home-390.png) → [After](screenshots/after-home-390.png) | [Before](screenshots/before-home-1440.png) → [After](screenshots/after-home-1440.png) |
+| Creator and support form | [Before](screenshots/before-profile-390.png) → [After](screenshots/after-profile-390.png) | [Before](screenshots/before-profile-1440.png) → [After](screenshots/after-profile-1440.png) |
+| Supporter messages and replies | [Before](screenshots/before-supporters-390.png) → [After](screenshots/after-supporters-390.png) | [Before](screenshots/before-supporters-1440.png) → [After](screenshots/after-supporters-1440.png) |
+| Dashboard navigation | [Before](screenshots/before-dashboard-390.png) → [After](screenshots/after-dashboard-390.png) | [Before](screenshots/before-dashboard-1440.png) → [After](screenshots/after-dashboard-1440.png) |
+| Editor actions | [Before](screenshots/before-settings-390.png) → [After](screenshots/after-settings-390.png) | [Before](screenshots/before-settings-1440.png) → [After](screenshots/after-settings-1440.png) |
+| Setup actions | [Before](screenshots/before-setup-390.png) → [After](screenshots/after-setup-390.png) | [Before](screenshots/before-setup-1440.png) → [After](screenshots/after-setup-1440.png) |
+
+Additional views: [complete mobile homepage](screenshots/after-home-full-390.png), [dedicated FAQs](screenshots/after-faq-390.png), [page-preview dialog](screenshots/after-preview-390.png).
+
+Reproduce captures and browser assertions with the local review servers running:
+
+```sh
+npx --yes --package=playwright -- node scripts/mobile-review/capture.mjs
+```
+
+Playwright is an optional temporary evidence runner, not an application dependency. The runner uses an installed Chrome/Edge on Windows or a Playwright-managed Chromium; `MOBILE_REVIEW_BROWSER` can select an executable. It only allows browser requests to the two local review ports. Persona cookies in the fresh context are synthetic. [Browser results](screenshots/browser-results.json) record the exact browser, implementation and baseline revisions, viewport sizes, screenshots and successful assertions.
 
 ## Additional site audit
 
@@ -63,18 +86,18 @@ Public and dashboard navigation use Next links with pending feedback. Site navig
 
 Setup Back, Skip and Continue retain their actions and logical order, with a full-width primary row on phones when Skip is present. All three controls are 48px tall. Dashboard card actions have explicit labels and 44px minimum targets. README tabs implement arrow, Home and End navigation, one tab stop, connected panels and URL hashes; all builders remain mounted so switching tools preserves their options. The page preview uses a native modal dialog for focus containment and background inertness, with Back and Save controls; Save closes the dialog before form validation runs. The preview brand is static so it cannot accidentally navigate away from an unsaved draft.
 
-References: [WAI disclosure navigation](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/), [WAI tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/), [WAI modal dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). These guide the interaction choices; this review is not a WCAG conformance certification. The server-side dashboard reconciliation delay tracked in #147 is separate from the navigation feedback.
+References: [WAI disclosure navigation](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/), [WAI tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/), [WAI modal dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). These guide the interaction choices; this review is not a WCAG conformance certification. The upstream dashboard dependency fix from #151 is retained by the merge; the mobile diff does not change payment reconciliation.
 
-Manual checks still required: all five phone destinations at 320–430px, active states on direct/nested URLs, pending feedback during slow transitions, keyboard Tab/Shift+Tab and menu Escape return, tab arrow wrapping and selection persistence, native Back/Forward/hash navigation, preview focus containment/return and invalid-field focus after Save, sticky actions above bottom navigation, and portrait/landscape safe areas.
+Remaining manual checks: mobile Safari and real-device Chrome, throttled-network pending feedback, native Back/Forward history, owner reply/like mutation flows, empty/long-content combinations and portrait/landscape safe areas. The browser assertions below cover the exercised Chromium scenarios rather than every interactive control on the site.
 
 ## Validation matrix
 
 Target widths: 320, 360, 390, 430, 768, 1024 and 1440px. Check normal and long names, both badges, long URLs, multiline messages/replies, empty support, all payment methods, disabled payments, keyboard focus and menu dismissal.
 
-Browser connection was unavailable during this review. Fresh mobile Chrome/Safari checks and before/after captures are pending; the historical screenshot is a reference, not a new baseline capture. HTTP 200 responses for both isolated fixtures verify server rendering, not layout, interaction or hydration.
+The connected in-app browser was unavailable. An isolated headless Chromium 158 session supplied 27 fresh before/after screenshots and 71 passing browser checks, with no uncaught page errors. Document overflow was checked on Home, creator profile, Directory, all five dashboard screens and the Project setup step at 320, 360, 390, 430, 768, 1024 and 1440px (63 viewport/route combinations). Eight interaction scenarios cover the controls listed below. These CSS-viewport checks are not Safari or real-device certification.
 
-Automated checks passed on Node 26.13.1: typography policy, TypeScript, full Vitest suite (52 files / 970 tests, `--maxWorkers=4`), and production build with the unreachable localhost database URL. Regression coverage includes disclosure/label associations, support/earnings selector semantics, disabled-payment state, long supporter content, compact landing links/fallbacks, FAQ structured data/access-state wording, navigation route boundaries/current states, admin-link visibility, named account disclosure controls and tab/panel associations. Navigation tests verify server-rendered semantics; keyboard and native-dialog behavior still need browser verification.
+Automated checks passed on Node 26.13.1 after merging upstream `4cd04b3`: typography policy, TypeScript, the full Vitest suite (55 files / 1003 tests, `--maxWorkers=4`), and production build with the unreachable localhost database URL. Regression coverage includes disclosure/label associations, support/earnings selector semantics, disabled-payment state, long supporter content, compact landing links/fallbacks, FAQ structured data/access-state wording, navigation route boundaries/current states, admin-link visibility, named account disclosure controls and tab/panel associations.
 
 The first Node 26 test run overlapped the build and hit the existing account-deletion test's 5-second timeout. The full suite passed when rerun after the build with four workers; the timeout was not raised and no unrelated test was changed.
 
-Browser verification must additionally cover amount/method switching, optional-field value preservation, focus order, menu dismissal, horizontal overflow and the wider impact of shared gutters. The review HTTP matrix now contains 31 routes including FAQs; these checks do not substitute for browser checks. The demo persona redirect was also checked for creator and visitor states.
+The browser runner checks all five phone destinations and their active markers, README arrow/Home/End navigation and preserved options, account Escape/focus return and Tab dismissal, phone menu dismissal/navigation/current state, preview focus containment/Escape return, invalid-field focus after preview Save, and support-field value preservation with PayPal/USDC amount updates. It never submits a payment. The separate 31-route HTTP smoke matrix verifies server rendering and demo-persona redirects; HTTP responses alone do not establish layout or interaction correctness.
