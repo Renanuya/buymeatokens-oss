@@ -50,10 +50,18 @@ async function open(version, pathname, width = 390, height = 844, persona = "cre
     { name: "bmt_signed_in", value: persona === "visitor" ? "" : "1", url: origin },
   ]);
   await page.setViewportSize({ width, height });
-  const response = await page.goto(origin + pathname, { waitUntil: "networkidle" });
+  const response = await page.goto(origin + pathname, { waitUntil: "domcontentloaded" });
   assert.equal(response.status(), 200, `${version} ${pathname}`);
+  await ready();
+}
+async function ready() {
+  await page.waitForFunction(() => document.documentElement.dataset.reviewPath === location.pathname);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(350);
+}
+async function reload() {
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await ready();
 }
 async function capture(name, { fullPage = false } = {}) {
   await page.screenshot({ path: join(output, name), fullPage, animations: "disabled" });
@@ -224,11 +232,11 @@ try {
       await like.click();
       await like.waitFor({ state: "visible" });
       await page.waitForFunction(() => !document.querySelectorAll(".support-item")[1].querySelector("button").disabled);
-      await page.reload({ waitUntil: "networkidle" });
+      await reload();
       assert.equal(await like.getAttribute("aria-pressed"), "true");
       await like.click();
       await page.waitForFunction(() => !document.querySelectorAll(".support-item")[1].querySelector("button").disabled);
-      await page.reload({ waitUntil: "networkidle" });
+      await reload();
       assert.equal(await like.getAttribute("aria-pressed"), "false");
       await assertLayout();
     });
@@ -239,7 +247,7 @@ try {
       await assertLayout();
       await item.locator("form").getByRole("button", { name: "Reply", exact: true }).click();
       await item.getByText(message, { exact: true }).waitFor();
-      await page.reload({ waitUntil: "networkidle" });
+      await reload();
       assert.equal(await item.getByText(message, { exact: true }).count(), 1);
       await assertLayout();
     });
@@ -254,7 +262,7 @@ try {
       await input.fill(edited);
       await item.getByRole("button", { name: "Save", exact: true }).click();
       await item.getByText(edited, { exact: true }).waitFor();
-      await page.reload({ waitUntil: "networkidle" });
+      await reload();
       assert.equal(await item.getByText(edited, { exact: true }).count(), 1);
       await assertLayout();
       await item.scrollIntoViewIfNeeded();
@@ -263,7 +271,7 @@ try {
     await check(`Owner delete removes the reply after reload at ${width}x${height}`, async () => {
       await item.getByRole("button", { name: "Delete", exact: true }).click();
       await reply.waitFor({ state: "visible" });
-      await page.reload({ waitUntil: "networkidle" });
+      await reload();
       assert.equal(await item.locator("[data-support-reply]").count(), 0);
       assert.equal(await reply.count(), 1);
       await assertLayout();

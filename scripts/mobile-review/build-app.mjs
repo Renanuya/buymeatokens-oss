@@ -71,7 +71,7 @@ export function buildReviewApp({ repo, scratch, version }) {
   write("src/app/mobile-review/bridge.tsx", `"use client";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-export function ReviewBridge() { const path = usePathname(); useEffect(() => { if (window.parent !== window) window.parent.postMessage({ type: "bmt-review-path", path: window.location.pathname + window.location.search + window.location.hash }, "*"); }, [path]); return null; }`);
+export function ReviewBridge() { const path = usePathname(); useEffect(() => { document.documentElement.dataset.reviewPath = path; if (window.parent !== window) window.parent.postMessage({ type: "bmt-review-path", path: window.location.pathname + window.location.search + window.location.hash }, "*"); }, [path]); return null; }`);
   let layout = readFileSync(join(root, "src/app/layout.tsx"), "utf8");
   // Reuse the site's cached font files so local review does not depend on Google Fonts being reachable.
   const chunks = join(repo, ".next/static/chunks");
