@@ -153,6 +153,11 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **The guided setup is three steps instead of eight:** claim your page, pick the project, then choose how you get
+  paid, last, so the setup ends on the step that lets the page take support. The price keeps its default, and the
+  description, token use and thank-you note, goal and links are set in Settings; the summary links to each one that is
+  still empty, and old step links lead there too. Creators who were partway through keep their place on the new scale
+  (one-time ledger migration `guided-setup-three-steps-v1`): past the old project step, only payments is left.
 - **Copy error notifications:** a compact notice in the site palette adds retry and dismiss controls,
   stays within mobile screens and remains visible above clipped previews.
 - **New pages start on the leaderboard and in the project directory.** Both are turned on when a creator

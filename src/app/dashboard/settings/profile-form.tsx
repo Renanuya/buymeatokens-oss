@@ -34,9 +34,10 @@ export type ProfileDefaults = {
 };
 
 // `first` is a prop rather than a :first-child style: React puts hidden action inputs at the top of the form.
-function Section({ title, hint, first = false, children }: { title: string; hint?: string; first?: boolean; children: ReactNode }) {
+// The ids are where the setup summary and old setup links send a creator (MOVED_STEPS and missingDetails in lib/setup).
+function Section({ id, title, hint, first = false, children }: { id: string; title: string; hint?: string; first?: boolean; children: ReactNode }) {
   return (
-    <section className={`grid grid-cols-1 gap-5 md:grid-cols-[200px_minmax(0,1fr)] md:gap-10 ${first ? "" : "border-t border-line pt-8"}`}>
+    <section id={id} className={`grid scroll-mt-8 grid-cols-1 gap-5 md:grid-cols-[200px_minmax(0,1fr)] md:gap-10 ${first ? "" : "border-t border-line pt-8"}`}>
       <div>
         <h2 className="font-display text-lg font-semibold tracking-[-0.03em]">{title}</h2>
         {hint && <p className="mt-1 text-xs leading-relaxed text-muted">{hint}</p>}
@@ -70,7 +71,7 @@ export function ProfileForm({
 
   return (
     <form ref={form} action={action} className="card max-w-4xl space-y-8 p-5 sm:p-8">
-      <Section first title="Basics" hint="Your name and what supporters pay.">
+      <Section id="basics" first title="Basics" hint="Your name and what supporters pay.">
         <div>
           <label htmlFor="displayName" className="label">
             Display name
@@ -88,23 +89,27 @@ export function ProfileForm({
         <PriceField defaultValue={defaults.priceUsd} onValueChange={setPriceUsd} />
       </Section>
 
-      <Section title="Project" hint="The repo or site supporters are funding. Shown at the top of your page.">
+      <Section id="project" title="Project" hint="The repo or site supporters are funding. Shown at the top of your page.">
         <ProjectFields
           defaultUrl={defaults.projectUrl}
           defaultName={defaults.projectName}
           repos={repos}
           onValueChange={(project) => setProjectUrl(project.url)}
         />
-        <DescriptionField defaultValue={defaults.bio} ai={ai} />
-        <TokenUseField defaultValue={defaults.tokenUse} />
-        <ThankYouField defaultValue={defaults.thankYou} />
+        <div id="about" className="scroll-mt-8">
+          <DescriptionField defaultValue={defaults.bio} ai={ai} />
+        </div>
+        <div id="token-use" className="scroll-mt-8 space-y-6">
+          <TokenUseField defaultValue={defaults.tokenUse} />
+          <ThankYouField defaultValue={defaults.thankYou} />
+        </div>
       </Section>
 
-      <Section title="Goal" hint="A progress bar on your page.">
+      <Section id="goal" title="Goal" hint="A progress bar on your page.">
         <GoalField defaultValue={defaults.goalUnits} defaultPeriod={defaults.goalPeriod} priceUsd={priceUsd ?? defaults.priceUsd} />
       </Section>
 
-      <Section title="Links" hint="Shown under your name. Leave a field empty to remove it.">
+      <Section id="links" title="Links" hint="Shown under your name. Leave a field empty to remove it.">
         <SocialFields defaultValue={defaults.socials} />
       </Section>
 

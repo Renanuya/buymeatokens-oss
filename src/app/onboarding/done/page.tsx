@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
-import { Glyph } from "@/components/glyph";
+import { Glyph, SolidGlyph } from "@/components/glyph";
 import { TokenTile } from "@/components/icons";
 import { BadgeBuilder } from "@/components/badge-builder";
 import { LinkField } from "@/components/copy-field";
 import { ShareButtons } from "@/components/share-buttons";
 import { appUrl } from "@/lib/config";
-import { SETUP_STEPS, filledSteps, resumePath, setupProgress, stepPath } from "@/lib/setup";
+import { SETUP_STEPS, missingDetails, resumePath, setupProgress, stepPath } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { hasPaymentMethod } from "@/lib/users";
 import { StepBody } from "../step-head";
@@ -32,9 +32,8 @@ export default async function SetupDonePage() {
   const host = new URL(base).host;
   const pageUrl = `${base}/${user.username}`;
   const canBePaid = hasPaymentMethod(user);
-  const filled = filledSteps(user);
-  // Payments has its own button below when it's missing.
-  const skipped = SETUP_STEPS.filter((s) => s.slug !== "name" && s.slug !== "payments" && !filled[s.slug]);
+  // Payments has its own button below when it's missing; the rest of the page can be filled in any time.
+  const extras = missingDetails(user);
 
   return (
     <StepBody>
@@ -83,19 +82,19 @@ export default async function SetupDonePage() {
         />
       </div>
 
-      {skipped.length > 0 && (
+      {extras.length > 0 && (
         <div className="mt-6 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs text-muted">Skipped for now:</span>
-          {skipped.map((s) => (
+          <span className="mr-1 text-xs text-muted">Add to your page:</span>
+          {extras.map((detail) => (
             <Link
-              key={s.slug}
-              href={stepPath(s.slug)}
+              key={detail.label}
+              href={detail.href}
               className="inline-flex items-center gap-1 rounded-full border border-line bg-white py-1 pl-1.5 pr-2.5 text-xs font-semibold text-ink transition hover:border-ink/30"
             >
               <span className="grid size-4 place-items-center rounded-full bg-paper">
-                <Glyph name="plus" strokeWidth={3} className="size-2.5" />
+                <SolidGlyph name="plus" className="size-2.5" />
               </span>
-              {s.label}
+              {detail.label}
             </Link>
           ))}
         </div>

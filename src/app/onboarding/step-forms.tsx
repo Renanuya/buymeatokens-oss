@@ -11,32 +11,11 @@ import { FormMessage, type ActionState } from "@/components/form-message";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
 import { Glyph, PaymentMark, SolidGlyph, Spinner } from "@/components/glyph";
 import { CheckDot } from "@/components/icons";
-import {
-  DescriptionField,
-  GoalField,
-  type AiDraftSource,
-  PriceField,
-  ProjectFields,
-  SocialFields,
-  ThankYouField,
-  TokenUseField,
-} from "@/components/profile-fields";
+import { ProjectFields } from "@/components/profile-fields";
 import type { RepoSuggestion } from "@/lib/github";
-import type { GoalPeriod } from "@/lib/profile";
 import type { SetupSlug } from "@/lib/setup";
-import type { Socials } from "@/lib/socials";
 import paymentStyles from "@/components/payment-feedback.module.css";
-import {
-  advanceStepAction,
-  checkUsernameAction,
-  claimUsernameAction,
-  saveDescriptionAction,
-  saveGoalAction,
-  savePriceAction,
-  saveProjectAction,
-  saveSocialsAction,
-  saveTokenUseAction,
-} from "./actions";
+import { advanceStepAction, checkUsernameAction, claimUsernameAction, saveProjectAction } from "./actions";
 
 /** Shared by every step: where the step sits in the flow, and whether the creator is editing a finished setup. */
 export type StepNav = { back: string | null; finished: boolean };
@@ -263,7 +242,34 @@ export function NameStep({
   );
 }
 
-// ---------- 2. Payments ----------
+// ---------- 2. Project ----------
+
+export function ProjectStep({
+  defaultUrl,
+  defaultName,
+  repos,
+  searchEnabled = false,
+  reposError = null,
+  nav,
+}: {
+  defaultUrl: string;
+  defaultName: string;
+  repos: RepoSuggestion[];
+  searchEnabled?: boolean;
+  reposError?: string | null;
+  nav: StepNav;
+}) {
+  const [state, action] = useStepAction(saveProjectAction);
+  return (
+    <form action={action} className="stagger mt-8 space-y-6">
+      <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} searchEnabled={searchEnabled} reposError={reposError} />
+      <FormMessage state={state} />
+      <StepFooter step="project" nav={nav} submitLabel="Continue" skipLabel="Skip" />
+    </form>
+  );
+}
+
+// ---------- 3. Payments ----------
 
 type Method = "paypal" | "usdc" | "stripe";
 
@@ -412,111 +418,8 @@ export function PaymentsStep({
             You can do this later. Your page goes up either way, but nobody can pay you until a method is connected.
           </p>
         )}
-        <StepFooter step="payments" nav={nav} submitLabel={anyConnected ? "Continue" : "Skip for now"} quiet={!anyConnected} />
+        <StepFooter step="payments" nav={nav} submitLabel={anyConnected ? "Finish" : "Skip for now"} quiet={!anyConnected} />
       </form>
     </div>
-  );
-}
-
-// ---------- 3. Price ----------
-
-export function PriceStep({ defaultPrice, nav }: { defaultPrice: number; nav: StepNav }) {
-  const [state, action] = useStepAction(savePriceAction);
-  return (
-    <form action={action} className="stagger mt-8 space-y-6">
-      <PriceField defaultValue={defaultPrice} supportSummary />
-      <FormMessage state={state} />
-      <StepFooter step="price" nav={nav} submitLabel="Continue" />
-    </form>
-  );
-}
-
-// ---------- 4. Project ----------
-
-export function ProjectStep({
-  defaultUrl,
-  defaultName,
-  repos,
-  searchEnabled = false,
-  reposError = null,
-  nav,
-}: {
-  defaultUrl: string;
-  defaultName: string;
-  repos: RepoSuggestion[];
-  searchEnabled?: boolean;
-  reposError?: string | null;
-  nav: StepNav;
-}) {
-  const [state, action] = useStepAction(saveProjectAction);
-  return (
-    <form action={action} className="stagger mt-8 space-y-6">
-      <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} searchEnabled={searchEnabled} reposError={reposError} />
-      <FormMessage state={state} />
-      <StepFooter step="project" nav={nav} submitLabel="Continue" skipLabel="Skip" />
-    </form>
-  );
-}
-
-// ---------- 5. Description ----------
-
-export function DescriptionStep({
-  defaultValue,
-  note,
-  ai,
-  nav,
-}: {
-  defaultValue: string;
-  note: string | null;
-  ai?: AiDraftSource;
-  nav: StepNav;
-}) {
-  const [state, action] = useStepAction(saveDescriptionAction);
-  return (
-    <form action={action} className="stagger mt-8 space-y-6">
-      <DescriptionField defaultValue={defaultValue} rows={6} label="About the project" note={note} ai={ai} />
-      <FormMessage state={state} />
-      <StepFooter step="description" nav={nav} submitLabel="Continue" skipLabel="Skip" />
-    </form>
-  );
-}
-
-// ---------- 6. Token use ----------
-
-export function TokensStep({ defaultValue, thankYou, nav }: { defaultValue: string; thankYou: string; nav: StepNav }) {
-  const [state, action] = useStepAction(saveTokenUseAction);
-  return (
-    <form action={action} className="stagger mt-8 space-y-6">
-      <TokenUseField defaultValue={defaultValue} />
-      <ThankYouField defaultValue={thankYou} />
-      <FormMessage state={state} />
-      <StepFooter step="tokens" nav={nav} submitLabel="Continue" skipLabel="Skip" />
-    </form>
-  );
-}
-
-// ---------- 7. Goal ----------
-
-export function GoalStep({ defaultValue, defaultPeriod, priceUsd, nav }: { defaultValue: number | null; defaultPeriod: GoalPeriod; priceUsd: number; nav: StepNav }) {
-  const [state, action] = useStepAction(saveGoalAction);
-  return (
-    <form action={action} className="stagger mt-8 space-y-6">
-      <GoalField defaultValue={defaultValue} defaultPeriod={defaultPeriod} priceUsd={priceUsd} />
-      <FormMessage state={state} />
-      <StepFooter step="goal" nav={nav} submitLabel="Continue" />
-    </form>
-  );
-}
-
-// ---------- 8. Socials ----------
-
-export function SocialsStep({ defaultValue, nav }: { defaultValue: Socials; nav: StepNav }) {
-  const [state, action] = useStepAction(saveSocialsAction);
-  return (
-    <form action={action} className="stagger mt-8 space-y-6">
-      <SocialFields defaultValue={defaultValue} />
-      <FormMessage state={state} />
-      <StepFooter step="socials" nav={nav} submitLabel="Finish" skipLabel="Skip" />
-    </form>
   );
 }

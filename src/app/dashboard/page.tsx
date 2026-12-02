@@ -99,7 +99,7 @@ export default async function DashboardPage() {
             <p className="mt-2 max-w-md text-sm text-ink/70">
               {nextStep ? `Next up: ${nextStep.label.toLowerCase()}. ` : ""}Your progress is saved.
             </p>
-            <div className="mt-5 grid max-w-sm grid-cols-8 gap-1.5" aria-hidden>
+            <div className="mt-5 grid max-w-sm gap-1.5" style={{ gridTemplateColumns: `repeat(${SETUP_STEPS.length}, minmax(0, 1fr))` }} aria-hidden>
               {SETUP_STEPS.map((step, i) => (
                 <span key={step.slug} className={`h-1 rounded-full ${i < stepsDone ? "bg-ink" : "bg-ink/15"}`} />
               ))}
@@ -151,7 +151,7 @@ export default async function DashboardPage() {
             <div className="card p-6 sm:p-7">
               <CardHead title="Token goal">
                 {hasGoal && (
-                  <Link href="/dashboard/settings" className="text-[13px] font-semibold text-muted transition hover:text-ink">
+                  <Link href="/dashboard/settings#goal" className="text-[13px] font-semibold text-muted transition hover:text-ink">
                     Edit
                   </Link>
                 )}
@@ -182,7 +182,7 @@ export default async function DashboardPage() {
                     <p className="font-display text-2xl font-semibold tracking-[-0.03em] max-[360px]:text-xl">No goal yet</p>
                     <p className="mt-1 text-sm text-muted">A goal adds a progress bar to your page.</p>
                     <Link
-                      href="/dashboard/settings"
+                      href="/dashboard/settings#goal"
                       className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-ink transition hover:text-iris"
                     >
                       Set a goal

@@ -238,6 +238,19 @@ WITH first_run AS (
 UPDATE users SET setup_done_at = first_run.applied_at
 FROM first_run
 WHERE username IS NOT NULL AND setup_done_at IS NULL;
+-- The guided setup went from eight steps (name, payments, price, project, description, tokens, goal, socials) to
+-- three (name, project, payments); the others moved to Settings. setup_progress counts steps by position, so this
+-- runs once (ledger) and puts creators who are partway through on the new scale: past the old project step (4 or
+-- more) only payments is left, otherwise the project step is next. Nobody is marked done: payments always comes up.
+WITH first_run AS (
+  INSERT INTO schema_migrations (id, applied_at)
+  VALUES ('guided-setup-three-steps-v1', (EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000)::bigint)
+  ON CONFLICT (id) DO NOTHING
+  RETURNING applied_at
+)
+UPDATE users SET setup_progress = CASE WHEN setup_progress >= 4 THEN 2 ELSE 1 END
+FROM first_run
+WHERE setup_done_at IS NULL AND setup_progress > 0;
 
 -- Creators reply to and like (heart) supporters' messages. Both show under the message on their page.
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS reply TEXT;
