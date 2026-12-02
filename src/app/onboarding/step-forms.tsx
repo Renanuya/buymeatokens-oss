@@ -310,7 +310,7 @@ export function PaymentsStep({
           Paid straight into your PayPal. Turn on <span className="font-semibold text-ink">PayPal account optional</span>{" "}
           under Website payments so people can pay by card without a PayPal account.
         </p>
-        <PaypalEmailForm current={paypalEmail} />
+        <PaypalEmailForm current={paypalEmail} submitLabel="Save" />
       </>
     ),
     usdc: (
@@ -319,21 +319,20 @@ export function PaymentsStep({
           USDC lands in your wallet. Use one you control (MetaMask, Coinbase Wallet, Rabby, Phantom), or an exchange
           address that accepts USDC on Base.
         </p>
-        <UsdcAddressForm current={usdcAddress} />
+        <UsdcAddressForm current={usdcAddress} submitLabel="Save" />
       </>
     ),
     stripe: (
       <>
         {stripeGuide}
         <div className="h-px bg-line" />
-        <StripeKeyForm connected={Boolean(stripeMode)} />
+        <StripeKeyForm connected={Boolean(stripeMode)} submitLabel="Save" />
       </>
     ),
   };
 
   return (
     <div className="stagger mt-8">
-      <CreatorPaymentNotice className="mb-5" />
       <div className="space-y-2.5">
         {(Object.keys(METHOD_INFO) as Method[]).map((key) => {
           const info = METHOD_INFO[key];
@@ -393,6 +392,7 @@ export function PaymentsStep({
           );
         })}
       </div>
+      <CreatorPaymentNotice className="mt-5" />
       <form action={advanceStepAction}>
         {!anyConnected && (
           <p className="mt-5 flex items-start gap-2.5 text-xs leading-relaxed text-muted">

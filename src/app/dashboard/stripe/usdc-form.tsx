@@ -5,7 +5,7 @@ import { FormMessage, type ActionState } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { saveUsdcAddressAction } from "../actions";
 
-export function UsdcAddressForm({ current }: { current: string | null }) {
+export function UsdcAddressForm({ current, submitLabel }: { current: string | null; submitLabel?: string }) {
   const [state, action] = useActionState<ActionState, FormData>(saveUsdcAddressAction, {});
 
   return (
@@ -26,7 +26,7 @@ export function UsdcAddressForm({ current }: { current: string | null }) {
         />
       </div>
       <FormMessage state={state} />
-      <SubmitButton pendingText="Saving…">{current ? "Update address" : "Save & go live"}</SubmitButton>
+      <SubmitButton pendingText="Saving…">{submitLabel ?? (current ? "Update address" : "Save & go live")}</SubmitButton>
     </form>
   );
 }
