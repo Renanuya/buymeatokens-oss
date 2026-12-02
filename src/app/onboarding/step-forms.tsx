@@ -412,7 +412,7 @@ export function PriceStep({ defaultPrice, nav }: { defaultPrice: number; nav: St
   const [state, action] = useStepAction(savePriceAction);
   return (
     <form action={action} className="stagger mt-8 space-y-6">
-      <PriceField defaultValue={defaultPrice} />
+      <PriceField defaultValue={defaultPrice} supportSummary />
       <FormMessage state={state} />
       <StepFooter step="price" nav={nav} submitLabel="Continue" />
     </form>

@@ -240,9 +240,11 @@ export const BUNDLE_SIZES = [1, 3, 5];
 export function PriceField({
   defaultValue,
   onValueChange,
+  supportSummary = false,
 }: {
   defaultValue: number;
   onValueChange?: (usd: number | null) => void;
+  supportSummary?: boolean;
 }) {
   const isPreset = (PRICE_PRESETS_USD as readonly number[]).includes(defaultValue);
   const [preset, setPreset] = useState<number | null>(isPreset ? defaultValue : null);
@@ -283,11 +285,13 @@ export function PriceField({
             label="Custom price in dollars"
           />
         </div>
-        <p className="mt-2 text-xs text-muted">
+        {supportSummary ? <p aria-live="polite" className="mt-3 text-sm leading-relaxed text-muted">
+          {price ? <>1M tokens = <span className="font-semibold text-ink">{formatUsd(price * 100)}</span> of support for your project.</> : `Enter a whole dollar amount from $${PRICE_MIN_USD} to $${PRICE_MAX_USD}.`}
+        </p> : <p className="mt-2 text-xs text-muted">
           Whole dollars from ${PRICE_MIN_USD} to ${PRICE_MAX_USD}. Most creators pick $3 to $5.
-        </p>
+        </p>}
       </div>
-      <Hint icon={<TokenTile className="size-8 shrink-0 rounded-lg" />}>
+      {!supportSummary && <Hint icon={<TokenTile className="size-8 shrink-0 rounded-lg" />}>
         {price ? (
           <>
             Supporters pay{" "}
@@ -302,7 +306,7 @@ export function PriceField({
         ) : (
           "Pick a price to see what supporters pay."
         )}
-      </Hint>
+      </Hint>}
     </div>
   );
 }
