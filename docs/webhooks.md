@@ -41,7 +41,7 @@ a test key. Ignore events where `livemode` is false in production. The event id 
 }
 ```
 
-`created` is Unix seconds. `method` is `stripe`, `paypal` or `usdc` (currency `usdc`; `amount_cents` is still US cents,
+`created` is Unix seconds. `method` is `stripe`, `paypal`, `iyzico` or `usdc` (currency `usdc`; `amount_cents` is still US cents,
 since USDC is a dollar stablecoin). `supporter_name` is `null` when the
 supporter left no name. The payload is copied when the event is queued, so later edits don't change it. Name and message
 are typed by the supporter: escape them before you show them anywhere, and strip mentions before you post them to chat.

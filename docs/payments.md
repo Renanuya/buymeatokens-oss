@@ -1,6 +1,6 @@
 # Payments
 
-There are three ways to support a creator. All of them pay the creator directly; buymeatokens never holds the money.
+There are four ways to support a creator. All of them pay the creator directly; buymeatokens never holds the money.
 Provider and network fees still apply.
 
 ## Stripe
@@ -22,6 +22,33 @@ Provider and network fees still apply.
   `_notify-validate`. A payment counts only if PayPal confirms it **and** the receiver email and USD amount match.
 - Refunds and reversals arrive as IPNs too, and stop the payment from counting.
 - PayPal considers this method legacy. If it's shut down, moving to the Orders API needs a platform PayPal account.
+
+## iyzico
+
+For creators in Türkiye, where Stripe and PayPal aren't available. The supporter pays on an iyzico page and the money goes to the creator's own iyzico merchant account.
+
+- The creator enters their **API key and secret key** (`users.iyzico_key_enc`, one encrypted JSON value). iyzico has no
+  restricted keys, so these can do everything the account can, including refunds. They are used only to create and read
+  iyzico Links. Sandbox keys are refused. `IYZICO_BASE_URL` overrides the API host for local testing against the sandbox.
+- Each support is one **single-use iyzico Link** (stock 1) priced in USD, created through the Link API with the
+  donation id as its `conversationId`. iyzico collects the buyer's details on its own page, so none are passed
+  through buymeatokens. The link token is kept in `donations.iyzico_link_token`.
+- iyzico has no way back to this site, so there is **no thank-you page return**. We confirm payments by asking iyzico
+  about pending links from the creator dashboard and the daily `/api/cron/reconcile` job. A support shows on the page
+  within a day, or right away when the creator opens the dashboard.
+- A link counts only when iyzico says it was **sold** and it is for exactly the donation's amount in **USD**. A link
+  for another amount or currency never counts and is reported to the operator.
+- Links don't expire, so a pending support older than 48 hours is settled by closing its link (`PASSIVE`), checking it
+  once more so a payment made in between still counts, and only then marking the support expired. At most 25 links can
+  wait to be paid per creator. A creator who removed their keys, or whose keys iyzico rejects, has old supports expired;
+  other failures are retried until the support is two weeks old.
+
+### Known limitations (iyzico)
+
+- The creator's iyzico account must have iyzico Link and USD payments enabled, and iyzico may review a first link
+  before it can be paid.
+- Refunds made in iyzico aren't seen: the support stays counted.
+- Removing the keys doesn't close links that are still waiting; the creator can close them in iyzico.
 
 ## USDC on Base (experimental)
 
@@ -47,7 +74,7 @@ Provider and network fees still apply.
   throws. An amount too large for the `amount_cents` column is closed as `failed` (`too_large`). Failed and expired records, which hold a supporter's name and message, are deleted after 30 days;
   confirmed records are kept.
 
-For PayPal and USDC the amount that counts is what actually arrived, not what the supporter picked on the page:
+For PayPal, iyzico and USDC the amount that counts is what actually arrived, not what the supporter picked on the page:
 payments under $1 aren't counted, and the token count is the amount divided by the creator's bundle price, rounded,
 with a minimum of one bundle.
 

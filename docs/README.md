@@ -7,7 +7,7 @@
 - [Search and AI discovery](search-discovery.md): audit findings, comparison pages and post-deployment indexing
 - [Search monitoring](search-monitoring.md): query baselines, indexing status and weekly review
 - [Product listing copy](search-listing-kit.md): accurate descriptions, assets and submission dependencies
-- [Payments](payments.md): Stripe, PayPal and USDC (with its known limitations)
+- [Payments](payments.md): Stripe, PayPal, iyzico and USDC (with their known limitations)
 - [Stream alerts](stream-alerts.md): the OBS and Streamlabs browser source, its options and privacy rules
 - [Database](database.md): how the schema is applied and the rules for changing it
 - [Emails](emails.md): the creator email flow, delivery guarantees and configuration

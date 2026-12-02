@@ -20,7 +20,7 @@ import { isContributor } from "@/lib/contributors";
 import { earningsHistory, getStats, goalReached as progressOf, listRecentPaid } from "@/lib/donations";
 import { visitorsSince } from "@/lib/page-visits";
 import { formatTokens, formatUsd, shortName } from "@/lib/format";
-import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
+import { storedIyzicoKeyLast4, storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { syncCreator } from "@/lib/reconcile";
 import { reportError } from "@/lib/ops";
 import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
@@ -65,6 +65,12 @@ export default async function DashboardPage() {
       title: "USDC on Base",
       color: "text-[#2775ca]",
       detail: user.usdcAddress ? `${user.usdcAddress.slice(0, 6)}…${user.usdcAddress.slice(-4)}` : null,
+    },
+    {
+      method: "iyzico" as const,
+      title: "iyzico",
+      color: "text-[#1e64ff]",
+      detail: user.iyzicoKeyEnc ? `Cards · USD · key ••••${storedIyzicoKeyLast4(user.iyzicoKeyEnc) ?? "····"}` : null,
     },
     {
       method: "stripe" as const,

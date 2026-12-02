@@ -46,7 +46,13 @@ export type CreatorPageModel = {
   repo: RepoStats | null;
   readmeIntegration?: ReadmeIntegration | null;
   supporters: PageSupporter[];
-  payments: { cardEnabled: boolean; paypalEnabled: boolean; usdcAddress: string | null; disabledReason: string | null };
+  payments: {
+    cardEnabled: boolean;
+    paypalEnabled: boolean;
+    iyzicoEnabled: boolean;
+    usdcAddress: string | null;
+    disabledReason: string | null;
+  };
 };
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -105,6 +111,7 @@ export function CreatorPageBody({ page, owner = false, preview = false }: { page
               unitPriceCents={page.unitPriceCents}
               cardEnabled={page.payments.cardEnabled}
               paypalEnabled={page.payments.paypalEnabled}
+              iyzicoEnabled={page.payments.iyzicoEnabled}
               usdcAddress={page.payments.usdcAddress}
               disabledReason={page.payments.disabledReason}
               preview={preview}

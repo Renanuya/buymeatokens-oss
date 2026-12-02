@@ -2,9 +2,10 @@ import { PageTitle } from "@/components/page-title";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
 import { SubmitButton } from "@/components/submit-button";
 import { first } from "@/lib/format";
-import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
+import { storedIyzicoKeyLast4, storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { requireCreator } from "@/lib/session";
-import { disconnectStripeAction, removePaypalEmailAction, removeUsdcAddressAction } from "../actions";
+import { disconnectIyzicoAction, disconnectStripeAction, removePaypalEmailAction, removeUsdcAddressAction } from "../actions";
+import { IyzicoKeyForm } from "./iyzico-form";
 import { PaypalEmailForm } from "./paypal-form";
 import { StripeGuide, Strong } from "./stripe-guide";
 import { StripeKeyForm } from "./stripe-key-form";
@@ -34,6 +35,8 @@ export default async function StripePage({
   const welcome = first((await searchParams).welcome) === "1";
   const connected = Boolean(user.stripeKeyEnc);
   const keyEnding = storedStripeKeyLast4(user.stripeKeyEnc);
+  const iyzicoConnected = Boolean(user.iyzicoKeyEnc);
+  const iyzicoKeyEnding = storedIyzicoKeyLast4(user.iyzicoKeyEnc);
 
   return (
     <div className="max-w-3xl space-y-10">
@@ -45,7 +48,7 @@ export default async function StripePage({
       )}
 
       <PageTitle eyebrow="Payments" title="Get paid.">
-        Choose PayPal, USDC, Stripe or a combination. Money goes straight to you with 0% platform commission.
+        Choose PayPal, USDC, iyzico, Stripe or a combination. Money goes straight to you with 0% platform commission.
         Payment provider and network fees may apply. We do not hold funds or manage payouts.
       </PageTitle>
 
@@ -88,6 +91,43 @@ export default async function StripePage({
               </SubmitButton>
             </form>
           )}
+        </div>
+      </section>
+
+      <section className="space-y-5 pt-4">
+        <MethodHeader eyebrow="Cards in Türkiye · about 5 minutes" title="iyzico" on={iyzicoConnected} onText="Accepting iyzico" />
+        <div className="card space-y-6 p-5 sm:p-10">
+          <p className="text-sm leading-relaxed text-muted">
+            Supporters pay on an iyzico payment page and the money goes to your iyzico merchant account. You need an
+            iyzico account with <Strong>iyzico Link</Strong> turned on and USD payments enabled. In your merchant panel,
+            copy the live <Strong>API key</Strong> and <Strong>secret key</Strong> from the settings page. iyzico may
+            review your first payment link before it can be paid. Payments show up on your page once iyzico confirms them,
+            which can take up to a day (opening this dashboard checks right away).
+          </p>
+          {iyzicoConnected && (
+            <p className="text-sm">
+              <span className="font-semibold">iyzico connected</span>
+              {iyzicoKeyEnding && (
+                <>
+                  {" "}· API key ending in <span className="font-mono font-semibold">{iyzicoKeyEnding}</span>
+                </>
+              )}
+            </p>
+          )}
+          <IyzicoKeyForm connected={iyzicoConnected} />
+          {iyzicoConnected && (
+            <form action={disconnectIyzicoAction}>
+              <SubmitButton className="btn-line px-4 py-2 text-xs" pendingText="Disconnecting…">
+                Stop accepting iyzico
+              </SubmitButton>
+            </form>
+          )}
+          <p className="text-xs leading-relaxed text-muted">
+            iyzico has no restricted keys: these keys can do everything your account can, including refunds. We encrypt
+            them at rest (AES-256-GCM), never show them again after saving (only the last four characters of the API
+            key), use them only to create and check payment links, and you can regenerate them in iyzico at any time.
+            Sandbox keys are refused.
+          </p>
         </div>
       </section>
 

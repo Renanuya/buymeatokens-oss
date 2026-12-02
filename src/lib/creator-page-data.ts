@@ -55,6 +55,7 @@ export async function loadCreatorPage(creator: User): Promise<CreatorPageModel> 
     payments: {
       cardEnabled: Boolean(creator.stripeKeyEnc),
       paypalEnabled: Boolean(creator.paypalEmail),
+      iyzicoEnabled: Boolean(creator.iyzicoKeyEnc),
       usdcAddress: creator.usdcAddress,
       disabledReason,
     },

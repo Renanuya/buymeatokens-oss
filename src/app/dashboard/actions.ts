@@ -6,6 +6,7 @@ import { appUrl } from "@/lib/config";
 import { assertConsent } from "@/lib/consent";
 import { encrypt } from "@/lib/crypto";
 import { setListing } from "@/lib/directory";
+import { IyzicoApiError, credentialsError, encodeCredentials, verifyCredentials } from "@/lib/iyzico";
 import { reportError } from "@/lib/ops";
 import { requireCreator } from "@/lib/session";
 import { StripeApiError, keyMode, verifyRestrictedKey } from "@/lib/stripe";
@@ -29,6 +30,7 @@ import {
   changeUsername,
   getUserByUsername,
   nextUsernameChangeAt,
+  setIyzicoKey,
   setPaypalEmail,
   setStripeKey,
   setUsdcAddress,
@@ -205,6 +207,38 @@ export async function saveStripeKeyAction(_prev: ActionState, formData: FormData
         ? "Connected in live mode. You're ready to receive real payments."
         : "Connected in test mode. Try it on your page with card 4242 4242 4242 4242.",
   };
+}
+
+export async function saveIyzicoKeysAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const user = await requireCreator();
+  assertConsent(user);
+  const apiKey = String(formData.get("apiKey") ?? "").trim();
+  const secretKey = String(formData.get("secretKey") ?? "").trim();
+  const invalid = credentialsError(apiKey, secretKey);
+  if (invalid) return { error: invalid };
+
+  try {
+    await verifyCredentials({ apiKey, secretKey });
+  } catch (error) {
+    if (error instanceof IyzicoApiError) {
+      if (error.status === 401 || error.status === 403) {
+        return { error: "iyzico doesn't recognize these keys. Copy both of them again from your merchant panel, then try again." };
+      }
+      return { error: `iyzico rejected the keys: ${error.message}` };
+    }
+    await reportError("[iyzico key]", error);
+    return { error: "We couldn't reach iyzico. Please try again." };
+  }
+
+  await setIyzicoKey(user.id, encrypt(encodeCredentials({ apiKey, secretKey })));
+  refresh(user.username);
+  return { message: "Connected. Your page now accepts iyzico." };
+}
+
+export async function disconnectIyzicoAction() {
+  const user = await requireCreator();
+  await setIyzicoKey(user.id, null);
+  refresh(user.username);
 }
 
 export async function saveUsdcAddressAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

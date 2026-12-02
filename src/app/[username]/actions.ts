@@ -4,10 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { appUrl } from "@/lib/config";
 import { decrypt } from "@/lib/crypto";
-import { attachSession, createPendingDonation, markStatus } from "@/lib/donations";
+import { attachIyzicoLink, attachSession, countPendingIyzico, createPendingDonation, markStatus } from "@/lib/donations";
 import { formatTokens, formatUsd } from "@/lib/format";
+import { createDonationLink } from "@/lib/iyzico";
 import { reportError } from "@/lib/ops";
 import { paypalCheckoutUrl } from "@/lib/paypal";
+import { readIyzicoCredentials } from "@/lib/payment-secrets";
 import { createDonationCheckout } from "@/lib/stripe";
 import { isTxHash } from "@/lib/usdc";
 import { attemptUsdcPayment, openUsdcPayment, type UsdcAttempt } from "@/lib/usdc-payments";
@@ -16,6 +18,8 @@ import { clampInt } from "@/lib/validation";
 import { classifyVisit, encodeSource } from "@/lib/visit-source";
 
 const MAX_UNITS = 100;
+const MAX_PENDING_IYZICO = 25;
+const PENDING_WINDOW_MS = 48 * 60 * 60 * 1000;
 
 export type UsdcResult = { ok: boolean; message: string };
 
@@ -59,6 +63,57 @@ export async function startPaypal(formData: FormData) {
       cancelUrl: `${base}/${creator.username}`,
     }),
   );
+}
+
+/**
+ * Sends the supporter to a single-use iyzico Link to pay the creator directly. iyzico has no way back to this site, so
+ * the payment is confirmed later by reconciliation (src/lib/reconcile.ts), not by a return visit.
+ */
+export async function startIyzico(formData: FormData) {
+  const username = String(formData.get("username") ?? "").toLowerCase();
+  const units = clampInt(formData.get("units"), 1, MAX_UNITS, 1);
+  const supporterName = String(formData.get("name") ?? "").trim().slice(0, 60);
+  const message = String(formData.get("message") ?? "").trim().slice(0, 280);
+
+  const creator = await getUserByUsername(username);
+  if (!creator?.username) redirect("/");
+  const creds = readIyzicoCredentials(creator.iyzicoKeyEnc);
+  if (!creds) redirect(`/${creator.username}?error=setup`);
+  if ((await countPendingIyzico(creator.id, Date.now() - PENDING_WINDOW_MS)) >= MAX_PENDING_IYZICO) {
+    redirect(`/${creator.username}?error=checkout`);
+  }
+
+  const amountCents = creator.unitPriceCents * units;
+  const donationId = await createPendingDonation({
+    creatorId: creator.id,
+    stripeMode: "live",
+    method: "iyzico",
+    units,
+    amountCents,
+    supporterName,
+    message,
+    visitSource: visitSource(formData.get("visit_ref"), formData.get("visit_referrer")),
+  });
+
+  let linkUrl: string | null = null;
+  try {
+    const link = await createDonationLink(creds, {
+      donationId,
+      creatorName: creator.displayName || creator.username,
+      units,
+      amountCents,
+    });
+    await attachIyzicoLink(donationId, link.token);
+    linkUrl = link.url;
+  } catch (error) {
+    await reportError("[checkout]", creator.username, error);
+  }
+
+  if (!linkUrl) {
+    await markStatus(donationId, "failed");
+    redirect(`/${creator.username}?error=checkout`);
+  }
+  redirect(linkUrl);
 }
 
 /** Verifies a USDC transfer on Base to the creator's wallet and records it as support. */

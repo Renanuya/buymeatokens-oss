@@ -9,6 +9,8 @@ export type Donation = {
   id: string;
   creatorId: string;
   stripeSessionId: string | null;
+  /** The iyzico Link this support is paid on, when the supporter chose iyzico. */
+  iyzicoLinkToken: string | null;
   stripeMode: StripeMode;
   units: number;
   amountCents: number;
@@ -34,6 +36,7 @@ function mapDonation(r: Row): Donation {
     id: String(r.id),
     creatorId: String(r.creator_id),
     stripeSessionId: str(r.stripe_session_id),
+    iyzicoLinkToken: str(r.iyzico_link_token),
     stripeMode: str(r.stripe_mode) === "test" ? "test" : "live",
     units: num(r.units) ?? 0,
     amountCents: num(r.amount_cents) ?? 0,
@@ -78,7 +81,7 @@ export async function createPendingDonation(input: {
   amountCents: number;
   supporterName: string;
   message: string;
-  method?: "stripe" | "paypal";
+  method?: "stripe" | "paypal" | "iyzico";
   /** Where the supporter's visit came from, for Analytics (src/lib/visit-source.ts). */
   visitSource?: string | null;
 }): Promise<string> {
@@ -166,6 +169,10 @@ export async function recordUsdcDonation(input: {
 
 export async function attachSession(id: string, sessionId: string) {
   await query("UPDATE donations SET stripe_session_id = ? WHERE id = ?", [sessionId, id]);
+}
+
+export async function attachIyzicoLink(id: string, token: string) {
+  await query("UPDATE donations SET iyzico_link_token = ? WHERE id = ?", [token, id]);
 }
 
 /** Returns true only the first time a donation flips to paid. */
@@ -293,21 +300,54 @@ export async function earningsHistory(creatorId: string, mode: StripeMode, now =
 export async function listPending(creatorId: string | null, since: number, limit: number): Promise<Donation[]> {
   const rs = creatorId
     ? await query(
-        `SELECT * FROM donations WHERE creator_id = ? AND status = 'pending' AND stripe_session_id IS NOT NULL
+        `SELECT * FROM donations WHERE creator_id = ? AND status = 'pending'
+         AND (stripe_session_id IS NOT NULL OR iyzico_link_token IS NOT NULL)
          AND created_at >= ? ORDER BY created_at ASC LIMIT ?`,
         [creatorId, since, limit],
       )
     : await query(
-        `SELECT * FROM donations WHERE status = 'pending' AND stripe_session_id IS NOT NULL
+        `SELECT * FROM donations WHERE status = 'pending'
+         AND (stripe_session_id IS NOT NULL OR iyzico_link_token IS NOT NULL)
          AND created_at >= ? ORDER BY created_at ASC LIMIT ?`,
         [since, limit],
       );
   return rs.rows.map(mapDonation);
 }
 
-/** Stripe Checkout sessions expire after 24h, so anything older than the window is abandoned. */
+/**
+ * Stripe Checkout sessions expire after 24h, so anything older than the window is abandoned. An iyzico Link never
+ * expires on its own, so those are left for settleStaleIyzico (src/lib/reconcile.ts), which closes the link first.
+ */
 export async function expireStale(before: number) {
-  await query("UPDATE donations SET status = 'expired' WHERE status = 'pending' AND created_at < ?", [before]);
+  await query(
+    "UPDATE donations SET status = 'expired' WHERE status = 'pending' AND iyzico_link_token IS NULL AND created_at < ?",
+    [before],
+  );
+}
+
+/** How many iyzico links are waiting to be paid, so one visitor can't fill a creator's iyzico account with them. */
+export async function countPendingIyzico(creatorId: string, since: number): Promise<number> {
+  const rs = await query(
+    "SELECT COUNT(*) AS n FROM donations WHERE creator_id = ? AND status = 'pending' AND iyzico_link_token IS NOT NULL AND created_at >= ?",
+    [creatorId, since],
+  );
+  return num(rs.rows[0]?.n) ?? 0;
+}
+
+/** Pending iyzico supports older than the window: their links still have to be closed before they are given up on. */
+export async function listStaleIyzico(creatorId: string | null, before: number, limit: number): Promise<Donation[]> {
+  const rs = creatorId
+    ? await query(
+        `SELECT * FROM donations WHERE creator_id = ? AND status = 'pending' AND iyzico_link_token IS NOT NULL
+         AND created_at < ? ORDER BY created_at ASC LIMIT ?`,
+        [creatorId, before, limit],
+      )
+    : await query(
+        `SELECT * FROM donations WHERE status = 'pending' AND iyzico_link_token IS NOT NULL
+         AND created_at < ? ORDER BY created_at ASC LIMIT ?`,
+        [before, limit],
+      );
+  return rs.rows.map(mapDonation);
 }
 
 /** Who supported a creator, for the README supporter wall. Names are the most recent first, one per person. */

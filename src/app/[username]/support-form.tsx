@@ -8,15 +8,15 @@ import { SupporterPaymentNotice } from "@/components/payment-notices";
 import { SubmitButton } from "@/components/submit-button";
 import { formatUsd, shortName } from "@/lib/format";
 import { reportVisit, visitContext } from "@/lib/visit-client";
-import { startCheckout, startPaypal } from "./actions";
+import { startCheckout, startIyzico, startPaypal } from "./actions";
 import { UsdcPay } from "./usdc-pay";
 
 const MAX_UNITS = 100;
 const BUNDLES = [1, 3, 5];
 const MESSAGE_MAX = 280;
 
-type Method = "card" | "paypal" | "usdc";
-const LABELS: Record<Method, string> = { card: "Card", paypal: "PayPal", usdc: "USDC" };
+type Method = "card" | "paypal" | "iyzico" | "usdc";
+const LABELS: Record<Method, string> = { card: "Card", paypal: "PayPal", iyzico: "iyzico", usdc: "USDC" };
 
 /** A bundle, or the custom amount: lilac-soft with an iris edge when picked, like the setup's option tiles. */
 const tile = (active: boolean) =>
@@ -31,6 +31,7 @@ export function SupportForm({
   unitPriceCents,
   cardEnabled,
   paypalEnabled,
+  iyzicoEnabled = false,
   usdcAddress,
   disabledReason,
   preview = false,
@@ -41,13 +42,14 @@ export function SupportForm({
   unitPriceCents: number;
   cardEnabled: boolean;
   paypalEnabled: boolean;
+  iyzicoEnabled?: boolean;
   usdcAddress: string | null;
   disabledReason: string | null;
   /** The page editor's preview: everything works except paying. */
   preview?: boolean;
 }) {
-  const methods = (["card", "paypal", "usdc"] as const).filter((m) =>
-    m === "card" ? cardEnabled : m === "paypal" ? paypalEnabled : Boolean(usdcAddress),
+  const methods = (["card", "paypal", "iyzico", "usdc"] as const).filter((m) =>
+    m === "card" ? cardEnabled : m === "paypal" ? paypalEnabled : m === "iyzico" ? iyzicoEnabled : Boolean(usdcAddress),
   );
   const [preset, setPreset] = useState(3);
   const [custom, setCustom] = useState("");
@@ -192,7 +194,8 @@ export function SupportForm({
             {method === "paypal" ? `Pay ${formatUsd(amountCents)} with PayPal` : `Support with ${formatUsd(amountCents)}`} {arrow}
           </button>
           <SecureNote>
-            Straight to {firstName}&apos;s {method === "paypal" ? "PayPal" : method === "usdc" ? "wallet" : "Stripe"}.
+            Straight to {firstName}&apos;s{" "}
+            {method === "paypal" ? "PayPal" : method === "iyzico" ? "iyzico" : method === "usdc" ? "wallet" : "Stripe"}.
           </SecureNote>
         </>
       ) : disabledReason ? (
@@ -218,6 +221,17 @@ export function SupportForm({
             Pay {formatUsd(amountCents)} with PayPal {arrow}
           </SubmitButton>
           <SecureNote>Straight to {firstName}&apos;s PayPal, by balance or card.</SecureNote>
+        </form>
+      ) : method === "iyzico" ? (
+        <form action={startIyzico} onSubmit={onPay}>
+          {hidden}
+          <SubmitButton pendingText="Opening iyzico…" className={payClass}>
+            Pay {formatUsd(amountCents)} with iyzico {arrow}
+          </SubmitButton>
+          <SecureNote>
+            Straight to {firstName}&apos;s iyzico, charged in USD. Your support shows here once iyzico confirms it, which can
+            take up to a day.
+          </SecureNote>
         </form>
       ) : (
         <form action={startCheckout} onSubmit={onPay}>
