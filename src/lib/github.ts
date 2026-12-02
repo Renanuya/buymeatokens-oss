@@ -68,6 +68,19 @@ export async function githubAccount(login: string): Promise<{ exists: boolean | 
 
 export type RepoSuggestion = { name: string; url: string; stars: number; description: string };
 
+/** Search by stars so an older repo outside the first 100 recently pushed repos can still be suggested. */
+export async function mostStarredRepoName(login: string): Promise<string | null> {
+  const owner = normalizeLogin(login);
+  if (!owner) return null;
+  const query = encodeURIComponent(`user:${owner} fork:false is:public`);
+  const data = await gh<{ items?: { name?: string }[]; incomplete_results?: boolean }>(
+    `/search/repositories?q=${query}&sort=stars&order=desc&per_page=1`,
+    3600,
+  );
+  const name = data?.incomplete_results ? null : data?.items?.[0]?.name;
+  return typeof name === "string" ? name : null;
+}
+
 /** The user's most-starred public repos (not forks), for quick picking in the application form and setup. */
 export async function topRepos(login: string): Promise<RepoSuggestion[]> {
   const data = await gh<
