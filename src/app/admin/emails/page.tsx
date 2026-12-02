@@ -32,9 +32,9 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function StatusPill({ status }: { status: string | null }) {
-  const tone = status === "sent" ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-    : status === "failed" ? "bg-red-50 text-red-800 border-red-200"
-    : status === "unknown" || status === "sending" ? "bg-amber-50 text-amber-900 border-amber-200"
+  const tone = status === "sent" ? "bg-success-surface text-success-strong border-success-border"
+    : status === "failed" ? "bg-danger-surface text-danger-strong border-danger-border"
+    : status === "unknown" || status === "sending" ? "bg-warning-surface text-warning-text border-warning-border"
     : "bg-paper text-muted border-line";
   return <span className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${tone}`}>{status ?? "Not sent"}</span>;
 }
@@ -69,7 +69,7 @@ export default async function EmailPreview({ searchParams }: {
         <nav className="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-3" aria-label="Email templates">
           {TEMPLATES.map(([value, label, when], i) => (
             <Link key={value} href={`/admin/emails?user=${encodeURIComponent(recipient.id)}&kind=${value}`} aria-current={kind === value ? "page" : undefined}
-              className={`rounded-2xl border px-4 py-3 transition ${kind === value ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-ink/40"}`}>
+              className={`rounded-2xl border px-4 py-3 transition ${kind === value ? "border-ink bg-action text-white" : "border-line bg-surface hover:border-ink/40"}`}>
               <span className={`block text-sm font-medium ${kind === value ? "text-white/60" : "text-muted"}`}>
                 {i === 0 ? "Email 1" : "Email 2"} · {when}
               </span>
@@ -81,7 +81,7 @@ export default async function EmailPreview({ searchParams }: {
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
           <div className="min-w-0 space-y-6">
             <EmailDesignPreview html={email.html} from={fromName} subject={email.subject} preheader={email.preheader} />
-            <details className="rounded-2xl border border-line bg-white p-5">
+            <details className="rounded-2xl border border-line bg-surface p-5">
               <summary className="cursor-pointer text-sm font-semibold">Plain text alternative</summary>
               <pre className="mt-4 whitespace-pre-wrap break-words font-sans text-sm leading-7 [overflow-wrap:anywhere]">{email.text}</pre>
               <div className="mt-4"><CopyButton value={email.text} label="Copy email text" /></div>

@@ -35,9 +35,9 @@ export function CopyFailure({ onRetry, onDismiss, triggerRef }: {
 
   return createPortal(
     <div ref={notice} role="alert" aria-atomic="true"
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[100] mx-auto max-w-sm rounded-2xl border border-line bg-white p-4 text-left text-ink shadow-[0_12px_44px_rgba(28,28,30,0.14)] sm:left-auto sm:right-6 sm:bottom-6 sm:mx-0 sm:w-96">
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[100] mx-auto max-w-sm rounded-2xl border border-line bg-surface p-4 text-left text-ink shadow-[0_12px_44px_rgba(28,28,30,0.14)] sm:left-auto sm:right-6 sm:bottom-6 sm:mx-0 sm:w-96">
       <div className="flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lilac-soft text-iris">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-lilac-soft text-accent-text">
           <SolidGlyph name="info" className="size-5" />
         </span>
         <div className="min-w-0 flex-1 pt-0.5">

@@ -17,7 +17,7 @@ export function DiscordWebhookForm({ hint, stopped }: { hint: string | null; sto
   return (
     <div className="space-y-3">
       {stopped && !hint && (
-        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
+        <p role="alert" className="rounded-xl border border-danger-border bg-danger-surface px-3.5 py-2.5 text-sm text-danger-strong">
           The webhook stopped working. Discord says it no longer exists, so we disconnected it. Paste a new one to start again.
         </p>
       )}

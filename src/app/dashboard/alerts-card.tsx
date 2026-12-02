@@ -28,7 +28,7 @@ export function AlertsCard({ enabled }: { enabled: boolean }) {
         <div>
           <div className="flex h-12 min-w-0 items-center gap-2.5 rounded-xl border border-line bg-paper pl-3.5 pr-1.5 text-sm">
             <span className="min-w-0 flex-1 truncate font-mono text-xs">{url}</span>
-            <CopyButton value={url} label="Copy URL" className="size-9 rounded-lg text-ink/60 hover:bg-white hover:text-ink" />
+            <CopyButton value={url} label="Copy URL" className="size-9 rounded-lg text-ink/60 hover:bg-surface hover:text-ink" />
           </div>
           <p className="mt-2 text-xs text-muted">Copy it now: it can&apos;t be shown again.</p>
         </div>

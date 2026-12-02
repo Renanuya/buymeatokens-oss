@@ -30,12 +30,12 @@ export function SupportEmailToggle({ on }: { on: boolean }) {
       >
         <span
           aria-hidden
-          className={`inline-block size-5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out ${
+          className={`inline-block size-5 rounded-full bg-surface shadow-sm transition-transform duration-200 ease-out ${
             shown ? "translate-x-6" : "translate-x-1"
           }`}
         />
       </button>
-      {failed && <p role="alert" className="text-xs text-red-600">Not saved. Try again.</p>}
+      {failed && <p role="alert" className="text-xs text-danger-icon">Not saved. Try again.</p>}
     </div>
   );
 }

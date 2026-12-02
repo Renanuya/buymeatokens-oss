@@ -75,7 +75,7 @@ export function StripeGuide() {
               }`}
             >
               <span className={use.pick ? "font-semibold" : ""}>{use.label}</span>
-              {use.pick && <span className="shrink-0 text-xs font-semibold text-iris">Choose this</span>}
+              {use.pick && <span className="shrink-0 text-xs font-semibold text-accent-text">Choose this</span>}
             </li>
           ))}
         </ul>

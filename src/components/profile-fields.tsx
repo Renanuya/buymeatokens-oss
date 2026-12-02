@@ -38,18 +38,18 @@ const tile = (active: boolean) =>
   `grid h-12 min-w-0 place-items-center rounded-xl border text-[15px] font-semibold tabular-nums transition duration-200 ${
     active
       ? "border-iris bg-lilac-soft text-ink ring-4 ring-iris/10"
-      : "border-line bg-white text-ink/65 hover:border-ink/30 hover:text-ink"
+      : "border-line bg-surface text-ink/65 hover:border-ink/30 hover:text-ink"
   }`;
 
 /** A text input with something fixed in front of it (an icon, a "$", a domain). */
 const group = (invalid = false) =>
-  `flex items-center rounded-xl border bg-white transition focus-within:ring-4 ${
-    invalid ? "border-red-300 focus-within:ring-red-100" : "border-line focus-within:border-iris focus-within:ring-iris/15"
+  `flex items-center rounded-xl border bg-surface transition focus-within:ring-4 ${
+    invalid ? "border-danger-edge focus-within:ring-danger-ring" : "border-line focus-within:border-iris focus-within:ring-iris/15"
   }`;
 
 function Counter({ id, length, max }: { id: string; length: number; max: number }) {
   return (
-    <p id={id} className={`shrink-0 tabular-nums ${length >= max ? "font-semibold text-iris" : ""}`}>
+    <p id={id} className={`shrink-0 tabular-nums ${length >= max ? "font-semibold text-accent-text" : ""}`}>
       {length.toLocaleString("en-US")} / {max.toLocaleString("en-US")}
     </p>
   );
@@ -191,7 +191,7 @@ function AiDraftButton({ ai, onStart }: { ai: AiDraft; onStart?: () => void }) {
         void ai.run();
       }}
       title="Drafts this from your repo's README, or from your project details"
-      className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-lilac-soft px-2.5 text-xs font-semibold text-iris transition duration-200 hover:bg-lilac/70 hover:text-ink disabled:cursor-default disabled:hover:bg-lilac-soft disabled:hover:text-iris"
+      className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-lilac-soft px-2.5 text-xs font-semibold text-accent-text transition duration-200 hover:bg-lilac/70 hover:text-ink disabled:cursor-default disabled:hover:bg-lilac-soft disabled:hover:text-accent-text"
     >
       {ai.status === "reading" ? (
         <Spinner className="size-3.5" />
@@ -211,7 +211,7 @@ function AiDraftButton({ ai, onStart }: { ai: AiDraft; onStart?: () => void }) {
 function AiDraftNote({ ai }: { ai: AiDraft }) {
   if (ai.error) {
     return (
-      <span role="alert" className="text-red-700">
+      <span role="alert" className="text-danger-text">
         {ai.error}
       </span>
     );
@@ -391,7 +391,7 @@ export function ProjectFields({
         <p id="repo-search-status" aria-live="polite" className={loading || result.error || !shown.length ? "mt-2 text-sm text-muted" : "sr-only"}>
           {loading ? "Searching your repos…" : result.error ? result.error : !shown.length ? "No repos found. Try another search or paste a link." : ""}
         </p>
-        {result.error && !loading && <button type="button" onClick={() => setRetry((value) => value + 1)} className="mt-2 text-sm font-semibold text-iris underline underline-offset-2">Try again</button>}
+        {result.error && !loading && <button type="button" onClick={() => setRetry((value) => value + 1)} className="mt-2 text-sm font-semibold text-accent-text underline underline-offset-2">Try again</button>}
       </div>}
       {!loading && shown.length > 0 && (
         <div>
@@ -409,7 +409,7 @@ export function ProjectFields({
                   aria-checked={active}
                   onClick={() => update({ url: r.url, name: searchEnabled ? name : nameTouched && name ? name : r.name })}
                   className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition duration-200 ${
-                    active ? "border-iris bg-lilac-soft ring-4 ring-iris/10" : "border-line bg-white hover:border-ink/30"
+                    active ? "border-iris bg-lilac-soft ring-4 ring-iris/10" : "border-line bg-surface hover:border-ink/30"
                   }`}
                 >
                   <SocialIcon network="github" className="size-4 shrink-0 text-ink" />
@@ -447,7 +447,7 @@ export function ProjectFields({
               value={url}
               onChange={(e) => update({ url: e.target.value, name: searchEnabled || nameTouched ? name : autoName(e.target.value) })}
               placeholder="github.com/you/project"
-              className="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm text-ink outline-none placeholder:text-zinc-400"
+              className="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm text-ink outline-none placeholder:text-placeholder"
             />
           </div>
         </div>
@@ -541,7 +541,7 @@ export function DescriptionField({
       <label htmlFor="bio" className="label">
         {label}
       </label>
-      <div className="overflow-hidden rounded-xl border border-line bg-white transition focus-within:border-iris focus-within:ring-4 focus-within:ring-iris/15">
+      <div className="overflow-hidden rounded-xl border border-line bg-surface transition focus-within:border-iris focus-within:ring-4 focus-within:ring-iris/15">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-line bg-paper/60 px-1.5 py-1">
           <div role="toolbar" aria-label="Formatting" className={`flex items-center ${preview ? "invisible" : ""}`}>
             {MARKDOWN_TOOLS.map((tool, i) => (
@@ -553,7 +553,7 @@ export function DescriptionField({
                   aria-label={tool.name}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => format(tool)}
-                  className="grid size-8 place-items-center rounded-lg text-ink/60 transition hover:bg-white hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
+                  className="grid size-8 place-items-center rounded-lg text-ink/60 transition hover:bg-surface hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
                 >
                   <Glyph name={tool.icon} strokeWidth={2} className="size-4" />
                 </button>
@@ -571,7 +571,7 @@ export function DescriptionField({
                   aria-controls={mode.value ? "bio-preview" : "bio"}
                   onClick={() => setPreview(mode.value)}
                   className={`rounded-md px-2.5 py-1 transition ${
-                    preview === mode.value ? "bg-white text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
+                    preview === mode.value ? "bg-surface text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
                   }`}
                 >
                   {mode.label}
@@ -604,7 +604,7 @@ export function DescriptionField({
           hidden={preview}
           aria-describedby="bio-help bio-count"
           placeholder={placeholder}
-          className={`block w-full resize-none bg-transparent px-3.5 py-3 text-sm leading-relaxed text-ink outline-none placeholder:text-zinc-400 ${
+          className={`block w-full resize-none bg-transparent px-3.5 py-3 text-sm leading-relaxed text-ink outline-none placeholder:text-placeholder ${
             ai.status === "reading" ? "ai-sheen" : ""
           }`}
         />
@@ -743,7 +743,7 @@ export function TokenUseField({
                 className={`inline-flex items-center gap-1.5 rounded-full border py-1.5 pl-2 pr-3 text-xs font-medium transition duration-200 ${
                   added
                     ? "cursor-default border-iris bg-lilac-soft text-ink"
-                    : "border-line bg-white text-ink/70 hover:border-ink/30 hover:text-ink"
+                    : "border-line bg-surface text-ink/70 hover:border-ink/30 hover:text-ink"
                 }`}
               >
                 <span className={`grid size-4 place-items-center rounded-full ${added ? "bg-iris text-white" : "bg-paper text-ink"}`}>
@@ -819,7 +819,7 @@ export function GoalField({
           />
         </div>
         {enabled && "error" in parsed && text !== "" ? (
-          <p className="mt-2 text-xs text-red-700">{parsed.error}</p>
+          <p className="mt-2 text-xs text-danger-text">{parsed.error}</p>
         ) : (
           <p className="mt-2 text-xs text-muted">In millions of tokens. Pick one or type your own.</p>
         )}
@@ -928,11 +928,11 @@ export function SocialFields({
                   onValueChange?.(socialsFromDraft(next));
                 }}
                 onBlur={() => setChecked((c) => ({ ...c, [n.key]: true }))}
-                className={`w-full min-w-0 bg-transparent py-2.5 pr-3.5 text-sm text-ink outline-none placeholder:text-zinc-400 max-[360px]:pr-1.5 ${n.prefix ? "" : "pl-3"}`}
+                className={`w-full min-w-0 bg-transparent py-2.5 pr-3.5 text-sm text-ink outline-none placeholder:text-placeholder max-[360px]:pr-1.5 ${n.prefix ? "" : "pl-3"}`}
               />
             </div>
             {error && (
-              <p id={`${inputId}-error`} className="mt-1.5 text-xs text-red-700">
+              <p id={`${inputId}-error`} className="mt-1.5 text-xs text-danger-text">
                 {error}
               </p>
             )}

@@ -76,7 +76,7 @@ export default async function Home() {
       <Preloader />
       <SiteHeader surface="white" />
       {/* The home page is white from the hero to the footer. */}
-      <main className="bg-white">
+      <main className="bg-surface">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
         <HomeHero creators={creators} />
 
@@ -141,7 +141,7 @@ export default async function Home() {
               <div key={c} className={c === 0 ? "border-line md:border-b" : "border-b border-line"}>
                 {column.map((faq) => (
                   <details key={faq.q} name="home-faq" className="faq-item group border-t border-line">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-3.5 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-ink transition-colors hover:text-iris focus-visible:text-iris focus-visible:outline-none md:py-[18px] md:text-[16px] [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-3.5 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-ink transition-colors hover:text-accent-text focus-visible:text-accent-text focus-visible:outline-none md:py-[18px] md:text-[16px] [&::-webkit-details-marker]:hidden">
                       {faq.q}
                       <SolidGlyph name="plus" className="size-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45 group-open:text-ink" />
                     </summary>
@@ -150,7 +150,7 @@ export default async function Home() {
                 ))}
                 {c === 1 && (
                   <details name="home-faq" className="faq-item group border-t border-line">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-3.5 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-ink transition-colors hover:text-iris focus-visible:text-iris focus-visible:outline-none md:py-[18px] md:text-[16px] [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-3.5 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-ink transition-colors hover:text-accent-text focus-visible:text-accent-text focus-visible:outline-none md:py-[18px] md:text-[16px] [&::-webkit-details-marker]:hidden">
                       I have more questions. Where can I ask?
                       <SolidGlyph name="plus" className="size-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45 group-open:text-ink" />
                     </summary>

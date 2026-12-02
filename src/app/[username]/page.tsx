@@ -66,13 +66,13 @@ export default async function CreatorPage({ params, searchParams }: Props) {
           </p>
         )}
         {paypalThanks && (
-          <p className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <p className="mt-6 rounded-xl border border-success-border bg-success-surface px-4 py-3 text-sm text-success-text">
             <span className="font-semibold">Thank you for the fuel!</span> Your PayPal payment shows up here as soon as
             PayPal confirms it, usually within a minute.
           </p>
         )}
         {error && (
-          <p className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>
+          <p className="mt-6 rounded-xl border border-danger-border bg-danger-surface px-4 py-3 text-sm text-danger-strong">{error}</p>
         )}
 
         {/* The creator sees like and reply buttons on supporters' messages. */}

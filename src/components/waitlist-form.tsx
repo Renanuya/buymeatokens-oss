@@ -21,7 +21,7 @@ export function WaitlistForm({ livePageHref }: { livePageHref: string }) {
   if (state.joined) {
     return (
       <div>
-        <div className="rounded-2xl bg-white p-6 shadow-[0_24px_60px_-36px_rgba(28,28,30,0.5)] sm:p-7">
+        <div className="rounded-2xl bg-surface p-6 shadow-[0_24px_60px_-36px_rgba(28,28,30,0.5)] sm:p-7">
           <p className="flex items-center gap-2 text-lg font-semibold tracking-[-0.02em]">
             <span className="size-2 rounded-full bg-emerald-500" />
             You&apos;re on the list.
@@ -45,7 +45,7 @@ export function WaitlistForm({ livePageHref }: { livePageHref: string }) {
     <div>
       <form
         action={action}
-        className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-2 sm:rounded-full sm:bg-white sm:p-2 sm:shadow-[0_24px_60px_-36px_rgba(28,28,30,0.5)] sm:transition sm:focus-within:ring-4 sm:focus-within:ring-iris/25"
+        className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-2 sm:rounded-full sm:bg-surface sm:p-2 sm:shadow-[0_24px_60px_-36px_rgba(28,28,30,0.5)] sm:transition sm:focus-within:ring-4 sm:focus-within:ring-iris/25"
       >
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
         <label htmlFor={inputId} className="sr-only">
@@ -60,14 +60,14 @@ export function WaitlistForm({ livePageHref }: { livePageHref: string }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="you@example.com"
-          className="w-full rounded-full bg-white px-5 py-4 text-base text-ink outline-none placeholder:text-zinc-400 focus:ring-4 focus:ring-iris/25 sm:min-w-0 sm:flex-1 sm:bg-transparent sm:py-3 sm:focus:ring-0"
+          className="w-full rounded-full bg-surface px-5 py-4 text-base text-ink outline-none placeholder:text-placeholder focus:ring-4 focus:ring-iris/25 sm:min-w-0 sm:flex-1 sm:bg-transparent sm:py-3 sm:focus:ring-0"
         />
         <SubmitButton pendingText="Joining…" className="btn-dark shrink-0 gap-10 py-4 pl-7 pr-6 text-[15px]">
           Get early access <ArrowUpRight />
         </SubmitButton>
       </form>
       {state.error && (
-        <p role="alert" className="mt-3 pl-2 text-sm font-medium text-red-700">
+        <p role="alert" className="mt-3 pl-2 text-sm font-medium text-danger-text">
           {state.error}
         </p>
       )}

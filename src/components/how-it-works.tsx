@@ -66,11 +66,11 @@ function SetupScene() {
     { label: "Stripe", on: false },
   ];
   return (
-    <div ref={ref} className="@container flex h-full flex-col justify-center rounded-xl bg-white p-5 text-ink shadow-[0_20px_40px_-28px_rgba(28,28,30,0.5)] max-[360px]:p-4">
+    <div ref={ref} className="@container flex h-full flex-col justify-center rounded-xl bg-surface p-5 text-ink shadow-[0_20px_40px_-28px_rgba(28,28,30,0.5)] max-[360px]:p-4">
       <div className="flex items-center rounded-lg border border-iris/50 px-3 py-2.5 font-mono text-[13px] ring-4 ring-iris/10 @max-[220px]:px-2 @max-[220px]:text-[10.5px]">
         <span className="text-muted">buymeatokens.com/</span>
-        <span className="font-semibold text-iris">{typed}</span>
-        <span className={`ml-px h-4 w-[1.5px] bg-ink ${frame >= PAGE_NAME.length && frame < FINAL ? "animate-pulse" : ""}`} />
+        <span className="font-semibold text-accent-text">{typed}</span>
+        <span className={`ml-px h-4 w-[1.5px] bg-action ${frame >= PAGE_NAME.length && frame < FINAL ? "animate-pulse" : ""}`} />
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {methods.map((m) => (
@@ -93,7 +93,7 @@ function ReadmeScene() {
   const { ref, frame } = useSequence(README_TIMES, 1900);
   const pasted = frame >= 1;
   return (
-    <div ref={ref} className="@container h-full overflow-hidden rounded-xl bg-white text-ink shadow-[0_20px_40px_-28px_rgba(0,0,0,0.6)]">
+    <div ref={ref} className="@container h-full overflow-hidden rounded-xl bg-surface text-ink shadow-[0_20px_40px_-28px_rgba(0,0,0,0.6)]">
       <div className="flex items-center gap-1.5 border-b border-line bg-paper px-4 py-2.5">
         <span className="size-2 rounded-full bg-line" />
         <span className="size-2 rounded-full bg-line" />
@@ -103,7 +103,7 @@ function ReadmeScene() {
       <div className="p-5 @max-[240px]:px-3">
         <p className="font-display text-xl font-semibold tracking-[-0.03em]">tiny-cli</p>
         <div
-          className={`mt-3 inline-flex origin-left items-center gap-2 whitespace-nowrap rounded-full border border-line bg-white py-1 pl-1 pr-3.5 @max-[240px]:gap-1.5 @max-[240px]:pr-2.5 shadow-[0_10px_24px_-14px_rgba(28,28,30,0.45)] transition duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          className={`mt-3 inline-flex origin-left items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface py-1 pl-1 pr-3.5 @max-[240px]:gap-1.5 @max-[240px]:pr-2.5 shadow-[0_10px_24px_-14px_rgba(28,28,30,0.45)] transition duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
             pasted ? "scale-100 opacity-100" : "scale-75 opacity-0"
           }`}
         >
@@ -120,7 +120,7 @@ function ReadmeScene() {
           </span>
           <span className="text-[12px] font-semibold">Buy me AI tokens</span>
           <span className="h-3.5 w-px bg-line" />
-          <span className="text-[12px] font-bold tabular-nums text-iris">{frame >= 2 ? 131 : 128}M</span>
+          <span className="text-[12px] font-bold tabular-nums text-accent-text">{frame >= 2 ? 131 : 128}M</span>
         </div>
         <div className="mt-4 space-y-2">
           <span className="block h-2 w-[90%] rounded-full bg-paper" />
@@ -134,7 +134,7 @@ function ReadmeScene() {
 function Payment({ show, who, amount, to }: { show: boolean; who: string; amount: string; to: string }) {
   return (
     <div
-      className={`flex items-center gap-3 rounded-xl bg-white p-3 shadow-[0_14px_30px_-18px_rgba(0,0,0,0.5)] transition duration-500 ease-out @max-[260px]:gap-2.5 ${
+      className={`flex items-center gap-3 rounded-xl bg-surface p-3 shadow-[0_14px_30px_-18px_rgba(0,0,0,0.5)] transition duration-500 ease-out @max-[260px]:gap-2.5 ${
         show ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
       }`}
     >
@@ -143,7 +143,7 @@ function Payment({ show, who, amount, to }: { show: boolean; who: string; amount
         <p className="truncate text-[13px] font-semibold text-ink">{who}</p>
         <p className="truncate text-[11px] text-muted @max-[260px]:whitespace-normal">to your {to}</p>
       </div>
-      <span className="font-display text-lg font-semibold tabular-nums text-emerald-600">+{amount}</span>
+      <span className="font-display text-lg font-semibold tabular-nums text-success-icon">+{amount}</span>
     </div>
   );
 }
@@ -154,7 +154,7 @@ function PaidScene() {
     <div ref={ref} className="@container relative flex h-full flex-col justify-center gap-2.5">
       <p className={`absolute inset-0 grid place-items-center text-[13px] text-white/70 transition duration-300 ${frame >= 1 ? "opacity-0" : ""}`}>
         <span className="inline-flex items-center gap-2">
-          <span className="size-1.5 animate-pulse rounded-full bg-white" />
+          <span className="size-1.5 animate-pulse rounded-full bg-surface" />
           Waiting for your first supporter…
         </span>
       </p>
@@ -197,7 +197,7 @@ function Step({
   children: ReactNode;
 }) {
   const box = { lilac: "bg-lilac text-ink", night: "bg-night text-white", iris: "bg-iris text-white" }[tone];
-  const number = { lilac: "text-iris", night: "text-fuel", iris: "text-white/55" }[tone];
+  const number = { lilac: "text-accent-text", night: "text-fuel", iris: "text-white/55" }[tone];
   const sub = { lilac: "text-ink/65", night: "text-white/60", iris: "text-white/75" }[tone];
   return (
     <article className={`relative flex w-full min-w-0 flex-col rounded-[18px] p-6 sm:p-7 ${box}`}>

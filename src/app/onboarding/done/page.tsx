@@ -55,7 +55,7 @@ export default async function SetupDonePage() {
           </span>
         </div>
         <h1 className="mt-6 font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[32px]">
-          Your page is <span className="text-iris">{canBePaid ? "live." : "ready."}</span>
+          Your page is <span className="text-accent-text">{canBePaid ? "live." : "ready."}</span>
         </h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-[15px]">
           {canBePaid
@@ -90,7 +90,7 @@ export default async function SetupDonePage() {
             <Link
               key={s.slug}
               href={stepPath(s.slug)}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-white py-1 pl-1.5 pr-2.5 text-xs font-semibold text-ink transition hover:border-ink/30"
+              className="inline-flex items-center gap-1 rounded-full border border-line bg-surface py-1 pl-1.5 pr-2.5 text-xs font-semibold text-ink transition hover:border-ink/30"
             >
               <span className="grid size-4 place-items-center rounded-full bg-paper">
                 <Glyph name="plus" strokeWidth={3} className="size-2.5" />

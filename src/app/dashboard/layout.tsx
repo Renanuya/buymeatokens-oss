@@ -6,6 +6,7 @@ import { SignedInHint } from "@/components/signed-in";
 import { ArrowUpRight } from "@/components/icons";
 import { LegalFooter } from "@/components/legal-footer";
 import { Logo } from "@/components/logo";
+import { ThemePicker } from "@/components/theme-picker";
 import { isAdmin } from "@/lib/access";
 import { needsConsent } from "@/lib/consent";
 import { requireCreator } from "@/lib/session";
@@ -26,6 +27,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           <Logo />
           <DashboardNav showAdmin={admin} inline />
           <div className="ml-auto flex items-center gap-2.5">
+            <ThemePicker />
             <Link
               href={`/${user.username}`}
               className="btn-line hidden h-[42px] gap-1.5 px-4 py-0 text-[13px] sm:inline-flex"

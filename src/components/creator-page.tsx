@@ -149,7 +149,7 @@ export function CreatorPageBody({ page, owner = false, preview = false }: { page
             <h2 className="text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]">
               Supporters <span className="text-muted">{page.stats.supporters}</span>
             </h2>
-            <div className="mt-4 rounded-[18px] border border-line bg-white p-5 sm:p-7">
+            <div className="mt-4 rounded-[18px] border border-line bg-surface p-5 sm:p-7">
               {page.thankYou && (
                 // The creator's own words, with their face and name on it, so it can't pass for a message from the site.
                 <div className="flex items-start gap-3 rounded-2xl border border-lilac/60 bg-lilac-soft/50 p-4 sm:p-5">

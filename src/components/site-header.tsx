@@ -4,6 +4,7 @@ import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { SignedInHint } from "./signed-in";
 import { SignedInSwitch } from "./signed-in-switch";
+import { ThemePicker } from "./theme-picker";
 
 const LINKS = [
   { href: "/roadmap", label: "Roadmap" },
@@ -18,7 +19,7 @@ const CTA =
 /** The marketing header. Signed-in visitors get a single Dashboard action. On the homepage it sits on the white hero. */
 export function SiteHeader({ surface = "paper" }: { surface?: "paper" | "white" }) {
   return (
-    <header className={`border-b border-line print:hidden ${surface === "white" ? "bg-white" : ""}`}>
+    <header className={`border-b border-line print:hidden ${surface === "white" ? "bg-surface" : ""}`}>
       <div className="wrap flex h-[68px] items-center md:h-[84px] justify-between gap-3 md:gap-6">
         <Logo />
         <div className="flex items-center gap-3 md:gap-10">
@@ -30,6 +31,7 @@ export function SiteHeader({ surface = "paper" }: { surface?: "paper" | "white" 
             ))}
           </nav>
           <div className="flex items-center gap-3 md:gap-6">
+            <ThemePicker />
             <SignedInSwitch
               signedOut={
                 <>

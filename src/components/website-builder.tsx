@@ -67,7 +67,7 @@ export function WebsiteBuilder({ username, pageUrl, base }: { username: string; 
               onClick={() => setTheme(t.key)}
               className={`size-7 rounded-full p-[3px] ring-2 transition ${theme === t.key ? "ring-iris" : "ring-transparent hover:ring-ink/15"}`}
             >
-              <span className={`block size-full rounded-full ${t.swatch}`} />
+              <span className={`preview-light block size-full rounded-full ${t.swatch}`} />
             </button>
           ))}
         </div>

@@ -71,7 +71,7 @@ export default async function SettingsPage() {
           <Link href="/dashboard/account" className="font-semibold text-ink underline underline-offset-4">
             Account &amp; data
           </Link>
-          <Link href="/dashboard/account#delete-account" className="font-semibold text-red-700 underline underline-offset-4">
+          <Link href="/dashboard/account#delete-account" className="font-semibold text-danger-text underline underline-offset-4">
             Delete my account
           </Link>
         </div>

@@ -77,7 +77,7 @@ function StepFooter({
           href={nav.back}
           aria-label="Back"
           title="Back"
-          className="group grid size-12 shrink-0 place-items-center rounded-full border border-ink/15 bg-white text-ink transition hover:border-ink/40"
+          className="group grid size-12 shrink-0 place-items-center rounded-full border border-ink/15 bg-surface text-ink transition hover:border-ink/40"
         >
           <Glyph name="arrow-left" className="size-[18px] transition-transform duration-300 group-hover:-translate-x-0.5" />
         </Link>
@@ -187,8 +187,8 @@ export function NameStep({
         ) : (
           <>
             <div
-              className={`flex items-center gap-2 rounded-xl border bg-white px-3.5 py-2.5 text-sm transition focus-within:ring-4 max-[360px]:flex-wrap max-[360px]:gap-y-0 ${
-                taken ? "border-red-300 focus-within:ring-red-100" : "border-line focus-within:border-iris focus-within:ring-iris/15"
+              className={`flex items-center gap-2 rounded-xl border bg-surface px-3.5 py-2.5 text-sm transition focus-within:ring-4 max-[360px]:flex-wrap max-[360px]:gap-y-0 ${
+                taken ? "border-danger-edge focus-within:ring-danger-ring" : "border-line focus-within:border-iris focus-within:ring-iris/15"
               }`}
             >
               <span className="select-none whitespace-nowrap text-muted max-[360px]:basis-full max-[360px]:text-xs">{host}/</span>
@@ -207,7 +207,7 @@ export function NameStep({
                 spellCheck={false}
                 aria-describedby="username-status"
                 aria-invalid={taken || undefined}
-                className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none placeholder:font-normal placeholder:text-zinc-400 max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
+                className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none placeholder:font-normal placeholder:text-placeholder max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
               />
               <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
                 {!value ? null : !status ? (
@@ -235,7 +235,7 @@ export function NameStep({
               ) : status.available ? (
                 <span className="font-semibold text-ink">It&apos;s available.</span>
               ) : (
-                <span className="text-red-700">{status.message}</span>
+                <span className="text-danger-text">{status.message}</span>
               )}
             </p>
           </>
@@ -268,9 +268,9 @@ export function NameStep({
 type Method = "paypal" | "usdc" | "stripe";
 
 const METHOD_INFO: Record<Method, { title: string; meta: string; time: string; color: string }> = {
-  paypal: { title: "PayPal", meta: "PayPal balance and cards", time: "30 sec", color: "text-[#003087]" },
-  usdc: { title: "USDC on Base", meta: "Straight to your crypto wallet", time: "30 sec", color: "text-[#2775ca]" },
-  stripe: { title: "Stripe", meta: "Cards, Apple Pay and Google Pay", time: "2 min", color: "text-[#635bff]" },
+  paypal: { title: "PayPal", meta: "PayPal balance and cards", time: "30 sec", color: "text-paypal-mark" },
+  usdc: { title: "USDC on Base", meta: "Straight to your crypto wallet", time: "30 sec", color: "text-usdc-mark" },
+  stripe: { title: "Stripe", meta: "Cards, Apple Pay and Google Pay", time: "2 min", color: "text-stripe-mark" },
 };
 
 export function PaymentsStep({
@@ -352,7 +352,7 @@ export function PaymentsStep({
           return (
             <div
               key={key}
-              className={`rounded-2xl border bg-white transition duration-300 ${
+              className={`rounded-2xl border bg-surface transition duration-300 ${
                 isOpen
                   ? "border-ink/20 shadow-[0_18px_40px_-28px_rgba(28,28,30,0.45)]"
                   : on
@@ -368,7 +368,7 @@ export function PaymentsStep({
                 onClick={() => { cancelClose(); setOpen(isOpen ? null : key); }}
                 className="flex w-full items-center gap-3.5 p-3.5 text-left"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface">
                   <PaymentMark method={key} className={`size-5 ${info.color}`} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -376,7 +376,7 @@ export function PaymentsStep({
                   <span className="mt-0.5 block truncate text-xs text-muted">
                     {on ? (
                       <>
-                        <span className="font-semibold text-iris">Connected</span> · {on}
+                        <span className="font-semibold text-accent-text">Connected</span> · {on}
                       </>
                     ) : (
                       info.meta

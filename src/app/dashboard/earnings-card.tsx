@@ -106,7 +106,7 @@ export function EarningsCard({
                 setHover(null);
               }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                range === r.key ? "bg-white text-ink" : "text-white/60 hover:text-white"
+                range === r.key ? "bg-surface text-ink" : "text-white/60 hover:text-white"
               }`}
             >
               {r.label}
@@ -157,8 +157,8 @@ export function EarningsCard({
                 className={`bar-grow block w-full rounded-[4px] transition-colors ${
                   b.cents > 0
                     ? hover === i
-                      ? "bg-white"
-                      : "bg-fuel group-hover:bg-white"
+                      ? "bg-surface"
+                      : "bg-fuel group-hover:bg-surface"
                     : hover === i
                       ? "bg-white/30"
                       : "bg-white/10"

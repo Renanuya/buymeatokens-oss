@@ -21,9 +21,9 @@ export function SocialLinks({ socials, className = "" }: { socials: Socials; cla
             href={s.url}
             target="_blank"
             rel="me noopener noreferrer nofollow"
-            className="group flex items-center gap-3 rounded-xl border border-line bg-white p-2.5 pr-3.5 transition duration-200 hover:border-ink/25 hover:shadow-[0_12px_24px_-18px_rgba(28,28,30,0.5)]"
+            className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-2.5 pr-3.5 transition duration-200 hover:border-ink/25 hover:shadow-[0_12px_24px_-18px_rgba(28,28,30,0.5)]"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-paper text-ink transition duration-200 group-hover:bg-ink group-hover:text-white">
+            <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-paper text-ink transition duration-200 group-hover:bg-action group-hover:text-white">
               <SocialIcon network={s.key} className="size-[18px]" />
             </span>
             <span className="min-w-0 flex-1">
@@ -68,10 +68,10 @@ export function ProjectCard({
       href={url}
       target="_blank"
       rel="noopener noreferrer nofollow"
-      className={`group block rounded-[18px] border border-line bg-white p-5 transition duration-300 hover:border-ink/20 hover:shadow-[0_24px_50px_-34px_rgba(28,28,30,0.45)] sm:p-6 ${className}`}
+      className={`group block rounded-[18px] border border-line bg-surface p-5 transition duration-300 hover:border-ink/20 hover:shadow-[0_24px_50px_-34px_rgba(28,28,30,0.45)] sm:p-6 ${className}`}
     >
       <div className="flex items-center gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-ink text-white">
+        <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-action text-white">
           {isGithub ? <GitHubIcon className="size-[22px]" /> : <LinkIcon className="size-[22px]" />}
         </span>
         <span className="min-w-0 flex-1">
@@ -80,7 +80,7 @@ export function ProjectCard({
             {name || displayUrl(url)}
           </span>
         </span>
-        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink/60 transition duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-white">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink/60 transition duration-300 group-hover:border-ink group-hover:bg-action group-hover:text-white">
           <ArrowUpRight className="size-3.5" />
         </span>
       </div>
@@ -126,7 +126,7 @@ export function TokenUse({ text, className = "" }: { text: string; className?: s
   return (
     <ul className={`grid grid-cols-1 gap-2 ${className}`}>
       {lines.map((line, i) => (
-        <li key={i} className="flex items-center gap-3 rounded-xl border border-line bg-white px-3.5 py-3">
+        <li key={i} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-lilac text-ink">
             <Glyph name="sparkles" strokeWidth={2} className="size-4" />
           </span>
@@ -195,7 +195,7 @@ export function GoalProgress({
 }
 
 // Initials tiles in the site's colors, picked by name so the same supporter always gets the same one.
-const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-ink", "bg-ink text-white", "bg-iris text-white", "bg-lilac-soft text-iris"];
+const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-ink", "bg-action text-white", "bg-iris text-white", "bg-lilac-soft text-accent-text"];
 
 export function SupporterAvatar({ name, className = "size-10 text-[13px]" }: { name: string; className?: string }) {
   let hash = 0;
@@ -211,7 +211,7 @@ export function SupporterAvatar({ name, className = "size-10 text-[13px]" }: { n
 function SupportReaction({ creatorName, className = "" }: { creatorName: string; className?: string }) {
   const label = `Liked by ${shortName(creatorName) || creatorName}`;
   return (
-    <span role="img" aria-label={label} title={label} className={`inline-grid size-5 shrink-0 place-items-center rounded-full border border-line bg-white text-iris ${className}`}>
+    <span role="img" aria-label={label} title={label} className={`inline-grid size-5 shrink-0 place-items-center rounded-full border border-line bg-surface text-accent-text ${className}`}>
       <SolidGlyph name="heart" className="size-3" />
     </span>
   );
@@ -250,13 +250,13 @@ export function SupportItem({
           <p className="min-w-0 text-[15px] leading-snug [overflow-wrap:anywhere]">
             <span className="font-semibold">{name || "Someone"}</span>{" "}
             <span className="text-muted">bought</span>{" "}
-            <span className="font-semibold text-iris">{formatTokens(units)} AI tokens</span>
+            <span className="font-semibold text-accent-text">{formatTokens(units)} AI tokens</span>
             {test && (
-              <span className="ml-2 rounded-full bg-lilac-soft px-2 py-0.5 align-middle text-[11px] font-semibold text-iris">test</span>
+              <span className="ml-2 rounded-full bg-lilac-soft px-2 py-0.5 align-middle text-[11px] font-semibold text-accent-text">test</span>
             )}
           </p>
           {amountCents !== undefined ? (
-            <span className="shrink-0 font-display text-lg font-semibold leading-none tabular-nums text-emerald-600">
+            <span className="shrink-0 font-display text-lg font-semibold leading-none tabular-nums text-success-icon">
               +{formatUsd(amountCents)}
             </span>
           ) : null}

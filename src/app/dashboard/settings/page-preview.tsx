@@ -107,7 +107,7 @@ export function PagePreview({ page, onClose, onSave }: { page: CreatorPageModel;
 
       <div className="flex-1 overflow-y-auto">
         <div className="flex min-h-full flex-col">
-          <AppHeader>
+          <AppHeader showTheme={false}>
             <span className="link-arrow whitespace-nowrap">
               <span className="sm:hidden">Get yours</span>
               <span className="hidden sm:inline">Get your own page</span> <ArrowUpRight className="size-3" />

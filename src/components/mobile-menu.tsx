@@ -32,7 +32,7 @@ export function MobileMenu({ links }: { links: { href: string; label: string }[]
       >
         <MenuIcon />
       </summary>
-      <div className="absolute right-0 top-11 z-20 w-56 rounded-2xl border border-line bg-white p-2 shadow-xl shadow-black/5">
+      <div className="absolute right-0 top-11 z-20 w-56 rounded-2xl border border-line bg-surface p-2 shadow-xl shadow-black/5">
         {links.map((link) => (
           <a key={link.href + link.label} href={link.href} onClick={close} className="block rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-paper">
             {link.label}

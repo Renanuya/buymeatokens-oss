@@ -117,8 +117,8 @@ export function VisitsCard({
                 className={`bar-grow block w-full rounded-[4px] transition-colors ${
                   b.visitors > 0
                     ? hover === i
-                      ? "bg-white"
-                      : "bg-fuel group-hover:bg-white"
+                      ? "bg-surface"
+                      : "bg-fuel group-hover:bg-surface"
                     : hover === i
                       ? "bg-white/30"
                       : "bg-white/10"

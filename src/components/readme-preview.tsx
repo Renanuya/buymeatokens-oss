@@ -36,7 +36,7 @@ export function ReadmePreview({
   return (
     <div
       className={`relative mt-3 flex flex-1 flex-col overflow-hidden rounded-xl border transition-colors duration-300 ${
-        dark ? "border-[#30363d] bg-[#0d1117]" : "border-line bg-white"
+        dark ? "preview-dark border-[#30363d] bg-[#0d1117]" : "preview-light border-line bg-surface"
       }`}
     >
       <div
@@ -57,7 +57,7 @@ export function ReadmePreview({
               readme === mode
                 ? dark
                   ? "bg-white/20 text-white"
-                  : "bg-white text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
+                  : "bg-surface text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
                 : dark
                   ? "text-white/50 hover:text-white"
                   : "text-muted hover:text-ink"
@@ -73,7 +73,7 @@ export function ReadmePreview({
           label={copyLabel}
           badgeStyle={badgeStyle}
           className={`size-8 rounded-lg ${
-            dark ? "bg-white/10 text-white hover:bg-white/20" : "border border-line bg-white hover:border-ink/30"
+            dark ? "bg-white/10 text-white hover:bg-white/20" : "border border-line bg-surface hover:border-ink/30"
           }`}
         />
       </div>
@@ -106,7 +106,7 @@ export function Segmented<T extends string>({
           aria-checked={value === o.key}
           onClick={() => onChange(o.key)}
           className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-            value === o.key ? "bg-white text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
+            value === o.key ? "bg-surface text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
           }`}
         >
           {o.label}

@@ -22,7 +22,7 @@ export function UsdcAddressForm({ current, submitLabel, onSaved, onActivity }: {
           autoComplete="off"
           spellCheck={false}
           placeholder="0x…"
-          className="field font-mono aria-invalid:border-red-300 aria-invalid:focus:border-red-500 aria-invalid:focus:ring-red-100"
+          className="field font-mono aria-invalid:border-danger-edge aria-invalid:focus:border-red-500 aria-invalid:focus:ring-danger-ring"
         />
       </div>
       <FormMessage state={state} variant="payment" id={feedbackId} />

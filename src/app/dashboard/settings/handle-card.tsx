@@ -79,8 +79,8 @@ export function HandleCard({
               New address
             </label>
             <div
-              className={`flex h-11 items-center gap-2 rounded-xl border bg-white px-3.5 text-sm transition focus-within:ring-4 ${
-                taken ? "border-red-300 focus-within:ring-red-100" : "border-line focus-within:border-iris focus-within:ring-iris/15"
+              className={`flex h-11 items-center gap-2 rounded-xl border bg-surface px-3.5 text-sm transition focus-within:ring-4 ${
+                taken ? "border-danger-edge focus-within:ring-danger-ring" : "border-line focus-within:border-iris focus-within:ring-iris/15"
               }`}
             >
               <span className="select-none whitespace-nowrap text-muted">{host}/</span>
@@ -120,7 +120,7 @@ export function HandleCard({
               ) : status.available ? (
                 <span className="font-semibold text-ink">It&apos;s available.</span>
               ) : (
-                <span className="text-red-700">{status.message}</span>
+                <span className="text-danger-text">{status.message}</span>
               )}
             </p>
           </div>

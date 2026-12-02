@@ -62,12 +62,12 @@ export default async function LoginPage({
 
         <div className="space-y-3">
           {deleted && (
-            <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-900">
+            <p role="status" className="rounded-xl border border-success-border bg-success-surface px-3.5 py-2.5 text-sm text-success-text">
               Your account and your page were deleted.
             </p>
           )}
           {error && (
-            <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">{error}</p>
+            <p className="rounded-xl border border-danger-border bg-danger-surface px-3.5 py-2.5 text-sm text-danger-strong">{error}</p>
           )}
 
           {github ? (

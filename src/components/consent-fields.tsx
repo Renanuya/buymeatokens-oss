@@ -22,7 +22,7 @@ function Box({ name, checked, onChange, autoFocus, children }: {
   return (
     <label
       className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-[13px] leading-relaxed transition ${
-        checked ? "border-iris/50 bg-lilac-soft text-ink" : "border-line bg-white text-ink/80 hover:border-ink/25"
+        checked ? "border-iris/50 bg-lilac-soft text-ink" : "border-line bg-surface text-ink/80 hover:border-ink/25"
       }`}
     >
       <input
@@ -68,7 +68,7 @@ export function ConsentFields({ onChange, autoFocus = false, documents }: {
               <button key={kind} type="button" onClick={() => setReviewing(kind)} aria-haspopup="dialog" className={`flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left text-sm transition ${accepted ? "border-iris/50 bg-lilac-soft" : "border-line hover:border-ink/25"}`}>
                 <span className="font-semibold">{copy.links[LABEL[kind]]}</span>
                 <span className="flex shrink-0 items-center gap-2 text-muted">
-                  {accepted ? <>Accepted <SolidGlyph name="check" className="size-4 text-iris" /></> : <>Read and accept <SolidGlyph name="arrow-up-right" /></>}
+                  {accepted ? <>Accepted <SolidGlyph name="check" className="size-4 text-accent-text" /></> : <>Read and accept <SolidGlyph name="arrow-up-right" /></>}
                 </span>
               </button>
             );
@@ -89,7 +89,7 @@ export function ConsentFields({ onChange, autoFocus = false, documents }: {
               href={HREF[part.link]}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-ink underline underline-offset-2 hover:text-iris"
+              className="font-semibold text-ink underline underline-offset-2 hover:text-accent-text"
             >
               {copy.links[LABEL[part.link]]}
             </a>

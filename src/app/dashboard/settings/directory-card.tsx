@@ -41,7 +41,7 @@ export function DirectoryCard({ initial, ready, categories, languages }: { initi
         >
           <span
             aria-hidden
-            className={`inline-block size-5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out ${
+            className={`inline-block size-5 rounded-full bg-surface shadow-sm transition-transform duration-200 ease-out ${
               shown.listed ? "translate-x-6" : "translate-x-1"
             }`}
           />
@@ -66,7 +66,7 @@ export function DirectoryCard({ initial, ready, categories, languages }: { initi
       {shown.listed && !ready && (
         <p className="text-xs text-muted">You will show up once your page has a project name or description and a payment method.</p>
       )}
-      {failed && <p role="alert" className="text-xs text-red-600">Not saved. Try again.</p>}
+      {failed && <p role="alert" className="text-xs text-danger-icon">Not saved. Try again.</p>}
     </section>
   );
 }

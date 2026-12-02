@@ -1,17 +1,45 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f5f5f7;
-  --color-ink: #1c1c1e;
+  --color-paper: light-dark(#f5f5f7, #16161c);
+  --color-ink: light-dark(#1c1c1e, #f0eff6);
   --color-night: #242427;
   --color-coal: #1d1e21;
-  --color-muted: #66666b;
-  --color-line: #e3e3e8;
-  --color-lilac: #cdd2fb;
-  --color-lilac-soft: #eef0fe;
-  --color-iris: #5b6cf2;
-  --color-iris-ink: #4858cf;
+  --color-muted: light-dark(#66666b, #b6b4c2);
+  --color-line: light-dark(#e3e3e8, #393845);
+  --color-lilac: light-dark(#cdd2fb, #39365d);
+  --color-lilac-soft: light-dark(#eef0fe, #28263f);
+  --color-iris: light-dark(#5b6cf2, #535fbf);
+  --color-iris-ink: light-dark(#4858cf, #b8bfff);
   --color-fuel: #aeb8fa;
+
+  --color-surface: light-dark(#fff, #21212a);
+  --color-action: light-dark(#1c1c1e, #414064);
+  --color-action-hover: light-dark(#000, #51507a);
+  --color-placeholder: light-dark(var(--color-zinc-400), #a4a2b1);
+  --color-accent-text: light-dark(#5b6cf2, #aab4ff);
+  --color-scrim: light-dark(#1c1c1e, #050509);
+  --color-paypal-mark: light-dark(#003087, #9fc9ff);
+  --color-usdc-mark: light-dark(#2775ca, #93c5fd);
+  --color-stripe-mark: light-dark(#635bff, #b5aeff);
+  --color-danger-surface: light-dark(var(--color-red-50), #35232d);
+  --color-danger-border: light-dark(var(--color-red-200), #6c414d);
+  --color-danger-edge: light-dark(var(--color-red-300), #9b5969);
+  --color-danger-ring: light-dark(var(--color-red-100), #51323e);
+  --color-danger-text: light-dark(var(--color-red-700), #fcb6c0);
+  --color-danger-strong: light-dark(var(--color-red-800), #ffd2d9);
+  --color-danger-deep: light-dark(var(--color-red-900), #ffe0e5);
+  --color-danger-icon: light-dark(var(--color-red-600), #ff9eaf);
+  --color-success-surface: light-dark(var(--color-emerald-50), #1a342e);
+  --color-success-border: light-dark(var(--color-emerald-200), #355e54);
+  --color-success-text: light-dark(var(--color-emerald-900), #bbf1d9);
+  --color-success-strong: light-dark(var(--color-emerald-800), #b1ebd0);
+  --color-success-icon: light-dark(var(--color-emerald-600), #83e2b9);
+  --color-warning-surface: light-dark(var(--color-amber-50), #362d21);
+  --color-warning-border: light-dark(var(--color-amber-200), #68533b);
+  --color-warning-text: light-dark(var(--color-amber-900), #ffe0ae);
+  --color-warning-strong: light-dark(var(--color-amber-950), #ffe9c7);
+  --color-warning-icon: light-dark(var(--color-amber-700), #ffd18c);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-inter-tight), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -51,9 +79,12 @@
 }
 
 html {
-  color-scheme: light;
+  color-scheme: light dark;
   scroll-behavior: smooth;
 }
+
+html[data-theme="light"], .preview-light { color-scheme: light; }
+html[data-theme="dark"], .preview-dark { color-scheme: dark; }
 
 body {
   background-color: var(--color-paper);
@@ -88,22 +119,22 @@ body {
     @apply text-sm font-medium normal-case tracking-normal text-muted;
   }
   .card {
-    @apply rounded-2xl border border-line bg-white;
+    @apply rounded-2xl border border-line bg-surface;
   }
   .field {
-    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-zinc-400 focus:border-iris focus:ring-4 focus:ring-iris/15;
+    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-placeholder focus:border-iris focus:ring-4 focus:ring-iris/15;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink;
   }
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-3 rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-3 rounded-full bg-action px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-iris {
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-iris px-6 py-3.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-line {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:border-ink/40 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 bg-surface px-5 py-3 text-sm font-semibold text-ink transition hover:border-ink/40 disabled:cursor-not-allowed disabled:opacity-40;
   }
   .link-arrow {
     @apply inline-flex items-center gap-1 border-b border-ink pb-0.5 text-sm font-semibold text-ink transition hover:opacity-70;
@@ -286,7 +317,7 @@ html[data-auth="in"] .auth-in { display: contents; }
   z-index: 100;
   display: grid;
   place-items: center;
-  background: #ffffff;
+  background: var(--color-surface);
   transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
   /* Without JavaScript nothing would lift it, so it hides itself after a few seconds. */
   animation: preloader-fallback 0s linear 4s forwards;
@@ -663,7 +694,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 .legal-prose li { margin: 0.45em 0; padding-left: 0.2em; }
 .legal-prose li::marker { color: color-mix(in srgb, var(--color-iris) 70%, transparent); }
 .legal-prose hr { margin: 2.2em 0; border-color: var(--color-line); }
-.legal-table { margin: 1.4em 0; overflow-x: auto; border: 1px solid var(--color-line); border-radius: 14px; background: #fff; }
+.legal-table { margin: 1.4em 0; overflow-x: auto; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-surface); }
 .legal-table table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
 .legal-table :is(th, td) { padding: 0.65em 0.9em; text-align: left; vertical-align: top; }
 .legal-table th { background: var(--color-paper); font-weight: 600; color: var(--color-ink); white-space: nowrap; }
@@ -674,7 +705,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 }
 @media print {
   @page { margin: 18mm 16mm; }
-  html, body { background: #fff; }
+  html, body { color-scheme: light; background: #fff; }
   main { padding: 0 !important; }
   .legal-meta { color: #444; }
   .legal-prose { max-width: none; font-size: 11pt; line-height: 1.5; color: #000; }

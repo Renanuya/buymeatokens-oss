@@ -5,8 +5,8 @@ import { Glyph, type GlyphName } from "./glyph";
 import { ArrowUpRight } from "./icons";
 
 const TONES = {
-  lilac: { box: "border-iris/20 bg-lilac-soft", tile: "bg-white text-iris" },
-  plain: { box: "border-line bg-white", tile: "bg-paper text-ink" },
+  lilac: { box: "border-iris/20 bg-lilac-soft", tile: "bg-surface text-accent-text" },
+  plain: { box: "border-line bg-surface", tile: "bg-paper text-ink" },
 } as const;
 
 /** One line of plan status: an icon tile, the text, and an optional action on the right. */

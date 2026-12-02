@@ -13,12 +13,12 @@ function Notice({ result }: { result: WebhookResult }) {
   return (
     <div
       role={result.error ? "alert" : "status"}
-      className={`rounded-xl border px-3.5 py-2.5 text-sm ${result.error ? "border-red-200 bg-red-50 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}
+      className={`rounded-xl border px-3.5 py-2.5 text-sm ${result.error ? "border-danger-border bg-danger-surface text-danger-strong" : "border-success-border bg-success-surface text-success-text"}`}
     >
       <p>{result.error ?? result.message}</p>
       {result.secret && (
         <div className="mt-2 flex items-center gap-2">
-          <code className="min-w-0 flex-1 break-all rounded-lg bg-white px-2.5 py-2 font-mono text-xs text-ink">{result.secret}</code>
+          <code className="min-w-0 flex-1 break-all rounded-lg bg-surface px-2.5 py-2 font-mono text-xs text-ink">{result.secret}</code>
           <CopyButton value={result.secret} label="Copy secret" />
         </div>
       )}
@@ -39,7 +39,7 @@ export function WebhooksCard({ endpoints }: { endpoints: EndpointView[] }) {
   const shown = other.error || other.message ? other : added;
 
   return (
-    <div className="space-y-4 rounded-2xl border border-line bg-white p-4 sm:p-5">
+    <div className="space-y-4 rounded-2xl border border-line bg-surface p-4 sm:p-5">
       {endpoints.length > 0 && (
         <ul className="divide-y divide-line">
           {endpoints.map((e) => (

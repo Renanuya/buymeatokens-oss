@@ -29,7 +29,7 @@ function Piece({
   const style = { "--depth": depth, "--r": `${rotate}deg`, "--sd": `${delay}ms` } as CSSProperties;
   return (
     <div aria-hidden={decorative || undefined} className={`hero-piece ${className}`} style={style}>
-      <div className="hero-piece-card rounded-2xl bg-white p-3.5 text-left shadow-[0_22px_44px_-22px_rgba(28,28,30,0.3)] ring-1 ring-black/[0.06]">
+      <div className="hero-piece-card rounded-2xl bg-surface p-3.5 text-left shadow-[0_22px_44px_-22px_rgba(28,28,30,0.3)] ring-1 ring-black/[0.06]">
         {children}
       </div>
     </div>
@@ -46,7 +46,7 @@ const VALUE = "font-display text-[17px] font-semibold leading-none tracking-[-0.
  */
 export function HomeHero({ creators }: { creators: CreatorChip[] }) {
   return (
-    <section className="relative isolate overflow-hidden bg-white">
+    <section className="relative isolate overflow-hidden bg-surface">
       <HeroDepth className="wrap relative flex min-h-[calc(100svh-69px)] flex-col items-center justify-center py-12 text-center md:min-h-[calc(100svh-85px)]">
         <div className="mx-auto w-full max-w-[1240px]">
           {/* Above the line: new support on the left, the page link on the right. */}
@@ -75,7 +75,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
                   value="https://buymeatokens.com/ataturk"
                   label="Copy Atatürk page link"
                   filled
-                  className="size-10 rounded-lg text-muted hover:bg-paper hover:text-iris focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris"
+                  className="size-10 rounded-lg text-muted hover:bg-paper hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris"
                 />
               </div>
             </Piece>
@@ -97,7 +97,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
                 They cover the
                 <br className="sm:hidden" />{" "}
                 <FlippableToken />{" "}
-                <span className="text-iris">AI tokens.</span>
+                <span className="text-accent-text">AI tokens.</span>
               </Fragment>,
             ]}
           />
@@ -114,7 +114,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
                   <span
                     key={v}
                     className={`grid h-10 w-14 place-items-center rounded-xl border text-[14px] font-semibold tracking-[-0.02em] ${
-                      v === "3M" ? "border-iris bg-lilac-soft text-iris" : "border-line text-ink"
+                      v === "3M" ? "border-iris bg-lilac-soft text-accent-text" : "border-line text-ink"
                     }`}
                   >
                     {v}

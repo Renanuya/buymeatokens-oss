@@ -53,7 +53,7 @@ export function LegalReviewDialog({ title, children, onAccept, onClose }: {
         event.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[680px] overflow-hidden rounded-[20px] border border-line bg-white p-0 text-ink shadow-xl backdrop:bg-ink/45 backdrop:backdrop-blur-[2px] open:flex open:flex-col"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[680px] overflow-hidden rounded-[20px] border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-scrim/45 backdrop:backdrop-blur-[2px] open:flex open:flex-col"
     >
       <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-7">
         <h2 id={`${id}-title`} className="font-display text-xl font-semibold">{title}</h2>

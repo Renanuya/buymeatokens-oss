@@ -108,7 +108,7 @@ export function ProfileForm({
         <SocialFields defaultValue={defaults.socials} />
       </Section>
 
-      <div className="sticky bottom-0 z-10 -mx-5 -mb-5 space-y-3 rounded-b-2xl border-t border-line bg-white/95 px-5 py-4 backdrop-blur max-[360px]:px-3 sm:-mx-8 sm:-mb-8 sm:px-8 sm:py-5">
+      <div className="sticky bottom-0 z-10 -mx-5 -mb-5 space-y-3 rounded-b-2xl border-t border-line bg-surface/95 px-5 py-4 backdrop-blur max-[360px]:px-3 sm:-mx-8 sm:-mb-8 sm:px-8 sm:py-5">
         <FormMessage state={state} />
         <div className="flex flex-wrap items-center gap-2.5 max-[360px]:grid max-[360px]:grid-cols-2 max-[360px]:gap-2">
           <SubmitButton pendingText="Saving…" className="btn-dark max-[360px]:px-2">

@@ -132,7 +132,7 @@ export function UsdcPay({
         <dl className="mt-3 space-y-2.5">
           <div className="flex items-center justify-between gap-3">
             <dt className="text-xs text-muted">{copy.usdcNetworkLabel}</dt>
-            <dd className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-semibold text-ink">
+            <dd className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink">
               <span aria-hidden className="size-1.5 rounded-full bg-[#0052ff]" />
               {BASE.name}
             </dd>
@@ -180,7 +180,7 @@ export function UsdcPay({
         <p
           role={result.ok ? "status" : "alert"}
           className={`rounded-xl border px-3.5 py-2.5 text-sm ${
-            result.ok ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-red-200 bg-red-50 text-red-800"
+            result.ok ? "border-success-border bg-success-surface text-success-text" : "border-danger-border bg-danger-surface text-danger-strong"
           }`}
         >
           {result.message}{" "}

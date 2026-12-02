@@ -74,7 +74,7 @@ export default function BlogIndexPage() {
               <a
                 key={category.slug}
                 href={`#${category.slug}`}
-                className="rounded-full border border-line bg-white px-4 py-2 text-[13px] font-semibold transition hover:border-ink/40"
+                className="rounded-full border border-line bg-surface px-4 py-2 text-[13px] font-semibold transition hover:border-ink/40"
               >
                 {category.name}
               </a>
