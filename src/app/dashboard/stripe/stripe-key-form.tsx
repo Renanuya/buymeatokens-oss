@@ -5,7 +5,7 @@ import { FormMessage, type ActionState } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { saveStripeKeyAction } from "../actions";
 
-export function StripeKeyForm({ connected }: { connected: boolean }) {
+export function StripeKeyForm({ connected, submitLabel }: { connected: boolean; submitLabel?: string }) {
   const [state, action] = useActionState<ActionState, FormData>(saveStripeKeyAction, {});
 
   return (
@@ -26,7 +26,7 @@ export function StripeKeyForm({ connected }: { connected: boolean }) {
         />
       </div>
       <FormMessage state={state} />
-      <SubmitButton pendingText="Checking with Stripe…">Verify &amp; save</SubmitButton>
+      <SubmitButton pendingText="Checking with Stripe…">{submitLabel ?? "Verify & save"}</SubmitButton>
     </form>
   );
 }

@@ -5,7 +5,7 @@ import { FormMessage, type ActionState } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { savePaypalEmailAction } from "../actions";
 
-export function PaypalEmailForm({ current }: { current: string | null }) {
+export function PaypalEmailForm({ current, submitLabel }: { current: string | null; submitLabel?: string }) {
   const [state, action] = useActionState<ActionState, FormData>(savePaypalEmailAction, {});
 
   return (
@@ -26,7 +26,7 @@ export function PaypalEmailForm({ current }: { current: string | null }) {
         />
       </div>
       <FormMessage state={state} />
-      <SubmitButton pendingText="Saving…">{current ? "Update email" : "Save & go live"}</SubmitButton>
+      <SubmitButton pendingText="Saving…">{submitLabel ?? (current ? "Update email" : "Save & go live")}</SubmitButton>
     </form>
   );
 }
