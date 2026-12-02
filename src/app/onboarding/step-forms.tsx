@@ -25,6 +25,7 @@ import type { RepoSuggestion } from "@/lib/github";
 import type { GoalPeriod } from "@/lib/profile";
 import type { SetupSlug } from "@/lib/setup";
 import type { Socials } from "@/lib/socials";
+import paymentStyles from "@/components/payment-feedback.module.css";
 import {
   advanceStepAction,
   checkUsernameAction,
@@ -296,12 +297,22 @@ export function PaymentsStep({
   const anyConnected = Boolean(paypalEmail || usdcAddress || stripeMode);
   const [open, setOpen] = useState<Method | null>(null);
 
-  // A method that has just been connected folds itself away.
-  const seen = useRef(connected);
-  useEffect(() => {
-    if (open && connected[open] && connected[open] !== seen.current[open]) setOpen(null);
-    seen.current = connected;
-  });
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  };
+  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
+  const closeAfterSave = (method: Method) => {
+    cancelClose();
+    closeTimer.current = setTimeout(() => {
+      closeTimer.current = null;
+      if (document.activeElement === document.body || document.getElementById(`method-${method}`)?.contains(document.activeElement)) {
+        document.getElementById(`method-toggle-${method}`)?.focus({ preventScroll: true });
+      }
+      setOpen((current) => current === method ? null : current);
+    }, 1200);
+  };
 
   const body: Record<Method, ReactNode> = {
     paypal: (
@@ -310,7 +321,7 @@ export function PaymentsStep({
           Paid straight into your PayPal. Turn on <span className="font-semibold text-ink">PayPal account optional</span>{" "}
           under Website payments so people can pay by card without a PayPal account.
         </p>
-        <PaypalEmailForm current={paypalEmail} submitLabel="Save" />
+        <PaypalEmailForm current={paypalEmail} submitLabel="Save" onSaved={() => closeAfterSave("paypal")} onActivity={cancelClose} />
       </>
     ),
     usdc: (
@@ -319,14 +330,14 @@ export function PaymentsStep({
           USDC lands in your wallet. Use one you control (MetaMask, Coinbase Wallet, Rabby, Phantom), or an exchange
           address that accepts USDC on Base.
         </p>
-        <UsdcAddressForm current={usdcAddress} submitLabel="Save" />
+        <UsdcAddressForm current={usdcAddress} submitLabel="Save" onSaved={() => closeAfterSave("usdc")} onActivity={cancelClose} />
       </>
     ),
     stripe: (
       <>
         {stripeGuide}
         <div className="h-px bg-line" />
-        <StripeKeyForm connected={Boolean(stripeMode)} submitLabel="Save" />
+        <StripeKeyForm connected={Boolean(stripeMode)} submitLabel="Save" onSaved={() => closeAfterSave("stripe")} onActivity={cancelClose} />
       </>
     ),
   };
@@ -351,9 +362,10 @@ export function PaymentsStep({
             >
               <button
                 type="button"
+                id={`method-toggle-${key}`}
                 aria-expanded={isOpen}
                 aria-controls={`method-${key}`}
-                onClick={() => setOpen(isOpen ? null : key)}
+                onClick={() => { cancelClose(); setOpen(isOpen ? null : key); }}
                 className="flex w-full items-center gap-3.5 p-3.5 text-left"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white">
@@ -383,7 +395,7 @@ export function PaymentsStep({
                   className={`size-4 shrink-0 text-muted transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
                 />
               </button>
-              <div id={`method-${key}`} className="expand" data-open={isOpen ? "" : undefined} inert={!isOpen}>
+              <div id={`method-${key}`} className={`expand ${paymentStyles.panel}`} data-open={isOpen ? "" : undefined} inert={!isOpen}>
                 <div>
                   <div className="space-y-4 border-t border-line px-4 pb-5 pt-4">{body[key]}</div>
                 </div>
