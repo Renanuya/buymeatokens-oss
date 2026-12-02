@@ -6,13 +6,14 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { draftWithAiAction, type DraftResult } from "@/app/draft-actions";
-import { Glyph, Spinner, type GlyphName } from "@/components/glyph";
+import { Glyph, SolidGlyph, Spinner, type GlyphName } from "@/components/glyph";
 import { CheckDot, TokenTile } from "@/components/icons";
 import { ProfileMarkdown } from "@/components/profile-markdown";
 import { SocialIcon } from "@/components/social-icons";
 import type { DraftField } from "@/lib/ai-draft";
 import { formatTokens, formatUsd } from "@/lib/format";
 import type { RepoSuggestion } from "@/lib/github";
+import { PROJECT_REPOS_ERROR, type RepoSearchResult } from "@/lib/repo-search";
 import {
   BIO_MAX_LENGTH,
   GOAL_MAX_UNITS,
@@ -318,16 +319,53 @@ export function ProjectFields({
   defaultName,
   repos,
   onValueChange,
+  searchEnabled = false,
+  reposError = null,
 }: {
   defaultUrl: string;
   defaultName: string;
   repos: RepoSuggestion[];
   onValueChange?: (value: ProjectValue) => void;
+  searchEnabled?: boolean;
+  reposError?: string | null;
 }) {
   const [url, setUrl] = useState(defaultUrl);
   const [name, setName] = useState(defaultName);
   // Until the creator types a name, the name follows the link (repo name or site host).
   const [nameTouched, setNameTouched] = useState(Boolean(defaultName));
+  const [search, setSearch] = useState("");
+  const [retry, setRetry] = useState(0);
+  const [result, setResult] = useState<RepoSearchResult>({ repos, error: reposError ?? undefined });
+  const [loading, setLoading] = useState(false);
+  const query = search.trim();
+
+  useEffect(() => {
+    if (!searchEnabled) return;
+    if (!query && !retry) {
+      setResult({ repos, error: reposError ?? undefined });
+      setLoading(false);
+      return;
+    }
+    let live = true;
+    const controller = new AbortController();
+    setLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/github/repos?q=${encodeURIComponent(query)}`, { signal: controller.signal });
+        const next = await response.json() as RepoSearchResult;
+        if (live) setResult(response.ok && Array.isArray(next.repos) ? next : { repos: [], error: next.error || PROJECT_REPOS_ERROR });
+      } catch {
+        if (live) setResult({ repos: [], error: PROJECT_REPOS_ERROR });
+      } finally {
+        if (live) setLoading(false);
+      }
+    }, 300);
+    return () => {
+      live = false;
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [query, retry, repos, reposError, searchEnabled]);
 
   const autoName = (value: string) => {
     const normalized = normalizeProjectUrl(value);
@@ -342,11 +380,20 @@ export function ProjectFields({
     const normalized = normalizeProjectUrl(url);
     return "url" in normalized ? normalized.url : null;
   })();
-  const shown = repos.slice(0, 3);
+  const shown = [...(searchEnabled ? result.repos : repos)].sort((a, b) => b.stars - a.stars).slice(0, 3);
+  const suggestion = (searchEnabled ? result.repos : repos).find((repo) => repo.url.toLowerCase() === picked?.toLowerCase())?.name || autoName(url);
 
   return (
     <div className="space-y-5">
-      {shown.length > 0 && (
+      {searchEnabled && <div>
+        <label htmlFor="repo-search" className="label">Search your repos</label>
+        <input id="repo-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }} maxLength={80} autoComplete="off" placeholder="Search by repository name" className="field" aria-describedby="repo-search-status" />
+        <p id="repo-search-status" aria-live="polite" className={loading || result.error || !shown.length ? "mt-2 text-sm text-muted" : "sr-only"}>
+          {loading ? "Searching your repos…" : result.error ? result.error : !shown.length ? "No repos found. Try another search or paste a link." : ""}
+        </p>
+        {result.error && !loading && <button type="button" onClick={() => setRetry((value) => value + 1)} className="mt-2 text-sm font-semibold text-iris underline underline-offset-2">Try again</button>}
+      </div>}
+      {!loading && shown.length > 0 && (
         <div>
           <p id="repos-label" className="label">
             Pick one of your repos
@@ -360,7 +407,7 @@ export function ProjectFields({
                   type="button"
                   role="radio"
                   aria-checked={active}
-                  onClick={() => update({ url: r.url, name: nameTouched && name ? name : r.name })}
+                  onClick={() => update({ url: r.url, name: searchEnabled ? name : nameTouched && name ? name : r.name })}
                   className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition duration-200 ${
                     active ? "border-iris bg-lilac-soft ring-4 ring-iris/10" : "border-line bg-white hover:border-ink/30"
                   }`}
@@ -370,9 +417,9 @@ export function ProjectFields({
                     <span className="block truncate text-sm font-semibold">{r.name}</span>
                     <span className="block truncate text-xs text-muted">{r.description || r.url.replace("https://", "")}</span>
                   </span>
-                  {r.stars > 0 && (
+                  {(searchEnabled || r.stars > 0) && (
                     <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums text-muted">
-                      <Glyph name="star" className="size-3.5" />
+                      <SolidGlyph name="star" className="size-3.5" />
                       {r.stars.toLocaleString("en-US")}
                     </span>
                   )}
@@ -389,7 +436,7 @@ export function ProjectFields({
             {shown.length > 0 ? "Or paste a link" : "Project link"}
           </label>
           <div className={group()}>
-            <Glyph name="link" className="ml-3.5 size-4 shrink-0 text-muted" />
+            <SolidGlyph name="link" className="ml-3.5 size-4 shrink-0 text-muted" />
             <input
               id="projectUrl"
               name="projectUrl"
@@ -398,7 +445,7 @@ export function ProjectFields({
               spellCheck={false}
               maxLength={300}
               value={url}
-              onChange={(e) => update({ url: e.target.value, name: nameTouched ? name : autoName(e.target.value) })}
+              onChange={(e) => update({ url: e.target.value, name: searchEnabled || nameTouched ? name : autoName(e.target.value) })}
               placeholder="github.com/you/project"
               className="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm text-ink outline-none placeholder:text-zinc-400"
             />
@@ -406,7 +453,7 @@ export function ProjectFields({
         </div>
         <div>
           <label htmlFor="projectName" className="label">
-            Name
+            Project name
           </label>
           <input
             id="projectName"
@@ -417,9 +464,13 @@ export function ProjectFields({
               setNameTouched(true);
               update({ url, name: e.target.value });
             }}
-            placeholder="tiny-llm"
+            placeholder={searchEnabled ? "Your project name" : "tiny-llm"}
             className="field"
           />
+          {searchEnabled && suggestion && <button type="button" onClick={() => {
+            setNameTouched(true);
+            update({ url, name: suggestion.slice(0, PROJECT_NAME_MAX_LENGTH) });
+          }} className="mt-2 max-w-full truncate rounded-full border border-line bg-paper px-3 py-1.5 text-sm font-medium text-ink transition hover:border-iris hover:bg-lilac-soft">{suggestion}</button>}
         </div>
       </div>
     </div>

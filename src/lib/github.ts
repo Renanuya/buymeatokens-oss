@@ -1,4 +1,5 @@
 // Public GitHub data: application review, repo cards and AI drafts. Best effort: any failure returns null.
+import { PROJECT_REPOS_ERROR, type RepoSearchResult } from "./repo-search";
 
 const HEADERS = { Accept: "application/vnd.github+json", "User-Agent": "buymeatokens" };
 
@@ -67,6 +68,26 @@ export async function githubAccount(login: string): Promise<{ exists: boolean | 
 }
 
 export type RepoSuggestion = { name: string; url: string; stars: number; description: string };
+
+/** Three public, original repositories ranked across the account, optionally searched by name. */
+export async function searchProjectRepos(login: string, input = ""): Promise<RepoSearchResult> {
+  const owner = normalizeLogin(login);
+  if (!owner) return { repos: [], error: PROJECT_REPOS_ERROR };
+  // Treat user input as name text, never as GitHub search qualifiers or operators.
+  const words = input.slice(0, 80).match(/[a-z\d_.-]+/gi) ?? [];
+  const keyword = words.map((word) => `"${word}"`).join(" ");
+  const query = encodeURIComponent(`user:${owner} fork:false is:public${keyword ? ` ${keyword} in:name` : ""}`);
+  const data = await gh<{
+    incomplete_results?: boolean;
+    items?: { name: string; html_url: string; stargazers_count: number; description: string | null; fork?: boolean; private?: boolean }[];
+  }>(`/search/repositories?q=${query}&sort=stars&order=desc&per_page=3`, 300);
+  if (!data || data.incomplete_results || !Array.isArray(data.items)) return { repos: [], error: PROJECT_REPOS_ERROR };
+  const valid = data.items.filter((repo) => repo && !repo.fork && !repo.private && typeof repo.name === "string" && typeof repo.html_url === "string" && Number.isFinite(repo.stargazers_count));
+  if (data.items.length && !valid.length) return { repos: [], error: PROJECT_REPOS_ERROR };
+  return { repos: valid.sort((a, b) => b.stargazers_count - a.stargazers_count).slice(0, 3).map((repo) => ({
+    name: repo.name, url: repo.html_url, stars: repo.stargazers_count, description: typeof repo.description === "string" ? repo.description : "",
+  })) };
+}
 
 /** Search by stars so an older repo outside the first 100 recently pushed repos can still be suggested. */
 export async function mostStarredRepoName(login: string): Promise<string | null> {

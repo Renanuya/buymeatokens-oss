@@ -437,17 +437,21 @@ export function ProjectStep({
   defaultUrl,
   defaultName,
   repos,
+  searchEnabled = false,
+  reposError = null,
   nav,
 }: {
   defaultUrl: string;
   defaultName: string;
   repos: RepoSuggestion[];
+  searchEnabled?: boolean;
+  reposError?: string | null;
   nav: StepNav;
 }) {
   const [state, action] = useStepAction(saveProjectAction);
   return (
     <form action={action} className="stagger mt-8 space-y-6">
-      <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} />
+      <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} searchEnabled={searchEnabled} reposError={reposError} />
       <FormMessage state={state} />
       <StepFooter step="project" nav={nav} submitLabel="Continue" skipLabel="Skip" />
     </form>
