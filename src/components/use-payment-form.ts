@@ -21,7 +21,7 @@ export function usePaymentForm(action: (previous: ActionState, data: FormData) =
       if (callbacks.current.clearOnSuccess) setValue("");
       callbacks.current.onSaved?.();
     }
-    if (result.error) form.current?.querySelector<HTMLInputElement>("input")?.focus();
+    if (result.error) form.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
   }, [result]);
 
   const state: ActionState = validationError ? { error: validationError } : edited || pending ? {} : result;
@@ -50,7 +50,7 @@ export function usePaymentForm(action: (previous: ActionState, data: FormData) =
         event.preventDefault();
         const input = event.target as HTMLInputElement;
         setValidationError(input.validity.valueMissing ? callbacks.current.requiredMessage : "Enter a valid email address, like you@example.com.");
-        input.focus();
+        input.focus({ preventScroll: true });
       },
     },
   };

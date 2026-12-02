@@ -109,5 +109,3 @@ try {
  writeFileSync(`${out}/browser-results.json`,JSON.stringify(result,null,2)+'\n');
  await browser.close();
 }
-
-
