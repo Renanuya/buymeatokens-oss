@@ -19,9 +19,12 @@ yours to change.
 
 ## Consent
 
-- Claiming a page requires two unticked boxes: the Terms and Privacy Policy (with the tax note), and being 18 or
-  older. The claim stores `users.terms_accepted_at`, `terms_version` and `age_confirmed_at` (Unix ms, UTC). No IP
+- Claiming a page requires separate Terms and Privacy Policy acceptance in scrollable dialogs, plus an unticked
+  age confirmation. Each document's acceptance button unlocks at the end (or immediately if the text fits).
+  Closing a dialog does not accept it. The tax acknowledgement remains visible. The server requires both document
+  fields and age confirmation. The claim stores `users.terms_accepted_at`, `terms_version` and `age_confirmed_at` (Unix ms, UTC). No IP
   address is stored.
+- Existing creators renewing consent keep the combined Terms/Privacy and age checkboxes.
 - `TERMS_VERSION` in `config.ts` is the version creators accept. Creators whose stored version differs see a blocking
   dialog in the dashboard and setup, and actions that change their page are refused on the server until they accept.
   Pages are never unpublished for this. `/admin` shows how many creators haven't accepted yet.

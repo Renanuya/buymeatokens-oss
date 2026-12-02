@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/form-message";
 import { hasAccess } from "@/lib/access";
-import { assertConsent, consentFromForm } from "@/lib/consent";
+import { assertConsent, CONSENT_FIELDS, consentFromForm, PRIVACY_CONSENT_FIELD } from "@/lib/consent";
 import {
   PRICE_ERROR,
   normalizeProjectUrl,
@@ -72,7 +72,7 @@ export async function checkUsernameAction(input: string): Promise<{ available: b
 }
 
 /**
- * Step 1: claim the page name. The page can't be created until both consent boxes are ticked; the acceptance is
+ * Step 1: claim the page name. Both documents and the age confirmation are required; the acceptance is
  * stored with the claim. Once claimed, the step only edits the display name.
  */
 export async function claimUsernameAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -90,8 +90,11 @@ export async function claimUsernameAction(_prev: ActionState, formData: FormData
   const username = normalizeUsername(String(formData.get("username") ?? ""));
   const invalid = validateUsername(username);
   if (invalid) return { error: invalid };
+  if (formData.get(CONSENT_FIELDS.terms) !== "on" || formData.get(PRIVACY_CONSENT_FIELD) !== "on") {
+    return { error: "Please read and accept both documents to continue." };
+  }
   const read = consentFromForm(formData);
-  if ("error" in read) return { error: read.error };
+  if ("error" in read) return { error: "Please confirm that you are at least 18 years old." };
   if (await getUserByUsername(username)) return { error: "That name is taken. Try another one." };
   if (!(await claimUsername(user.id, username, displayName, read.consent))) {
     return { error: "That name is taken. Try another one." };

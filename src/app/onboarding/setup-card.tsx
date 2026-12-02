@@ -75,7 +75,7 @@ export function SetupCard({ children }: { children: ReactNode }) {
   const progress = progressOf(pathname);
 
   return (
-    <div className="relative w-full max-w-[600px] overflow-hidden rounded-[20px] border border-line bg-white shadow-[0_30px_70px_-40px_rgba(28,28,30,0.35)]">
+    <div className="relative w-full max-w-[600px] overflow-clip rounded-[20px] border border-line bg-white shadow-[0_30px_70px_-40px_rgba(28,28,30,0.35)]">
       <div
         role="progressbar"
         aria-label="Setup progress"

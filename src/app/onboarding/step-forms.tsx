@@ -6,10 +6,10 @@ import { useFormStatus } from "react-dom";
 import { PaypalEmailForm } from "@/app/dashboard/stripe/paypal-form";
 import { StripeKeyForm } from "@/app/dashboard/stripe/stripe-key-form";
 import { UsdcAddressForm } from "@/app/dashboard/stripe/usdc-form";
-import { ConsentFields } from "@/components/consent-fields";
+import { ConsentFields, type ConsentDocuments } from "@/components/consent-fields";
 import { FormMessage, type ActionState } from "@/components/form-message";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
-import { Glyph, PaymentMark, Spinner } from "@/components/glyph";
+import { Glyph, PaymentMark, SolidGlyph, Spinner } from "@/components/glyph";
 import { CheckDot } from "@/components/icons";
 import {
   DescriptionField,
@@ -25,6 +25,7 @@ import type { RepoSuggestion } from "@/lib/github";
 import type { GoalPeriod } from "@/lib/profile";
 import type { SetupSlug } from "@/lib/setup";
 import type { Socials } from "@/lib/socials";
+import paymentStyles from "@/components/payment-feedback.module.css";
 import {
   advanceStepAction,
   checkUsernameAction,
@@ -50,6 +51,7 @@ function StepFooter({
   submitLabel,
   skipLabel,
   quiet = false,
+  disabled = false,
 }: {
   step: SetupSlug;
   nav: StepNav;
@@ -57,6 +59,7 @@ function StepFooter({
   skipLabel?: string;
   /** Outline main button, for when it only moves on without saving anything. */
   quiet?: boolean;
+  disabled?: boolean;
 }) {
   const { pending } = useFormStatus();
   const [skipping, setSkipping] = useState(false);
@@ -95,7 +98,7 @@ function StepFooter({
         )}
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || disabled}
           className={`group whitespace-nowrap max-[360px]:gap-2 max-[360px]:px-5 sm:min-w-[9.5rem] ${quiet ? "btn-line h-12 py-0" : "btn-dark"}`}
         >
           {pending && !skipping ? (
@@ -127,21 +130,22 @@ function useStepAction(action: (prev: ActionState, formData: FormData) => Promis
 export function NameStep({
   host,
   claimed,
-  suggestedUsername,
+  suggestions,
   displayName,
-  offer,
+  legalDocuments,
   nav,
 }: {
   host: string;
   claimed: string | null;
-  suggestedUsername: string;
+  suggestions: string[];
   displayName: string;
-  /** The early access promise, shown to people who are about to claim their page. */
-  offer: string | null;
+  legalDocuments: ConsentDocuments | null;
   nav: StepNav;
 }) {
   const [state, action] = useStepAction(claimUsernameAction);
-  const [username, setUsername] = useState(claimed ?? suggestedUsername);
+  const [username, setUsername] = useState(claimed ?? "");
+  const usernameInput = useRef<HTMLInputElement>(null);
+  const [consentReady, setConsentReady] = useState(false);
   const [name, setName] = useState(displayName);
   const [check, setCheck] = useState<{ value: string; available: boolean; message: string } | null>(null);
   const value = username.trim().toLowerCase();
@@ -171,7 +175,7 @@ export function NameStep({
         </label>
         {claimed ? (
           <div className="flex items-center gap-3 rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm">
-            <Glyph name="lock" className="size-4 shrink-0 text-muted" />
+            <SolidGlyph name="lock" className="size-4 shrink-0 text-muted" />
             <span className="min-w-0 flex-1 truncate">
               <span className="text-muted">{host}/</span>
               <span className="font-semibold text-ink">{claimed}</span>
@@ -189,11 +193,13 @@ export function NameStep({
             >
               <span className="select-none whitespace-nowrap text-muted max-[360px]:basis-full max-[360px]:text-xs">{host}/</span>
               <input
+                ref={usernameInput}
                 id="username"
                 name="username"
                 required
                 minLength={3}
                 maxLength={30}
+                placeholder="yourlink"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 autoComplete="off"
@@ -201,7 +207,7 @@ export function NameStep({
                 spellCheck={false}
                 aria-describedby="username-status"
                 aria-invalid={taken || undefined}
-                className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
+                className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none placeholder:font-normal placeholder:text-zinc-400 max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
               />
               <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
                 {!value ? null : !status ? (
@@ -210,15 +216,21 @@ export function NameStep({
                   <CheckDot on className="setup-pop size-5" />
                 ) : (
                   <span className="setup-pop grid size-5 place-items-center rounded-full bg-red-600 text-white">
-                    <Glyph name="x" strokeWidth={3} className="size-3" />
+                    <SolidGlyph name="x" className="size-3" />
                   </span>
                 )}
               </span>
             </div>
-            <p id="username-status" aria-live="polite" className="mt-2 min-h-4 text-xs">
-              {!value ? (
-                <span className="text-muted">Letters, numbers and dashes.</span>
-              ) : !status ? (
+            {suggestions.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                {suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => {
+                  setUsername(suggestion);
+                  usernameInput.current?.focus();
+                }} className="rounded-full border border-line bg-paper px-3 py-1.5 font-medium text-ink transition hover:border-iris hover:bg-lilac-soft">{suggestion}</button>)}
+              </div>
+            )}
+            <p id="username-status" aria-live="polite" className={value ? "mt-2 text-sm" : "sr-only"}>
+              {!value ? null : !status ? (
                 <span className="text-muted">Checking…</span>
               ) : status.available ? (
                 <span className="font-semibold text-ink">It&apos;s available.</span>
@@ -244,23 +256,9 @@ export function NameStep({
         />
         <p className="mt-2 text-xs text-muted">Your name or your project&apos;s. You can change it later.</p>
       </div>
-      {offer && (
-        <div className="flex items-center gap-3.5 rounded-xl bg-lilac-soft p-3.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white text-iris shadow-[0_1px_2px_rgba(28,28,30,0.08)]">
-            <Glyph name="gift" className="size-[18px]" />
-          </span>
-          <p className="min-w-0 text-xs leading-relaxed text-ink/75">
-            {offer}{" "}
-            <Link href="/about#lifetime-free" className="whitespace-nowrap font-semibold text-ink underline underline-offset-2">
-              How it works
-            </Link>
-          </p>
-        </div>
-      )}
-      {/* Both boxes start unticked and must be ticked before the page is created (checked again on the server). */}
-      {!claimed && <ConsentFields />}
+      {!claimed && legalDocuments && <ConsentFields documents={legalDocuments} onChange={setConsentReady} />}
       <FormMessage state={state} />
-      <StepFooter step="name" nav={nav} submitLabel={claimed ? "Continue" : "Claim my page"} />
+      <StepFooter step="name" nav={nav} submitLabel={claimed ? "Continue" : "Claim my page"} disabled={!claimed && (!consentReady || !value || taken)} />
     </form>
   );
 }
@@ -299,12 +297,22 @@ export function PaymentsStep({
   const anyConnected = Boolean(paypalEmail || usdcAddress || stripeMode);
   const [open, setOpen] = useState<Method | null>(null);
 
-  // A method that has just been connected folds itself away.
-  const seen = useRef(connected);
-  useEffect(() => {
-    if (open && connected[open] && connected[open] !== seen.current[open]) setOpen(null);
-    seen.current = connected;
-  });
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  };
+  useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
+  const closeAfterSave = (method: Method) => {
+    cancelClose();
+    closeTimer.current = setTimeout(() => {
+      closeTimer.current = null;
+      if (document.activeElement === document.body || document.getElementById(`method-${method}`)?.contains(document.activeElement)) {
+        document.getElementById(`method-toggle-${method}`)?.focus({ preventScroll: true });
+      }
+      setOpen((current) => current === method ? null : current);
+    }, 1200);
+  };
 
   const body: Record<Method, ReactNode> = {
     paypal: (
@@ -313,7 +321,7 @@ export function PaymentsStep({
           Paid straight into your PayPal. Turn on <span className="font-semibold text-ink">PayPal account optional</span>{" "}
           under Website payments so people can pay by card without a PayPal account.
         </p>
-        <PaypalEmailForm current={paypalEmail} />
+        <PaypalEmailForm current={paypalEmail} submitLabel="Save" onSaved={() => closeAfterSave("paypal")} onActivity={cancelClose} />
       </>
     ),
     usdc: (
@@ -322,21 +330,20 @@ export function PaymentsStep({
           USDC lands in your wallet. Use one you control (MetaMask, Coinbase Wallet, Rabby, Phantom), or an exchange
           address that accepts USDC on Base.
         </p>
-        <UsdcAddressForm current={usdcAddress} />
+        <UsdcAddressForm current={usdcAddress} submitLabel="Save" onSaved={() => closeAfterSave("usdc")} onActivity={cancelClose} />
       </>
     ),
     stripe: (
       <>
         {stripeGuide}
         <div className="h-px bg-line" />
-        <StripeKeyForm connected={Boolean(stripeMode)} />
+        <StripeKeyForm connected={Boolean(stripeMode)} submitLabel="Save" onSaved={() => closeAfterSave("stripe")} onActivity={cancelClose} />
       </>
     ),
   };
 
   return (
     <div className="stagger mt-8">
-      <CreatorPaymentNotice className="mb-5" />
       <div className="space-y-2.5">
         {(Object.keys(METHOD_INFO) as Method[]).map((key) => {
           const info = METHOD_INFO[key];
@@ -355,9 +362,10 @@ export function PaymentsStep({
             >
               <button
                 type="button"
+                id={`method-toggle-${key}`}
                 aria-expanded={isOpen}
                 aria-controls={`method-${key}`}
-                onClick={() => setOpen(isOpen ? null : key)}
+                onClick={() => { cancelClose(); setOpen(isOpen ? null : key); }}
                 className="flex w-full items-center gap-3.5 p-3.5 text-left"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white">
@@ -387,7 +395,7 @@ export function PaymentsStep({
                   className={`size-4 shrink-0 text-muted transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
                 />
               </button>
-              <div id={`method-${key}`} className="expand" data-open={isOpen ? "" : undefined} inert={!isOpen}>
+              <div id={`method-${key}`} className={`expand ${paymentStyles.panel}`} data-open={isOpen ? "" : undefined} inert={!isOpen}>
                 <div>
                   <div className="space-y-4 border-t border-line px-4 pb-5 pt-4">{body[key]}</div>
                 </div>
@@ -396,6 +404,7 @@ export function PaymentsStep({
           );
         })}
       </div>
+      <CreatorPaymentNotice className="mt-5" />
       <form action={advanceStepAction}>
         {!anyConnected && (
           <p className="mt-5 flex items-start gap-2.5 text-xs leading-relaxed text-muted">
@@ -415,7 +424,7 @@ export function PriceStep({ defaultPrice, nav }: { defaultPrice: number; nav: St
   const [state, action] = useStepAction(savePriceAction);
   return (
     <form action={action} className="stagger mt-8 space-y-6">
-      <PriceField defaultValue={defaultPrice} />
+      <PriceField defaultValue={defaultPrice} supportSummary />
       <FormMessage state={state} />
       <StepFooter step="price" nav={nav} submitLabel="Continue" />
     </form>
@@ -428,17 +437,21 @@ export function ProjectStep({
   defaultUrl,
   defaultName,
   repos,
+  searchEnabled = false,
+  reposError = null,
   nav,
 }: {
   defaultUrl: string;
   defaultName: string;
   repos: RepoSuggestion[];
+  searchEnabled?: boolean;
+  reposError?: string | null;
   nav: StepNav;
 }) {
   const [state, action] = useStepAction(saveProjectAction);
   return (
     <form action={action} className="stagger mt-8 space-y-6">
-      <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} />
+      <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} searchEnabled={searchEnabled} reposError={reposError} />
       <FormMessage state={state} />
       <StepFooter step="project" nav={nav} submitLabel="Continue" skipLabel="Skip" />
     </form>

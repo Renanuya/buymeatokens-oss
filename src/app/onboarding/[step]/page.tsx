@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { StripeGuide } from "@/app/dashboard/stripe/stripe-guide";
-import { accessCopy } from "@/lib/access-copy";
+import { LegalMarkdown } from "@/components/legal-document";
 import { aiDraftEnabled } from "@/lib/ai-draft";
 import { hasAccess } from "@/lib/access";
 import { getApplicationForUser } from "@/lib/applications";
 import { appUrl } from "@/lib/config";
-import { repoDescription, topRepos } from "@/lib/github";
+import { mostStarredRepoName, repoDescription, searchProjectRepos } from "@/lib/github";
+import { getLegalDocument } from "@/lib/legal/documents";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { githubRepo } from "@/lib/profile";
 import {
@@ -44,8 +45,8 @@ type Props = { params: Promise<{ step: string }> };
 const COPY: Record<SetupSlug, { icon: GlyphName; title: string; intro: string }> = {
   name: { icon: "at-sign", title: "Claim your page", intro: "Pick your link and the name people see." },
   payments: { icon: "wallet", title: "Choose how you get paid", intro: "Money goes straight to you. We take 0%." },
-  price: { icon: "tag", title: "Set your price", intro: "What 1M AI tokens cost on your page." },
-  project: { icon: "folder-git", title: "Add your project", intro: "The repo your supporters are funding." },
+  price: { icon: "tag", title: "Set your token price", intro: "What 1M AI tokens cost on your page." },
+  project: { icon: "folder-git", title: "Choose the project people will support", intro: "The repo your supporters are funding." },
   description: { icon: "pen-line", title: "Describe your project", intro: "A few lines on what it does and who it helps." },
   tokens: { icon: "sparkles", title: "What the tokens pay for", intro: "Tell supporters where their support goes." },
   goal: { icon: "goal", title: "Set a token goal", intro: "Optional. Adds a progress bar to your page." },
@@ -75,17 +76,23 @@ async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string)
   const application = needsApplication ? await getApplicationForUser(user.id).catch(() => null) : null;
 
   switch (step) {
-    case "name":
+    case "name": {
+      const repoName = !user.username && user.login ? await mostStarredRepoName(user.login) : null;
+      const suggestions = [...new Set([suggestUsername(user.login), suggestUsername(repoName)].filter(Boolean))];
       return (
         <NameStep
           host={host}
           claimed={user.username}
-          suggestedUsername={suggestUsername(user.login)}
+          suggestions={suggestions}
           displayName={user.displayName}
-          offer={user.username ? null : accessCopy().offer}
+          legalDocuments={user.username ? null : {
+            terms: <LegalMarkdown newTabLinks>{getLegalDocument("terms").markdown}</LegalMarkdown>,
+            privacy: <LegalMarkdown newTabLinks>{getLegalDocument("privacy").markdown}</LegalMarkdown>,
+          }}
           nav={nav}
         />
       );
+    }
     case "payments":
       return (
         <PaymentsStep
@@ -100,12 +107,14 @@ async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string)
     case "price":
       return <PriceStep defaultPrice={Math.round(user.unitPriceCents / 100)} nav={nav} />;
     case "project": {
-      const repos = user.login ? await topRepos(user.login) : [];
+      const result = user.login ? await searchProjectRepos(user.login) : { repos: [] };
       return (
         <ProjectStep
           defaultUrl={user.projectUrl ?? application?.projectUrl ?? ""}
           defaultName={user.projectName ?? application?.projectName ?? ""}
-          repos={repos}
+          repos={result.repos}
+          searchEnabled={Boolean(user.login)}
+          reposError={result.error ?? null}
           nav={nav}
         />
       );
