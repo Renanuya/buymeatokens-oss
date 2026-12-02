@@ -45,7 +45,7 @@ type Props = { params: Promise<{ step: string }> };
 const COPY: Record<SetupSlug, { icon: GlyphName; title: string; intro: string }> = {
   name: { icon: "at-sign", title: "Claim your page", intro: "Pick your link and the name people see." },
   payments: { icon: "wallet", title: "Choose how you get paid", intro: "Money goes straight to you. We take 0%." },
-  price: { icon: "tag", title: "Set your price", intro: "What 1M AI tokens cost on your page." },
+  price: { icon: "tag", title: "Set your token price", intro: "What 1M AI tokens cost on your page." },
   project: { icon: "folder-git", title: "Add your project", intro: "The repo your supporters are funding." },
   description: { icon: "pen-line", title: "Describe your project", intro: "A few lines on what it does and who it helps." },
   tokens: { icon: "sparkles", title: "What the tokens pay for", intro: "Tell supporters where their support goes." },
