@@ -1,5 +1,5 @@
 // PayPal "Buy Now" links paid straight to the creator's PayPal account.
-// We don't need a PayPal account: each link carries a notify_url, PayPal posts an IPN there after payment,
+// Each link carries a notify_url, PayPal posts an IPN there after payment,
 // and we confirm the message by posting it back to PayPal (the standard IPN handshake).
 
 const IPN_VERIFY_URL = "https://ipnpb.paypal.com/cgi-bin/webscr";
@@ -9,7 +9,7 @@ export function isEmail(value: string): boolean {
 }
 
 export function paypalCheckoutUrl(input: {
-  email: string;
+  recipient: string;
   amountCents: number;
   itemName: string;
   donationId: string;
@@ -19,7 +19,7 @@ export function paypalCheckoutUrl(input: {
 }): string {
   const params = new URLSearchParams({
     cmd: "_xclick",
-    business: input.email,
+    business: input.recipient,
     amount: (input.amountCents / 100).toFixed(2),
     currency_code: "USD",
     item_name: input.itemName.slice(0, 127),

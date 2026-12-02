@@ -140,8 +140,12 @@ ALTER TABLE donations ADD COLUMN IF NOT EXISTS method TEXT NOT NULL DEFAULT 'str
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS tx_hash TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS donations_tx_hash ON donations(tx_hash);
 
--- PayPal: creators add their PayPal email; tx_hash holds PayPal's txn_id for method 'paypal'.
+-- PayPal: verified merchant accounts; tx_hash holds PayPal's txn_id for method 'paypal'.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS paypal_email TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS paypal_tracking_id TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS paypal_candidate_id TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS paypal_merchant_id TEXT;
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS paypal_recipient TEXT;
 
 -- Early access: only approved users can claim a page. access_status is NULL (never applied),
 -- 'pending', 'approved' or 'rejected'. Everyone who already has a page keeps access.
@@ -154,6 +158,18 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
   applied_at BIGINT NOT NULL
 );
 ALTER TABLE schema_migrations ENABLE ROW LEVEL SECURITY;
+
+-- Keep the recipient of already opened PayPal checkouts when the creator verifies or removes an old email.
+WITH applied AS (
+  INSERT INTO schema_migrations (id, applied_at)
+  VALUES ('paypal-legacy-recipients', (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::BIGINT)
+  ON CONFLICT (id) DO NOTHING
+  RETURNING id
+)
+UPDATE donations d SET paypal_recipient = u.paypal_email
+FROM users u, applied
+WHERE d.creator_id = u.id AND d.method = 'paypal' AND d.status IN ('pending', 'expired')
+  AND d.paypal_recipient IS NULL AND NULLIF(u.paypal_email, '') IS NOT NULL;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS lifetime_free_granted_at BIGINT;
 WITH first_run AS (
   INSERT INTO schema_migrations (id, applied_at)

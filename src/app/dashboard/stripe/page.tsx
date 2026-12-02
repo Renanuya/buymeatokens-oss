@@ -2,15 +2,16 @@ import { PageTitle } from "@/components/page-title";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
 import { SubmitButton } from "@/components/submit-button";
 import { first } from "@/lib/format";
+import { paypalPartnerConfig } from "@/lib/paypal-onboarding";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { requireCreator } from "@/lib/session";
 import { disconnectStripeAction, removePaypalEmailAction, removeUsdcAddressAction } from "../actions";
-import { PaypalEmailForm } from "./paypal-form";
+import { PaypalConnectionForm } from "./paypal-form";
 import { StripeGuide, Strong } from "./stripe-guide";
 import { StripeKeyForm } from "./stripe-key-form";
 import { UsdcAddressForm } from "./usdc-form";
 
-function MethodHeader({ eyebrow, title, on, onText }: { eyebrow: string; title: string; on: boolean; onText: string }) {
+function MethodHeader({ eyebrow, title, on, onText, offText = "Not set up" }: { eyebrow: string; title: string; on: boolean; onText: string; offText?: string }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
@@ -19,7 +20,7 @@ function MethodHeader({ eyebrow, title, on, onText }: { eyebrow: string; title: 
       </div>
       <div className="flex items-center gap-3 text-sm">
         <span className={`size-2.5 rounded-full ${on ? "bg-emerald-500" : "bg-zinc-300"}`} />
-        <span className={on ? "" : "text-muted"}>{on ? onText : "Not set up"}</span>
+        <span className={on ? "" : "text-muted"}>{on ? onText : offText}</span>
       </div>
     </div>
   );
@@ -31,7 +32,10 @@ export default async function StripePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const user = await requireCreator();
-  const welcome = first((await searchParams).welcome) === "1";
+  const params = await searchParams;
+  const welcome = first(params.welcome) === "1";
+  const paypalVerified = Boolean(user.paypalMerchantId);
+  const paypalPending = !paypalVerified && Boolean(user.paypalTrackingId || user.paypalEmail);
   const connected = Boolean(user.stripeKeyEnc);
   const keyEnding = storedStripeKeyLast4(user.stripeKeyEnc);
 
@@ -52,7 +56,7 @@ export default async function StripePage({
       <CreatorPaymentNotice />
 
       <section className="space-y-5">
-        <MethodHeader eyebrow="PayPal & cards · 30 seconds" title="PayPal" on={Boolean(user.paypalEmail)} onText="Accepting PayPal" />
+        <MethodHeader eyebrow="PayPal & cards" title="PayPal" on={paypalVerified} onText="Accepting PayPal" offText={paypalPending ? "Verification pending" : undefined} />
         <div className="card space-y-6 p-5 sm:p-10">
           <p className="text-sm leading-relaxed text-muted">
             Supporters pay with their PayPal balance or a card, straight into your PayPal account. Payments show up on
@@ -60,11 +64,11 @@ export default async function StripePage({
             <Strong>PayPal account optional</Strong> so people without PayPal can pay by card too. PayPal isn&apos;t
             available in every country; USDC on Base is another option where available.
           </p>
-          <PaypalEmailForm current={user.paypalEmail} />
-          {user.paypalEmail && (
+          <PaypalConnectionForm verified={paypalVerified} pending={paypalPending} canRestart={Boolean(user.paypalCandidateId)} configured={Boolean(paypalPartnerConfig())} result={first(params.paypal)} />
+          {(paypalVerified || paypalPending) && (
             <form action={removePaypalEmailAction}>
               <SubmitButton className="btn-line px-4 py-2 text-xs" pendingText="Removing…">
-                Stop accepting PayPal
+                {paypalVerified ? "Stop accepting PayPal" : "Remove PayPal connection"}
               </SubmitButton>
             </form>
           )}

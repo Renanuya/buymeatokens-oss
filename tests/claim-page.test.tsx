@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 async function claimPage() {
-  return renderToStaticMarkup(await SetupStepPage({ params: Promise.resolve({ step: "name" }) }));
+  return renderToStaticMarkup(await SetupStepPage({ params: Promise.resolve({ step: "name" }), searchParams: Promise.resolve({}) }));
 }
 
 describe("claim page defaults and suggestions", () => {

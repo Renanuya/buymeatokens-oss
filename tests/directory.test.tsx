@@ -54,10 +54,10 @@ async function creator(s: Seed = {}) {
   const n = ++seq;
   const username = s.username ?? `maker${n}`;
   await query(
-    `INSERT INTO users (id, auth_id, login, email, username, display_name, bio, project_name, paypal_email, listed_at,
+    `INSERT INTO users (id, auth_id, login, email, username, display_name, bio, project_name, paypal_merchant_id, listed_at,
        project_category, project_language, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [`id-${n}`, s.authId ?? `github:${n}`, username, s.email ?? `${username}@example.com`, username, s.displayName ?? `Maker ${n}`,
-      s.bio ?? "A small tool.", s.project === undefined ? `Project ${n}` : s.project, s.paypal === undefined ? "pay@example.com" : s.paypal,
+      s.bio ?? "A small tool.", s.project === undefined ? `Project ${n}` : s.project, s.paypal === undefined ? "SELLERID12345" : s.paypal,
       s.listedAt === undefined ? 1_000 + n : s.listedAt, s.category ?? null, s.language ?? null, 1],
   );
   return `id-${n}`;

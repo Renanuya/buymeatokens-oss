@@ -47,7 +47,7 @@ let seq = 0;
 
 async function creator(id: string, extra: { optIn?: boolean; auth?: string; payout?: boolean; mode?: string | null} = {}) {
   await query(
-    `INSERT INTO users (id, auth_id, username, display_name, paypal_email, stripe_mode, leaderboard_opt_in, created_at)
+    `INSERT INTO users (id, auth_id, username, display_name, paypal_merchant_id, stripe_mode, leaderboard_opt_in, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ${extra.optIn ?? true}, 0)`,
     [id, extra.auth ?? `github:${id}`, id, id.toUpperCase(), extra.payout === false ? null : `${id}@example.com`, extra.mode ?? null],
   );

@@ -24,7 +24,7 @@ const DAY_MS = 86_400_000;
 export async function deletionPreview(userId: string) {
   const rs = await query(
     `SELECT u.id, u.login, u.username, u.email,
-       (u.stripe_key_enc IS NOT NULL) AS has_stripe_key, (u.paypal_email IS NOT NULL) AS has_paypal,
+       (u.stripe_key_enc IS NOT NULL) AS has_stripe_key, (u.paypal_email IS NOT NULL OR u.paypal_merchant_id IS NOT NULL OR u.paypal_tracking_id IS NOT NULL) AS has_paypal,
        (u.usdc_address IS NOT NULL) AS has_wallet,
        (SELECT COUNT(*)::int FROM donations d WHERE d.creator_id = u.id) AS support_rows,
        (SELECT COUNT(*)::int FROM applications a

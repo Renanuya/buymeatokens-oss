@@ -9,6 +9,8 @@ import { getApplicationForUser } from "@/lib/applications";
 import { appUrl } from "@/lib/config";
 import { mostStarredRepoName, repoDescription, searchProjectRepos } from "@/lib/github";
 import { getLegalDocument } from "@/lib/legal/documents";
+import { first } from "@/lib/format";
+import { paypalPartnerConfig } from "@/lib/paypal-onboarding";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { githubRepo } from "@/lib/profile";
 import {
@@ -39,7 +41,7 @@ import {
   type StepNav,
 } from "../step-forms";
 
-type Props = { params: Promise<{ step: string }> };
+type Props = { params: Promise<{ step: string }>; searchParams: Promise<{ paypal?: string | string[] }> };
 
 // One short line each, so the card stays compact.
 const COPY: Record<SetupSlug, { icon: GlyphName; title: string; intro: string }> = {
@@ -71,7 +73,7 @@ function aiSource(user: User) {
 }
 
 /** What goes in a step's form the first time: saved values, else the application, else GitHub. */
-async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string): Promise<ReactNode> {
+async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string, paypalResult?: string): Promise<ReactNode> {
   const needsApplication = ["project", "description", "tokens"].includes(step);
   const application = needsApplication ? await getApplicationForUser(user.id).catch(() => null) : null;
 
@@ -96,7 +98,11 @@ async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string)
     case "payments":
       return (
         <PaymentsStep
-          paypalEmail={user.paypalEmail}
+          paypalVerified={Boolean(user.paypalMerchantId)}
+          paypalPending={!user.paypalMerchantId && Boolean(user.paypalTrackingId || user.paypalEmail)}
+          paypalCanRestart={Boolean(user.paypalCandidateId)}
+          paypalConfigured={Boolean(paypalPartnerConfig())}
+          paypalResult={paypalResult}
           usdcAddress={user.usdcAddress}
           stripeMode={user.stripeKeyEnc ? user.stripeMode : null}
           stripeKeyLast4={storedStripeKeyLast4(user.stripeKeyEnc)}
@@ -142,7 +148,7 @@ async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string)
   }
 }
 
-export default async function SetupStepPage({ params }: Props) {
+export default async function SetupStepPage({ params, searchParams }: Props) {
   const { step } = await params;
   if (!isSetupSlug(step)) notFound();
   const user = await requireUser();
@@ -156,7 +162,7 @@ export default async function SetupStepPage({ params }: Props) {
     finished: user.setupDoneAt !== null,
   };
   const copy = COPY[step];
-  const form = await stepForm(step, user, nav, new URL(appUrl()).host);
+  const form = await stepForm(step, user, nav, new URL(appUrl()).host, first((await searchParams).paypal));
 
   return (
     <StepBody key={step}>

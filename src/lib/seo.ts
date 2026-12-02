@@ -162,7 +162,7 @@ export function jsonLdScript(data: JsonLd | JsonLd[]): string {
 export function indexableSql(): string {
   const realAccount = devLoginEnabled() ? "" : " AND auth_id NOT LIKE 'dev:%'";
   return `username IS NOT NULL${realAccount}
-  AND (stripe_key_enc IS NOT NULL OR paypal_email IS NOT NULL OR usdc_address IS NOT NULL)`;
+  AND (stripe_key_enc IS NOT NULL OR paypal_merchant_id IS NOT NULL OR usdc_address IS NOT NULL)`;
 }
 
 /** Public creator pages worth indexing. */

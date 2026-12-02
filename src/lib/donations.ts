@@ -79,13 +79,14 @@ export async function createPendingDonation(input: {
   supporterName: string;
   message: string;
   method?: "stripe" | "paypal";
+  paypalRecipient?: string;
   /** Where the supporter's visit came from, for Analytics (src/lib/visit-source.ts). */
   visitSource?: string | null;
 }): Promise<string> {
   const id = newId();
   await query(
-    `INSERT INTO donations (id, creator_id, stripe_mode, method, units, amount_cents, currency, supporter_name, message, status, created_at, visit_source)
-     VALUES (?, ?, ?, ?, ?, ?, 'usd', ?, ?, 'pending', ?, ?)`,
+    `INSERT INTO donations (id, creator_id, stripe_mode, method, units, amount_cents, currency, supporter_name, message, status, created_at, visit_source, paypal_recipient)
+     VALUES (?, ?, ?, ?, ?, ?, 'usd', ?, ?, 'pending', ?, ?, ?)`,
     [
       id,
       input.creatorId,
@@ -97,15 +98,16 @@ export async function createPendingDonation(input: {
       input.message,
       Date.now(),
       input.visitSource ?? null,
+      input.paypalRecipient ?? null,
     ],
   );
   return id;
 }
 
-export async function getPaypalDonation(id: string): Promise<{ id: string; creatorId: string; status: string } | null> {
-  const rs = await query("SELECT id, creator_id, status FROM donations WHERE id = ? AND method = 'paypal'", [id]);
+export async function getPaypalDonation(id: string): Promise<{ id: string; creatorId: string; recipient: string | null } | null> {
+  const rs = await query("SELECT id, creator_id, paypal_recipient FROM donations WHERE id = ? AND method = 'paypal'", [id]);
   const row = rs.rows[0];
-  return row ? { id: String(row.id), creatorId: String(row.creator_id), status: String(row.status) } : null;
+  return row ? { id: String(row.id), creatorId: String(row.creator_id), recipient: str(row.paypal_recipient) } : null;
 }
 
 /** Marks a PayPal donation paid with the amount PayPal reports. Returns false if already paid or the txn is taken. */

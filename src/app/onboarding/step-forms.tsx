@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { PaypalEmailForm } from "@/app/dashboard/stripe/paypal-form";
+import { PaypalConnectionForm } from "@/app/dashboard/stripe/paypal-form";
 import { StripeKeyForm } from "@/app/dashboard/stripe/stripe-key-form";
 import { UsdcAddressForm } from "@/app/dashboard/stripe/usdc-form";
 import { ConsentFields, type ConsentDocuments } from "@/components/consent-fields";
@@ -268,20 +268,28 @@ export function NameStep({
 type Method = "paypal" | "usdc" | "stripe";
 
 const METHOD_INFO: Record<Method, { title: string; meta: string; time: string; color: string }> = {
-  paypal: { title: "PayPal", meta: "PayPal balance and cards", time: "30 sec", color: "text-[#003087]" },
+  paypal: { title: "PayPal", meta: "PayPal balance and cards", time: "Verify at PayPal", color: "text-[#003087]" },
   usdc: { title: "USDC on Base", meta: "Straight to your crypto wallet", time: "30 sec", color: "text-[#2775ca]" },
   stripe: { title: "Stripe", meta: "Cards, Apple Pay and Google Pay", time: "2 min", color: "text-[#635bff]" },
 };
 
 export function PaymentsStep({
-  paypalEmail,
+  paypalVerified,
+  paypalPending,
+  paypalCanRestart,
+  paypalConfigured,
+  paypalResult,
   usdcAddress,
   stripeMode,
   stripeKeyLast4,
   stripeGuide,
   nav,
 }: {
-  paypalEmail: string | null;
+  paypalVerified: boolean;
+  paypalPending: boolean;
+  paypalCanRestart: boolean;
+  paypalConfigured: boolean;
+  paypalResult?: string;
   usdcAddress: string | null;
   stripeMode: "test" | "live" | null;
   /** Only the last four characters of the saved key ever reach the browser. */
@@ -290,12 +298,12 @@ export function PaymentsStep({
   nav: StepNav;
 }) {
   const connected: Record<Method, string | null> = {
-    paypal: paypalEmail,
+    paypal: paypalVerified ? "Verified merchant" : null,
     usdc: usdcAddress ? `${usdcAddress.slice(0, 6)}…${usdcAddress.slice(-4)}` : null,
     stripe: stripeMode ? `${stripeMode} mode${stripeKeyLast4 ? ` · key ••••${stripeKeyLast4}` : ""}` : null,
   };
-  const anyConnected = Boolean(paypalEmail || usdcAddress || stripeMode);
-  const [open, setOpen] = useState<Method | null>(null);
+  const anyConnected = Boolean(paypalVerified || usdcAddress || stripeMode);
+  const [open, setOpen] = useState<Method | null>(paypalResult || paypalPending ? "paypal" : null);
 
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelClose = () => {
@@ -321,7 +329,7 @@ export function PaymentsStep({
           Paid straight into your PayPal. Turn on <span className="font-semibold text-ink">PayPal account optional</span>{" "}
           under Website payments so people can pay by card without a PayPal account.
         </p>
-        <PaypalEmailForm current={paypalEmail} submitLabel="Save" onSaved={() => closeAfterSave("paypal")} onActivity={cancelClose} />
+        <PaypalConnectionForm verified={paypalVerified} pending={paypalPending} canRestart={paypalCanRestart} configured={paypalConfigured} result={paypalResult} setup />
       </>
     ),
     usdc: (
@@ -379,7 +387,7 @@ export function PaymentsStep({
                         <span className="font-semibold text-iris">Connected</span> · {on}
                       </>
                     ) : (
-                      info.meta
+                      key === "paypal" && paypalPending ? "Verification pending" : info.meta
                     )}
                   </span>
                 </span>
