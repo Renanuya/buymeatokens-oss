@@ -69,8 +69,8 @@ import {
 import { updateProfileAction } from "../src/app/dashboard/actions";
 
 const NOW = 1_800_000_000_000;
-/** Both consent boxes ticked, as the page-claim form sends them. */
-const AGREED = { acceptTerms: "on", confirmAge: "on" };
+/** Both documents accepted and age confirmed, as the page-claim form sends them. */
+const AGREED = { acceptTerms: "on", acceptPrivacy: "on", confirmAge: "on" };
 
 function form(fields: Record<string, string>) {
   const data = new FormData();

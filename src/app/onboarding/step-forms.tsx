@@ -6,10 +6,10 @@ import { useFormStatus } from "react-dom";
 import { PaypalEmailForm } from "@/app/dashboard/stripe/paypal-form";
 import { StripeKeyForm } from "@/app/dashboard/stripe/stripe-key-form";
 import { UsdcAddressForm } from "@/app/dashboard/stripe/usdc-form";
-import { ConsentFields } from "@/components/consent-fields";
+import { ConsentFields, type ConsentDocuments } from "@/components/consent-fields";
 import { FormMessage, type ActionState } from "@/components/form-message";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
-import { Glyph, PaymentMark, Spinner } from "@/components/glyph";
+import { Glyph, PaymentMark, SolidGlyph, Spinner } from "@/components/glyph";
 import { CheckDot } from "@/components/icons";
 import {
   DescriptionField,
@@ -50,6 +50,7 @@ function StepFooter({
   submitLabel,
   skipLabel,
   quiet = false,
+  disabled = false,
 }: {
   step: SetupSlug;
   nav: StepNav;
@@ -57,6 +58,7 @@ function StepFooter({
   skipLabel?: string;
   /** Outline main button, for when it only moves on without saving anything. */
   quiet?: boolean;
+  disabled?: boolean;
 }) {
   const { pending } = useFormStatus();
   const [skipping, setSkipping] = useState(false);
@@ -95,7 +97,7 @@ function StepFooter({
         )}
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || disabled}
           className={`group whitespace-nowrap max-[360px]:gap-2 max-[360px]:px-5 sm:min-w-[9.5rem] ${quiet ? "btn-line h-12 py-0" : "btn-dark"}`}
         >
           {pending && !skipping ? (
@@ -127,21 +129,22 @@ function useStepAction(action: (prev: ActionState, formData: FormData) => Promis
 export function NameStep({
   host,
   claimed,
-  suggestedUsername,
+  suggestions,
   displayName,
-  offer,
+  legalDocuments,
   nav,
 }: {
   host: string;
   claimed: string | null;
-  suggestedUsername: string;
+  suggestions: string[];
   displayName: string;
-  /** The early access promise, shown to people who are about to claim their page. */
-  offer: string | null;
+  legalDocuments: ConsentDocuments | null;
   nav: StepNav;
 }) {
   const [state, action] = useStepAction(claimUsernameAction);
-  const [username, setUsername] = useState(claimed ?? suggestedUsername);
+  const [username, setUsername] = useState(claimed ?? "");
+  const usernameInput = useRef<HTMLInputElement>(null);
+  const [consentReady, setConsentReady] = useState(false);
   const [name, setName] = useState(displayName);
   const [check, setCheck] = useState<{ value: string; available: boolean; message: string } | null>(null);
   const value = username.trim().toLowerCase();
@@ -171,7 +174,7 @@ export function NameStep({
         </label>
         {claimed ? (
           <div className="flex items-center gap-3 rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm">
-            <Glyph name="lock" className="size-4 shrink-0 text-muted" />
+            <SolidGlyph name="lock" className="size-4 shrink-0 text-muted" />
             <span className="min-w-0 flex-1 truncate">
               <span className="text-muted">{host}/</span>
               <span className="font-semibold text-ink">{claimed}</span>
@@ -189,6 +192,7 @@ export function NameStep({
             >
               <span className="select-none whitespace-nowrap text-muted max-[360px]:basis-full max-[360px]:text-xs">{host}/</span>
               <input
+                ref={usernameInput}
                 id="username"
                 name="username"
                 required
@@ -199,7 +203,7 @@ export function NameStep({
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                aria-describedby="username-status"
+                aria-describedby="username-hint username-status"
                 aria-invalid={taken || undefined}
                 className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
               />
@@ -210,14 +214,24 @@ export function NameStep({
                   <CheckDot on className="setup-pop size-5" />
                 ) : (
                   <span className="setup-pop grid size-5 place-items-center rounded-full bg-red-600 text-white">
-                    <Glyph name="x" strokeWidth={3} className="size-3" />
+                    <SolidGlyph name="x" className="size-3" />
                   </span>
                 )}
               </span>
             </div>
-            <p id="username-status" aria-live="polite" className="mt-2 min-h-4 text-xs">
+            <p id="username-hint" className="mt-2 text-sm text-muted">Your public page address. Choose a name{suggestions.length > 0 ? " or pick a suggestion below" : ""}.</p>
+            {suggestions.length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted">Suggestions</span>
+                {suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => {
+                  setUsername(suggestion);
+                  usernameInput.current?.focus();
+                }} className="rounded-full border border-line bg-paper px-3 py-1.5 font-medium text-ink transition hover:border-iris hover:bg-lilac-soft">{suggestion}</button>)}
+              </div>
+            )}
+            <p id="username-status" aria-live="polite" className="mt-2 min-h-4 text-sm">
               {!value ? (
-                <span className="text-muted">Letters, numbers and dashes.</span>
+                <span className="text-muted">3–30 letters, numbers or dashes.</span>
               ) : !status ? (
                 <span className="text-muted">Checking…</span>
               ) : status.available ? (
@@ -244,23 +258,9 @@ export function NameStep({
         />
         <p className="mt-2 text-xs text-muted">Your name or your project&apos;s. You can change it later.</p>
       </div>
-      {offer && (
-        <div className="flex items-center gap-3.5 rounded-xl bg-lilac-soft p-3.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white text-iris shadow-[0_1px_2px_rgba(28,28,30,0.08)]">
-            <Glyph name="gift" className="size-[18px]" />
-          </span>
-          <p className="min-w-0 text-xs leading-relaxed text-ink/75">
-            {offer}{" "}
-            <Link href="/about#lifetime-free" className="whitespace-nowrap font-semibold text-ink underline underline-offset-2">
-              How it works
-            </Link>
-          </p>
-        </div>
-      )}
-      {/* Both boxes start unticked and must be ticked before the page is created (checked again on the server). */}
-      {!claimed && <ConsentFields />}
+      {!claimed && legalDocuments && <ConsentFields documents={legalDocuments} onChange={setConsentReady} />}
       <FormMessage state={state} />
-      <StepFooter step="name" nav={nav} submitLabel={claimed ? "Continue" : "Claim my page"} />
+      <StepFooter step="name" nav={nav} submitLabel={claimed ? "Continue" : "Claim my page"} disabled={!claimed && (!consentReady || !value || taken)} />
     </form>
   );
 }

@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { StripeGuide } from "@/app/dashboard/stripe/stripe-guide";
-import { accessCopy } from "@/lib/access-copy";
+import { LegalMarkdown } from "@/components/legal-document";
 import { aiDraftEnabled } from "@/lib/ai-draft";
 import { hasAccess } from "@/lib/access";
 import { getApplicationForUser } from "@/lib/applications";
 import { appUrl } from "@/lib/config";
-import { repoDescription, topRepos } from "@/lib/github";
+import { mostStarredRepoName, repoDescription, topRepos } from "@/lib/github";
+import { getLegalDocument } from "@/lib/legal/documents";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { githubRepo } from "@/lib/profile";
 import {
@@ -75,17 +76,23 @@ async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string)
   const application = needsApplication ? await getApplicationForUser(user.id).catch(() => null) : null;
 
   switch (step) {
-    case "name":
+    case "name": {
+      const repoName = !user.username && user.login ? await mostStarredRepoName(user.login) : null;
+      const suggestions = [...new Set([suggestUsername(user.login), suggestUsername(repoName)].filter(Boolean))];
       return (
         <NameStep
           host={host}
           claimed={user.username}
-          suggestedUsername={suggestUsername(user.login)}
+          suggestions={suggestions}
           displayName={user.displayName}
-          offer={user.username ? null : accessCopy().offer}
+          legalDocuments={user.username ? null : {
+            terms: <LegalMarkdown newTabLinks>{getLegalDocument("terms").markdown}</LegalMarkdown>,
+            privacy: <LegalMarkdown newTabLinks>{getLegalDocument("privacy").markdown}</LegalMarkdown>,
+          }}
           nav={nav}
         />
       );
+    }
     case "payments":
       return (
         <PaymentsStep
