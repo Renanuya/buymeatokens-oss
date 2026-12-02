@@ -73,9 +73,6 @@ export function ConsentFields({ onChange, autoFocus = false, documents }: {
               </button>
             );
           })}
-          <p className="text-sm leading-relaxed text-muted">
-            {templateParts(copy.consentTerms).map((part) => "text" in part ? part.text : copy.links[LABEL[part.link]])}
-          </p>
           {reviewing && <LegalReviewDialog title={copy.links[LABEL[reviewing]]} onClose={() => setReviewing(null)} onAccept={() => {
             if (reviewing === "terms") setTerms(true);
             else setPrivacy(true);
@@ -102,6 +99,9 @@ export function ConsentFields({ onChange, autoFocus = false, documents }: {
       <Box name={CONSENT_FIELDS.age} checked={age} onChange={setAge}>
         {copy.consentAge}
       </Box>
+      {documents && <p className="text-sm leading-relaxed text-muted">
+        {templateParts(copy.consentTerms).map((part) => "text" in part ? part.text : copy.links[LABEL[part.link]])}
+      </p>}
     </fieldset>
   );
 }

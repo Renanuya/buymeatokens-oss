@@ -203,7 +203,7 @@ export function NameStep({
                 autoComplete="off"
                 autoCapitalize="none"
                 spellCheck={false}
-                aria-describedby="username-hint username-status"
+                aria-describedby="username-status"
                 aria-invalid={taken || undefined}
                 className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
               />
@@ -219,20 +219,16 @@ export function NameStep({
                 )}
               </span>
             </div>
-            <p id="username-hint" className="mt-2 text-sm text-muted">Your public page address. Choose a name{suggestions.length > 0 ? " or pick a suggestion below" : ""}.</p>
             {suggestions.length > 0 && (
               <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-muted">Suggestions</span>
                 {suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => {
                   setUsername(suggestion);
                   usernameInput.current?.focus();
                 }} className="rounded-full border border-line bg-paper px-3 py-1.5 font-medium text-ink transition hover:border-iris hover:bg-lilac-soft">{suggestion}</button>)}
               </div>
             )}
-            <p id="username-status" aria-live="polite" className="mt-2 min-h-4 text-sm">
-              {!value ? (
-                <span className="text-muted">3–30 letters, numbers or dashes.</span>
-              ) : !status ? (
+            <p id="username-status" aria-live="polite" className={value ? "mt-2 text-sm" : "sr-only"}>
+              {!value ? null : !status ? (
                 <span className="text-muted">Checking…</span>
               ) : status.available ? (
                 <span className="font-semibold text-ink">It&apos;s available.</span>

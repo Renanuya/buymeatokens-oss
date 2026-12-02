@@ -55,7 +55,7 @@ describe("claim page defaults and suggestions", () => {
     mocks.user.login = null;
     const html = await claimPage();
     expect(fetch).not.toHaveBeenCalled();
-    expect(html).not.toContain("Suggestions");
+    expect(html).not.toContain(">octomaker</button>");
     expect(html).toContain('id="username"');
   });
 

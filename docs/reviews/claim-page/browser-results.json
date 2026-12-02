@@ -34,5 +34,24 @@
     "A short document that fits unlocks immediately, avoiding an impossible scroll requirement.",
     "Existing claim remains locked and Continue is available without registration consent prompts."
   ],
-  "errors": []
+  "errors": [],
+  "copyReview": {
+    "widths": [
+      {
+        "width": 1440,
+        "helperCopyRemoved": true,
+        "suggestionsRetained": true,
+        "acknowledgementBelowAge": true,
+        "availabilityMessagesWorking": true
+      },
+      {
+        "width": 390,
+        "helperCopyRemoved": true,
+        "suggestionsRetained": true,
+        "acknowledgementBelowAge": true,
+        "availabilityMessagesWorking": true
+      }
+    ],
+    "errors": []
+  }
 }
