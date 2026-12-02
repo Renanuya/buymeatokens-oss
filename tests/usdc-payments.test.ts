@@ -20,6 +20,7 @@ import {
   USDC_MAX_AGE_MS,
   VERIFY_LEASE_MS,
   attemptUsdcPayment,
+  createUsdcPayment,
   openUsdcPayment,
   UNCONFIRMED_RETENTION_MS,
   pruneUsdcPayments,
@@ -374,5 +375,79 @@ describe("USDC payment records", () => {
     await openUsdcPayment(input(`0x${"cd".repeat(32)}`), NOW + 1);
     fetchMock.mockImplementation(() => new Promise(() => {})); // the RPC never answers
     expect(await recheckUsdcPayments(NOW + 120_000, 20, 50)).toEqual({ checked: 1, confirmed: 0 });
+  });
+});
+
+describe("USDC payment records created before the transfer", () => {
+  async function byId(id: string) {
+    return (await query("SELECT * FROM usdc_payments WHERE id = ?", [id])).rows[0] as Record<string, unknown>;
+  }
+
+  const upfront = (overrides: { creatorId?: string; address?: string; expectedAmountCents?: number; expiresInMs?: number } = {}) =>
+    createUsdcPayment({ creatorId: "maker", address: WALLET, expectedAmountCents: 1000, now: NOW, ...overrides });
+
+  it("creates a pending record with the expected amount and no hash", async () => {
+    const p = await upfront();
+    expect(p).toMatchObject({
+      creatorId: "maker",
+      address: WALLET,
+      network: "base",
+      status: "pending",
+      txHash: null,
+      amountCents: 1000,
+      createdAt: NOW,
+      expiresAt: NOW + USDC_MAX_AGE_MS,
+    });
+    expect((await byId(p.id)).tx_hash).toBeNull();
+  });
+
+  it("keeps two upfront records for the same creator apart", async () => {
+    const first = await upfront();
+    const second = await upfront();
+    expect(first.id).not.toBe(second.id);
+    expect((await query("SELECT * FROM usdc_payments")).rows).toHaveLength(2);
+  });
+
+  it("keeps concurrent upfront requests separate without counting support", async () => {
+    const records = await Promise.all(Array.from({ length: 4 }, () => upfront()));
+    expect(new Set(records.map((record) => record.id)).size).toBe(4);
+    const stored = (await query("SELECT status, tx_hash, attempts FROM usdc_payments")).rows;
+    expect(stored).toHaveLength(4);
+    expect(stored.every((row) => row.status === "pending" && row.tx_hash === null && row.attempts === 0)).toBe(true);
+    expect(await donations()).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("repeated and concurrent checks of an unsubmitted payment stay pending", async () => {
+    const record = await upfront();
+    const checks = await Promise.all([
+      attemptUsdcPayment(record, CREATOR, NOW + 1),
+      attemptUsdcPayment(record, CREATOR, NOW + 1),
+    ]);
+    expect(checks).toEqual([{ state: "pending" }, { state: "pending" }]);
+    expect(await attemptUsdcPayment(record, CREATOR, NOW + 2)).toEqual({ state: "pending" });
+    expect(await byId(record.id)).toMatchObject({ status: "pending", attempts: 0, tx_hash: null });
+    expect(await donations()).toHaveLength(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects a bad expected amount and a missing creator", async () => {
+    await expect(upfront({ expectedAmountCents: 99 })).rejects.toThrow("expectedAmountCents");
+    await expect(upfront({ expectedAmountCents: 2_147_483_648 })).rejects.toThrow("expectedAmountCents");
+    await expect(upfront({ creatorId: "" })).rejects.toThrow("creatorId");
+  });
+
+  it("is not picked up by the background re-check", async () => {
+    const p = await upfront();
+    expect(await recheckUsdcPayments(NOW + 120_000)).toEqual({ checked: 0, confirmed: 0 });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await byId(p.id)).status).toBe("pending");
+  });
+
+  it("expires through an attempt without touching the chain", async () => {
+    const p = await upfront({ expiresInMs: 1000 });
+    expect(await attemptUsdcPayment(p, CREATOR, NOW + 2000)).toEqual({ state: "expired" });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await byId(p.id)).status).toBe("expired");
   });
 });
