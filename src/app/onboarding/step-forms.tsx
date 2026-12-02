@@ -198,6 +198,7 @@ export function NameStep({
                 required
                 minLength={3}
                 maxLength={30}
+                placeholder="yourlink"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 autoComplete="off"
@@ -205,7 +206,7 @@ export function NameStep({
                 spellCheck={false}
                 aria-describedby="username-status"
                 aria-invalid={taken || undefined}
-                className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
+                className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none placeholder:font-normal placeholder:text-zinc-400 max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
               />
               <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
                 {!value ? null : !status ? (
