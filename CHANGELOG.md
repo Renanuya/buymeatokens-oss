@@ -13,6 +13,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **Three new badge themes:** paper, slate and mist join dark, light, iris and lilac for every README badge style
+  (`?theme=paper|slate|mist`) and the website button (`data-theme`), with swatches in both builders
+  ([#23](https://github.com/Renanuya/buymeatokens-oss/issues/23)).
 - **Analytics share links:** ready-to-copy X and LinkedIn links credit visits to the corresponding source
   ([#167](https://github.com/Renanuya/buymeatokens-oss/pull/167)).
 - **Automatic README adoption checks:** one hour after completing signup, the minute worker checks the creator's
