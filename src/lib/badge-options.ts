@@ -3,7 +3,7 @@
 export const BADGE_STYLES = ["button", "flat", "pill", "goal", "supporters"] as const;
 export type BadgeStyle = (typeof BADGE_STYLES)[number];
 
-export const BADGE_THEMES = ["dark", "light", "iris", "lilac"] as const;
+export const BADGE_THEMES = ["dark", "light", "iris", "lilac", "paper", "slate", "mist"] as const;
 export type BadgeTheme = (typeof BADGE_THEMES)[number];
 
 export function parseBadgeStyle(value: string | null): BadgeStyle {
