@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { CopyButton } from "@/components/copy-field";
+import { Message } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import type { EndpointView } from "@/lib/webhooks";
 import { addWebhookAction, deleteWebhookAction, rotateWebhookAction, testWebhookAction, type WebhookResult } from "./webhook-actions";
@@ -11,18 +12,15 @@ const DOT = { active: "bg-emerald-500", failing: "bg-amber-500", disabled: "bg-z
 function Notice({ result }: { result: WebhookResult }) {
   if (!result.error && !result.message) return null;
   return (
-    <div
-      role={result.error ? "alert" : "status"}
-      className={`rounded-xl border px-3.5 py-2.5 text-sm ${result.error ? "border-red-200 bg-red-50 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}
-    >
+    <Message tone={result.error ? "error" : "success"} role={result.error ? "alert" : "status"}>
       <p>{result.error ?? result.message}</p>
       {result.secret && (
         <div className="mt-2 flex items-center gap-2">
-          <code className="min-w-0 flex-1 break-all rounded-lg bg-white px-2.5 py-2 font-mono text-xs text-ink">{result.secret}</code>
+          <code className="min-w-0 flex-1 break-all rounded-lg border border-line bg-paper px-2.5 py-2 font-mono text-xs text-ink">{result.secret}</code>
           <CopyButton value={result.secret} label="Copy secret" />
         </div>
       )}
-    </div>
+    </Message>
   );
 }
 

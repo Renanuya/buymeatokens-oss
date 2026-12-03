@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
+import { Message } from "@/components/form-message";
 import { setSupportEmailsAction } from "./actions";
 
 /** The switch for "Email me when someone supports me". Saves at once; the switch moves before the server answers. */
@@ -35,7 +36,7 @@ export function SupportEmailToggle({ on }: { on: boolean }) {
           }`}
         />
       </button>
-      {failed && <p role="alert" className="text-xs text-red-600">Not saved. Try again.</p>}
+      {failed && <Message role="alert">Not saved. Try again.</Message>}
     </div>
   );
 }

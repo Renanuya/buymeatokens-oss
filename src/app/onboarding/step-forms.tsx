@@ -7,7 +7,7 @@ import { PaypalEmailForm } from "@/app/dashboard/stripe/paypal-form";
 import { StripeKeyForm } from "@/app/dashboard/stripe/stripe-key-form";
 import { UsdcAddressForm } from "@/app/dashboard/stripe/usdc-form";
 import { ConsentFields, type ConsentDocuments } from "@/components/consent-fields";
-import { FormMessage, type ActionState } from "@/components/form-message";
+import { FormMessage, Message, type ActionState } from "@/components/form-message";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
 import { Glyph, PaymentMark, SolidGlyph, Spinner } from "@/components/glyph";
 import { CheckDot } from "@/components/icons";
@@ -194,7 +194,7 @@ export function NameStep({
           <>
             <div
               className={`flex items-center gap-2 rounded-xl border bg-white px-3.5 py-2.5 text-sm transition focus-within:ring-4 max-[360px]:flex-wrap max-[360px]:gap-y-0 ${
-                taken ? "border-red-300 focus-within:ring-red-100" : "border-line focus-within:border-iris focus-within:ring-iris/15"
+                taken ? "border-red-300 focus-within:border-red-500 focus-within:ring-red-100" : "border-line focus-within:border-iris focus-within:ring-iris/15"
               }`}
             >
               <span className="select-none whitespace-nowrap text-muted max-[360px]:basis-full max-[360px]:text-xs">{host}/</span>
@@ -227,15 +227,15 @@ export function NameStep({
                 )}
               </span>
             </div>
-            <p id="username-status" aria-live="polite" className={value ? "mt-2 text-sm" : "sr-only"}>
+            <div id="username-status" aria-live="polite" className={value ? "mt-2" : "sr-only"}>
               {!value ? null : !status ? (
-                <span className="text-muted">Checking…</span>
+                <p className="text-[13px] leading-5 text-muted">Checking…</p>
               ) : status.available ? (
-                <span className="font-semibold text-ink">It&apos;s available.</span>
+                <Message tone="success">It&apos;s available.</Message>
               ) : (
-                <span className="text-red-700">{status.message}</span>
+                <Message>{status.message}</Message>
               )}
-            </p>
+            </div>
           </>
         )}
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
+import { Message } from "@/components/form-message";
 import { setDirectoryAction } from "../actions";
 
 type Pick = { listed: boolean; category: string; language: string };
@@ -75,7 +76,7 @@ export function DirectoryCard({ initial, ready, categories, languages, onChange 
       {shown.listed && !ready && (
         <p className="text-xs text-muted">You will show up once your page has a project name or description and a payment method.</p>
       )}
-      {failed && <p role="alert" className="text-xs text-red-600">Not saved. Try again.</p>}
+      {failed && <Message role="alert">Not saved. Try again.</Message>}
     </div>
   );
 }

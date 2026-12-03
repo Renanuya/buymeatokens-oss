@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
+import { Message } from "@/components/form-message";
 import { setLeaderboardAction } from "./actions";
 
 /** The switch for "Show my project on the leaderboard". Saves at once, like the email switch. */
@@ -35,7 +36,7 @@ export function LeaderboardToggle({ on }: { on: boolean }) {
           }`}
         />
       </button>
-      {failed && <p role="alert" className="text-xs text-red-600">Not saved. Try again.</p>}
+      {failed && <Message role="alert">Not saved. Try again.</Message>}
     </div>
   );
 }

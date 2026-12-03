@@ -7,6 +7,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { draftWithAiAction, type DraftResult } from "@/app/draft-actions";
 import { Glyph, SolidGlyph, Spinner, type GlyphName } from "@/components/glyph";
+import { MESSAGE_ACTION, Message } from "@/components/form-message";
 import { CheckDot, TokenTile } from "@/components/icons";
 import { ProfileMarkdown } from "@/components/profile-markdown";
 import { SocialIcon } from "@/components/social-icons";
@@ -41,7 +42,7 @@ const tile = (active: boolean) =>
 /** A text input with something fixed in front of it (an icon, a "$", a domain). */
 const group = (invalid = false) =>
   `flex items-center rounded-xl border bg-white transition focus-within:ring-4 ${
-    invalid ? "border-red-300 focus-within:ring-red-100" : "border-line focus-within:border-iris focus-within:ring-iris/15"
+    invalid ? "border-red-300 focus-within:border-red-500 focus-within:ring-red-100" : "border-line focus-within:border-iris focus-within:ring-iris/15"
   }`;
 
 function Counter({ id, length, max }: { id: string; length: number; max: number }) {
@@ -208,9 +209,7 @@ function AiDraftButton({ ai, onStart }: { ai: AiDraft; onStart?: () => void }) {
 function AiDraftNote({ ai }: { ai: AiDraft }) {
   if (ai.error) {
     return (
-      <span role="alert" className="text-red-700">
-        {ai.error}
-      </span>
+      <Message role="alert">{ai.error}</Message>
     );
   }
   if (!ai.drafted) return null;
@@ -322,19 +321,25 @@ export function ProjectFields({
       {searchEnabled && <div>
         <label htmlFor="repo-search" className="label">Search your repos</label>
         <input id="repo-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }} maxLength={80} autoComplete="off" placeholder="Search by repository name" className="field" aria-describedby="repo-search-status" />
-        {result.error && !loading ? (
-          <div id="repo-search-status" role="status" className="mt-2.5 flex items-center gap-3 rounded-xl border border-line bg-paper/60 py-2 pl-3.5 pr-2 text-[13px] text-ink/80">
-            <SolidGlyph name="info" className="size-4 shrink-0 text-muted" />
-            <p className="min-w-0 flex-1 leading-snug">{result.error}</p>
-            <button type="button" onClick={() => setRetry((value) => value + 1)} className="inline-flex h-8 shrink-0 items-center rounded-full border border-line bg-white px-3 text-[13px] font-semibold text-ink transition hover:border-ink/30">
-              Try again
-            </button>
-          </div>
-        ) : (
-          <p id="repo-search-status" aria-live="polite" className={loading || !shown.length ? "mt-2 text-sm text-muted" : "sr-only"}>
-            {loading ? "Searching your repos…" : !shown.length ? "No repos found. Try another search or paste a link." : ""}
-          </p>
-        )}
+        <div id="repo-search-status" aria-live="polite" className={result.error || loading || !shown.length ? "mt-2" : "sr-only"}>
+          {result.error && !loading ? (
+            <Message>
+              {result.error}
+              {/* Only a failed load can be retried; "sign in again" or a too-long search can't. */}
+              {result.error === PROJECT_REPOS_ERROR && (
+                <>
+                  {" "}
+                  <button type="button" onClick={() => setRetry((value) => value + 1)} className={MESSAGE_ACTION}>
+                    Try again
+                  </button>{" "}
+                  or paste a link.
+                </>
+              )}
+            </Message>
+          ) : loading || !shown.length ? (
+            <p className="text-sm text-muted">{loading ? "Searching your repos…" : "No repos found. Try another search or paste a link."}</p>
+          ) : null}
+        </div>
       </div>}
       {!loading && shown.length > 0 && (
         <div>
@@ -404,9 +409,9 @@ export function ProjectFields({
             />
           </div>
           {linkError && (
-            <p id="projectUrl-error" className="mt-1.5 text-xs text-red-700">
+            <Message id="projectUrl-error" className="mt-1.5">
               {linkError}
-            </p>
+            </Message>
           )}
         </div>
         <div>
@@ -594,13 +599,13 @@ export function DescriptionField({
         )}
       </div>
       <div className="mt-2 flex items-start justify-between gap-4 text-xs text-muted">
-        <p id="bio-help">
+        <div id="bio-help" className="min-w-0">
           {ai.error || ai.drafted ? (
             <AiDraftNote ai={ai} />
           ) : (
             (note ?? "Markdown works. Select text and use the buttons, or Ctrl+B, I and K.")
           )}
-        </p>
+        </div>
         <Counter id="bio-count" length={description.length} max={BIO_MAX_LENGTH} />
       </div>
     </div>
@@ -786,7 +791,7 @@ export function GoalField({
           />
         </div>
         {enabled && "error" in parsed && text !== "" ? (
-          <p className="mt-2 text-xs text-red-700">{parsed.error}</p>
+          <Message className="mt-2">{parsed.error}</Message>
         ) : (
           <p className="mt-2 text-xs text-muted">In millions of tokens. Pick one or type your own.</p>
         )}
@@ -898,9 +903,9 @@ export function SocialFields({
               />
             </div>
             {error && (
-              <p id={`${inputId}-error`} className="mt-1.5 text-xs text-red-700">
+              <Message id={`${inputId}-error`} className="mt-1.5">
                 {error}
-              </p>
+              </Message>
             )}
           </div>
         );

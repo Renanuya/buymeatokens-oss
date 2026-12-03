@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { FormMessage, type ActionState } from "@/components/form-message";
+import { FormMessage, Message, type ActionState } from "@/components/form-message";
 import { Glyph, Spinner } from "@/components/glyph";
 import { CheckDot } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
@@ -77,7 +77,7 @@ export function HandleCard({
             </label>
             <div
               className={`flex h-11 items-center gap-2 rounded-xl border bg-white px-3.5 text-sm transition focus-within:ring-4 ${
-                taken ? "border-red-300 focus-within:ring-red-100" : "border-line focus-within:border-iris focus-within:ring-iris/15"
+                taken ? "border-red-300 focus-within:border-red-500 focus-within:ring-red-100" : "border-line focus-within:border-iris focus-within:ring-iris/15"
               }`}
             >
               <span className="select-none whitespace-nowrap text-muted">{host}/</span>
@@ -109,17 +109,17 @@ export function HandleCard({
                 )}
               </span>
             </div>
-            <p id="new-username-status" aria-live="polite" className="mt-2 min-h-4 text-xs">
+            <div id="new-username-status" aria-live="polite" className="mt-2 min-h-5">
               {!value ? (
-                <span className="text-muted">Letters, numbers and dashes.</span>
+                <p className="text-[13px] leading-5 text-muted">Letters, numbers and dashes.</p>
               ) : !status ? (
-                <span className="text-muted">Checking…</span>
+                <p className="text-[13px] leading-5 text-muted">Checking…</p>
               ) : status.available ? (
-                <span className="font-semibold text-ink">It&apos;s available.</span>
+                <Message tone="success">It&apos;s available.</Message>
               ) : (
-                <span className="text-red-700">{status.message}</span>
+                <Message>{status.message}</Message>
               )}
-            </p>
+            </div>
           </div>
           <label className="flex items-start gap-3 text-sm text-ink">
             <input

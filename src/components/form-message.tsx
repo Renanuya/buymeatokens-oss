@@ -1,31 +1,67 @@
-import { SolidGlyph } from "./glyph";
+import type { ReactNode } from "react";
+import { SolidGlyph, type SolidGlyphName } from "./glyph";
 import styles from "./payment-feedback.module.css";
 
 export type ActionState = { error?: string; message?: string };
 
-export function FormMessage({ state, variant = "default", id }: { state: ActionState; variant?: "default" | "payment"; id?: string }) {
-  if (variant === "payment" && (state.error || state.message)) {
-    const error = Boolean(state.error);
-    return <div id={id} role={error ? "alert" : "status"} aria-atomic="true" className={`${styles.feedback} flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm ${error ? "border-red-200 bg-red-50 text-red-900" : "border-iris/25 bg-lilac-soft text-ink"}`}>
-      <SolidGlyph name={error ? "info" : "check"} className={`size-4 shrink-0 ${error ? "text-red-600" : "text-iris"}`} />
-      <p className="min-w-0 leading-snug">
-        <span className="font-semibold">{error ? "Check your details." : "Saved."}</span>{" "}
-        <span className={error ? "text-red-800" : "text-ink/75"}>{state.error || state.message?.replace(/^Saved\.\s*/, "")}</span>
-      </p>
-    </div>;
-  }
+const TONES = {
+  error: { icon: "alert", iconClass: "text-red-600", textClass: "text-red-700" },
+  success: { icon: "check", iconClass: "text-iris", textClass: "text-ink" },
+} as const satisfies Record<string, { icon: SolidGlyphName; iconClass: string; textClass: string }>;
+
+/** An action inside a message, such as "Try again". */
+export const MESSAGE_ACTION =
+  "rounded-sm font-semibold text-ink underline decoration-ink/30 underline-offset-2 transition hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris";
+
+/**
+ * The site's one way to show an error or a result: a small filled icon and the text, with no box around it. It sits
+ * right under what it's about: the field, the form's last field, or the top of the card or page. Errors are red,
+ * results iris. The icon stays on the first line when the text wraps.
+ *
+ * Roles are set where it's used: form results take alert or status; a field's error takes none, since the field's
+ * aria-describedby points at it; a line that changes while someone types lives inside an aria-live="polite" parent.
+ */
+export function Message({
+  tone = "error",
+  id,
+  role,
+  className = "",
+  children,
+}: {
+  tone?: keyof typeof TONES;
+  id?: string;
+  role?: "alert" | "status";
+  className?: string;
+  children: ReactNode;
+}) {
+  const look = TONES[tone];
+  return (
+    <div
+      id={id}
+      role={role}
+      aria-atomic={role ? true : undefined}
+      className={`${styles.feedback} flex items-start gap-2 text-[13px] leading-5 ${look.textClass} ${className}`}
+    >
+      <SolidGlyph name={look.icon} className={`mt-0.5 size-4 shrink-0 ${look.iconClass}`} />
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+/** A server action's answer under its form: the error, or what was saved. */
+export function FormMessage({ state, id, className }: { state: ActionState; id?: string; className?: string }) {
   if (state.error) {
     return (
-      <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
+      <Message id={id} role="alert" className={className}>
         {state.error}
-      </p>
+      </Message>
     );
   }
   if (state.message) {
     return (
-      <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-900">
+      <Message tone="success" id={id} role="status" className={className}>
         {state.message}
-      </p>
+      </Message>
     );
   }
   return null;

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CopyButton } from "@/components/copy-button";
+import { Message } from "@/components/form-message";
 import { ArrowUpRight } from "@/components/icons";
 import { SupporterPaymentNotice, UsdcNetworkWarning } from "@/components/payment-notices";
 import { legalCopy } from "@/lib/legal/copy";
@@ -177,19 +178,14 @@ export function UsdcPay({
       </form>
 
       {result && (
-        <p
-          role={result.ok ? "status" : "alert"}
-          className={`rounded-xl border px-3.5 py-2.5 text-sm ${
-            result.ok ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-red-200 bg-red-50 text-red-800"
-          }`}
-        >
+        <Message tone={result.ok ? "success" : "error"} role={result.ok ? "status" : "alert"}>
           {result.message}{" "}
           {result.hash && result.ok && (
-            <a href={txUrl(result.hash)} target="_blank" rel="noreferrer" className="font-semibold underline">
+            <a href={txUrl(result.hash)} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">
               View on Basescan
             </a>
           )}
-        </p>
+        </Message>
       )}
 
       <div>

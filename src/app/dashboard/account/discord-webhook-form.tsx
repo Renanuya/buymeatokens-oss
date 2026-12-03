@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormMessage, type ActionState } from "@/components/form-message";
+import { FormMessage, Message, type ActionState } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { connectDiscordAction, disconnectDiscordAction, testDiscordAction } from "./actions";
 
@@ -17,9 +17,9 @@ export function DiscordWebhookForm({ hint, stopped }: { hint: string | null; sto
   return (
     <div className="space-y-3">
       {stopped && !hint && (
-        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
+        <Message role="alert">
           The webhook stopped working. Discord says it no longer exists, so we disconnected it. Paste a new one to start again.
-        </p>
+        </Message>
       )}
       <form action={action} className="flex flex-col gap-2 sm:flex-row">
         <input

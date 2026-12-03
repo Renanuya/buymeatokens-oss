@@ -164,6 +164,11 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   Every checkout charges the fixed rate on the server; a PayPal payment of exactly what its checkout asked for keeps the
   amount the supporter picked, and any other confirmed amount counts at 1M per dollar. `users.unit_price_cents` stays in
   the schema, unread. Goals keep their token numbers, so a 50M goal now stands for $50.
+- **One message style.** Every error and result on the site is a small filled icon and the text, with no box, right
+  under what it's about: a field, the form's last field, or the top of the card or page (`Message` in
+  `src/components/form-message.tsx`). Errors are red with an exclamation icon, results iris. Form answers, field
+  errors, the address check, repo search, payment forms, toggles, webhooks, sign-in, the creator page, USDC results,
+  the waitlist, replies and the copy notice all use it, and every invalid field gets the same red border.
 - **Page settings as rows.** Display name, project, about, where the tokens go, thank-you note, goal, links, page
   address and directory are one row each, showing what is on the page now; opening a row edits it in place and saves
   only that detail. The draft preview is gone, since each row saves on its own; *View my page* shows the result. Links
