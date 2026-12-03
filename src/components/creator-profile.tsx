@@ -10,13 +10,14 @@ import { displayUrl, githubRepo, type GoalPeriod } from "@/lib/profile";
 import { socialEntries, type Socials } from "@/lib/socials";
 
 /** One card per network: logo, network name, and the handle or address. */
-export function SocialLinks({ socials, className = "" }: { socials: Socials; className?: string }) {
+/** `appear` (the page editor) lets each link rise in as it's added. */
+export function SocialLinks({ socials, className = "", appear = false }: { socials: Socials; className?: string; appear?: boolean }) {
   const entries = socialEntries(socials);
   if (!entries.length) return null;
   return (
     <ul className={`grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3 ${className}`} aria-label="Links">
       {entries.map((s) => (
-        <li key={s.key} className="min-w-0">
+        <li key={s.key} className={`min-w-0 ${appear ? "rise-in" : ""}`}>
           <a
             href={s.url}
             target="_blank"

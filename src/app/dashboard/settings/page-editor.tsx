@@ -141,6 +141,8 @@ function EditFrame({
       className={`relative scroll-mt-28 rounded-[20px] outline-2 outline-offset-[16px] transition-[outline-color] duration-300 ${outline}`}
     >
       <Smooth>
+        {/* A part that appears (or goes back to its empty box) rises in, rather than swapping in a frame. */}
+        <div key={content ? "part" : "empty"} className={content ? "rise-in" : ""}>
         {content ?? (
           <button
             type="button"
@@ -168,6 +170,7 @@ function EditFrame({
             </span>
           </button>
         )}
+        </div>
       </Smooth>
       {content && !editing && (
         <button

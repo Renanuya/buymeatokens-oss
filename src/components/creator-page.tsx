@@ -168,7 +168,7 @@ export function CreatorPageBody({
           "links",
           Object.values(page.socials).some(Boolean) ? (
             <Section title={`Find ${firstName} on`}>
-              <SocialLinks socials={page.socials} />
+              <SocialLinks socials={page.socials} appear={Boolean(edit)} />
             </Section>
           ) : null,
         )}
