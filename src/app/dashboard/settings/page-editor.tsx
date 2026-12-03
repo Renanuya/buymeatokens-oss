@@ -62,6 +62,8 @@ function EditFrame({
   children: ReactNode;
 }) {
   const title = TITLES[part];
+  // The name is one line of text with the stats right under it, so its outline sits closer.
+  const tight = part === "name";
   if (!content && !editing) {
     return (
       <div id={part} className="scroll-mt-28">
@@ -86,7 +88,7 @@ function EditFrame({
   return (
     <div
       id={part}
-      className={`relative scroll-mt-28 rounded-[18px] outline-2 outline-offset-[10px] transition-[outline-color] duration-300 ${
+      className={`relative scroll-mt-28 rounded-[18px] outline-2 transition-[outline-color] duration-300 ${tight ? "outline-offset-[5px]" : "outline-offset-[10px]"} ${
         editing ? "outline outline-iris/60" : "outline-dashed outline-ink/15 hover:outline-iris/50"
       }`}
     >
@@ -101,9 +103,9 @@ function EditFrame({
           onClick={onEdit}
           aria-label={`Edit ${title.toLowerCase()}`}
           title={`Edit ${title.toLowerCase()}`}
-          className="absolute -right-4 -top-4 z-10 grid size-9 place-items-center rounded-full border border-line bg-white text-ink shadow-[0_6px_16px_-8px_rgba(28,28,30,0.45)] transition hover:border-iris hover:text-iris focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris"
+          className={`absolute z-10 grid place-items-center rounded-full ${tight ? "-right-3 -top-3 size-8" : "-right-4 -top-4 size-9"} border border-line bg-white text-ink shadow-[0_6px_16px_-8px_rgba(28,28,30,0.45)] transition hover:border-iris hover:text-iris focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris`}
         >
-          <SolidGlyph name="pencil" className="size-4" />
+          <SolidGlyph name="pencil" className={tight ? "size-3.5" : "size-4"} />
         </button>
       )}
       {editing && <div className="mt-5 rounded-2xl border border-line bg-white p-4 shadow-[0_18px_40px_-30px_rgba(28,28,30,0.45)] sm:p-5">{children}</div>}

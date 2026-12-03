@@ -170,9 +170,12 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   errors, the address check, repo search, payment forms, toggles, webhooks, sign-in, the creator page, USDC results,
   the waitlist, replies and the copy notice all use it, and every invalid field gets the same red border. A form's
   last answer goes as soon as the form is edited, so an old error never sits next to a new one.
-- **Page settings as one list.** Display name, project, about, where the tokens go, thank-you note, goal, links, page
-  address and directory are one line each in two grouped cards, showing what is on the page now (or what goes there);
-  opening a line edits it in place and saves only that detail. The fixed support amounts are a note, not a row. The draft preview is gone, since each row saves on its own; *View my page* shows the result. Links
+- **Edit your page on the page.** The Page tab shows your real page, drawn by the same component as `/<username>`
+  with paying switched off. Each part (name, goal, project, about, where the tokens go, links, thank-you note) has a
+  dashed outline and a pencil; an empty part is a dashed box that says what goes there, with Add. Opening a part puts
+  its fields under it, the page shows what you type at once (a newly typed repo gets its GitHub numbers), and each
+  part saves on its own. `#about` and the other part links open that part; page address and directory are two lines
+  above the page. The draft preview is gone, since each row saves on its own; *View my page* shows the result. Links
   such as `/dashboard/settings#goal` open their row.
 - **Copy error notifications:** a compact notice in the site palette adds retry and dismiss controls,
   stays within mobile screens and remains visible above clipped previews.
@@ -228,8 +231,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 - **A second Save in the payment forms no longer makes the form jump.** The last answer stays until the next one
   arrives, and a setup payment panel that opens again starts without the old "Saved.".
-- **A project name needs a letter or a digit.** A name like "-" falls back to the repo's name, and Settings shows
-  the project as "Name · owner/repo", or just "owner/repo" when the name is the repo's own.
+- **A project name needs a letter or a digit.** A name like "-" falls back to the repo's name.
+- **No "(optional)" on the support form.** The name and message fields, and the landing page demo, just say what
+  goes in them.
 - **Enter on the setup's project step checks the link instead of skipping the step.** Enter used to press *Skip*, so
   a wrong link looked accepted. A wrong link now keeps the creator on the step (and the Settings row open) with the
   error under the field; *Skip* skips only when it's clicked.
