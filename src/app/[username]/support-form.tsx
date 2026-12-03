@@ -136,7 +136,7 @@ export function SupportForm({
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={60}
-          placeholder="Your name (optional)"
+          placeholder="Your name"
           aria-label="Your name"
           className="field"
         />
@@ -146,7 +146,7 @@ export function SupportForm({
             onChange={(e) => setMessage(e.target.value)}
             maxLength={MESSAGE_MAX}
             rows={3}
-            placeholder={`Say something nice to ${firstName} (optional)`}
+            placeholder={`Say something nice to ${firstName}`}
             aria-label="Message"
             className="field resize-none pb-6"
           />

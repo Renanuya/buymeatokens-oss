@@ -646,19 +646,22 @@ const TOKEN_IDEAS = [
   "Answering issues faster",
 ];
 
-export function ThankYouField({ defaultValue }: { defaultValue: string }) {
+export function ThankYouField({ defaultValue, onValueChange }: { defaultValue: string; onValueChange?: (text: string) => void }) {
   const [text, setText] = useState(defaultValue);
   return (
     <div>
       <label htmlFor="thankYou" className="label">
-        Thank-you note <span className="font-normal text-muted">(optional)</span>
+        Thank-you note
       </label>
       <textarea
         id="thankYou"
         name="thankYou"
         rows={2}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {
+          setText(e.target.value);
+          onValueChange?.(e.target.value);
+        }}
         aria-describedby="thankYou-count"
         placeholder="Thank you for fueling this. Every token goes straight into the project."
         className="field resize-none py-3 leading-relaxed"
@@ -743,10 +746,12 @@ export function GoalField({
   defaultValue,
   defaultPeriod = "one-time",
   onValueChange,
+  onPeriodChange,
 }: {
   defaultValue: number | null;
   defaultPeriod?: GoalPeriod;
   onValueChange?: (units: number | null) => void;
+  onPeriodChange?: (period: GoalPeriod) => void;
 }) {
   const presets = GOAL_PRESETS as readonly number[];
   // Which tile is picked. Typing a preset's number in the custom tile keeps the custom tile picked.
@@ -809,7 +814,10 @@ export function GoalField({
           </p>
           <div role="group" aria-labelledby="goal-period-label" className="grid grid-cols-2 gap-2">
             {GOAL_PERIODS.map((p) => (
-              <button key={p} type="button" aria-pressed={period === p} onClick={() => setPeriod(p)} className={tile(period === p)}>
+              <button key={p} type="button" aria-pressed={period === p} onClick={() => {
+                  setPeriod(p);
+                  onPeriodChange?.(p);
+                }} className={tile(period === p)}>
                 {p === "monthly" ? "Monthly" : "Never"}
               </button>
             ))}

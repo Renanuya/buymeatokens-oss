@@ -320,8 +320,8 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
         <div className="mt-3 space-y-2">
           <input
             data-demo-name
-            aria-label="Your name (optional)"
-            placeholder="Your name (optional)"
+            aria-label="Your name"
+            placeholder="Your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className={`field w-full py-2 ${typing === "name" ? "border-iris ring-4 ring-iris/15" : ""}`}
@@ -329,8 +329,8 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
           />
           <input
             data-demo-message
-            aria-label="Message (optional)"
-            placeholder="Say something nice (optional)"
+            aria-label="Message"
+            placeholder="Say something nice"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             className={`field w-full py-2 ${typing === "message" ? "border-iris ring-4 ring-iris/15" : ""}`}
