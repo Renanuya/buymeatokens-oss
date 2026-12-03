@@ -14,7 +14,8 @@ it was the second step, so the setup now asks only for what a page needs before 
   creator leaves the field. Name suggestions sit beside their labels.
 - **One message style site-wide.** Errors and results are a small filled icon and text, with no box, right under
   what they're about (`Message` in `src/components/form-message.tsx`); the boxed red/green notices and the payment
-  forms' "Check your details." box are gone. The repo search error says Try again once, as its button.
+  forms' "Check your details." box are gone. The repo search error says Try again once, as its button, and a form's last answer goes as soon as
+  the form is edited.
 - **Enter on the project step checks the link.** It used to press **Skip**, so a wrong link looked accepted; now the
   creator stays on the step with the error under the field, and only a click on **Skip** skips.
 - **Old step links keep working.** `/onboarding/price|description|tokens|goal|socials` resume the setup for creators
