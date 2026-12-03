@@ -262,7 +262,7 @@ export function SettingsList({
         <Row {...row("project")} icon="folder" title="Project" summary={project || "The GitHub repo people support"} empty={!project}>
           {() => (
             <RowForm onSaved={done("project")} onCancel={close}>
-              <ProjectFields defaultUrl={details.projectUrl} defaultName={details.projectName} repos={repos} />
+              <ProjectFields defaultUrl={details.projectUrl} defaultName={hasProjectNameText(details.projectName) ? details.projectName : ""} repos={repos} />
             </RowForm>
           )}
         </Row>
