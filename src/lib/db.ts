@@ -155,6 +155,15 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 );
 ALTER TABLE schema_migrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS lifetime_free_granted_at BIGINT;
+-- A photo the creator uploaded (src/lib/avatars.ts). While it is set, GitHub sign-ins keep their avatar_url.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_uploaded_at BIGINT;
+CREATE TABLE IF NOT EXISTS user_avatars (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  content_type TEXT NOT NULL,
+  data TEXT NOT NULL,
+  updated_at BIGINT NOT NULL
+);
+ALTER TABLE user_avatars ENABLE ROW LEVEL SECURITY;
 WITH first_run AS (
   INSERT INTO schema_migrations (id, applied_at)
   VALUES ('lifetime-free-existing-creators-v1', (EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000)::bigint)

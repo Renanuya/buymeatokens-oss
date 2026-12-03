@@ -47,7 +47,7 @@ describe("the creator page body", () => {
     expect(html).toContain("lg:sticky");
   });
 
-  it("hands every editable part to the editor, empty ones too, without the sticky column", () => {
+  it("hands every editable part to the editor, empty ones too, and pins the side column unless told not to", () => {
     const seen: string[] = [];
     const html = renderToStaticMarkup(
       <CreatorPageBody
@@ -59,8 +59,10 @@ describe("the creator page body", () => {
         }}
       />,
     );
-    expect(seen.sort()).toEqual(EDITABLE_PARTS.map((p) => `${p}:${p === "name" ? "filled" : "empty"}`).sort());
-    expect(html).not.toContain("lg:sticky");
+    // The photo (or initials) and the name are always there; the rest of an empty page is empty.
+    expect(seen.sort()).toEqual(EDITABLE_PARTS.map((p) => `${p}:${p === "name" || p === "avatar" ? "filled" : "empty"}`).sort());
+    expect(html).toContain("lg:sticky");
+    expect(renderToStaticMarkup(<CreatorPageBody page={EMPTY} preview pinned={false} edit={(_p, c) => c} />)).not.toContain("lg:sticky");
 
     seen.length = 0;
     renderToStaticMarkup(

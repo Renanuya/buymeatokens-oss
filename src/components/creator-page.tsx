@@ -49,7 +49,7 @@ export type CreatorPageModel = {
 };
 
 /** The parts of the page the creator edits on the page itself (the page editor at /dashboard/settings). */
-export const EDITABLE_PARTS = ["name", "goal", "project", "about", "token-use", "links", "thank-you"] as const;
+export const EDITABLE_PARTS = ["avatar", "name", "goal", "project", "about", "token-use", "links", "thank-you"] as const;
 export type EditablePart = (typeof EDITABLE_PARTS)[number];
 /** Wraps a part for editing; `content` is null where the page would show nothing. */
 export type PageEditSlot = (part: EditablePart, content: ReactNode | null) => ReactNode;
@@ -66,19 +66,22 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 /**
  * Hero, the pinned goal and support card, then project, about, token use, links and supporters.
  * `owner` shows the like and reply buttons on supporters' messages; `preview` turns the pay buttons off.
- * `edit` (the page editor) wraps every editable part, empty ones included, and turns off the scroll reveal and the
- * sticky side column, so what's typed shows at once and a tall editor never pins the column.
+ * `edit` (the page editor) wraps every editable part, empty ones included, and turns off the scroll reveal, so what's
+ * typed shows at once. `pinned` keeps the goal and support card in view while the page scrolls (the editor lets go of
+ * it while the goal's fields are open, so they never stick taller than the screen).
  */
 export function CreatorPageBody({
   page,
   owner = false,
   preview = false,
   edit,
+  pinned = true,
 }: {
   page: CreatorPageModel;
   owner?: boolean;
   preview?: boolean;
   edit?: PageEditSlot;
+  pinned?: boolean;
 }) {
   const firstName = shortName(page.name) || page.name;
   // Don't repeat the GitHub description when the creator used it as their bio.
@@ -89,13 +92,16 @@ export function CreatorPageBody({
   // A part: in the editor always (empty or not), on the page only when it has something to show.
   const part = (id: EditablePart, content: ReactNode | null, delay = 0) => (edit ? edit(id, content) : content ? reveal(content, delay) : null);
   const name = <h1 className="display text-[clamp(2rem,3vw,3rem)] [overflow-wrap:anywhere]">{page.name}.</h1>;
+  const avatar = (
+    <Avatar name={page.name} url={page.avatarUrl} className="size-20 rounded-[20px]! text-2xl max-[360px]:size-16 max-[360px]:rounded-2xl! max-[360px]:text-xl sm:size-32 sm:rounded-[26px]! sm:text-[32px]" />
+  );
 
   return (
     <div className="grid grid-cols-1 gap-10 pt-8 md:pt-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:gap-x-16 xl:gap-x-24">
       <section className="min-w-0 lg:col-start-1 lg:row-start-1">
         {reveal(
           <div className="flex items-center gap-4 sm:gap-6 lg:gap-4 xl:gap-6">
-            <Avatar name={page.name} url={page.avatarUrl} className="size-20 rounded-[20px]! text-2xl max-[360px]:size-16 max-[360px]:rounded-2xl! max-[360px]:text-xl sm:size-32 sm:rounded-[26px]! sm:text-[32px]" />
+            {edit ? edit("avatar", avatar) : avatar}
             <div className="min-w-0">
               {edit ? edit("name", name) : name}
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -112,7 +118,7 @@ export function CreatorPageBody({
 
       <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         {/* Pinned at the spot it starts in (header + top padding), so it stays put while the page scrolls. */}
-        <div className={`space-y-4 ${edit ? "" : "lg:sticky lg:top-8 lg:[@media(min-height:860px)]:top-[121px]"}`}>
+        <div className={`space-y-4 ${pinned ? "lg:sticky lg:top-8 lg:[@media(min-height:860px)]:top-[121px]" : ""}`}>
           {part("goal", page.goal ? <GoalProgress reached={page.goal.reached} goal={page.goal.units} period={page.goal.period} /> : null, 100)}
           {reveal(
             <SupportForm

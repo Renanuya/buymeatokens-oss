@@ -174,8 +174,10 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   with paying switched off. Each part (name, goal, project, about, where the tokens go, links, thank-you note) has a
   dashed outline and a pencil; an empty part is a dashed box that says what goes there, with Add. Opening a part puts
   its fields under it, the page shows what you type at once (a newly typed repo gets its GitHub numbers), and each
-  part saves on its own. `#about` and the other part links open that part; page address and directory are two lines
-  above the page. The draft preview is gone, since each row saves on its own; *View my page* shows the result. Links
+  part saves on its own; changes glide into place. Click your name to type over it (Enter saves), and the camera on
+  your photo uploads a new one (squared and shrunk in the browser, kept in `user_avatars` and served from
+  `/api/avatar/<id>`; GitHub sign-ins no longer replace it). The goal and support card stay in view while you scroll,
+  as on the page. `#about` and the other part links open that part; page address and directory sit under the page. The draft preview is gone, since each row saves on its own; *View my page* shows the result. Links
   such as `/dashboard/settings#goal` open their row.
 - **Copy error notifications:** a compact notice in the site palette adds retry and dismiss controls,
   stays within mobile screens and remains visible above clipped previews.

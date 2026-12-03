@@ -5,6 +5,8 @@ import type { Socials } from "./socials";
 
 /** What the page editor's open parts hold, unsaved; a missing key is a part nobody is editing. */
 export type PageDraft = {
+  /** A photo picked in the editor, shown from the browser while it uploads. */
+  avatarUrl?: string;
   name?: string;
   project?: { url: string; name: string };
   bio?: string;
@@ -21,6 +23,7 @@ export type PageDraft = {
  */
 export function draftPage(saved: CreatorPageModel, draft: PageDraft, typedRepoStats: RepoStats | null = null): CreatorPageModel {
   const page: CreatorPageModel = { ...saved };
+  if (draft.avatarUrl) page.avatarUrl = draft.avatarUrl;
   if (draft.name !== undefined) page.name = draft.name.trim() || saved.name;
   if (draft.project) {
     const link = normalizeProjectUrl(draft.project.url);

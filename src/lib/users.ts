@@ -219,7 +219,9 @@ export async function upsertAuthUser(input: {
   );
   if (!inserted) {
     await run(
-      `UPDATE users SET login = ?, avatar_url = COALESCE(?, avatar_url), email = COALESCE(?, email)
+      `UPDATE users SET login = ?,
+         avatar_url = CASE WHEN avatar_uploaded_at IS NULL THEN COALESCE(?, avatar_url) ELSE avatar_url END,
+         email = COALESCE(?, email)
        WHERE auth_id = ?`,
       [input.login, input.avatarUrl, input.email, input.authId],
     );
