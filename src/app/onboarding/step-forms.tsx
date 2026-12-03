@@ -63,6 +63,13 @@ function StepFooter({
       )}
       <div className="ml-auto flex items-center gap-1 sm:gap-2">
         {skip && (
+          // Enter in a field presses the form's first submit button. This unseen copy of the main button comes before
+          // Skip, so Enter checks and saves the step; only a click on Skip skips it.
+          <button type="submit" disabled={pending || disabled} tabIndex={-1} aria-hidden className="sr-only">
+            {label}
+          </button>
+        )}
+        {skip && (
           <button
             type="submit"
             formAction={advanceStepAction}

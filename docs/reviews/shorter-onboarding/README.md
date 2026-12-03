@@ -5,12 +5,15 @@ how you get paid**, then the summary. Creators stopped in the later, optional st
 it was the second step, so the setup now asks only for what a page needs before it can take support.
 
 - **Payments is the last step**, so the setup ends on the step that makes the page live. With a method connected the
-  button reads **Finish**; with none, **Skip for now** still leads to the summary, where **Connect payments** stays the
-  main button and the dashboard keeps its "Set up payments" banner.
+  button reads **Finish**; with none, **Skip for now** still leads to the summary, whose first line links to
+  **Connect a payment method**, and the dashboard keeps its "Set up payments" banner.
 - **The rest moves to Settings**, which already edits all of it (including Write with AI): the price keeps its
   default, and the description, token use and thank-you note, goal and links are added there.
-- **The summary links to what is still empty.** Its chips read **Add to your page** and open the field in Settings
-  (`#about`, `#token-use`, `#goal`, `#links`), or the project step if it was skipped.
+- **The summary ends on two buttons:** **Customize page** opens Settings, **Open page** the creator's page.
+- **The project is a GitHub repository.** Other links (a video, a website) are refused, and flagged as soon as the
+  creator leaves the field. Name suggestions sit beside their labels.
+- **Enter on the project step checks the link.** It used to press **Skip**, so a wrong link looked accepted; now the
+  creator stays on the step with the error under the field, and only a click on **Skip** skips.
 - **Old step links keep working.** `/onboarding/price|description|tokens|goal|socials` resume the setup for creators
   who haven't finished it, and open the matching Settings section for everyone else.
 - **Creators partway through keep their place** (one-time ledger migration `guided-setup-three-steps-v1`): anyone
@@ -22,10 +25,13 @@ forms (#201, #204) and the consent dialog for creators who still have to accept 
 
 ## Validation
 
-- `npm run typecheck`, `npm run check:typography` and `npm test` (56 files, 1,020 tests) pass.
-- New tests cover the three-step walk-through, going back, old step links, the summary's missing details, the
-  migration on a pre-change schema (applied twice) and a count saved under the old steps. Five mutations of the new
-  code (migration threshold, ledger id, done rule, step order, old-link lookup) each make the suite fail.
+- `npm run typecheck`, `npm run check:typography` and `npm test` (57 files, 1,027 tests) pass.
+- New tests cover the three-step walk-through, going back, old step links, the summary's buttons, which button
+  Enter presses on the project step, the migration on a pre-change schema (applied twice) and a count saved under the
+  old steps. Six mutations of the new code (migration threshold, ledger id, done rule, step order, old-link lookup,
+  Enter's default button) each make the suite fail.
+- In a browser, real Enter key presses on the project step (link field and name field, desktop and phone) keep a
+  YouTube link on the step with one message, a GitHub link and Enter go on to payments, and a Skip click still skips.
 - `POSTGRES_URL=postgres://x:y@127.0.0.1:9/none next build --webpack` passes (this checkout links `node_modules`,
   which Turbopack can't follow; CI runs the default build).
 - A production build served locally against a seeded throwaway database, with the migration applied on top of rows

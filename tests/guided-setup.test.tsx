@@ -50,7 +50,7 @@ import { homePathFor } from "../src/lib/access";
 import { GoalProgress, SocialLinks } from "../src/components/creator-profile";
 import { goalReached, unitsSince } from "../src/lib/donations";
 import { normalizeProjectUrl, parseGoalUnits, parseThankYou, projectNameFromUrl } from "../src/lib/profile";
-import { SETUP_STEPS, canOpenStep, missingDetails, resumePath, setupProgress } from "../src/lib/setup";
+import { SETUP_STEPS, canOpenStep, resumePath, setupProgress } from "../src/lib/setup";
 import { CreatorPageBody } from "../src/components/creator-page";
 import { loadCreatorPage } from "../src/lib/creator-page-data";
 import { normalizeSocial, parseSocials, socialEntries, socialInputValue } from "../src/lib/socials";
@@ -58,6 +58,7 @@ import { getUserById, setGoal } from "../src/lib/users";
 import { advanceStepAction, checkUsernameAction, claimUsernameAction, saveProjectAction } from "../src/app/onboarding/actions";
 import SetupStepPage from "../src/app/onboarding/[step]/page";
 import SetupDonePage from "../src/app/onboarding/done/page";
+import { ProjectStep } from "../src/app/onboarding/step-forms";
 import { updateProfileAction } from "../src/app/dashboard/actions";
 
 const NOW = 1_800_000_000_000;
@@ -225,13 +226,6 @@ describe("guided setup", () => {
     expect(done.setupDoneAt).toBe(NOW);
     expect(setupProgress(done)).toBe(3);
     expect(homePathFor(done)).toBe("/dashboard");
-    // The summary offers the rest of the page from Settings.
-    expect(missingDetails(done)).toEqual([
-      { label: "About", href: "/dashboard/settings#about" },
-      { label: "Token use", href: "/dashboard/settings#token-use" },
-      { label: "Goal", href: "/dashboard/settings#goal" },
-      { label: "Links", href: "/dashboard/settings#links" },
-    ]);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/maker");
   });
 
@@ -249,7 +243,6 @@ describe("guided setup", () => {
     expect(canOpenStep(await user(), "payments")).toBe(true);
 
     expect(await run(() => advanceStepAction(form({ step: "payments" })))).toEqual({ redirect: "/onboarding/done" });
-    expect(missingDetails(await user())[0]).toEqual({ label: "Project", href: "/onboarding/project" });
     // Editing a step of a finished setup goes back to the summary.
     expect(await run(() => saveProjectAction({}, form({ projectUrl: "github.com/maker/tool", projectName: "Tool" })))).toEqual({
       redirect: "/onboarding/done",
@@ -275,23 +268,43 @@ describe("guided setup", () => {
     await expect(open("constructor")).rejects.toThrow("NOT_FOUND");
   });
 
-  it("offers only the empty parts of the page on the summary, counting a note alone as token use", () => {
-    const full = {
-      projectUrl: "https://github.com/maker/tool",
-      bio: "About",
-      tokenUse: "Evals",
-      thankYou: "",
-      goalUnits: 10,
-      socials: { x: "https://x.com/maker" },
+  it("ends on the summary with Customize page and Open page, plus a payment link while nobody can pay", async () => {
+    await signup();
+    await run(() => claimUsernameAction({}, form({ username: "maker", displayName: "Maker", ...AGREED })));
+    await run(() => advanceStepAction(form({ step: "project" })));
+    await run(() => advanceStepAction(form({ step: "payments" })));
+    const summary = async () => {
+      const page = await run(() => SetupDonePage());
+      if (!("state" in page)) throw new Error(`summary redirected to ${page.redirect}`);
+      return renderToStaticMarkup(page.state);
     };
-    expect(missingDetails(full)).toEqual([]);
-    expect(missingDetails({ ...full, tokenUse: " ", thankYou: "Thanks!" })).toEqual([]);
-    expect(missingDetails({ ...full, projectUrl: null, bio: "  ", tokenUse: "", socials: { x: undefined } }).map((d) => d.label)).toEqual([
-      "Project",
-      "About",
-      "Token use",
-      "Links",
-    ]);
+
+    const unpaid = await summary();
+    expect(unpaid).toMatch(/href="\/dashboard\/settings"[^>]*>Customize page</);
+    expect(unpaid).toMatch(/href="\/maker"[^>]*>Open page/);
+    expect(unpaid).toMatch(/href="\/onboarding\/payments"[^>]*>Connect a payment method</);
+    expect(unpaid).not.toContain("Add to your page");
+    expect(unpaid).not.toContain("Go to dashboard");
+
+    await query("UPDATE users SET paypal_email = ? WHERE id = 'maker'", ["maker@example.com"]);
+    const live = await summary();
+    expect(live).toContain("live.");
+    expect(live).not.toContain("/onboarding/payments");
+    expect(live).toMatch(/href="\/maker"[^>]*>Open page/);
+  });
+
+  it("puts the main button first in the project form, so Enter checks and saves the step instead of skipping it", () => {
+    const html = renderToStaticMarkup(
+      <ProjectStep defaultUrl="" defaultName="" repos={[]} nav={{ back: "/onboarding/name", finished: false }} />,
+    );
+    const submits = html.match(/<button[^>]*type="submit"[^>]*>/g) ?? [];
+    // Enter presses the first submit button in the form: the form's own action, which checks the link first.
+    expect(submits).toHaveLength(3);
+    expect(submits[0]).not.toMatch(/formaction|formnovalidate/i);
+    expect(submits[0]).toMatch(/tabindex="-1"/i);
+    // Skip, which saves nothing and skips the checks, only runs when it's clicked.
+    expect(submits[1]).toMatch(/formnovalidate/i);
+    expect(submits[2]).not.toMatch(/formaction|formnovalidate/i);
   });
 
   it("refuses names that are taken, reserved or malformed", async () => {

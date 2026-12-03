@@ -155,8 +155,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 - **The guided setup is three steps instead of eight:** claim your page, pick the project, then choose how you get
   paid, last, so the setup ends on the step that lets the page take support. The description, token use and
-  thank-you note, goal and links are set in Settings; the summary links to each one that is
-  still empty, and old step links lead there too. Creators who were partway through keep their place on the new scale
+  thank-you note, goal and links are set in Settings, and old step links lead there too; the summary ends on
+  *Customize page* and *Open page*. The project is a GitHub repository: other links are refused, and flagged as soon
+  as the creator leaves the field. Creators who were partway through keep their place on the new scale
   (one-time ledger migration `guided-setup-three-steps-v1`): past the old project step, only payments is left.
 - **One rate on every page: 1M AI tokens = $1.** Creators no longer set a price. Supporters pick 5M, 10M or 25M AI
   tokens (5M to start) or any amount up to 500M, and tokens read as dollars on pages, badges, goals and the leaderboard.
@@ -219,6 +220,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **Enter on the setup's project step checks the link instead of skipping the step.** Enter used to press *Skip*, so
+  a wrong link looked accepted. A wrong link now keeps the creator on the step (and the Settings row open) with the
+  error under the field; *Skip* skips only when it's clicked.
 - **Clipboard failures:** copy controls announce denied or unavailable clipboard access, allow retrying,
   and record badge copies only after a successful write ([#164](https://github.com/Renanuya/buymeatokens-oss/pull/164)).
 - Restore the previous PostgreSQL client after production dashboard and creator-page requests exceeded the

@@ -306,7 +306,14 @@ export function ProjectFields({
   const shown = [...(searchEnabled ? result.repos : repos)].sort((a, b) => b.stars - a.stars).slice(0, 3);
   const suggestion = (searchEnabled ? result.repos : repos).find((repo) => repo.url.toLowerCase() === picked?.toLowerCase())?.name || autoName(url);
   const linkCheck = url.trim() ? normalizeProjectUrl(url) : null;
-  const linkError = linkTouched && linkCheck && "error" in linkCheck ? linkCheck.error : null;
+  const linkProblem = linkCheck && "error" in linkCheck ? linkCheck.error : null;
+  const linkError = linkTouched ? linkProblem : null;
+  // A wrong link holds back the form's save, Enter included (Skip still skips), so the only message is the one below
+  // the field. An empty or fixed link clears it.
+  const linkRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    linkRef.current?.setCustomValidity(linkProblem ?? "");
+  }, [linkProblem]);
   // Offered only when it would change something.
   const offer = searchEnabled && suggestion && suggestion !== name.trim() ? suggestion.slice(0, PROJECT_NAME_MAX_LENGTH) : null;
 
@@ -382,7 +389,14 @@ export function ProjectFields({
               maxLength={300}
               value={url}
               onChange={(e) => update({ url: e.target.value, name: searchEnabled || nameTouched ? name : autoName(e.target.value) })}
+              ref={linkRef}
               onBlur={() => setLinkTouched(true)}
+              onInvalid={(event) => {
+                // Our message under the field instead of the browser's bubble, and the cursor back in the link.
+                event.preventDefault();
+                setLinkTouched(true);
+                event.currentTarget.focus();
+              }}
               placeholder="github.com/you/project"
               aria-invalid={linkError ? true : undefined}
               aria-describedby={linkError ? "projectUrl-error" : undefined}

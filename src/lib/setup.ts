@@ -70,27 +70,3 @@ export function resumePath(user: SetupState): string {
   if (user.setupDoneAt !== null) return "/dashboard";
   return stepPath(SETUP_STEPS[setupProgress(user)].slug);
 }
-
-type PageDetails = {
-  projectUrl: string | null;
-  bio: string;
-  tokenUse: string;
-  thankYou: string;
-  goalUnits: number | null;
-  socials: Record<string, string | undefined>;
-};
-
-/**
- * What the summary offers to add, in the order the page shows it: the project if the creator skipped that step, then
- * the details the setup leaves to Settings. Only empty ones are listed.
- */
-export function missingDetails(user: PageDetails): { label: string; href: string }[] {
-  const details = [
-    { label: "Project", href: stepPath("project"), missing: !user.projectUrl },
-    { label: "About", href: `${SETTINGS}#about`, missing: !user.bio.trim() },
-    { label: "Token use", href: `${SETTINGS}#token-use`, missing: !user.tokenUse.trim() && !user.thankYou.trim() },
-    { label: "Goal", href: `${SETTINGS}#goal`, missing: user.goalUnits === null },
-    { label: "Links", href: `${SETTINGS}#links`, missing: !Object.values(user.socials).some(Boolean) },
-  ];
-  return details.filter((d) => d.missing).map(({ label, href }) => ({ label, href }));
-}

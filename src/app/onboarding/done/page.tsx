@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
-import { Glyph, SolidGlyph } from "@/components/glyph";
+import { Glyph } from "@/components/glyph";
 import { TokenTile } from "@/components/icons";
 import { BadgeBuilder } from "@/components/badge-builder";
 import { LinkField } from "@/components/copy-field";
 import { ShareButtons } from "@/components/share-buttons";
 import { appUrl } from "@/lib/config";
-import { SETUP_STEPS, missingDetails, resumePath, setupProgress, stepPath } from "@/lib/setup";
+import { SETUP_STEPS, resumePath, setupProgress, stepPath } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { hasPaymentMethod } from "@/lib/users";
 import { StepBody } from "../step-head";
@@ -32,8 +32,6 @@ export default async function SetupDonePage() {
   const host = new URL(base).host;
   const pageUrl = `${base}/${user.username}`;
   const canBePaid = hasPaymentMethod(user);
-  // Payments has its own button below when it's missing; the rest of the page can be filled in any time.
-  const extras = missingDetails(user);
 
   return (
     <StepBody>
@@ -57,9 +55,20 @@ export default async function SetupDonePage() {
           Your page is <span className="text-iris">{canBePaid ? "live." : "ready."}</span>
         </h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-[15px]">
-          {canBePaid
-            ? "Share your link and add a badge to your README."
-            : "Connect a payment method so supporters can buy you tokens."}
+          {canBePaid ? (
+            "Share your link and add a badge to your README."
+          ) : (
+            // Payments was skipped: the one prompt left on the page, next to the headline.
+            <>
+              <Link
+                href={stepPath("payments")}
+                className="font-semibold text-iris underline decoration-iris/30 underline-offset-4 transition hover:decoration-iris"
+              >
+                Connect a payment method
+              </Link>{" "}
+              to start receiving support.
+            </>
+          )}
         </p>
       </div>
 
@@ -82,39 +91,14 @@ export default async function SetupDonePage() {
         />
       </div>
 
-      {extras.length > 0 && (
-        <div className="mt-6 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs text-muted">Add to your page:</span>
-          {extras.map((detail) => (
-            <Link
-              key={detail.label}
-              href={detail.href}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-white py-1 pl-1.5 pr-2.5 text-xs font-semibold text-ink transition hover:border-ink/30"
-            >
-              <span className="grid size-4 place-items-center rounded-full bg-paper">
-                <SolidGlyph name="plus" className="size-2.5" />
-              </span>
-              {detail.label}
-            </Link>
-          ))}
-        </div>
-      )}
-
       <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <Link href="/dashboard" className="btn-line h-12 py-0">
-          Go to dashboard
+        <Link href="/dashboard/settings" className="btn-line h-12 py-0">
+          Customize page
         </Link>
-        {canBePaid ? (
-          <Link href={`/${user.username}`} className="btn-dark group">
-            Open my page
-            <Glyph name="arrow-up-right" strokeWidth={2} className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </Link>
-        ) : (
-          <Link href={stepPath("payments")} className="btn-dark group">
-            Connect payments
-            <Glyph name="arrow-right" strokeWidth={2} className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-          </Link>
-        )}
+        <Link href={`/${user.username}`} className="btn-dark group">
+          Open page
+          <Glyph name="arrow-up-right" strokeWidth={2} className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </Link>
       </div>
     </StepBody>
   );
