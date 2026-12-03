@@ -7,10 +7,11 @@ import { aiDraftEnabled } from "@/lib/ai-draft";
 import { hasAccess } from "@/lib/access";
 import { getApplicationForUser } from "@/lib/applications";
 import { appUrl } from "@/lib/config";
-import { mostStarredRepoName, repoDescription, searchProjectRepos } from "@/lib/github";
+import { mostStarredRepoName, repoDescription } from "@/lib/github";
 import { getLegalDocument } from "@/lib/legal/documents";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { githubRepo } from "@/lib/profile";
+import { canSearchProjectRepos, projectReposFor, sampleRepoDescription } from "@/lib/project-repos";
 import {
   SETUP_STEPS,
   canOpenStep,
@@ -77,7 +78,7 @@ async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string)
 
   switch (step) {
     case "name": {
-      const repoName = !user.username && user.login ? await mostStarredRepoName(user.login) : null;
+      const repoName = !user.username && user.login && user.authId.startsWith("github:") ? await mostStarredRepoName(user.login) : null;
       const suggestions = [...new Set([suggestUsername(user.login), suggestUsername(repoName)].filter(Boolean))];
       return (
         <NameStep
@@ -107,13 +108,13 @@ async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string)
     case "price":
       return <PriceStep defaultPrice={Math.round(user.unitPriceCents / 100)} nav={nav} />;
     case "project": {
-      const result = user.login ? await searchProjectRepos(user.login) : { repos: [] };
+      const result = await projectReposFor(user);
       return (
         <ProjectStep
           defaultUrl={user.projectUrl ?? application?.projectUrl ?? ""}
           defaultName={user.projectName ?? application?.projectName ?? ""}
           repos={result.repos}
-          searchEnabled={Boolean(user.login)}
+          searchEnabled={canSearchProjectRepos(user)}
           reposError={result.error ?? null}
           nav={nav}
         />
@@ -128,8 +129,11 @@ async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string)
       }
       const repo = githubRepo(user.projectUrl);
       if (!value && repo) {
-        value = await repoDescription(repo);
-        if (value) note = `We started you off with the GitHub description of ${repo}. Edit it as you like.`;
+        const sample = sampleRepoDescription(user, repo);
+        value = sample ?? (await repoDescription(repo));
+        if (value) note = sample
+          ? "We started you off with the sample repository description. Edit it as you like."
+          : `We started you off with the GitHub description of ${repo}. Edit it as you like.`;
       }
       return <DescriptionStep defaultValue={value} note={note} ai={aiSource(user)} nav={nav} />;
     }
