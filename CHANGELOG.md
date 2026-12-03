@@ -16,6 +16,11 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 - **Discord roles on buymeatokens.com:** the community server's Contributor and Creator buttons are answered by
   the site itself (`/api/discord/interactions`), so they work at any hour. Verification signs in through the site's
   GitHub app and ends on `/discord/roles`, a page in the site's own design.
+- **Add to README.** The badge builder, on the setup summary and the dashboard, can put the badge you picked straight
+  into your project's README. GitHub asks once for access to your public repos; the badge goes above the README's sponsor
+  or donation links, else at the top of a support section, else at the end, as one commit (a pull request when the
+  default branch is protected). Fenced code, HTML blocks and comments are left alone, a README that already has the
+  badge isn't touched, and the token is used for that one change and revoked right after.
 - **Three new badge themes:** paper, slate and mist join dark, light, iris and lilac for every README badge style
   (`?theme=paper|slate|mist`) and the website button (`data-theme`), with swatches in both builders
   ([#23](https://github.com/Renanuya/buymeatokens-oss/issues/23)).

@@ -21,6 +21,8 @@ import { earningsHistory, getStats, goalReached as progressOf, listRecentPaid } 
 import { visitorsSince } from "@/lib/page-visits";
 import { formatTokens, formatUsd, shortName } from "@/lib/format";
 import { supportCents } from "@/lib/pricing";
+import { githubRepo } from "@/lib/profile";
+import { readmeBadgeNotice } from "@/lib/readme-badge";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { syncCreator } from "@/lib/reconcile";
 import { reportError } from "@/lib/ops";
@@ -33,7 +35,7 @@ import { ReadmeCheck } from "./readme-check";
 
 const DASHBOARD_SYNC_BUDGET_MS = 3_000;
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sessionUser = await requireCreator();
   // Pick up payments whose supporters closed the tab before returning to the thank-you page. Stripe gets a short
   // budget so a slow Stripe can't keep the dashboard from loading; what's left is checked on the next visit or by cron.
@@ -296,7 +298,14 @@ export default async function DashboardPage() {
           <Reveal delay={270}>
             <div className="card flex h-full flex-col p-6 sm:p-7">
               <CardHead title="Get found" id="readme-badge" />
-              <ReadmeTools username={username} pageUrl={pageUrl} base={base} hasGoal={hasGoal} />
+              <ReadmeTools
+                username={username}
+                pageUrl={pageUrl}
+                base={base}
+                hasGoal={hasGoal}
+                repo={githubRepo(user.projectUrl)}
+                notice={readmeBadgeNotice(await searchParams, githubRepo(user.projectUrl))}
+              />
               {readmeIntegration && <div className="mt-4 border-t border-line pt-3">
                 <ReadmeIntegrationStatus integration={readmeIntegration} />
                 <ReadmeCheck />
