@@ -2,9 +2,9 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { FormMessage, Message, type ActionState } from "@/components/form-message";
-import { Glyph, Spinner } from "@/components/glyph";
-import { CheckDot } from "@/components/icons";
+import { Spinner } from "@/components/glyph";
 import { SubmitButton } from "@/components/submit-button";
+import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { changeHandleAction, checkHandleAction } from "../actions";
 
 /**
@@ -27,6 +27,7 @@ export function HandleCard({
   redirectDays: number;
 }) {
   const [state, action] = useActionState<ActionState, FormData>(changeHandleAction, {});
+  const { answer, onInput } = useFreshAnswer(state);
   const [username, setUsername] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [check, setCheck] = useState<{ value: string; available: boolean; message: string } | null>(null);
@@ -70,7 +71,7 @@ export function HandleCard({
           </p>
         </>
       ) : (
-        <form action={action} className="space-y-4">
+        <form action={action} onInput={onInput} className="space-y-4">
           <div>
             <label htmlFor="new-username" className="label">
               New address
@@ -97,16 +98,9 @@ export function HandleCard({
                 aria-invalid={taken || undefined}
                 className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none"
               />
+              {/* The line under the field says how the check went; the field only shows that it's checking. */}
               <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
-                {!value ? null : !status ? (
-                  <Spinner className="size-3.5 text-muted" />
-                ) : status.available ? (
-                  <CheckDot on className="size-5" />
-                ) : (
-                  <span className="grid size-5 place-items-center rounded-full bg-red-600 text-white">
-                    <Glyph name="x" strokeWidth={3} className="size-3" />
-                  </span>
-                )}
+                {value && !status ? <Spinner className="size-3.5 text-muted" /> : null}
               </span>
             </div>
             <div id="new-username-status" aria-live="polite" className="mt-2 min-h-5">
@@ -134,7 +128,7 @@ export function HandleCard({
               then anyone can take it, so I&apos;ll update my links and README badges.
             </span>
           </label>
-          <FormMessage state={state} />
+          <FormMessage state={answer} />
           <SubmitButton disabled={!confirmed || !status?.available} pendingText="Changing…" className="btn-dark">
             Change address
           </SubmitButton>

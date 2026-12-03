@@ -29,7 +29,7 @@ forms (#201, #204) and the consent dialog for creators who still have to accept 
 
 ## Validation
 
-- `npm run typecheck`, `npm run check:typography` and `npm test` (57 files, 1,027 tests) pass.
+- `npm run typecheck`, `npm run check:typography` and `npm test` (57 files, 1,029 tests) pass.
 - New tests cover the three-step walk-through, going back, old step links, the summary's buttons, which button
   Enter presses on the project step, the migration on a pre-change schema (applied twice) and a count saved under the
   old steps. Six mutations of the new code (migration threshold, ledger id, done rule, step order, old-link lookup,

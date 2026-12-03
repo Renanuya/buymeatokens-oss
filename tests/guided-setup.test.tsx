@@ -59,6 +59,9 @@ import { advanceStepAction, checkUsernameAction, claimUsernameAction, saveProjec
 import SetupStepPage from "../src/app/onboarding/[step]/page";
 import SetupDonePage from "../src/app/onboarding/done/page";
 import { ProjectStep } from "../src/app/onboarding/step-forms";
+import { FormMessage } from "../src/components/form-message";
+import { ProjectFields } from "../src/components/profile-fields";
+import { PROJECT_REPOS_ERROR } from "../src/lib/repo-search";
 import { updateProfileAction } from "../src/app/dashboard/actions";
 
 const NOW = 1_800_000_000_000;
@@ -291,6 +294,28 @@ describe("guided setup", () => {
     expect(live).toContain("live.");
     expect(live).not.toContain("/onboarding/payments");
     expect(live).toMatch(/href="\/maker"[^>]*>Open page/);
+  });
+
+  it("shows errors and results one way: an icon and the text, with no box", () => {
+    const error = renderToStaticMarkup(<FormMessage state={{ error: "Enter your PayPal email address." }} />);
+    const saved = renderToStaticMarkup(<FormMessage state={{ message: "Saved." }} />);
+    for (const html of [error, saved]) {
+      expect(html).toContain("<svg");
+      expect(html).not.toMatch(/bg-(red|emerald)-50|border-(red|emerald)-200|rounded-xl|Check your details/);
+    }
+    expect(error).toContain('role="alert"');
+    expect(error).toContain("text-red-700");
+    expect(saved).toContain('role="status"');
+    expect(renderToStaticMarkup(<FormMessage state={{}} />)).toBe("");
+  });
+
+  it("offers Try again once when the repos couldn't load, and not for other search errors", () => {
+    const picker = (reposError: string) =>
+      renderToStaticMarkup(<ProjectFields defaultUrl="" defaultName="" repos={[]} searchEnabled reposError={reposError} />);
+    const failed = picker(PROJECT_REPOS_ERROR);
+    expect(failed.match(/Try again/g)).toHaveLength(1);
+    expect(failed).toContain("or paste a link.");
+    expect(picker("Please sign in again to search your repos.")).not.toContain("Try again");
   });
 
   it("puts the main button first in the project form, so Enter checks and saves the step instead of skipping it", () => {

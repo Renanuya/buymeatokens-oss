@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { FormMessage, Message, type ActionState } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { connectDiscordAction, disconnectDiscordAction, testDiscordAction } from "./actions";
@@ -13,6 +14,7 @@ const LINK_BUTTON = "text-[13px] font-semibold text-ink underline underline-offs
  */
 export function DiscordWebhookForm({ hint, stopped }: { hint: string | null; stopped: boolean }) {
   const [state, action] = useActionState<ActionState, FormData>(connectDiscordAction, {});
+  const { answer, onInput } = useFreshAnswer(state);
   const [testState, testAction] = useActionState<ActionState>(testDiscordAction, {});
   return (
     <div className="space-y-3">
@@ -21,7 +23,7 @@ export function DiscordWebhookForm({ hint, stopped }: { hint: string | null; sto
           The webhook stopped working. Discord says it no longer exists, so we disconnected it. Paste a new one to start again.
         </Message>
       )}
-      <form action={action} className="flex flex-col gap-2 sm:flex-row">
+      <form action={action} onInput={onInput} className="flex flex-col gap-2 sm:flex-row">
         <input
           name="webhook"
           type="password"
@@ -34,7 +36,7 @@ export function DiscordWebhookForm({ hint, stopped }: { hint: string | null; sto
         />
         <SubmitButton pendingText="Checking…">{hint ? "Replace" : "Connect"}</SubmitButton>
       </form>
-      <FormMessage state={state} />
+      <FormMessage state={answer} />
       {hint && (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

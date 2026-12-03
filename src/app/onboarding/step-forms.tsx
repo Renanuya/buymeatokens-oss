@@ -219,16 +219,9 @@ export function NameStep({
                 aria-invalid={taken || undefined}
                 className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none placeholder:font-normal placeholder:text-zinc-400 max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
               />
+              {/* The line under the field says how the check went; the field only shows that it's checking. */}
               <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
-                {!value ? null : !status ? (
-                  <Spinner className="size-3.5 text-muted" />
-                ) : status.available ? (
-                  <CheckDot on className="setup-pop size-5" />
-                ) : (
-                  <span className="setup-pop grid size-5 place-items-center rounded-full bg-red-600 text-white">
-                    <SolidGlyph name="x" className="size-3" />
-                  </span>
-                )}
+                {value && !status ? <Spinner className="size-3.5 text-muted" /> : null}
               </span>
             </div>
             <div id="username-status" aria-live="polite" className={value ? "mt-2" : "sr-only"}>

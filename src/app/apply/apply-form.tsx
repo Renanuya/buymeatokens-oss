@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { FormMessage } from "@/components/form-message";
 import { ArrowUpRight } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
@@ -31,6 +32,8 @@ export function ApplyForm({
   askGithub?: boolean;
 }) {
   const [state, action] = useActionState<ApplyState, FormData>(submitApplicationAction, {});
+  // Only the message goes on edit; state.values still refills the fields after an error.
+  const { answer, onInput } = useFreshAnswer(state);
   const [projectName, setProjectName] = useState(defaults.projectName);
   const [projectUrl, setProjectUrl] = useState(defaults.projectUrl);
   // React resets a form after its action runs. On an error the action sends back what was typed,
@@ -38,7 +41,7 @@ export function ApplyForm({
   const v = { ...defaults, ...state.values };
 
   return (
-    <form action={action} className="card space-y-6 p-6 shadow-[0_30px_70px_-40px_rgba(28,28,30,0.35)] sm:p-8">
+    <form action={action} onInput={onInput} className="card space-y-6 p-6 shadow-[0_30px_70px_-40px_rgba(28,28,30,0.35)] sm:p-8">
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       {askGithub && (
         <div>
@@ -180,7 +183,7 @@ export function ApplyForm({
         </div>
       </div>
 
-      <FormMessage state={state} />
+      <FormMessage state={answer} />
       <SubmitButton pendingText="Sending…" className="btn-dark w-full justify-between py-4 pl-6 pr-5">
         Send application <ArrowUpRight />
       </SubmitButton>
