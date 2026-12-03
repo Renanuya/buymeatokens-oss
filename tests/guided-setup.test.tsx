@@ -177,7 +177,10 @@ describe("page detail parsing", () => {
     expect(normalizeProjectUrl("https://github.com/me/tool/tree/main?x=1")).toEqual({ url: "https://github.com/me/tool" });
     expect(normalizeProjectUrl("https://github.com/me")).toHaveProperty("error");
     expect(normalizeProjectUrl("ftp://files.example.com")).toHaveProperty("error");
-    expect(normalizeProjectUrl("mytool.dev/docs")).toEqual({ url: "https://mytool.dev/docs" });
+    // A project is a GitHub repository: other sites, YouTube links included, are refused.
+    expect(normalizeProjectUrl("mytool.dev/docs")).toEqual({ error: expect.stringContaining("GitHub repository") });
+    expect(normalizeProjectUrl("https://www.youtube.com/watch?v=lbNnsLrKqy4")).toEqual({ error: expect.stringContaining("GitHub repository") });
+    expect(normalizeProjectUrl("www.github.com/me/tool")).toEqual({ url: "https://github.com/me/tool" });
     expect(projectNameFromUrl("https://github.com/me/tool")).toBe("tool");
     expect(projectNameFromUrl("https://www.mytool.dev/")).toBe("mytool.dev");
   });
@@ -442,7 +445,7 @@ describe("existing creators and goals", () => {
 
     // The settings form checks the same rule and keeps the saved name.
     await query("UPDATE users SET terms_version = ?, terms_accepted_at = 1, age_confirmed_at = 1 WHERE id = 'maker'", [TERMS_VERSION]);
-    const settings = form({ displayName: "Maker", bio: "", price: "5", projectUrl: "https://maker.dev", projectName: "sh1t f u c k" });
+    const settings = form({ displayName: "Maker", bio: "", projectUrl: "github.com/maker/other", projectName: "sh1t f u c k" });
     expect(await updateProfileAction({}, settings)).toEqual({
       error: "Please choose a project name without explicit or offensive language.",
     });
@@ -483,7 +486,7 @@ describe("existing creators and goals", () => {
     const full = form({
       displayName: "Maker",
       bio: "About",
-      projectUrl: "https://maker.dev",
+      projectUrl: "github.com/maker/docsmith",
       projectName: "",
       tokenUse: "Evals",
       goal: "100",
@@ -492,8 +495,8 @@ describe("existing creators and goals", () => {
     });
     expect(await updateProfileAction({}, full)).toEqual({ message: expect.stringContaining("Saved") });
     expect(await user()).toMatchObject({
-      projectUrl: "https://maker.dev/",
-      projectName: "maker.dev",
+      projectUrl: "https://github.com/maker/docsmith",
+      projectName: "docsmith",
       tokenUse: "Evals",
       goalUnits: 100,
       socials: { youtube: "https://www.youtube.com/@maker" },

@@ -149,9 +149,29 @@ export function NameStep({
   return (
     <form action={action} className="stagger mt-8 space-y-6">
       <div>
-        <label htmlFor="username" className="label">
-          Your link
-        </label>
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+          <label htmlFor="username" className="text-sm font-medium text-ink">
+            Your link
+          </label>
+          {!claimed && suggestions.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {suggestions.map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  aria-label={`Use ${suggestion}`}
+                  onClick={() => {
+                    setUsername(suggestion);
+                    usernameInput.current?.focus();
+                  }}
+                  className="-my-0.5 inline-flex h-6 items-center rounded-full border border-line bg-paper px-2 text-[13px] font-medium text-ink transition hover:border-iris hover:bg-lilac-soft"
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         {claimed ? (
           <div className="flex items-center gap-3 rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm">
             <SolidGlyph name="lock" className="size-4 shrink-0 text-muted" />
@@ -200,14 +220,6 @@ export function NameStep({
                 )}
               </span>
             </div>
-            {suggestions.length > 0 && (
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-                {suggestions.map((suggestion) => <button key={suggestion} type="button" onClick={() => {
-                  setUsername(suggestion);
-                  usernameInput.current?.focus();
-                }} className="rounded-full border border-line bg-paper px-3 py-1.5 font-medium text-ink transition hover:border-iris hover:bg-lilac-soft">{suggestion}</button>)}
-              </div>
-            )}
             <p id="username-status" aria-live="polite" className={value ? "mt-2 text-sm" : "sr-only"}>
               {!value ? null : !status ? (
                 <span className="text-muted">Checking…</span>

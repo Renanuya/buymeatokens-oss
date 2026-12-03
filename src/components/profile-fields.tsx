@@ -255,6 +255,8 @@ export function ProjectFields({
   // Until the creator types a name, the name follows the link (repo name or site host).
   const [nameTouched, setNameTouched] = useState(Boolean(defaultName));
   const [search, setSearch] = useState("");
+  // The link is checked once the creator leaves the field, so half-typed links don't flash an error.
+  const [linkTouched, setLinkTouched] = useState(false);
   const [retry, setRetry] = useState(0);
   const [result, setResult] = useState<RepoSearchResult>({ repos, error: reposError ?? undefined });
   const [loading, setLoading] = useState(false);
@@ -303,16 +305,29 @@ export function ProjectFields({
   })();
   const shown = [...(searchEnabled ? result.repos : repos)].sort((a, b) => b.stars - a.stars).slice(0, 3);
   const suggestion = (searchEnabled ? result.repos : repos).find((repo) => repo.url.toLowerCase() === picked?.toLowerCase())?.name || autoName(url);
+  const linkCheck = url.trim() ? normalizeProjectUrl(url) : null;
+  const linkError = linkTouched && linkCheck && "error" in linkCheck ? linkCheck.error : null;
+  // Offered only when it would change something.
+  const offer = searchEnabled && suggestion && suggestion !== name.trim() ? suggestion.slice(0, PROJECT_NAME_MAX_LENGTH) : null;
 
   return (
     <div className="space-y-5">
       {searchEnabled && <div>
         <label htmlFor="repo-search" className="label">Search your repos</label>
         <input id="repo-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }} maxLength={80} autoComplete="off" placeholder="Search by repository name" className="field" aria-describedby="repo-search-status" />
-        <p id="repo-search-status" aria-live="polite" className={loading || result.error || !shown.length ? "mt-2 text-sm text-muted" : "sr-only"}>
-          {loading ? "Searching your repos…" : result.error ? result.error : !shown.length ? "No repos found. Try another search or paste a link." : ""}
-        </p>
-        {result.error && !loading && <button type="button" onClick={() => setRetry((value) => value + 1)} className="mt-2 text-sm font-semibold text-iris underline underline-offset-2">Try again</button>}
+        {result.error && !loading ? (
+          <div id="repo-search-status" role="status" className="mt-2.5 flex items-center gap-3 rounded-xl border border-line bg-paper/60 py-2 pl-3.5 pr-2 text-[13px] text-ink/80">
+            <SolidGlyph name="info" className="size-4 shrink-0 text-muted" />
+            <p className="min-w-0 flex-1 leading-snug">{result.error}</p>
+            <button type="button" onClick={() => setRetry((value) => value + 1)} className="inline-flex h-8 shrink-0 items-center rounded-full border border-line bg-white px-3 text-[13px] font-semibold text-ink transition hover:border-ink/30">
+              Try again
+            </button>
+          </div>
+        ) : (
+          <p id="repo-search-status" aria-live="polite" className={loading || !shown.length ? "mt-2 text-sm text-muted" : "sr-only"}>
+            {loading ? "Searching your repos…" : !shown.length ? "No repos found. Try another search or paste a link." : ""}
+          </p>
+        )}
       </div>}
       {!loading && shown.length > 0 && (
         <div>
@@ -354,9 +369,9 @@ export function ProjectFields({
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] sm:gap-3">
         <div>
           <label htmlFor="projectUrl" className="label">
-            {shown.length > 0 ? "Or paste a link" : "Project link"}
+            {shown.length > 0 ? "Or paste a GitHub link" : "GitHub repository"}
           </label>
-          <div className={group()}>
+          <div className={group(Boolean(linkError))}>
             <SolidGlyph name="link" className="ml-3.5 size-4 shrink-0 text-muted" />
             <input
               id="projectUrl"
@@ -367,15 +382,38 @@ export function ProjectFields({
               maxLength={300}
               value={url}
               onChange={(e) => update({ url: e.target.value, name: searchEnabled || nameTouched ? name : autoName(e.target.value) })}
+              onBlur={() => setLinkTouched(true)}
               placeholder="github.com/you/project"
+              aria-invalid={linkError ? true : undefined}
+              aria-describedby={linkError ? "projectUrl-error" : undefined}
               className="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm text-ink outline-none placeholder:text-zinc-400"
             />
           </div>
+          {linkError && (
+            <p id="projectUrl-error" className="mt-1.5 text-xs text-red-700">
+              {linkError}
+            </p>
+          )}
         </div>
         <div>
-          <label htmlFor="projectName" className="label">
-            Project name
-          </label>
+          <div className="mb-1.5 flex min-w-0 items-center justify-between gap-2">
+            <label htmlFor="projectName" className="shrink-0 text-sm font-medium text-ink">
+              Project name
+            </label>
+            {offer && (
+              <button
+                type="button"
+                title={`Use ${offer}`}
+                onClick={() => {
+                  setNameTouched(true);
+                  update({ url, name: offer });
+                }}
+                className="-my-0.5 inline-flex h-6 min-w-0 items-center rounded-full border border-line bg-paper px-2 text-[13px] font-medium text-ink transition hover:border-iris hover:bg-lilac-soft"
+              >
+                <span className="truncate">{offer}</span>
+              </button>
+            )}
+          </div>
           <input
             id="projectName"
             name="projectName"
@@ -388,10 +426,6 @@ export function ProjectFields({
             placeholder={searchEnabled ? "Your project name" : "tiny-llm"}
             className="field"
           />
-          {searchEnabled && suggestion && <button type="button" onClick={() => {
-            setNameTouched(true);
-            update({ url, name: suggestion.slice(0, PROJECT_NAME_MAX_LENGTH) });
-          }} className="mt-2 max-w-full truncate rounded-full border border-line bg-paper px-3 py-1.5 text-sm font-medium text-ink transition hover:border-iris hover:bg-lilac-soft">{suggestion}</button>}
         </div>
       </div>
     </div>

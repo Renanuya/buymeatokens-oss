@@ -83,11 +83,11 @@ export function normalizeProjectUrl(input: string): { url: string | null } | { e
   if (url.username || url.password || !/^[a-z\d-]+(\.[a-z\d-]+)+$/i.test(url.hostname)) return fail;
   const repo = GITHUB_REPO.exec(url.toString());
   if (repo) return { url: `https://github.com/${repo[1]}/${repo[2]}` };
-  if (/^(www\.)?github\.com$/i.test(url.hostname) && url.pathname.split("/").filter(Boolean).length < 2) {
-    return { error: "Link the repository itself, like https://github.com/you/your-project." };
+  // Pages show the repository's stats and README status, so a project is a GitHub repository.
+  if (/^(www\.)?github\.com$/i.test(url.hostname)) {
+    return { error: "Link the repository itself, like github.com/you/your-project." };
   }
-  const text = url.toString();
-  return text.length <= 300 ? { url: text } : { error: "That link is too long." };
+  return { error: "Paste a GitHub repository link, like github.com/you/your-project." };
 }
 
 /** "owner/repo" for GitHub links, otherwise null. */
