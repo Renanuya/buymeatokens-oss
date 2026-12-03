@@ -114,10 +114,15 @@ export function projectNameFromUrl(url: string): string {
  * link when nothing was typed. A name taken from the link that fails the check is dropped (null); the page then
  * shows the link itself.
  */
+/** Whether a project name says anything: at least one letter or digit, so "-" or "..." doesn't count. */
+export function hasProjectNameText(name: string): boolean {
+  return /[\p{L}\p{N}]/u.test(name);
+}
+
 export function resolveProjectName(input: string, url: string): { name: string | null } | { error: string } {
   const typed = input.trim().slice(0, PROJECT_NAME_MAX_LENGTH);
   const invalid = validateProjectName(typed);
-  if (typed) return invalid ? { error: invalid } : { name: typed };
+  if (hasProjectNameText(typed)) return invalid ? { error: invalid } : { name: typed };
   const derived = projectNameFromUrl(url);
   return { name: validateProjectName(derived) ? null : derived };
 }

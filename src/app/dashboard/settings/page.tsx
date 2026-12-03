@@ -31,7 +31,7 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-10">
       <PageTitle eyebrow="Your page" title="Make it yours.">
-        What supporters see at /{user.username}. Open a row to change it.
+        What supporters see at /{user.username}. Open a line to change it.
       </PageTitle>
       <SettingsList
         details={{
@@ -66,17 +66,13 @@ export default async function SettingsPage() {
           ready: hasPaymentMethod(user) && Boolean(user.projectName?.trim() || user.bio.trim()),
         }}
       />
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 text-sm">
-        <p className="text-muted">Download your payment history, or delete your account and your page.</p>
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link href="/dashboard/account" className="font-semibold text-ink underline underline-offset-4">
-            Account &amp; data
-          </Link>
-          <Link href="/dashboard/account#delete-account" className="font-semibold text-red-700 underline underline-offset-4">
-            Delete my account
-          </Link>
-        </div>
-      </div>
+      <p className="text-[13px] text-muted">
+        Your payment history and deleting your account are under{" "}
+        <Link href="/dashboard/account" className="font-semibold text-ink underline underline-offset-4">
+          Account
+        </Link>
+        .
+      </p>
     </div>
   );
 }

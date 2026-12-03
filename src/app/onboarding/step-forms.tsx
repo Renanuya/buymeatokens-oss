@@ -322,6 +322,8 @@ export function PaymentsStep({
   };
   const anyConnected = Boolean(paypalEmail || usdcAddress || stripeMode);
   const [open, setOpen] = useState<Method | null>(null);
+  // Bumped when a panel opens: its form remounts, without the last answer.
+  const [opens, setOpens] = useState<Record<Method, number>>({ paypal: 0, usdc: 0, stripe: 0 });
 
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelClose = () => {
@@ -347,7 +349,7 @@ export function PaymentsStep({
           Paid straight into your PayPal. Turn on <span className="font-semibold text-ink">PayPal account optional</span>{" "}
           under Website payments so people can pay by card without a PayPal account.
         </p>
-        <PaypalEmailForm current={paypalEmail} submitLabel="Save" onSaved={() => closeAfterSave("paypal")} onActivity={cancelClose} />
+        <PaypalEmailForm key={opens.paypal} current={paypalEmail} submitLabel="Save" onSaved={() => closeAfterSave("paypal")} onActivity={cancelClose} />
       </>
     ),
     usdc: (
@@ -356,14 +358,14 @@ export function PaymentsStep({
           USDC lands in your wallet. Use one you control (MetaMask, Coinbase Wallet, Rabby, Phantom), or an exchange
           address that accepts USDC on Base.
         </p>
-        <UsdcAddressForm current={usdcAddress} submitLabel="Save" onSaved={() => closeAfterSave("usdc")} onActivity={cancelClose} />
+        <UsdcAddressForm key={opens.usdc} current={usdcAddress} submitLabel="Save" onSaved={() => closeAfterSave("usdc")} onActivity={cancelClose} />
       </>
     ),
     stripe: (
       <>
         {stripeGuide}
         <div className="h-px bg-line" />
-        <StripeKeyForm connected={Boolean(stripeMode)} submitLabel="Save" onSaved={() => closeAfterSave("stripe")} onActivity={cancelClose} />
+        <StripeKeyForm key={opens.stripe} connected={Boolean(stripeMode)} submitLabel="Save" onSaved={() => closeAfterSave("stripe")} onActivity={cancelClose} />
       </>
     ),
   };
@@ -391,7 +393,11 @@ export function PaymentsStep({
                 id={`method-toggle-${key}`}
                 aria-expanded={isOpen}
                 aria-controls={`method-${key}`}
-                onClick={() => { cancelClose(); setOpen(isOpen ? null : key); }}
+                onClick={() => {
+                  cancelClose();
+                  if (!isOpen) setOpens((count) => ({ ...count, [key]: count[key] + 1 }));
+                  setOpen(isOpen ? null : key);
+                }}
                 className="flex w-full items-center gap-3.5 p-3.5 text-left"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white">
