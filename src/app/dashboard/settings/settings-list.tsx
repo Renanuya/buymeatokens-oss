@@ -82,7 +82,7 @@ function Row({
           <span className="block text-sm font-semibold leading-5 text-ink">{title}</span>
           <span className="mt-0.5 block truncate text-[13px] leading-5 text-ink/70">{summary}</span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-ink/60 transition group-hover:text-ink">
+        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-iris transition group-hover:brightness-90">
           {open ? "Close" : "Edit"}
           <Glyph name="chevron-down" className={`size-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
         </span>
@@ -131,7 +131,7 @@ export function RowForm({ children, onSaved, onCancel }: { children: ReactNode; 
   );
 }
 
-/** What isn't on the page itself: its address and whether it's in the project directory, as two lines in one card. */
+/** What isn't on the page itself: its address and whether it's in the project directory, as two lines in one card, each opening under itself. */
 export function PageSettings({ address, directory }: { address: Address; directory: Directory }) {
   const [open, setOpen] = useState<RowId | null>(null);
   const [listing, setListing] = useState(directory.initial);
@@ -151,7 +151,7 @@ export function PageSettings({ address, directory }: { address: Address; directo
   const toggle = (id: RowId) => () => setOpen((current) => (current === id ? null : id));
 
   return (
-    <div className="card grid grid-cols-1 divide-y divide-line overflow-hidden lg:grid-cols-2 lg:items-start lg:divide-x lg:divide-y-0">
+    <div className="card divide-y divide-line overflow-hidden">
       <Row id="address" icon="home" title="Page address" summary={`${address.host}/${address.current}`} open={open === "address"} onToggle={toggle("address")}>
         {() => <HandleCard {...address} />}
       </Row>

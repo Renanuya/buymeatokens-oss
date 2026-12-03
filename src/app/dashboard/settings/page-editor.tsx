@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CreatorPageBody, EDITABLE_PARTS, type CreatorPageModel, type EditablePart } from "@/components/creator-page";
 import { SolidGlyph } from "@/components/glyph";
+import styles from "@/components/payment-feedback.module.css";
 import { DescriptionField, GoalField, ProjectFields, SocialFields, ThankYouField, TokenUseField } from "@/components/profile-fields";
 import type { RepoStats, RepoSuggestion } from "@/lib/github";
 import { draftPage, type PageDraft } from "@/lib/page-draft";
@@ -44,9 +45,9 @@ const KEY: Record<EditablePart, keyof PageDraft> = {
 const isPart = (value: string): value is EditablePart => (EDITABLE_PARTS as readonly string[]).includes(value);
 
 /**
- * A part of the page as the editor shows it. Filled: the part itself inside a dashed outline, with a pencil on its
- * corner. Empty: a dashed box that says what goes there, with Add. Open: the part as it will look, live, with its
- * fields under it.
+ * A part of the page as the editor shows it, in the brand's iris. Filled: the part inside a dashed outline, with a
+ * pencil on its corner. Empty: a dashed box that says what goes there, with Add. Open: the part as it will look, live,
+ * with its fields folding open under it (the setup's panel motion); closing folds them away again.
  */
 function EditFrame({
   part,
@@ -64,51 +65,77 @@ function EditFrame({
   const title = TITLES[part];
   // The name is one line of text with the stats right under it, so its outline sits closer.
   const tight = part === "name";
-  if (!content && !editing) {
-    return (
-      <div id={part} className="scroll-mt-28">
+  const frame = useRef<HTMLDivElement>(null);
+  // The fields stay while they fold away, then go, so the next open starts from what's saved.
+  const [mounted, setMounted] = useState(editing);
+  useEffect(() => {
+    if (editing) {
+      setMounted(true);
+      const focus = setTimeout(() => frame.current?.querySelector<HTMLElement>("input:not([type=hidden]), textarea")?.focus({ preventScroll: true }), 60);
+      // Once open, the whole part (fields included) comes into view if it ran off the screen.
+      const reveal = setTimeout(() => frame.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 470);
+      return () => {
+        clearTimeout(focus);
+        clearTimeout(reveal);
+      };
+    }
+    const timer = setTimeout(() => setMounted(false), 480);
+    return () => clearTimeout(timer);
+  }, [editing]);
+
+  const outline = editing ? "outline outline-iris" : content ? "outline-dashed outline-iris/40 hover:outline-iris" : "outline-none";
+  return (
+    <div
+      id={part}
+      ref={frame}
+      className={`relative scroll-mt-28 rounded-[18px] outline-2 transition-[outline-color] duration-300 ${tight ? "outline-offset-[5px]" : "outline-offset-[10px]"} ${outline}`}
+    >
+      {content ?? (
         <button
           type="button"
           id={`edit-${part}`}
           onClick={onEdit}
-          className="group flex w-full items-center gap-4 rounded-[18px] border-2 border-dashed border-ink/15 px-5 py-4 text-left transition hover:border-iris/60 hover:bg-white/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris"
+          disabled={editing}
+          aria-expanded={editing}
+          className="group flex w-full items-center gap-4 rounded-[18px] border-2 border-dashed border-iris/35 bg-lilac-soft/40 px-5 py-4 text-left transition hover:border-iris hover:bg-lilac-soft/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris disabled:cursor-default disabled:hover:border-iris/35 disabled:hover:bg-lilac-soft/40"
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-[17px] font-semibold leading-6 tracking-tight text-ink/75">{title}</span>
+            <span className="block text-[17px] font-semibold leading-6 tracking-tight text-ink">{title}</span>
             <span className="mt-0.5 block text-sm leading-5 text-muted">{HINTS[part]}</span>
           </span>
-          <span className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink shadow-[0_6px_16px_-10px_rgba(28,28,30,0.4)] transition group-hover:border-iris group-hover:text-iris">
+          <span
+            className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-iris px-4 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(91,108,242,0.8)] transition duration-300 ${
+              editing ? "scale-95 opacity-0" : "group-hover:brightness-110"
+            }`}
+          >
             <SolidGlyph name="plus" className="size-3" />
             Add
           </span>
         </button>
-      </div>
-    );
-  }
-  return (
-    <div
-      id={part}
-      className={`relative scroll-mt-28 rounded-[18px] outline-2 transition-[outline-color] duration-300 ${tight ? "outline-offset-[5px]" : "outline-offset-[10px]"} ${
-        editing ? "outline outline-iris/60" : "outline-dashed outline-ink/15 hover:outline-iris/50"
-      }`}
-    >
-      {content ?? (
-        // Open but still empty: where it will show.
-        <p className="rounded-[14px] border-2 border-dashed border-ink/10 px-4 py-3 text-sm text-muted">{HINTS[part]}</p>
       )}
-      {!editing && (
+      {content && !editing && (
         <button
           type="button"
           id={`edit-${part}`}
           onClick={onEdit}
           aria-label={`Edit ${title.toLowerCase()}`}
           title={`Edit ${title.toLowerCase()}`}
-          className={`absolute z-10 grid place-items-center rounded-full ${tight ? "-right-3 -top-3 size-8" : "-right-4 -top-4 size-9"} border border-line bg-white text-ink shadow-[0_6px_16px_-8px_rgba(28,28,30,0.45)] transition hover:border-iris hover:text-iris focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris`}
+          className={`absolute z-10 grid place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris ${
+            tight ? "-right-3 -top-3 size-8" : "-right-4 -top-4 size-9"
+          }`}
         >
           <SolidGlyph name="pencil" className={tight ? "size-3.5" : "size-4"} />
         </button>
       )}
-      {editing && <div className="mt-5 rounded-2xl border border-line bg-white p-4 shadow-[0_18px_40px_-30px_rgba(28,28,30,0.45)] sm:p-5">{children}</div>}
+      <div className={`expand ${styles.panel}`} data-open={editing ? "" : undefined} inert={!editing}>
+        <div>
+          {(editing || mounted) && (
+            <div className="pt-5">
+              <div className="rounded-2xl border border-line bg-white p-4 shadow-[0_18px_40px_-30px_rgba(28,28,30,0.45)] sm:p-5">{children}</div>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
