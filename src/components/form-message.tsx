@@ -14,9 +14,13 @@ export const MESSAGE_ACTION =
   "rounded-sm font-semibold text-ink underline decoration-ink/30 underline-offset-2 transition hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris";
 
 /**
- * The site's one way to show an error or a result: a small filled icon and the text, with no box around it. It sits
- * right under what it's about: the field, the form's last field, or the top of the card or page. Errors are red,
- * results iris. The icon stays on the first line when the text wraps.
+ * The site's one way to show an error or a result: a small filled icon and the text, with no box around it. Errors are
+ * red, results iris. The icon stays on the first line when the text wraps.
+ *
+ * Where it goes, everywhere:
+ * - Under a field, a row of fields or a form: 8px below it (className="mt-2"), as wide as the form, and the last child
+ *   of a plain block that also holds that field, so the form's own spacing never changes the gap.
+ * - A page's or card's outcome (after a redirect, say): the first thing in that page or card.
  *
  * Roles are set where it's used: form results take alert or status; a field's error takes none, since the field's
  * aria-describedby points at it; a line that changes while someone types lives inside an aria-live="polite" parent.

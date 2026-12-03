@@ -23,20 +23,22 @@ export function DiscordWebhookForm({ hint, stopped }: { hint: string | null; sto
           The webhook stopped working. Discord says it no longer exists, so we disconnected it. Paste a new one to start again.
         </Message>
       )}
-      <form action={action} onInput={onInput} className="flex flex-col gap-2 sm:flex-row">
-        <input
-          name="webhook"
-          type="password"
-          required
-          autoComplete="off"
-          spellCheck={false}
-          aria-label="Discord webhook URL"
-          placeholder={hint ? `Replace it: https://discord.com/api/webhooks/…` : "https://discord.com/api/webhooks/…"}
-          className="field min-w-0 flex-1 font-mono"
-        />
-        <SubmitButton pendingText="Checking…">{hint ? "Replace" : "Connect"}</SubmitButton>
-      </form>
-      <FormMessage state={answer} />
+      <div>
+        <form action={action} onInput={onInput} className="flex flex-col gap-2 sm:flex-row">
+          <input
+            name="webhook"
+            type="password"
+            required
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Discord webhook URL"
+            placeholder={hint ? `Replace it: https://discord.com/api/webhooks/…` : "https://discord.com/api/webhooks/…"}
+            className="field min-w-0 flex-1 font-mono"
+          />
+          <SubmitButton pendingText="Checking…">{hint ? "Replace" : "Connect"}</SubmitButton>
+        </form>
+        <FormMessage state={answer} className="mt-2" />
+      </div>
       {hint && (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

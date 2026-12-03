@@ -10,7 +10,8 @@ export function SupportEmailToggle({ on }: { on: boolean }) {
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState(false);
   return (
-    <div className="flex shrink-0 flex-col items-end gap-1">
+    // The switch sits at the end of its row; a failure wraps under the whole row (the row is flex-wrap).
+    <>
       <button
         type="button"
         role="switch"
@@ -25,7 +26,7 @@ export function SupportEmailToggle({ on }: { on: boolean }) {
             if (!result.ok) setFailed(true);
           })
         }
-        className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris disabled:cursor-wait ${
+        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris disabled:cursor-wait ${
           shown ? "bg-iris" : "bg-line"
         }`}
       >
@@ -36,7 +37,7 @@ export function SupportEmailToggle({ on }: { on: boolean }) {
           }`}
         />
       </button>
-      {failed && <Message role="alert">Not saved. Try again.</Message>}
-    </div>
+      {failed && <Message role="alert" className="basis-full">Not saved. Try again.</Message>}
+    </>
   );
 }

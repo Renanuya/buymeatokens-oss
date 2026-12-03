@@ -144,8 +144,10 @@ function RowForm({ children, onSaved, onCancel }: { children: ReactNode; onSaved
   }, [state]);
   return (
     <form action={action} onInput={onInput} className="space-y-5">
-      {children}
-      {answer.error && <FormMessage state={answer} />}
+      <div>
+        <div className="space-y-5">{children}</div>
+        {answer.error && <FormMessage state={answer} className="mt-2" />}
+      </div>
       <div className="flex items-center justify-end gap-2">
         <button
           type="button"

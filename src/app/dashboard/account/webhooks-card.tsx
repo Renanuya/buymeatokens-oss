@@ -9,10 +9,10 @@ import { addWebhookAction, deleteWebhookAction, rotateWebhookAction, testWebhook
 
 const DOT = { active: "bg-emerald-500", failing: "bg-amber-500", disabled: "bg-zinc-300" } as const;
 
-function Notice({ result }: { result: WebhookResult }) {
+function Notice({ result, className }: { result: WebhookResult; className?: string }) {
   if (!result.error && !result.message) return null;
   return (
-    <Message tone={result.error ? "error" : "success"} role={result.error ? "alert" : "status"}>
+    <Message tone={result.error ? "error" : "success"} role={result.error ? "alert" : "status"} className={className}>
       <p>{result.error ?? result.message}</p>
       {result.secret && (
         <div className="mt-2 flex items-center gap-2">
@@ -70,26 +70,28 @@ export function WebhooksCard({ endpoints }: { endpoints: EndpointView[] }) {
           ))}
         </ul>
       )}
-      {endpoints.length < 3 && (
-        <form action={add} onSubmit={() => setOther({})} className="flex flex-wrap items-end gap-3">
-          <div className="min-w-0 flex-1 basis-64">
-            <label htmlFor="webhook-url" className="label">Endpoint URL</label>
-            <input
-              id="webhook-url"
-              name="url"
-              type="url"
-              required
-              maxLength={500}
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="https://example.com/hooks/buymeatokens"
-              className="field font-mono"
-            />
-          </div>
-          <SubmitButton pendingText="Checking…">Add endpoint</SubmitButton>
-        </form>
-      )}
-      <Notice result={shown} />
+      <div>
+        {endpoints.length < 3 && (
+          <form action={add} onSubmit={() => setOther({})} className="flex flex-wrap items-end gap-3">
+            <div className="min-w-0 flex-1 basis-64">
+              <label htmlFor="webhook-url" className="label">Endpoint URL</label>
+              <input
+                id="webhook-url"
+                name="url"
+                type="url"
+                required
+                maxLength={500}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="https://example.com/hooks/buymeatokens"
+                className="field font-mono"
+              />
+            </div>
+            <SubmitButton pendingText="Checking…">Add endpoint</SubmitButton>
+          </form>
+        )}
+        <Notice result={shown} className="mt-2" />
+      </div>
     </div>
   );
 }

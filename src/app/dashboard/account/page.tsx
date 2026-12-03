@@ -43,7 +43,7 @@ export default async function AccountPage() {
       </PageTitle>
 
       <Section id="emails" title="Emails">
-        <div className="flex items-center gap-4 rounded-2xl border border-line bg-white p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-white p-4 sm:p-5">
           <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-lilac text-ink">
             <Glyph name="bell" strokeWidth={2} className="size-5" />
           </span>
@@ -63,7 +63,7 @@ export default async function AccountPage() {
 
       <Section id="discord" title="Discord">
         <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-lilac text-ink">
               <Glyph name="webhook" strokeWidth={2} className="size-5" />
             </span>

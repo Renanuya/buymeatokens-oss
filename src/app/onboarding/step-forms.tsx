@@ -236,23 +236,28 @@ export function NameStep({
           </>
         )}
       </div>
+      {/* The answer sits 8px under the form's last field, like every message. */}
       <div>
-        <label htmlFor="displayName" className="label">
-          Display name
-        </label>
-        <input
-          id="displayName"
-          name="displayName"
-          required
-          maxLength={60}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="field"
-        />
-        <p className="mt-2 text-xs text-muted">Your name or your project&apos;s. You can change it later.</p>
+        <div className="space-y-6">
+          <div>
+            <label htmlFor="displayName" className="label">
+              Display name
+            </label>
+            <input
+              id="displayName"
+              name="displayName"
+              required
+              maxLength={60}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="field"
+            />
+            <p className="mt-2 text-xs text-muted">Your name or your project&apos;s. You can change it later.</p>
+          </div>
+          {!claimed && legalDocuments && <ConsentFields documents={legalDocuments} onChange={setConsentReady} />}
+        </div>
+        <FormMessage state={state} className="mt-2" />
       </div>
-      {!claimed && legalDocuments && <ConsentFields documents={legalDocuments} onChange={setConsentReady} />}
-      <FormMessage state={state} />
       <StepFooter step="name" nav={nav} submitLabel={claimed ? "Continue" : "Claim my page"} disabled={!claimed && (!consentReady || !value || taken)} />
     </form>
   );
@@ -278,8 +283,7 @@ export function ProjectStep({
   const [state, action, onInput] = useStepAction(saveProjectAction);
   return (
     <form action={action} onInput={onInput} className="stagger mt-8 space-y-6">
-      <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} searchEnabled={searchEnabled} reposError={reposError} />
-      <FormMessage state={state} />
+      <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} searchEnabled={searchEnabled} reposError={reposError} error={state.error ?? null} />
       <StepFooter step="project" nav={nav} submitLabel="Continue" skipLabel="Skip" />
     </form>
   );
@@ -333,7 +337,7 @@ export function PaymentsStep({
         document.getElementById(`method-toggle-${method}`)?.focus({ preventScroll: true });
       }
       setOpen((current) => current === method ? null : current);
-    }, 1200);
+    }, 1500);
   };
 
   const body: Record<Method, ReactNode> = {
@@ -406,7 +410,7 @@ export function PaymentsStep({
                   </span>
                 </span>
                 {on ? (
-                  <CheckDot on className="size-5" />
+                  <CheckDot on className="setup-pop size-5" />
                 ) : (
                   <span className="hidden rounded-full bg-paper px-2.5 py-1 text-[11px] font-semibold text-muted sm:inline">
                     {info.time}
@@ -428,12 +432,15 @@ export function PaymentsStep({
       </div>
       <CreatorPaymentNotice className="mt-5" />
       <form action={advanceStepAction}>
-        {!anyConnected && (
-          <p className="mt-5 flex items-start gap-2.5 text-xs leading-relaxed text-muted">
-            <Glyph name="info" className="mt-px size-4 shrink-0" />
-            You can do this later. Your page goes up either way, but nobody can pay you until a method is connected.
-          </p>
-        )}
+        {/* Folds away once a method is connected, instead of vanishing in one frame. */}
+        <div className={`expand ${paymentStyles.panel}`} data-open={anyConnected ? undefined : ""} aria-hidden={anyConnected || undefined}>
+          <div>
+            <p className="mt-5 flex items-start gap-2.5 text-xs leading-relaxed text-muted">
+              <Glyph name="info" className="mt-px size-4 shrink-0" />
+              You can do this later. Your page goes up either way, but nobody can pay you until a method is connected.
+            </p>
+          </div>
+        </div>
         <StepFooter step="payments" nav={nav} submitLabel={anyConnected ? "Finish" : "Skip for now"} quiet={!anyConnected} />
       </form>
     </div>

@@ -24,8 +24,8 @@ export function PaypalEmailForm({ current, submitLabel, onSaved, onActivity }: {
           placeholder="you@example.com"
           className="field"
         />
+        <FormMessage state={state} id={feedbackId} className="mt-2" />
       </div>
-      <FormMessage state={state} id={feedbackId} />
       <SubmitButton pendingText="Saving…">{submitLabel ?? (current ? "Update email" : "Save & go live")}</SubmitButton>
     </form>
   );

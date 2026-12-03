@@ -115,20 +115,22 @@ export function HandleCard({
               )}
             </div>
           </div>
-          <label className="flex items-start gap-3 text-sm text-ink">
-            <input
-              type="checkbox"
-              name="confirm"
-              checked={confirmed}
-              onChange={(e) => setConfirmed(e.target.checked)}
-              className="mt-0.5 size-4 shrink-0 accent-iris"
-            />
-            <span>
-              I understand my page moves to the new address. /{current} sends visitors there for {redirectDays} days,
-              then anyone can take it, so I&apos;ll update my links and README badges.
-            </span>
-          </label>
-          <FormMessage state={answer} />
+          <div>
+            <label className="flex items-start gap-3 text-sm text-ink">
+              <input
+                type="checkbox"
+                name="confirm"
+                checked={confirmed}
+                onChange={(e) => setConfirmed(e.target.checked)}
+                className="mt-0.5 size-4 shrink-0 accent-iris"
+              />
+              <span>
+                I understand my page moves to the new address. /{current} sends visitors there for {redirectDays} days,
+                then anyone can take it, so I&apos;ll update my links and README badges.
+              </span>
+            </label>
+            <FormMessage state={answer} className="mt-2" />
+          </div>
           <SubmitButton disabled={!confirmed || !status?.available} pendingText="Changing…" className="btn-dark">
             Change address
           </SubmitButton>

@@ -57,26 +57,28 @@ export function DirectoryCard({ initial, ready, categories, languages, onChange 
           />
         </button>
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div>
-          <label htmlFor="dir-category" className="label">Category</label>
-          <select id="dir-category" value={shown.category} disabled={pending} onChange={(e) => save({ ...shown, category: e.target.value })} className="field h-11 py-0">
-            <option value="">None</option>
-            {categories.map((c) => <option key={c}>{c}</option>)}
-          </select>
+      <div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label htmlFor="dir-category" className="label">Category</label>
+            <select id="dir-category" value={shown.category} disabled={pending} onChange={(e) => save({ ...shown, category: e.target.value })} className="field h-11 py-0">
+              <option value="">None</option>
+              {categories.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="dir-language" className="label">Main language</label>
+            <select id="dir-language" value={shown.language} disabled={pending} onChange={(e) => save({ ...shown, language: e.target.value })} className="field h-11 py-0">
+              <option value="">None</option>
+              {languages.map((l) => <option key={l}>{l}</option>)}
+            </select>
+          </div>
         </div>
-        <div>
-          <label htmlFor="dir-language" className="label">Main language</label>
-          <select id="dir-language" value={shown.language} disabled={pending} onChange={(e) => save({ ...shown, language: e.target.value })} className="field h-11 py-0">
-            <option value="">None</option>
-            {languages.map((l) => <option key={l}>{l}</option>)}
-          </select>
-        </div>
+        {failed && <Message role="alert" className="mt-2">Not saved. Try again.</Message>}
       </div>
       {shown.listed && !ready && (
         <p className="text-xs text-muted">You will show up once your page has a project name or description and a payment method.</p>
       )}
-      {failed && <Message role="alert">Not saved. Try again.</Message>}
     </div>
   );
 }

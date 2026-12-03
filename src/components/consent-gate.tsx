@@ -67,8 +67,10 @@ function ConsentDialog() {
           {copy.body}
         </p>
         <form action={action} onInput={onInput} className="mt-6 space-y-4">
-          <ConsentFields onChange={setReady} autoFocus />
-          <FormMessage state={answer} />
+          <div>
+            <ConsentFields onChange={setReady} autoFocus />
+            <FormMessage state={answer} className="mt-2" />
+          </div>
           <SubmitButton disabled={!ready} pendingText={copy.pending} className="btn-dark w-full">
             {copy.submit}
           </SubmitButton>

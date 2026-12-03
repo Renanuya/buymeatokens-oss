@@ -241,6 +241,7 @@ export function ProjectFields({
   onValueChange,
   searchEnabled = false,
   reposError = null,
+  error = null,
 }: {
   defaultUrl: string;
   defaultName: string;
@@ -248,6 +249,8 @@ export function ProjectFields({
   onValueChange?: (value: ProjectValue) => void;
   searchEnabled?: boolean;
   reposError?: string | null;
+  /** The server's answer about the project, shown under the row like a wrong link. */
+  error?: string | null;
 }) {
   const [url, setUrl] = useState(defaultUrl);
   const [name, setName] = useState(defaultName);
@@ -307,6 +310,7 @@ export function ProjectFields({
   const linkCheck = url.trim() ? normalizeProjectUrl(url) : null;
   const linkProblem = linkCheck && "error" in linkCheck ? linkCheck.error : null;
   const linkError = linkTouched ? linkProblem : null;
+  const rowError = linkError ?? error;
   // A wrong link holds back the form's save, Enter included (Skip still skips), so the only message is the one below
   // the field. An empty or fixed link clears it.
   const linkRef = useRef<HTMLInputElement>(null);
@@ -378,8 +382,10 @@ export function ProjectFields({
           </div>
         </div>
       )}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] sm:gap-3">
-        <div>
+      {/* The row's message goes under the link on phones and under both fields from sm up, never in the link's
+          narrow column. */}
+      <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] sm:gap-x-3">
+        <div className="order-1">
           <label htmlFor="projectUrl" className="label">
             {shown.length > 0 ? "Or paste a GitHub link" : "GitHub repository"}
           </label>
@@ -404,17 +410,12 @@ export function ProjectFields({
               }}
               placeholder="github.com/you/project"
               aria-invalid={linkError ? true : undefined}
-              aria-describedby={linkError ? "projectUrl-error" : undefined}
+              aria-describedby={rowError ? "projectUrl-error" : undefined}
               className="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm text-ink outline-none placeholder:text-zinc-400"
             />
           </div>
-          {linkError && (
-            <Message id="projectUrl-error" className="mt-1.5">
-              {linkError}
-            </Message>
-          )}
         </div>
-        <div>
+        <div className="order-3 mt-5 sm:order-2 sm:mt-0">
           <div className="mb-1.5 flex min-w-0 items-center justify-between gap-2">
             <label htmlFor="projectName" className="shrink-0 text-sm font-medium text-ink">
               Project name
@@ -446,6 +447,11 @@ export function ProjectFields({
             className="field"
           />
         </div>
+        {rowError && (
+          <Message id="projectUrl-error" role={linkError ? undefined : "alert"} className="order-2 mt-2 sm:order-3 sm:col-span-2">
+            {rowError}
+          </Message>
+        )}
       </div>
     </div>
   );
@@ -903,7 +909,7 @@ export function SocialFields({
               />
             </div>
             {error && (
-              <Message id={`${inputId}-error`} className="mt-1.5">
+              <Message id={`${inputId}-error`} className="mt-2">
                 {error}
               </Message>
             )}

@@ -68,7 +68,7 @@ export function WaitlistForm({ livePageHref }: { livePageHref: string }) {
         </SubmitButton>
       </form>
       {state.error && (
-        <Message role="alert" className="mt-3 pl-2">
+        <Message role="alert" className="mt-2">
           {state.error}
         </Message>
       )}

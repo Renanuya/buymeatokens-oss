@@ -30,8 +30,8 @@ export function DeleteAccountForm({ confirmName }: { confirmName: string }) {
           placeholder={confirmName}
           className="field font-mono"
         />
+        <FormMessage state={answer} className="mt-2" />
       </div>
-      <FormMessage state={answer} />
       <SubmitButton
         disabled={!ready}
         pendingText="Deleting…"

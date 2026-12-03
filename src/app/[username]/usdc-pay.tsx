@@ -150,43 +150,44 @@ export function UsdcPay({
         <UsdcNetworkWarning className="mt-3" />
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          reportVisit(username, "start");
-          confirm(hash);
-        }}
-        className="space-y-2"
-      >
-        <label htmlFor="tx" className="text-xs text-muted">
-          Sent it manually? Paste the transaction hash so it shows up on this page.
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="tx"
-            value={hash}
-            onChange={(e) => setHash(e.target.value.trim())}
-            placeholder="0x…"
-            spellCheck={false}
-            autoComplete="off"
-            className="field min-w-0 flex-1 font-mono text-[13px]"
-          />
-          <button type="submit" disabled={busy || !hash} className="btn-line shrink-0 px-4 py-2.5 text-xs">
-            Confirm
-          </button>
-        </div>
-      </form>
-
-      {result && (
-        <Message tone={result.ok ? "success" : "error"} role={result.ok ? "status" : "alert"}>
-          {result.message}{" "}
-          {result.hash && result.ok && (
-            <a href={txUrl(result.hash)} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">
-              View on Basescan
-            </a>
-          )}
-        </Message>
-      )}
+      <div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            reportVisit(username, "start");
+            confirm(hash);
+          }}
+          className="space-y-2"
+        >
+          <label htmlFor="tx" className="text-xs text-muted">
+            Sent it manually? Paste the transaction hash so it shows up on this page.
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="tx"
+              value={hash}
+              onChange={(e) => setHash(e.target.value.trim())}
+              placeholder="0x…"
+              spellCheck={false}
+              autoComplete="off"
+              className="field min-w-0 flex-1 font-mono text-[13px]"
+            />
+            <button type="submit" disabled={busy || !hash} className="btn-line shrink-0 px-4 py-2.5 text-xs">
+              Confirm
+            </button>
+          </div>
+        </form>
+        {result && (
+          <Message tone={result.ok ? "success" : "error"} role={result.ok ? "status" : "alert"} className="mt-2">
+            {result.message}{" "}
+            {result.hash && result.ok && (
+              <a href={txUrl(result.hash)} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">
+                View on Basescan
+              </a>
+            )}
+          </Message>
+        )}
+      </div>
 
       <div>
         <p className="text-center text-[13px] text-muted">

@@ -14,10 +14,12 @@ export function WelcomeSendForm({ userId, disabled, testTo, kind }: { userId: st
     <form action={action} onInput={onInput} className="space-y-4">
       <input type="hidden" name="userId" value={userId} />
       <input type="hidden" name="kind" value={kind} />
-      <SubmitButton disabled={disabled} pendingText="Sending…" className="btn-dark w-full break-all px-5 py-3 text-sm">
-        Send test to {testTo}
-      </SubmitButton>
-      <FormMessage state={answer} />
+      <div>
+        <SubmitButton disabled={disabled} pendingText="Sending…" className="btn-dark w-full break-all px-5 py-3 text-sm">
+          Send test to {testTo}
+        </SubmitButton>
+        <FormMessage state={answer} className="mt-2" />
+      </div>
     </form>
   );
 }

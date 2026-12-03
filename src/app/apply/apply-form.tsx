@@ -168,22 +168,23 @@ export function ApplyForm({
         </div>
       </fieldset>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-        <div>
-          <label htmlFor="email" className="label">
-            Email
-          </label>
-          <input id="email" name="email" type="email" required defaultValue={v.email} className="field" />
+      <div>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+          <div>
+            <label htmlFor="email" className="label">
+              Email
+            </label>
+            <input id="email" name="email" type="email" required defaultValue={v.email} className="field" />
+          </div>
+          <div>
+            <label htmlFor="country" className="label">
+              Country <span className="font-normal text-muted">(optional)</span>
+            </label>
+            <input id="country" name="country" maxLength={60} defaultValue={v.country} className="field" />
+          </div>
         </div>
-        <div>
-          <label htmlFor="country" className="label">
-            Country <span className="font-normal text-muted">(optional)</span>
-          </label>
-          <input id="country" name="country" maxLength={60} defaultValue={v.country} className="field" />
-        </div>
+        <FormMessage state={answer} className="mt-2" />
       </div>
-
-      <FormMessage state={answer} />
       <SubmitButton pendingText="Sending…" className="btn-dark w-full justify-between py-4 pl-6 pr-5">
         Send application <ArrowUpRight />
       </SubmitButton>

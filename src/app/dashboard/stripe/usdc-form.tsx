@@ -24,8 +24,8 @@ export function UsdcAddressForm({ current, submitLabel, onSaved, onActivity }: {
           placeholder="0x…"
           className="field font-mono"
         />
+        <FormMessage state={state} id={feedbackId} className="mt-2" />
       </div>
-      <FormMessage state={state} id={feedbackId} />
       <SubmitButton pendingText="Saving…">{submitLabel ?? (current ? "Update address" : "Save & go live")}</SubmitButton>
     </form>
   );
