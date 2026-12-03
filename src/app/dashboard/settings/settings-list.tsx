@@ -6,6 +6,7 @@ import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
 import { DescriptionField, GoalField, ProjectFields, SocialFields, ThankYouField, TokenUseField } from "@/components/profile-fields";
 import { SubmitButton } from "@/components/submit-button";
+import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { formatTokens, formatUsd } from "@/lib/format";
 import type { RepoSuggestion } from "@/lib/github";
 import { SUPPORT_BUNDLES, TOKEN_PRICE_CENTS, supportCents } from "@/lib/pricing";
@@ -135,15 +136,16 @@ function Row({
 /** The editor in a row: its fields, then Cancel and Save. Only the fields it holds are saved. */
 function RowForm({ children, onSaved, onCancel }: { children: ReactNode; onSaved: () => void; onCancel: () => void }) {
   const [state, action] = useActionState<ActionState, FormData>(updateProfileAction, {});
+  const { answer, onInput } = useFreshAnswer(state);
   const saved = useRef(onSaved);
   saved.current = onSaved;
   useEffect(() => {
     if (state.message) saved.current();
   }, [state]);
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} onInput={onInput} className="space-y-5">
       {children}
-      {state.error && <FormMessage state={state} />}
+      {answer.error && <FormMessage state={answer} />}
       <div className="flex items-center justify-end gap-2">
         <button
           type="button"

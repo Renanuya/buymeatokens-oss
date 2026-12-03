@@ -9,6 +9,7 @@ import { UsdcAddressForm } from "@/app/dashboard/stripe/usdc-form";
 import { ConsentFields, type ConsentDocuments } from "@/components/consent-fields";
 import { FormMessage, Message, type ActionState } from "@/components/form-message";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
+import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { Glyph, PaymentMark, SolidGlyph, Spinner } from "@/components/glyph";
 import { CheckDot } from "@/components/icons";
 import { ProjectFields } from "@/components/profile-fields";
@@ -107,8 +108,11 @@ function StepFooter({
   );
 }
 
+/** The step's action, its answer (gone once the form is edited again) and the form's onInput. */
 function useStepAction(action: (prev: ActionState, formData: FormData) => Promise<ActionState>) {
-  return useActionState<ActionState, FormData>(action, {});
+  const [state, run] = useActionState<ActionState, FormData>(action, {});
+  const { answer, onInput } = useFreshAnswer(state);
+  return [answer, run, onInput] as const;
 }
 
 // ---------- 1. Name ----------
@@ -128,7 +132,7 @@ export function NameStep({
   legalDocuments: ConsentDocuments | null;
   nav: StepNav;
 }) {
-  const [state, action] = useStepAction(claimUsernameAction);
+  const [state, action, onInput] = useStepAction(claimUsernameAction);
   const [username, setUsername] = useState(claimed ?? "");
   const usernameInput = useRef<HTMLInputElement>(null);
   const [consentReady, setConsentReady] = useState(false);
@@ -154,7 +158,7 @@ export function NameStep({
   const taken = Boolean(status && !status.available);
 
   return (
-    <form action={action} className="stagger mt-8 space-y-6">
+    <form action={action} onInput={onInput} className="stagger mt-8 space-y-6">
       <div>
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <label htmlFor="username" className="text-sm font-medium text-ink">
@@ -278,9 +282,9 @@ export function ProjectStep({
   reposError?: string | null;
   nav: StepNav;
 }) {
-  const [state, action] = useStepAction(saveProjectAction);
+  const [state, action, onInput] = useStepAction(saveProjectAction);
   return (
-    <form action={action} className="stagger mt-8 space-y-6">
+    <form action={action} onInput={onInput} className="stagger mt-8 space-y-6">
       <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} searchEnabled={searchEnabled} reposError={reposError} />
       <FormMessage state={state} />
       <StepFooter step="project" nav={nav} submitLabel="Continue" skipLabel="Skip" />
