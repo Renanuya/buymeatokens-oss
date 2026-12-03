@@ -2,8 +2,8 @@
 // `users.setup_progress` counts finished steps; `users.setup_done_at` is set when the last one is done.
 // Creators who had a page before the guided setup existed are marked done by a one-time migration.
 // The setup asks only for what a page needs before it can take support: its name, the project and a way to get paid,
-// with payments last so the setup ends on the step that makes the page live. The price starts at the default, and the
-// description, token use, goal and links are added later in Settings.
+// with payments last so the setup ends on the step that makes the page live. The description, token use, goal and links
+// are added later in Settings; there is no price to set (src/lib/pricing.ts).
 
 export const SETUP_STEPS = [
   { slug: "name", label: "Name" },
@@ -19,7 +19,8 @@ const SETTINGS = "/dashboard/settings";
 
 /** Steps the setup used to have, and the Settings field each one moved to. Old links land there, or resume the setup. */
 export const MOVED_STEPS: Record<string, string> = {
-  price: `${SETTINGS}#basics`,
+  // The price is gone: every page uses 1M AI tokens = $1 (src/lib/pricing.ts).
+  price: SETTINGS,
   description: `${SETTINGS}#about`,
   tokens: `${SETTINGS}#token-use`,
   goal: `${SETTINGS}#goal`,

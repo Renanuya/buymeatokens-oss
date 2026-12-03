@@ -154,10 +154,19 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 ### Changed
 
 - **The guided setup is three steps instead of eight:** claim your page, pick the project, then choose how you get
-  paid, last, so the setup ends on the step that lets the page take support. The price keeps its default, and the
-  description, token use and thank-you note, goal and links are set in Settings; the summary links to each one that is
+  paid, last, so the setup ends on the step that lets the page take support. The description, token use and
+  thank-you note, goal and links are set in Settings; the summary links to each one that is
   still empty, and old step links lead there too. Creators who were partway through keep their place on the new scale
   (one-time ledger migration `guided-setup-three-steps-v1`): past the old project step, only payments is left.
+- **One rate on every page: 1M AI tokens = $1.** Creators no longer set a price. Supporters pick 5M, 10M or 25M AI
+  tokens (5M to start) or any amount up to 500M, and tokens read as dollars on pages, badges, goals and the leaderboard.
+  Every checkout charges the fixed rate on the server; a PayPal payment of exactly what its checkout asked for keeps the
+  amount the supporter picked, and any other confirmed amount counts at 1M per dollar. `users.unit_price_cents` stays in
+  the schema, unread. Goals keep their token numbers, so a 50M goal now stands for $50.
+- **Page settings as rows.** Display name, project, about, where the tokens go, thank-you note, goal, links, page
+  address and directory are one row each, showing what is on the page now; opening a row edits it in place and saves
+  only that detail. The draft preview is gone, since each row saves on its own; *View my page* shows the result. Links
+  such as `/dashboard/settings#goal` open their row.
 - **Copy error notifications:** a compact notice in the site palette adds retry and dismiss controls,
   stays within mobile screens and remains visible above clipped previews.
 - **New pages start on the leaderboard and in the project directory.** Both are turned on when a creator

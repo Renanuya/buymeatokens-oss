@@ -35,7 +35,6 @@ export async function loadCreatorPage(creator: User): Promise<CreatorPageModel> 
     projectUrl: creator.projectUrl,
     projectName: creator.projectName,
     socials: creator.socials,
-    unitPriceCents: creator.unitPriceCents,
     goal: hasGoal ? { units: creator.goalUnits!, reached, period: creator.goalPeriod } : null,
     lifetimeFreeAt: creator.lifetimeFreeGrantedAt,
     contributor,

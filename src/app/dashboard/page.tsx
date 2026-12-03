@@ -20,6 +20,7 @@ import { isContributor } from "@/lib/contributors";
 import { earningsHistory, getStats, goalReached as progressOf, listRecentPaid } from "@/lib/donations";
 import { visitorsSince } from "@/lib/page-visits";
 import { formatTokens, formatUsd, shortName } from "@/lib/format";
+import { supportCents } from "@/lib/pricing";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { syncCreator } from "@/lib/reconcile";
 import { reportError } from "@/lib/ops";
@@ -166,7 +167,7 @@ export default async function DashboardPage() {
                       {formatTokens(goalReached)} <span className="text-muted">/ {formatTokens(user.goalUnits!)}</span>
                     </p>
                     <p className="mt-1 text-sm text-muted">
-                      {formatUsd(user.goalUnits! * user.unitPriceCents)} at {formatUsd(user.unitPriceCents)} per 1M
+                      {formatUsd(supportCents(user.goalUnits!))} of support
                       {user.goalPeriod === "monthly" && ", this month"}
                     </p>
                     <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-ink/75">

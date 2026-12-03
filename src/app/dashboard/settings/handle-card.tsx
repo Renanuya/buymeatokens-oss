@@ -9,7 +9,7 @@ import { changeHandleAction, checkHandleAction } from "../actions";
 
 /**
  * "Page address": moves the page to a new handle. The old one leads there for `redirectDays`, so the creator has time
- * to update their links and README badges, then anyone can take it.
+ * to update their links and README badges, then anyone can take it. It opens inside its settings row.
  */
 export function HandleCard({
   host,
@@ -50,17 +50,14 @@ export function HandleCard({
   const taken = Boolean(status && !status.available);
 
   return (
-    <section className="card max-w-4xl space-y-4 p-5 sm:p-8">
-      <div>
-        <h2 className="font-display text-lg font-semibold tracking-[-0.03em]">Page address</h2>
-        <p className="mt-1 text-xs leading-relaxed text-muted">
-          Your page is at{" "}
-          <span className="font-semibold text-ink [overflow-wrap:anywhere]">
-            {host}/{current}
-          </span>
-          . You can change it once every {cooldownDays} days.
-        </p>
-      </div>
+    <div className="space-y-4">
+      <p className="text-sm leading-relaxed text-muted">
+        Your page is at{" "}
+        <span className="font-semibold text-ink [overflow-wrap:anywhere]">
+          {host}/{current}
+        </span>
+        . You can change it once every {cooldownDays} days.
+      </p>
       {nextChange ? (
         <>
           {/* Right after a change the page re-renders here, so the success message stays in view. */}
@@ -143,6 +140,6 @@ export function HandleCard({
           </SubmitButton>
         </form>
       )}
-    </section>
+    </div>
   );
 }

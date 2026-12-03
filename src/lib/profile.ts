@@ -7,9 +7,6 @@ export const BIO_MAX_LENGTH = 1_000;
 export const TOKEN_USE_MAX_LENGTH = 500;
 export const THANK_YOU_MAX_LENGTH = 280;
 export const PROJECT_NAME_MAX_LENGTH = 80;
-export const PRICE_MIN_USD = 1;
-export const PRICE_MAX_USD = 100;
-export const PRICE_PRESETS_USD = [3, 5, 10];
 /** Goals are in units of 1M tokens; 100,000 units is 100B tokens. */
 export const GOAL_MAX_UNITS = 100_000;
 export const GOAL_PRESETS = [10, 25, 50, 100];
@@ -45,16 +42,6 @@ export function parseThankYou(input: unknown): { text: string } | { error: strin
 export function validateProjectName(name: string): string | null {
   return hasOffensiveLanguage(name) ? "Please choose a project name without explicit or offensive language." : null;
 }
-
-/** Whole dollars between the limits, or null. */
-export function parsePriceUsd(input: unknown): number | null {
-  const text = String(input ?? "").trim();
-  if (!/^\d+$/.test(text)) return null;
-  const price = Number(text);
-  return price >= PRICE_MIN_USD && price <= PRICE_MAX_USD ? price : null;
-}
-
-export const PRICE_ERROR = `Price per 1M tokens must be a whole number between $${PRICE_MIN_USD} and $${PRICE_MAX_USD}.`;
 
 export const GOAL_PERIODS = ["one-time", "monthly"] as const;
 export type GoalPeriod = (typeof GOAL_PERIODS)[number];

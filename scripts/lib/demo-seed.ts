@@ -73,7 +73,6 @@ export const DEMO_CREATORS: DemoCreator[] = [
     ageDays: 90,
     columns: {
       paypal_email: "demo-full@example.dev",
-      unit_price_cents: 300,
       project_name: "docsmith",
       project_url: "https://github.com/octocat/docsmith",
       bio: "Docsmith turns a repository into readable docs. Free and open source, paid for by its users.",

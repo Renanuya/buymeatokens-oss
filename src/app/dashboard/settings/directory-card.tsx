@@ -5,8 +5,15 @@ import { setDirectoryAction } from "../actions";
 
 type Pick = { listed: boolean; category: string; language: string };
 
-/** "List my project in the directory": saves at once, like the switches on the Account page. */
-export function DirectoryCard({ initial, ready, categories, languages }: { initial: Pick; ready: boolean; categories: string[]; languages: string[] }) {
+/** "List my project in the directory": saves at once, like the switches on the Account page. Opens inside its settings row. */
+export function DirectoryCard({ initial, ready, categories, languages, onChange }: {
+  initial: Pick;
+  ready: boolean;
+  categories: string[];
+  languages: string[];
+  /** Called with what was saved, so the row can show it. */
+  onChange?: (saved: Pick) => void;
+}) {
   const [saved, setSaved] = useState(initial);
   const [shown, setShown] = useOptimistic(saved);
   const [pending, start] = useTransition();
@@ -16,15 +23,17 @@ export function DirectoryCard({ initial, ready, categories, languages }: { initi
       setFailed(false);
       setShown(next);
       const result = await setDirectoryAction(next);
-      if (result.ok) setSaved(next);
-      else setFailed(true);
+      if (result.ok) {
+        setSaved(next);
+        onChange?.(next);
+      } else setFailed(true);
     });
   return (
-    <section className="card max-w-4xl space-y-4 p-5 sm:p-8">
+    <div className="space-y-4">
       <div className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-lg font-semibold tracking-[-0.03em]">Project directory</h2>
-          <p className="mt-1 text-xs leading-relaxed text-muted">
+          <p className="text-sm font-semibold text-ink">List my project in the directory</p>
+          <p className="mt-0.5 text-[13px] leading-snug text-muted">
             Let people find your project in the public directory. On by default; you can unlist it any time.
           </p>
         </div>
@@ -67,6 +76,6 @@ export function DirectoryCard({ initial, ready, categories, languages }: { initi
         <p className="text-xs text-muted">You will show up once your page has a project name or description and a payment method.</p>
       )}
       {failed && <p role="alert" className="text-xs text-red-600">Not saved. Try again.</p>}
-    </section>
+    </div>
   );
 }

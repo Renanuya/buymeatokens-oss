@@ -7,12 +7,11 @@ import { ArrowUpRight } from "@/components/icons";
 import { SupporterPaymentNotice } from "@/components/payment-notices";
 import { SubmitButton } from "@/components/submit-button";
 import { formatUsd, shortName } from "@/lib/format";
+import { MAX_SUPPORT_UNITS, SUPPORT_BUNDLES, TOKEN_PRICE_CENTS, supportCents } from "@/lib/pricing";
 import { reportVisit, visitContext } from "@/lib/visit-client";
 import { startCheckout, startPaypal } from "./actions";
 import { UsdcPay } from "./usdc-pay";
 
-const MAX_UNITS = 100;
-const BUNDLES = [1, 3, 5];
 const MESSAGE_MAX = 280;
 
 type Method = "card" | "paypal" | "usdc";
@@ -28,7 +27,6 @@ export function SupportForm({
   username,
   displayName,
   avatarUrl,
-  unitPriceCents,
   cardEnabled,
   paypalEnabled,
   usdcAddress,
@@ -38,7 +36,6 @@ export function SupportForm({
   username: string;
   displayName: string;
   avatarUrl: string | null;
-  unitPriceCents: number;
   cardEnabled: boolean;
   paypalEnabled: boolean;
   usdcAddress: string | null;
@@ -49,7 +46,7 @@ export function SupportForm({
   const methods = (["card", "paypal", "usdc"] as const).filter((m) =>
     m === "card" ? cardEnabled : m === "paypal" ? paypalEnabled : Boolean(usdcAddress),
   );
-  const [preset, setPreset] = useState(3);
+  const [preset, setPreset] = useState<number>(SUPPORT_BUNDLES[0]);
   const [custom, setCustom] = useState("");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
@@ -57,8 +54,8 @@ export function SupportForm({
   const method: Method = picked && methods.includes(picked) ? picked : (methods[0] ?? "card");
 
   const customUnits = Number.parseInt(custom, 10);
-  const units = custom ? Math.min(MAX_UNITS, Math.max(1, Number.isFinite(customUnits) ? customUnits : 1)) : preset;
-  const amountCents = unitPriceCents * units;
+  const units = custom ? Math.min(MAX_SUPPORT_UNITS, Math.max(1, Number.isFinite(customUnits) ? customUnits : 1)) : preset;
+  const amountCents = supportCents(units);
   const firstName = shortName(displayName) || displayName;
   const showTabs = methods.length > 1 && !disabledReason;
 
@@ -91,12 +88,12 @@ export function SupportForm({
           <p className="truncate font-display text-xl font-semibold leading-tight tracking-[-0.035em]">
             Buy {firstName} some AI tokens
           </p>
-          <p className="mt-0.5 text-xs text-muted">{formatUsd(unitPriceCents)} per 1M AI tokens</p>
+          <p className="mt-0.5 text-xs text-muted">1M AI tokens = {formatUsd(TOKEN_PRICE_CENTS)}</p>
         </div>
       </div>
 
       <div role="group" aria-label="How many AI tokens" className="mt-6 grid grid-cols-4 gap-2">
-        {BUNDLES.map((n) => {
+        {SUPPORT_BUNDLES.map((n) => {
           const active = !custom && preset === n;
           return (
             <button
@@ -112,7 +109,7 @@ export function SupportForm({
             >
               <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{n}M</span>
               <span className={`mt-1 text-[11px] font-medium ${active ? "text-iris" : "text-muted"}`}>
-                {formatUsd(unitPriceCents * n)}
+                {formatUsd(supportCents(n))}
               </span>
             </button>
           );

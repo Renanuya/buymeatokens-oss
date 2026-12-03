@@ -48,8 +48,9 @@ Provider and network fees still apply.
   confirmed records are kept.
 
 For PayPal and USDC the amount that counts is what actually arrived, not what the supporter picked on the page:
-payments under $1 aren't counted, and the token count is the amount divided by the creator's bundle price, rounded,
-with a minimum of one bundle.
+payments under $1 aren't counted, and the token count is the amount at 1M AI tokens per dollar (the same on every
+page, `src/lib/pricing.ts`), rounded, with a minimum of 1M. A PayPal payment of exactly what its checkout asked for
+keeps the amount the supporter picked.
 
 Creators can download their own confirmed support as a CSV from *Dashboard → Account*
 (`/api/creators/<username>/payments.csv`). Anyone else asking for that file gets a 404.

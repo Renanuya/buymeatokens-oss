@@ -12,11 +12,9 @@ import { StripeApiError, keyMode, verifyRestrictedKey } from "@/lib/stripe";
 import { BASE, isEvmAddress } from "@/lib/usdc";
 import { isEmail } from "@/lib/paypal";
 import {
-  PRICE_ERROR,
   normalizeProjectUrl,
   parseGoalPeriod,
   parseGoalUnits,
-  parsePriceUsd,
   resolveProjectName,
   validateBio,
   parseThankYou,
@@ -50,21 +48,26 @@ function refresh(username: string) {
   revalidatePath("/leaderboard", "layout");
 }
 
+/**
+ * Saves the page details a settings row sends. Each detail is saved only when the form has its field, so a row never
+ * touches the others. There is no price to save: every page uses 1M AI tokens = $1 (src/lib/pricing.ts).
+ */
 export async function updateProfileAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireCreator();
   assertConsent(user);
-  const displayName = String(formData.get("displayName") ?? "").trim().slice(0, 60);
-  const bioInput = String(formData.get("bio") ?? "");
-  const bio = bioInput.trim();
-  const price = parsePriceUsd(formData.get("price"));
+  const update: ProfileUpdate = {};
 
-  if (!displayName) return { error: "Display name can't be empty." };
-  const invalidBio = validateBio(bioInput);
-  if (invalidBio) return { error: invalidBio };
-  if (price === null) return { error: PRICE_ERROR };
-  const update: ProfileUpdate = { displayName, bio, unitPriceCents: price * 100 };
-
-  // The page details below are only saved when the form sends them.
+  if (formData.has("displayName")) {
+    const displayName = String(formData.get("displayName") ?? "").trim().slice(0, 60);
+    if (!displayName) return { error: "Display name can't be empty." };
+    update.displayName = displayName;
+  }
+  if (formData.has("bio")) {
+    const bioInput = String(formData.get("bio") ?? "");
+    const invalidBio = validateBio(bioInput);
+    if (invalidBio) return { error: invalidBio };
+    update.bio = bioInput.trim();
+  }
   if (formData.has("projectUrl")) {
     const link = normalizeProjectUrl(String(formData.get("projectUrl") ?? ""));
     if ("error" in link) return { error: link.error };
@@ -97,6 +100,7 @@ export async function updateProfileAction(_prev: ActionState, formData: FormData
     if ("error" in parsed) return { error: parsed.error };
     update.socials = parsed.socials;
   }
+  if (Object.keys(update).length === 0) return { error: "There was nothing to save." };
 
   await updateProfile(user.id, update);
   refresh(user.username);

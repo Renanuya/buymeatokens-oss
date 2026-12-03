@@ -6,11 +6,14 @@ import { SolidGlyph, PaymentMark } from "./glyph";
 import { play, prefetchSounds } from "@/lib/sound";
 import { SoundToggle } from "./sound-toggle";
 import { TokenCoin } from "./icons";
+import { SUPPORT_BUNDLES, TOKEN_PRICE_CENTS } from "@/lib/pricing";
 
 type Status = "idle" | "pressing" | "processing" | "done";
 type Point = { x: number; y: number };
 
-const PRICE = 5;
+/** Dollars per 1M AI tokens, the same on every page. */
+const PRICE = TOKEN_PRICE_CENTS / 100;
+const [FIRST, SECOND, THIRD] = SUPPORT_BUNDLES;
 
 /** The real support card's amount tile: lilac-soft with an iris edge when picked. */
 const tile = (active: boolean) =>
@@ -91,7 +94,7 @@ function useCountUp(target: number) {
  * to the visitor.
  */
 export function DemoSupportCard({ className = "" }: { className?: string }) {
-  const [units, setUnits] = useState(1);
+  const [units, setUnits] = useState<number>(FIRST);
   const [custom, setCustom] = useState(false);
   const [method, setMethod] = useState<"paypal" | "usdc">("paypal");
   const [name, setName] = useState("");
@@ -189,7 +192,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
 
     const loop = (t0: number) => {
       at(t0, () => {
-        setUnits(1);
+        setUnits(FIRST);
         setCustom(false);
         setMethod("paypal");
         setName("");
@@ -198,16 +201,16 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
         setStatus("idle");
         setCursor({ at: { x: card.offsetWidth - 30, y: card.offsetHeight + 10 }, visible: false, pressed: false });
       });
-      at(t0 + 500, () => moveTo(target('[data-units="3"]', 0.62)));
+      at(t0 + 500, () => moveTo(target(`[data-units="${SECOND}"]`, 0.62)));
       at(t0 + 1350, () => {
         press();
-        setUnits(3);
+        setUnits(SECOND);
         play("select");
       });
-      at(t0 + 2100, () => moveTo(target('[data-units="5"]', 0.62)));
+      at(t0 + 2100, () => moveTo(target(`[data-units="${THIRD}"]`, 0.62)));
       at(t0 + 2950, () => {
         press();
-        setUnits(5);
+        setUnits(THIRD);
         play("select");
       });
       at(t0 + 3600, () => moveTo(target("[data-demo-name]", 0.3)));
@@ -277,12 +280,12 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             <p className="text-balance font-display text-[17px] font-semibold leading-tight tracking-[-0.03em]">
               Buy renanuya some AI tokens
             </p>
-            <p className="mt-0.5 text-sm text-muted">${PRICE} per 1M AI tokens</p>
+            <p className="mt-0.5 text-sm text-muted">1M AI tokens = ${PRICE}</p>
           </div>
         </div>
 
         <div role="group" aria-label="How many AI tokens" className="mt-4 grid grid-cols-4 gap-1.5">
-          {[1, 3, 5].map((n) => {
+          {SUPPORT_BUNDLES.map((n) => {
             const active = !custom && units === n;
             return (
               <button

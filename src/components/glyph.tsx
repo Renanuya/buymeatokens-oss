@@ -348,6 +348,18 @@ const SOLID = {
       <path d="M2 21v-2a7 7 0 0 1 14 0v2H2ZM18 13a4 4 0 0 1 4 4v4h-4v-2a9 9 0 0 0-2.3-6H18Z" />
     </>
   ),
+  // The rows of the page settings (src/app/dashboard/settings/settings-list.tsx).
+  user: (
+    <>
+      <circle cx="12" cy="7" r="5" />
+      <path d="M3 22v-1a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8v1H3Z" />
+    </>
+  ),
+  folder: <path d="M2 5a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5Z" />,
+  text: <path d="M4 2h11l5 5v13a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm3 10v2h10v-2H7Zm0 4v2h7v-2H7Z" fillRule="evenodd" />,
+  flag: <path d="M4 2h3v1h13l-3.5 5 3.5 5H7v9H4V2Z" />,
+  home: <path d="M12 2 2 10v12h7v-7h6v7h7V10L12 2Z" />,
+  grid: <path d="M3 3h8v8H3V3Zm10 0h8v8h-8V3ZM3 13h8v8H3v-8Zm10 0h8v8h-8v-8Z" />,
 } satisfies Record<string, ReactNode>;
 
 export type SolidGlyphName = keyof typeof SOLID;

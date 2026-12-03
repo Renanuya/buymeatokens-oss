@@ -2,6 +2,7 @@ import { newId } from "./crypto";
 import { num, query, str, type Row } from "./db";
 import { recordUsdcDonation } from "./donations";
 import { reportError } from "./ops";
+import { unitsForCents } from "./pricing";
 import { checkUsdcTransfer } from "./usdc";
 import { getUserById, type User } from "./users";
 
@@ -124,21 +125,13 @@ async function settle(id: string, status: "failed" | "confirmed", reason: string
   );
 }
 
-function unitsFor(amountCents: number, creator: Pick<User, "unitPriceCents">): number {
-  return Math.max(1, Math.round(amountCents / creator.unitPriceCents));
-}
-
 /**
  * Checks one record against the chain, once. Only one caller at a time holds a record (sent -> verifying), so two
  * simultaneous confirmations of the same transaction don't check it at the same moment; the unique donations.tx_hash is
  * what keeps it from being counted twice. Anything
  * inconclusive (not mined yet, RPC down, block not found) puts the record back to "sent" for the next try.
  */
-export async function attemptUsdcPayment(
-  payment: UsdcPayment,
-  creator: Pick<User, "unitPriceCents">,
-  now = Date.now(),
-): Promise<UsdcAttempt> {
+export async function attemptUsdcPayment(payment: UsdcPayment, now = Date.now()): Promise<UsdcAttempt> {
   await expireUsdcPayments(now, payment.id);
 
   const claimed = await query(
@@ -150,7 +143,7 @@ export async function attemptUsdcPayment(
     const current = await getPayment(payment.id);
     if (current.status === "confirmed") {
       const cents = current.amountCents ?? 0;
-      return { state: "confirmed", amountCents: cents, units: unitsFor(cents, creator), counted: false };
+      return { state: "confirmed", amountCents: cents, units: unitsForCents(cents), counted: false };
     }
     if (current.status === "failed") return { state: "rejected", reason: (current.reason ?? "failed") as "failed" };
 
@@ -185,7 +178,8 @@ export async function attemptUsdcPayment(
     return { state: "rejected", reason };
   }
 
-  const units = unitsFor(check.amountCents, creator);
+  // USDC arrives as whatever the supporter sent, so the tokens are what it's worth: 1M per dollar.
+  const units = unitsForCents(check.amountCents);
   let counted: boolean;
   try {
     counted = await recordUsdcDonation({
@@ -252,7 +246,7 @@ export async function recheckUsdcPayments(
       timer = setTimeout(() => resolve({ state: "unreachable" }), left);
     });
     try {
-      const result = await Promise.race([attemptUsdcPayment(payment, creator, now), outOfTime]);
+      const result = await Promise.race([attemptUsdcPayment(payment, now), outOfTime]);
       if (result.state === "confirmed" && result.counted) confirmed++;
       if (result.state === "unreachable") break;
     } catch (error) {

@@ -49,7 +49,7 @@ import { TERMS_VERSION } from "../src/lib/legal/config";
 import { homePathFor } from "../src/lib/access";
 import { GoalProgress, SocialLinks } from "../src/components/creator-profile";
 import { goalReached, unitsSince } from "../src/lib/donations";
-import { normalizeProjectUrl, parseGoalUnits, parsePriceUsd, parseThankYou, projectNameFromUrl } from "../src/lib/profile";
+import { normalizeProjectUrl, parseGoalUnits, parseThankYou, projectNameFromUrl } from "../src/lib/profile";
 import { SETUP_STEPS, canOpenStep, missingDetails, resumePath, setupProgress } from "../src/lib/setup";
 import { CreatorPageBody } from "../src/components/creator-page";
 import { loadCreatorPage } from "../src/lib/creator-page-data";
@@ -94,9 +94,9 @@ async function signup(id = "maker", login = "maker") {
 
 const user = async () => (await getUserById(mocks.userId))!;
 
-/** Sets the goal the way the Settings form does; the guided setup doesn't ask for one. */
+/** Sets the goal the way its Settings row does: the row sends only the goal. The guided setup doesn't ask for one. */
 const saveGoal = (goal: string, goalPeriod?: string) =>
-  run(() => updateProfileAction({}, form({ displayName: "Maker", bio: "", price: "5", goal, ...(goalPeriod === undefined ? {} : { goalPeriod }) })));
+  run(() => updateProfileAction({}, form({ goal, ...(goalPeriod === undefined ? {} : { goalPeriod }) })));
 
 beforeAll(async () => {
   mocks.db = new PGlite();
@@ -167,11 +167,7 @@ describe("social links", () => {
 });
 
 describe("page detail parsing", () => {
-  it("validates price, goal and project links", () => {
-    expect(parsePriceUsd("5")).toBe(5);
-    expect(parsePriceUsd("0")).toBeNull();
-    expect(parsePriceUsd("101")).toBeNull();
-    expect(parsePriceUsd("4.5")).toBeNull();
+  it("validates goals and project links", () => {
     expect(parseGoalUnits("")).toEqual({ units: null });
     expect(parseGoalUnits("50M")).toEqual({ units: 50 });
     expect(parseGoalUnits("1,000")).toEqual({ units: 1000 });
@@ -226,8 +222,7 @@ describe("guided setup", () => {
     expect(done.setupDoneAt).toBe(NOW);
     expect(setupProgress(done)).toBe(3);
     expect(homePathFor(done)).toBe("/dashboard");
-    // The price keeps its default, and the summary offers the rest of the page from Settings.
-    expect(done.unitPriceCents).toBe(500);
+    // The summary offers the rest of the page from Settings.
     expect(missingDetails(done)).toEqual([
       { label: "About", href: "/dashboard/settings#about" },
       { label: "Token use", href: "/dashboard/settings#token-use" },
@@ -269,7 +264,7 @@ describe("guided setup", () => {
     await run(() => advanceStepAction(form({ step: "project" })));
     expect(await open("description")).toEqual({ redirect: "/onboarding/payments" });
     await run(() => advanceStepAction(form({ step: "payments" })));
-    expect(await open("price")).toEqual({ redirect: "/dashboard/settings#basics" });
+    expect(await open("price")).toEqual({ redirect: "/dashboard/settings" });
     expect(await open("description")).toEqual({ redirect: "/dashboard/settings#about" });
     expect(await open("tokens")).toEqual({ redirect: "/dashboard/settings#token-use" });
     expect(await open("goal")).toEqual({ redirect: "/dashboard/settings#goal" });
@@ -451,7 +446,7 @@ describe("existing creators and goals", () => {
     expect(await updateProfileAction({}, settings)).toEqual({
       error: "Please choose a project name without explicit or offensive language.",
     });
-    expect(await user()).toMatchObject({ projectUrl: "https://github.com/maker/tool", projectName: "Tool", unitPriceCents: 500 });
+    expect(await user()).toMatchObject({ projectUrl: "https://github.com/maker/tool", projectName: "Tool" });
   });
 
   it("drops a link-derived project name that fails the check instead of blocking the creator", async () => {
@@ -463,21 +458,31 @@ describe("existing creators and goals", () => {
     expect(await user()).toMatchObject({ projectUrl: "https://github.com/maker/fuck-tool", projectName: null });
   });
 
-  it("saves every page detail from the settings form, and leaves absent ones alone", async () => {
+  it("saves what a settings row sends, and leaves every other detail alone", async () => {
     await signup();
     await query(
       "UPDATE users SET username = 'maker', setup_done_at = 1, token_use = 'keep', socials = ?, terms_version = ?, terms_accepted_at = 1, age_confirmed_at = 1 WHERE id = 'maker'",
       ['{"x":"https://x.com/keep"}', TERMS_VERSION],
     );
-    expect(await updateProfileAction({}, form({ displayName: "Maker", bio: "", price: "5" }))).toEqual({
+    expect(await updateProfileAction({}, form({ displayName: "Maker", bio: "" }))).toEqual({
       message: expect.stringContaining("Saved"),
     });
     expect(await user()).toMatchObject({ tokenUse: "keep", socials: { x: "https://x.com/keep" } });
 
+    // One row, one field: the About row sends only the description.
+    expect(await updateProfileAction({}, form({ bio: " Only this " }))).toEqual({ message: expect.stringContaining("Saved") });
+    expect(await user()).toMatchObject({ displayName: "Maker", bio: "Only this", tokenUse: "keep", socials: { x: "https://x.com/keep" } });
+    expect(await updateProfileAction({}, form({}))).toEqual({ error: "There was nothing to save." });
+    // There is no price any more: a crafted one changes nothing.
+    const price = async () => Number((await query("SELECT unit_price_cents FROM users WHERE id = 'maker'")).rows[0]?.unit_price_cents);
+    const before = await price();
+    expect(await updateProfileAction({}, form({ price: "9" }))).toEqual({ error: "There was nothing to save." });
+    await updateProfileAction({}, form({ displayName: "Maker", price: "1" }));
+    expect(await price()).toBe(before);
+
     const full = form({
       displayName: "Maker",
       bio: "About",
-      price: "9",
       projectUrl: "https://maker.dev",
       projectName: "",
       tokenUse: "Evals",
@@ -487,7 +492,6 @@ describe("existing creators and goals", () => {
     });
     expect(await updateProfileAction({}, full)).toEqual({ message: expect.stringContaining("Saved") });
     expect(await user()).toMatchObject({
-      unitPriceCents: 900,
       projectUrl: "https://maker.dev/",
       projectName: "maker.dev",
       tokenUse: "Evals",

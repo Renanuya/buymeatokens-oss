@@ -38,7 +38,6 @@ export type CreatorPageModel = {
   projectUrl: string | null;
   projectName: string | null;
   socials: Socials;
-  unitPriceCents: number;
   goal: { units: number; reached: number; period: GoalPeriod } | null;
   lifetimeFreeAt: number | null;
   contributor: boolean;
@@ -102,7 +101,6 @@ export function CreatorPageBody({ page, owner = false, preview = false }: { page
               username={page.username}
               displayName={page.name}
               avatarUrl={page.avatarUrl}
-              unitPriceCents={page.unitPriceCents}
               cardEnabled={page.payments.cardEnabled}
               paypalEnabled={page.payments.paypalEnabled}
               usdcAddress={page.payments.usdcAddress}

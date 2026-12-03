@@ -12,6 +12,7 @@ import { ProfileMarkdown } from "@/components/profile-markdown";
 import { SocialIcon } from "@/components/social-icons";
 import type { DraftField } from "@/lib/ai-draft";
 import { formatTokens, formatUsd } from "@/lib/format";
+import { supportCents } from "@/lib/pricing";
 import type { RepoSuggestion } from "@/lib/github";
 import { PROJECT_REPOS_ERROR, type RepoSearchResult } from "@/lib/repo-search";
 import {
@@ -20,15 +21,11 @@ import {
   GOAL_PERIODS,
   GOAL_PRESETS,
   type GoalPeriod,
-  PRICE_MAX_USD,
-  PRICE_MIN_USD,
-  PRICE_PRESETS_USD,
   PROJECT_NAME_MAX_LENGTH,
   THANK_YOU_MAX_LENGTH,
   TOKEN_USE_MAX_LENGTH,
   normalizeProjectUrl,
   parseGoalUnits,
-  parsePriceUsd,
   projectNameFromUrl,
 } from "@/lib/profile";
 import { SOCIAL_NETWORKS, normalizeSocial, socialInputValue, type SocialKey, type Socials } from "@/lib/socials";
@@ -233,82 +230,6 @@ function AiDraftNote({ ai }: { ai: AiDraft }) {
         </>
       )}
     </>
-  );
-}
-
-export const BUNDLE_SIZES = [1, 3, 5];
-
-export function PriceField({
-  defaultValue,
-  onValueChange,
-  supportSummary = false,
-}: {
-  defaultValue: number;
-  onValueChange?: (usd: number | null) => void;
-  supportSummary?: boolean;
-}) {
-  const isPreset = (PRICE_PRESETS_USD as readonly number[]).includes(defaultValue);
-  const [preset, setPreset] = useState<number | null>(isPreset ? defaultValue : null);
-  const [custom, setCustom] = useState(isPreset ? "" : String(defaultValue));
-  const text = preset !== null ? String(preset) : custom;
-  const price = parsePriceUsd(text);
-
-  const pick = (usd: number) => {
-    setPreset(usd);
-    setCustom("");
-    onValueChange?.(usd);
-  };
-  const type = (digits: string) => {
-    setCustom(digits);
-    setPreset(null);
-    onValueChange?.(parsePriceUsd(digits));
-  };
-
-  return (
-    <div className="space-y-5">
-      <input type="hidden" name="price" value={text} />
-      <div>
-        <p id="price-label" className="label">
-          Price of 1M AI tokens
-        </p>
-        <div role="group" aria-labelledby="price-label" className="grid grid-cols-4 gap-2">
-          {PRICE_PRESETS_USD.map((usd) => (
-            <button key={usd} type="button" aria-pressed={preset === usd} onClick={() => pick(usd)} className={tile(preset === usd)}>
-              ${usd}
-            </button>
-          ))}
-          <CustomTile
-            active={preset === null}
-            value={custom}
-            onChange={type}
-            maxLength={3}
-            before="$"
-            label="Custom price in dollars"
-          />
-        </div>
-        {supportSummary ? <p aria-live="polite" className="mt-3 text-sm leading-relaxed text-muted">
-          {price ? <>1M tokens = <span className="font-semibold text-ink">{formatUsd(price * 100)}</span> of support for your project.</> : `Enter a whole dollar amount from $${PRICE_MIN_USD} to $${PRICE_MAX_USD}.`}
-        </p> : <p className="mt-2 text-xs text-muted">
-          Whole dollars from ${PRICE_MIN_USD} to ${PRICE_MAX_USD}. Most creators pick $3 to $5.
-        </p>}
-      </div>
-      {!supportSummary && <Hint icon={<TokenTile className="size-8 shrink-0 rounded-lg" />}>
-        {price ? (
-          <>
-            Supporters pay{" "}
-            {BUNDLE_SIZES.map((units, i) => (
-              <span key={units}>
-                {i > 0 && (i === BUNDLE_SIZES.length - 1 ? " or " : ", ")}
-                <span className="font-semibold text-ink">{formatUsd(price * 100 * units)}</span> for {units}M
-              </span>
-            ))}{" "}
-            AI tokens.
-          </>
-        ) : (
-          "Pick a price to see what supporters pay."
-        )}
-      </Hint>}
-    </div>
   );
 }
 
@@ -762,12 +683,10 @@ export function TokenUseField({
 export function GoalField({
   defaultValue,
   defaultPeriod = "one-time",
-  priceUsd,
   onValueChange,
 }: {
   defaultValue: number | null;
   defaultPeriod?: GoalPeriod;
-  priceUsd: number;
   onValueChange?: (units: number | null) => void;
 }) {
   const presets = GOAL_PRESETS as readonly number[];
@@ -846,9 +765,8 @@ export function GoalField({
       <Hint icon={<TokenTile className="size-8 shrink-0 rounded-lg" />}>
         {units ? (
           <>
-            <span className="font-semibold text-ink">{formatTokens(units)} tokens</span> is about{" "}
-            <span className="font-semibold text-ink">{formatUsd(units * priceUsd * 100)}</span> at your price of ${priceUsd}{" "}
-            per 1M.
+            <span className="font-semibold text-ink">{formatTokens(units)} tokens</span> is{" "}
+            <span className="font-semibold text-ink">{formatUsd(supportCents(units))}</span> of support.
           </>
         ) : (
           "A goal adds a progress bar to your page."
