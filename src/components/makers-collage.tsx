@@ -78,7 +78,7 @@ export function MakersCollage() {
 
       <div className={`absolute left-0 top-[340px] w-[min(310px,96%)] -rotate-[2deg] sm:top-[250px] sm:w-[min(310px,84%)] ${float} [animation-delay:-4s]`}>
         <div className="flex items-center gap-3 rounded-2xl bg-action p-3.5 text-white shadow-[0_30px_60px_-30px_rgba(28,28,30,0.7)]">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-fuel text-[12px] font-bold text-ink">J</span>
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-fuel text-[12px] font-bold text-on-fuel">J</span>
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-semibold leading-snug sm:truncate">Jonas bought you 5M AI tokens</p>
             <p className="text-[11px] text-white/55 sm:truncate">to your USDC wallet · just now</p>

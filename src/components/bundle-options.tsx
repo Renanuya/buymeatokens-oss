@@ -14,7 +14,7 @@ export function BundleOptions({ value, onChange }: { value: number | null; onCha
             aria-pressed={active}
             onClick={() => onChange(units)}
             className={`rounded-xl border px-2 py-3 text-center transition max-[360px]:px-1 ${
-              active ? "border-iris bg-lilac-soft" : "border-line bg-surface hover:border-ink/30"
+              active ? "border-focus bg-lilac-soft" : "border-field-edge bg-surface hover:border-field-hover-edge"
             }`}
           >
             <span className="block text-lg font-bold leading-tight tracking-[-0.04em] text-ink">{units}M</span>

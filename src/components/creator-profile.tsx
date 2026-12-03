@@ -30,7 +30,7 @@ export function SocialLinks({ socials, className = "" }: { socials: Socials; cla
               <span className="block text-sm font-semibold leading-5">{s.label}</span>
               <span className="block truncate text-xs text-muted">{s.detail ?? displayUrl(s.url)}</span>
             </span>
-            <ArrowUpRight className="size-3.5 shrink-0 text-ink/30 transition group-hover:text-ink" />
+            <ArrowUpRight className="size-3.5 shrink-0 text-secondary-icon transition group-hover:text-ink" />
           </a>
         </li>
       ))}
@@ -167,7 +167,7 @@ export function GoalProgress({
         <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-fuel">{percent}%</span>
       </div>
       <p className="relative mt-4 font-display text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums">
-        {formatTokens(reached)} <span className="text-white/40">/ {formatTokens(goal)}</span>
+        {formatTokens(reached)} <span className="text-chart-label">/ {formatTokens(goal)}</span>
       </p>
       <div
         role="progressbar"
@@ -195,7 +195,7 @@ export function GoalProgress({
 }
 
 // Initials tiles in the site's colors, picked by name so the same supporter always gets the same one.
-const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-ink", "bg-action text-white", "bg-iris text-white", "bg-lilac-soft text-accent-text"];
+const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-on-fuel", "bg-action text-white", "bg-iris text-white", "bg-lilac-soft text-accent-text"];
 
 export function SupporterAvatar({ name, className = "size-10 text-[13px]" }: { name: string; className?: string }) {
   let hash = 0;

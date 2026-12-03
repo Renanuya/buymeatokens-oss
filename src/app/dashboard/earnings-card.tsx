@@ -158,7 +158,7 @@ export function EarningsCard({
                   b.cents > 0
                     ? hover === i
                       ? "bg-surface"
-                      : "bg-fuel group-hover:bg-surface"
+                      : "bg-fuel group-hover:bg-white"
                     : hover === i
                       ? "bg-white/30"
                       : "bg-white/10"
@@ -171,7 +171,7 @@ export function EarningsCard({
             </button>
           ))}
         </div>
-        <div className="mt-2 flex gap-1 text-[10px] font-medium text-white/40 max-[360px]:gap-0.5 max-[360px]:text-[9px]">
+        <div className="mt-2 flex gap-1 text-[10px] font-medium text-chart-label max-[360px]:gap-0.5 max-[360px]:text-[9px]">
           {range === "12m"
             ? buckets.map((b) => (
                 <span key={b.start} className="flex-1 whitespace-nowrap text-center">
@@ -185,7 +185,7 @@ export function EarningsCard({
               ))}
         </div>
         {current.cents === 0 && (
-          <p className="absolute inset-x-0 top-9 text-center text-sm text-white/45">No support in this range yet</p>
+          <p className="absolute inset-x-0 top-9 text-center text-sm text-chart-empty">No support in this range yet</p>
         )}
       </div>
 

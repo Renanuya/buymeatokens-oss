@@ -56,7 +56,7 @@ function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; cl
           href={`/${c.username}`}
           title={c.displayName || c.username}
           aria-label={`Visit ${c.displayName || c.username}'s page`}
-          className={`relative rounded-full transition-transform duration-200 hover:z-10 hover:-translate-y-1 focus-visible:z-10 focus-visible:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-iris motion-reduce:transform-none motion-reduce:transition-none ${i === 3 ? "max-[359px]:hidden" : ""}`}
+          className={`relative rounded-full transition-transform duration-200 hover:z-10 hover:-translate-y-1 focus-visible:z-10 focus-visible:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus motion-reduce:transform-none motion-reduce:transition-none ${i === 3 ? "max-[359px]:hidden" : ""}`}
         >
           <Avatar
             name={c.displayName || c.username}
@@ -71,7 +71,7 @@ function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; cl
         signedOut={
           <a
             href="/api/auth/github"
-            className="relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-iris/40 bg-lilac-soft pl-3.5 pr-4 text-[14px] font-semibold tracking-[-0.01em] text-iris-ink ring-[3px] ring-white transition-colors hover:border-iris hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-iris"
+            className="relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-iris/40 bg-lilac-soft pl-3.5 pr-4 text-[14px] font-semibold tracking-[-0.01em] text-iris-ink ring-[3px] ring-white transition-colors hover:border-iris hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
           >
             <SolidGlyph name="plus" className="size-3.5" />
             Next spot is yours

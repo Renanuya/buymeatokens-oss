@@ -22,7 +22,7 @@ export function PaypalEmailForm({ current, submitLabel, onSaved, onActivity }: {
           required
           autoComplete="email"
           placeholder="you@example.com"
-          className="field aria-invalid:border-danger-edge aria-invalid:focus:border-red-500 aria-invalid:focus:ring-danger-ring"
+          className="field aria-invalid:border-danger-edge aria-invalid:focus:border-danger-focus aria-invalid:focus:ring-danger-ring"
         />
       </div>
       <FormMessage state={state} variant="payment" id={feedbackId} />

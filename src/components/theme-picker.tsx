@@ -36,9 +36,13 @@ function readTheme(): Theme {
 export function ThemePicker() {
   const theme = useSyncExternalStore(subscribe, readTheme, (): Theme => "system");
   return (
-    <label className="relative inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface px-2.5 text-sm text-ink hover:border-ink/30 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-iris sm:gap-1.5">
-      <SolidGlyph name={ICONS[theme]} className="size-4" />
-      <span aria-hidden className="hidden sm:inline">{LABELS[theme]}</span>
+    <label className="relative inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-field-edge bg-surface px-2.5 text-sm text-ink hover:border-field-hover-edge focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
+      {THEME_OPTIONS.map((option) => (
+        <span key={option} aria-hidden className="theme-indicator" data-theme-choice={option}>
+          <SolidGlyph name={ICONS[option]} className="size-4" />
+          <span className="hidden sm:inline">{LABELS[option]}</span>
+        </span>
+      ))}
       <select
         aria-label="Color theme"
         className="absolute inset-0 w-full cursor-pointer opacity-0"

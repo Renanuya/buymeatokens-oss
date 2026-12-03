@@ -80,7 +80,7 @@ export function HandleCard({
             </label>
             <div
               className={`flex h-11 items-center gap-2 rounded-xl border bg-surface px-3.5 text-sm transition focus-within:ring-4 ${
-                taken ? "border-danger-edge focus-within:ring-danger-ring" : "border-line focus-within:border-iris focus-within:ring-iris/15"
+                taken ? "border-danger-edge focus-within:ring-danger-ring" : "border-field-edge focus-within:border-focus focus-within:ring-focus/15"
               }`}
             >
               <span className="select-none whitespace-nowrap text-muted">{host}/</span>
@@ -98,7 +98,7 @@ export function HandleCard({
                 spellCheck={false}
                 aria-describedby="new-username-status"
                 aria-invalid={taken || undefined}
-                className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none"
+                className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none placeholder:text-placeholder"
               />
               <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
                 {!value ? null : !status ? (

@@ -197,8 +197,8 @@ function Step({
   children: ReactNode;
 }) {
   const box = { lilac: "bg-lilac text-ink", night: "bg-night text-white", iris: "bg-iris text-white" }[tone];
-  const number = { lilac: "text-accent-text", night: "text-fuel", iris: "text-white/55" }[tone];
-  const sub = { lilac: "text-ink/65", night: "text-white/60", iris: "text-white/75" }[tone];
+  const number = { lilac: "text-accent-text", night: "text-fuel", iris: "text-white" }[tone];
+  const sub = { lilac: "text-ink/65", night: "text-white/60", iris: "text-white" }[tone];
   return (
     <article className={`relative flex w-full min-w-0 flex-col rounded-[18px] p-6 sm:p-7 ${box}`}>
       {arrow && <Arrow />}

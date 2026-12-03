@@ -15,7 +15,7 @@ const PRICE = 5;
 /** The real support card's amount tile: lilac-soft with an iris edge when picked. */
 const tile = (active: boolean) =>
   `flex h-[50px] min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
-    active ? "border-iris bg-lilac-soft ring-4 ring-iris/10" : "border-line bg-surface hover:border-ink/30"
+    active ? "border-focus bg-lilac-soft ring-4 ring-iris/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
   }`;
 const START_COUNT = 128;
 // Token tiles that hop out of the button after a "payment" and fly into the README badge:
@@ -321,7 +321,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             placeholder="Your name (optional)"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className={`field w-full py-2 ${typing === "name" ? "border-iris ring-4 ring-iris/15" : ""}`}
+            className={`field w-full py-2 ${typing === "name" ? "border-focus ring-4 ring-focus/15" : ""}`}
             maxLength={80}
           />
           <input
@@ -330,14 +330,14 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             placeholder="Say something nice (optional)"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className={`field w-full py-2 ${typing === "message" ? "border-iris ring-4 ring-iris/15" : ""}`}
+            className={`field w-full py-2 ${typing === "message" ? "border-focus ring-4 ring-focus/15" : ""}`}
             maxLength={500}
           />
         </div>
 
         <div role="group" aria-label="Demo payment method" className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
           {(["paypal", "usdc"] as const).map((option) => (
-            <button key={option} type="button" aria-pressed={method === option} disabled={busy} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`inline-flex items-center justify-center gap-2 rounded-full py-1.5 text-sm font-semibold ${method === option ? "bg-surface text-ink shadow-sm" : "text-muted"}`}>
+            <button key={option} type="button" aria-pressed={method === option} disabled={busy} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`inline-flex items-center justify-center gap-2 rounded-full py-1.5 text-sm font-semibold ${method === option ? "bg-raised text-ink shadow-sm inset-ring-1 inset-ring-active-tab-edge" : "text-muted"}`}>
               <PaymentMark method={option} className="size-3.5" />
               {option === "paypal" ? "PayPal" : "USDC"}
             </button>
@@ -381,8 +381,8 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
                 pay(units, manualTimers.current);
               }
             }}
-            className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold text-white transition duration-200 ${
-              done ? "bg-action" : "bg-iris-ink hover:brightness-110"
+            className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition duration-200 ${
+              done ? "bg-action text-white" : "bg-iris-ink text-on-primary hover:brightness-110"
             } ${status === "pressing" ? "scale-[0.97]" : ""} disabled:opacity-100`}
           >
             {done ? (

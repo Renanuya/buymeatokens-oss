@@ -22,7 +22,7 @@ function Box({ name, checked, onChange, autoFocus, children }: {
   return (
     <label
       className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-[13px] leading-relaxed transition ${
-        checked ? "border-iris/50 bg-lilac-soft text-ink" : "border-line bg-surface text-ink/80 hover:border-ink/25"
+        checked ? "border-focus bg-lilac-soft text-ink" : "border-field-edge bg-surface text-ink/80 hover:border-field-hover-edge"
       }`}
     >
       <input
@@ -32,7 +32,7 @@ function Box({ name, checked, onChange, autoFocus, children }: {
         checked={checked}
         autoFocus={autoFocus}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 size-4 shrink-0 cursor-pointer accent-iris"
+        className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary"
       />
       <span className="min-w-0">{children}</span>
     </label>
@@ -65,7 +65,7 @@ export function ConsentFields({ onChange, autoFocus = false, documents }: {
           {(["terms", "privacy"] as const).map((kind) => {
             const accepted = kind === "terms" ? terms : privacy;
             return (
-              <button key={kind} type="button" onClick={() => setReviewing(kind)} aria-haspopup="dialog" className={`flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left text-sm transition ${accepted ? "border-iris/50 bg-lilac-soft" : "border-line hover:border-ink/25"}`}>
+              <button key={kind} type="button" onClick={() => setReviewing(kind)} aria-haspopup="dialog" className={`flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left text-sm transition ${accepted ? "border-focus bg-lilac-soft" : "border-field-edge hover:border-field-hover-edge"}`}>
                 <span className="font-semibold">{copy.links[LABEL[kind]]}</span>
                 <span className="flex shrink-0 items-center gap-2 text-muted">
                   {accepted ? <>Accepted <SolidGlyph name="check" className="size-4 text-accent-text" /></> : <>Read and accept <SolidGlyph name="arrow-up-right" /></>}

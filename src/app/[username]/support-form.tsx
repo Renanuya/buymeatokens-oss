@@ -21,7 +21,7 @@ const LABELS: Record<Method, string> = { card: "Card", paypal: "PayPal", usdc: "
 /** A bundle, or the custom amount: lilac-soft with an iris edge when picked, like the setup's option tiles. */
 const tile = (active: boolean) =>
   `flex h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
-    active ? "border-iris bg-lilac-soft ring-4 ring-iris/10" : "border-line bg-surface hover:border-ink/30"
+    active ? "border-focus bg-lilac-soft ring-4 ring-iris/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
   }`;
 
 export function SupportForm({
@@ -176,7 +176,7 @@ export function SupportForm({
               aria-selected={method === m}
               onClick={() => setPicked(m)}
               className={`inline-flex items-center justify-center gap-2 rounded-full py-2 text-sm font-semibold transition ${
-                method === m ? "bg-surface text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
+                method === m ? "bg-raised text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)] inset-ring-1 inset-ring-active-tab-edge" : "text-muted hover:text-ink"
               }`}
             >
               {m === "card" ? <Glyph name="card" className="size-4" /> : <PaymentMark method={m} className="size-3.5" />}

@@ -118,7 +118,7 @@ export function VisitsCard({
                   b.visitors > 0
                     ? hover === i
                       ? "bg-surface"
-                      : "bg-fuel group-hover:bg-surface"
+                      : "bg-fuel group-hover:bg-white"
                     : hover === i
                       ? "bg-white/30"
                       : "bg-white/10"
@@ -131,7 +131,7 @@ export function VisitsCard({
             </button>
           ))}
         </div>
-        <div className="mt-2 flex gap-1 text-[10px] font-medium text-white/40 max-[360px]:gap-0.5 max-[360px]:text-[9px]">
+        <div className="mt-2 flex gap-1 text-[10px] font-medium text-chart-label max-[360px]:gap-0.5 max-[360px]:text-[9px]">
           {axis.map(({ i, text }, n) => (
             <span
               key={i}
@@ -144,7 +144,7 @@ export function VisitsCard({
           ))}
         </div>
         {totals.visitors === 0 && (
-          <p className="absolute inset-x-0 top-10 text-center text-sm text-white/45">No visits in this range yet</p>
+          <p className="absolute inset-x-0 top-10 text-center text-sm text-chart-empty">No visits in this range yet</p>
         )}
       </div>
     </div>

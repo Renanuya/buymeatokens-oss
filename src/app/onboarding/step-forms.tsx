@@ -188,7 +188,7 @@ export function NameStep({
           <>
             <div
               className={`flex items-center gap-2 rounded-xl border bg-surface px-3.5 py-2.5 text-sm transition focus-within:ring-4 max-[360px]:flex-wrap max-[360px]:gap-y-0 ${
-                taken ? "border-danger-edge focus-within:ring-danger-ring" : "border-line focus-within:border-iris focus-within:ring-iris/15"
+                taken ? "border-danger-edge focus-within:ring-danger-ring" : "border-field-edge focus-within:border-focus focus-within:ring-focus/15"
               }`}
             >
               <span className="select-none whitespace-nowrap text-muted max-[360px]:basis-full max-[360px]:text-xs">{host}/</span>
@@ -354,10 +354,10 @@ export function PaymentsStep({
               key={key}
               className={`rounded-2xl border bg-surface transition duration-300 ${
                 isOpen
-                  ? "border-ink/20 shadow-[0_18px_40px_-28px_rgba(28,28,30,0.45)]"
+                  ? "border-button-edge shadow-[0_18px_40px_-28px_rgba(28,28,30,0.45)]"
                   : on
-                    ? "border-iris/45"
-                    : "border-line hover:border-ink/25"
+                    ? "border-focus"
+                    : "border-field-edge hover:border-field-hover-edge"
               }`}
             >
               <button

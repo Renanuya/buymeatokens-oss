@@ -29,7 +29,7 @@ function Piece({
   const style = { "--depth": depth, "--r": `${rotate}deg`, "--sd": `${delay}ms` } as CSSProperties;
   return (
     <div aria-hidden={decorative || undefined} className={`hero-piece ${className}`} style={style}>
-      <div className="hero-piece-card rounded-2xl bg-surface p-3.5 text-left shadow-[0_22px_44px_-22px_rgba(28,28,30,0.3)] ring-1 ring-black/[0.06]">
+      <div className="hero-piece-card rounded-2xl bg-raised p-3.5 text-left shadow-[0_22px_44px_-22px_rgba(28,28,30,0.3)] ring-1 ring-raised-edge">
         {children}
       </div>
     </div>
@@ -62,7 +62,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
             </Piece>
             <Piece className="mb-5 max-lg:hidden" depth={0.8} rotate={4} delay={200} decorative={false}>
               <div className="flex items-center gap-1 text-[14px]">
-                <a href="/ataturk" className="group inline-flex min-h-10 items-center gap-2.5 rounded-lg pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris">
+                <a href="/ataturk" className="group inline-flex min-h-10 items-center gap-2.5 rounded-lg pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                   <span className="grid size-8 place-items-center rounded-lg bg-paper text-ink">
                     <SolidGlyph name="link" className="size-3.5" />
                   </span>
@@ -75,7 +75,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
                   value="https://buymeatokens.com/ataturk"
                   label="Copy Atatürk page link"
                   filled
-                  className="size-10 rounded-lg text-muted hover:bg-paper hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris"
+                  className="size-10 rounded-lg text-muted hover:bg-paper hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 />
               </div>
             </Piece>
@@ -114,7 +114,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
                   <span
                     key={v}
                     className={`grid h-10 w-14 place-items-center rounded-xl border text-[14px] font-semibold tracking-[-0.02em] ${
-                      v === "3M" ? "border-iris bg-lilac-soft text-accent-text" : "border-line text-ink"
+                      v === "3M" ? "border-focus bg-lilac-soft text-accent-text" : "border-line text-ink"
                     }`}
                   >
                     {v}
@@ -129,13 +129,13 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
             <Piece className="justify-self-end max-lg:hidden lg:mr-[4%]" depth={1.2} rotate={-4} delay={280}>
               <div className="flex items-center gap-3 pr-2">
                 <svg viewBox="0 0 36 36" className="size-11 -rotate-90">
-                  <circle cx="18" cy="18" r="15" fill="none" stroke="#eef0fe" strokeWidth="4" />
+                  <circle cx="18" cy="18" r="15" fill="none" className="stroke-lilac-soft" strokeWidth="4" />
                   <circle
                     cx="18"
                     cy="18"
                     r="15"
                     fill="none"
-                    stroke="#5b6cf2"
+                    className="stroke-focus"
                     strokeWidth="4"
                     strokeLinecap="round"
                     pathLength={100}

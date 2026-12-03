@@ -35,13 +35,13 @@ export function DirectoryCard({ initial, ready, categories, languages }: { initi
           aria-label="List my project in the directory"
           disabled={pending}
           onClick={() => save({ ...shown, listed: !shown.listed })}
-          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris disabled:cursor-wait ${
-            shown.listed ? "bg-iris" : "bg-line"
+          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-wait ${
+            shown.listed ? "bg-iris" : "bg-switch-off"
           }`}
         >
           <span
             aria-hidden
-            className={`inline-block size-5 rounded-full bg-surface shadow-sm transition-transform duration-200 ease-out ${
+            className={`inline-block size-5 rounded-full bg-switch-thumb shadow-sm transition-transform duration-200 ease-out ${
               shown.listed ? "translate-x-6" : "translate-x-1"
             }`}
           />

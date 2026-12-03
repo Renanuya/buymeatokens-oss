@@ -1,30 +1,52 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: light-dark(#f5f5f7, #16161c);
-  --color-ink: light-dark(#1c1c1e, #f0eff6);
-  --color-night: #242427;
-  --color-coal: #1d1e21;
-  --color-muted: light-dark(#66666b, #b6b4c2);
-  --color-line: light-dark(#e3e3e8, #393845);
-  --color-lilac: light-dark(#cdd2fb, #39365d);
-  --color-lilac-soft: light-dark(#eef0fe, #28263f);
-  --color-iris: light-dark(#5b6cf2, #535fbf);
+  --color-paper: light-dark(#f5f5f7, #171923);
+  --color-ink: light-dark(#1c1c1e, #f2f4ff);
+  --color-night: light-dark(#242427, #292e43);
+  --color-coal: light-dark(#1d1e21, #11141e);
+  --color-muted: light-dark(#66666b, #c1c8df);
+  --color-line: light-dark(#e3e3e8, #535b70);
+  --color-lilac: light-dark(#cdd2fb, #3b4268);
+  --color-lilac-soft: light-dark(#eef0fe, #323952);
+  --color-iris: light-dark(#4e5fdf, #5966c5);
   --color-iris-ink: light-dark(#4858cf, #b8bfff);
   --color-fuel: #aeb8fa;
+  --color-on-fuel: #1c1c1e;
+  --color-chart-label: light-dark(#b9bac4, #b9c4de);
+  --color-chart-empty: light-dark(#c6c7d0, #c3cce4);
+  --color-secondary-icon: light-dark(rgb(28 28 30 / 30%), #b3bbd2);
+  --color-progress-total: light-dark(#6c7080, #b3bbd2);
 
-  --color-surface: light-dark(#fff, #21212a);
-  --color-action: light-dark(#1c1c1e, #414064);
-  --color-action-hover: light-dark(#000, #51507a);
-  --color-placeholder: light-dark(var(--color-zinc-400), #a4a2b1);
-  --color-accent-text: light-dark(#5b6cf2, #aab4ff);
+  --color-surface: light-dark(#fff, #252838);
+  --color-raised: light-dark(#fff, #303649);
+  --color-raised-edge: light-dark(rgb(0 0 0 / 6%), #646f8d);
+  --color-field-edge: light-dark(#83869a, #79839d);
+  --color-button-edge: light-dark(#83869a, #8993b3);
+  --color-button-hover-edge: light-dark(#6e7287, #bac4e5);
+  --color-field-hover-edge: light-dark(#686d82, #b6c2e9);
+  --color-switch-off: light-dark(#818799, #75819b);
+  --color-switch-thumb: light-dark(#fff, #f2f4ff);
+  --color-action: light-dark(#1c1c1e, #475680);
+  --color-action-hover: light-dark(#000, #526396);
+  --color-action-edge: light-dark(transparent, #95a0c4);
+  --color-active-tab-edge: light-dark(transparent, #79839d);
+  --color-primary: light-dark(#4e5fdf, #acbaff);
+  --color-primary-hover: light-dark(#4253d1, #c1caff);
+  --color-on-primary: light-dark(#fff, #151a32);
+  --color-placeholder: light-dark(#6e7080, #b3bbd2);
+  --color-accent-text: light-dark(#3f4fbf, #aab6ff);
+  --color-accent-subdued: light-dark(#5968c4, #a2ade1);
+  --color-section-label: light-dark(#535568, #c1c8df);
+  --color-focus: light-dark(#4e5fdf, #aab6ff);
   --color-scrim: light-dark(#1c1c1e, #050509);
   --color-paypal-mark: light-dark(#003087, #9fc9ff);
   --color-usdc-mark: light-dark(#2775ca, #93c5fd);
   --color-stripe-mark: light-dark(#635bff, #b5aeff);
   --color-danger-surface: light-dark(var(--color-red-50), #35232d);
   --color-danger-border: light-dark(var(--color-red-200), #6c414d);
-  --color-danger-edge: light-dark(var(--color-red-300), #9b5969);
+  --color-danger-edge: light-dark(var(--color-red-300), #cb8799);
+  --color-danger-focus: light-dark(var(--color-red-500), #ff9eaf);
   --color-danger-ring: light-dark(var(--color-red-100), #51323e);
   --color-danger-text: light-dark(var(--color-red-700), #fcb6c0);
   --color-danger-strong: light-dark(var(--color-red-800), #ffd2d9);
@@ -34,7 +56,7 @@
   --color-success-border: light-dark(var(--color-emerald-200), #355e54);
   --color-success-text: light-dark(var(--color-emerald-900), #bbf1d9);
   --color-success-strong: light-dark(var(--color-emerald-800), #b1ebd0);
-  --color-success-icon: light-dark(var(--color-emerald-600), #83e2b9);
+  --color-success-icon: light-dark(var(--color-emerald-700), #83e2b9);
   --color-warning-surface: light-dark(var(--color-amber-50), #362d21);
   --color-warning-border: light-dark(var(--color-amber-200), #68533b);
   --color-warning-text: light-dark(var(--color-amber-900), #ffe0ae);
@@ -86,6 +108,16 @@ html {
 html[data-theme="light"], .preview-light { color-scheme: light; }
 html[data-theme="dark"], .preview-dark { color-scheme: dark; }
 
+/* The icon and label follow the first-paint theme before the select hydrates. */
+.theme-indicator { display: none; }
+html:not([data-theme]) .theme-indicator[data-theme-choice="system"],
+html[data-theme="light"] .theme-indicator[data-theme-choice="light"],
+html[data-theme="dark"] .theme-indicator[data-theme-choice="dark"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
 body {
   background-color: var(--color-paper);
   color: var(--color-ink);
@@ -96,6 +128,7 @@ body {
 
 ::selection {
   background: var(--color-lilac);
+  color: var(--color-ink);
 }
 
 /* iOS Safari zooms into a focused field whose text is under 16px, and the zoomed page can then be dragged
@@ -122,19 +155,19 @@ body {
     @apply rounded-2xl border border-line bg-surface;
   }
   .field {
-    @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-placeholder focus:border-iris focus:ring-4 focus:ring-iris/15;
+    @apply w-full rounded-xl border border-field-edge bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-placeholder focus:border-focus focus:ring-4 focus:ring-focus/15;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink;
   }
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-3 rounded-full bg-action px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-3 rounded-full bg-action px-6 py-3.5 text-sm font-semibold text-white inset-ring-1 inset-ring-action-edge transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-iris {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-iris px-6 py-3.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-line {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 bg-surface px-5 py-3 text-sm font-semibold text-ink transition hover:border-ink/40 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-button-edge bg-surface px-5 py-3 text-sm font-semibold text-ink transition hover:border-button-hover-edge disabled:cursor-not-allowed disabled:opacity-40;
   }
   .link-arrow {
     @apply inline-flex items-center gap-1 border-b border-ink pb-0.5 text-sm font-semibold text-ink transition hover:opacity-70;
@@ -177,7 +210,7 @@ body {
   box-shadow: inset 0 1px 0 #ffffffcc, inset 0 -1px 0 #62528815, 0 3px 14px #8076bd30;
 }
 .early-supporter-badge:is(:hover, :focus-visible)::after { transform: translateX(110%); }
-.early-supporter-badge:focus-visible { outline: 2px solid var(--color-iris); outline-offset: 4px; }
+.early-supporter-badge:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 @keyframes early-supporter-holo {
   0%, 100% { background-position: 0% 50%, 0% 50%, 0% 50%; }
   50% { background-position: 100% 50%, 100% 50%, 100% 50%; }
@@ -244,7 +277,7 @@ body {
 .profile-markdown :is(h2, h3, h4, h5, h6) { margin: 1em 0 0.4em; font-weight: 600; color: var(--color-ink); }
 .profile-markdown h2 { font-size: 1.3em; }
 .profile-markdown h3 { font-size: 1.15em; }
-.profile-markdown a { color: var(--color-iris); text-decoration: underline; text-underline-offset: 3px; }
+.profile-markdown a { color: var(--color-accent-text); text-decoration: underline; text-underline-offset: 3px; }
 .profile-markdown :is(ul, ol) { margin: 0.75em 0; padding-left: 1.4em; }
 .profile-markdown ul { list-style-type: disc; }
 .profile-markdown ol { list-style-type: decimal; }
@@ -687,7 +720,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 .legal-prose h2 { margin: 2.2em 0 0.6em; font-size: 1.4em; line-height: 1.2; letter-spacing: -0.03em; }
 .legal-prose h3 { margin: 1.6em 0 0.5em; font-size: 1.12em; line-height: 1.3; letter-spacing: -0.02em; }
 .legal-prose strong { font-weight: 600; color: var(--color-ink); }
-.legal-prose a { color: var(--color-iris); text-decoration: underline; text-underline-offset: 3px; }
+.legal-prose a { color: var(--color-accent-text); text-decoration: underline; text-underline-offset: 3px; }
 .legal-prose :is(ul, ol) { margin: 1em 0; padding-left: 1.35em; }
 .legal-prose ul { list-style-type: disc; }
 .legal-prose ol { list-style-type: decimal; }

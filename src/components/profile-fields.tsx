@@ -37,14 +37,14 @@ import { SOCIAL_NETWORKS, normalizeSocial, socialInputValue, type SocialKey, typ
 const tile = (active: boolean) =>
   `grid h-12 min-w-0 place-items-center rounded-xl border text-[15px] font-semibold tabular-nums transition duration-200 ${
     active
-      ? "border-iris bg-lilac-soft text-ink ring-4 ring-iris/10"
-      : "border-line bg-surface text-ink/65 hover:border-ink/30 hover:text-ink"
+      ? "border-focus bg-lilac-soft text-ink ring-4 ring-iris/10"
+      : "border-field-edge bg-surface text-ink/65 hover:border-field-hover-edge hover:text-ink"
   }`;
 
 /** A text input with something fixed in front of it (an icon, a "$", a domain). */
 const group = (invalid = false) =>
   `flex items-center rounded-xl border bg-surface transition focus-within:ring-4 ${
-    invalid ? "border-danger-edge focus-within:ring-danger-ring" : "border-line focus-within:border-iris focus-within:ring-iris/15"
+    invalid ? "border-danger-edge focus-within:ring-danger-ring" : "border-field-edge focus-within:border-focus focus-within:ring-focus/15"
   }`;
 
 function Counter({ id, length, max }: { id: string; length: number; max: number }) {
@@ -409,7 +409,7 @@ export function ProjectFields({
                   aria-checked={active}
                   onClick={() => update({ url: r.url, name: searchEnabled ? name : nameTouched && name ? name : r.name })}
                   className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition duration-200 ${
-                    active ? "border-iris bg-lilac-soft ring-4 ring-iris/10" : "border-line bg-surface hover:border-ink/30"
+                    active ? "border-focus bg-lilac-soft ring-4 ring-iris/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
                   }`}
                 >
                   <SocialIcon network="github" className="size-4 shrink-0 text-ink" />
@@ -541,7 +541,7 @@ export function DescriptionField({
       <label htmlFor="bio" className="label">
         {label}
       </label>
-      <div className="overflow-hidden rounded-xl border border-line bg-surface transition focus-within:border-iris focus-within:ring-4 focus-within:ring-iris/15">
+      <div className="overflow-hidden rounded-xl border border-field-edge bg-surface transition focus-within:border-focus focus-within:ring-4 focus-within:ring-focus/15">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-line bg-paper/60 px-1.5 py-1">
           <div role="toolbar" aria-label="Formatting" className={`flex items-center ${preview ? "invisible" : ""}`}>
             {MARKDOWN_TOOLS.map((tool, i) => (
@@ -742,7 +742,7 @@ export function TokenUseField({
                 onClick={() => set(text.trim() ? `${text.replace(/\s+$/, "")}\n${idea}` : idea)}
                 className={`inline-flex items-center gap-1.5 rounded-full border py-1.5 pl-2 pr-3 text-xs font-medium transition duration-200 ${
                   added
-                    ? "cursor-default border-iris bg-lilac-soft text-ink"
+                    ? "cursor-default border-focus bg-lilac-soft text-ink"
                     : "border-line bg-surface text-ink/70 hover:border-ink/30 hover:text-ink"
                 }`}
               >

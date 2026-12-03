@@ -29,9 +29,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/twitter-image"] },
 };
 
-function PostMeta({ post }: { post: Post }) {
+function PostMeta({ post, featured = false }: { post: Post; featured?: boolean }) {
   return (
-    <p className="text-xs font-medium text-muted">
+    <p className={`text-xs font-medium ${featured ? "text-section-label" : "text-muted"}`}>
       <time dateTime={post.date}>{formatPostDate(post.date)}</time> · {post.readingMinutes} min read
     </p>
   );
@@ -88,12 +88,12 @@ export default function BlogIndexPage() {
             className="group mt-14 grid grid-cols-1 gap-6 rounded-[18px] bg-lilac p-6 transition hover:brightness-[1.02] sm:p-10 md:mt-20 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-10 md:p-12"
           >
             <div className="min-w-0">
-              <p className="eyebrow text-ink/60">Start here · {categoryOf(featured).name}</p>
+              <p className="eyebrow text-section-label">Start here · {categoryOf(featured).name}</p>
               <h2 className="mt-4 max-w-3xl font-display text-3xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-5xl">
                 {featured.title}
               </h2>
               <p className="mt-5 max-w-2xl leading-relaxed text-ink/70">{featured.description}</p>
-              <div className="mt-6"><PostMeta post={featured} /></div>
+              <div className="mt-6"><PostMeta post={featured} featured /></div>
             </div>
             <span className="btn-dark self-start justify-self-start md:self-end">
               Read the guide <ArrowUpRight className="size-3 transition group-hover:translate-x-0.5" />

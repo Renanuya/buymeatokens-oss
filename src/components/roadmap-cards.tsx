@@ -47,7 +47,7 @@ export function Progress({ roadmap }: { roadmap: Roadmap }) {
       <p className="mt-4 flex items-baseline gap-3">
         <span className="font-display text-5xl font-semibold tracking-[-0.05em] tabular-nums">
           {shipped.length}
-          <span className="text-ink/25">/{total}</span>
+          <span className="text-progress-total">/{total}</span>
         </span>
         <span className="font-medium text-muted">shipped</span>
       </p>
@@ -172,14 +172,14 @@ export function Now({ item }: { item: RoadmapItem }) {
                   {task.title}
                   {task.done && <span className="sr-only"> (done)</span>}
                 </span>
-                {task.detail && <span className="block text-[13px] leading-snug text-ink/60">{task.detail}</span>}
+                {task.detail && <span className="block text-[13px] leading-snug text-section-label">{task.detail}</span>}
               </span>
             </li>
           ))}
         </ul>
       )}
       <div className="mt-auto">
-        <h2 id="now-heading" className="eyebrow text-ink/60">Now · {item.category}</h2>
+        <h2 id="now-heading" className="eyebrow text-section-label">Now · {item.category}</h2>
         <h3 className="mt-3 max-w-2xl font-display text-3xl font-semibold leading-[1.08] tracking-[-0.04em] sm:text-4xl">
           {item.title}
         </h3>
@@ -201,7 +201,7 @@ function CardHead({ item, number }: { item: RoadmapItem; number: number }) {
     <div className="flex items-center gap-3">
       <IconTile name={item.icon} />
       <p className="eyebrow min-w-0 flex-1">{item.category}</p>
-      <span aria-hidden className="font-display text-2xl font-semibold tabular-nums tracking-[-0.05em] text-iris/45">
+      <span aria-hidden className="font-display text-2xl font-semibold tabular-nums tracking-[-0.05em] text-accent-subdued">
         {pad(number)}
       </span>
     </div>

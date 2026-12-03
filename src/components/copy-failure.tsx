@@ -46,13 +46,13 @@ export function CopyFailure({ onRetry, onDismiss, triggerRef }: {
         </div>
         <button type="button" aria-label="Dismiss copy error"
           onClick={() => { triggerRef.current?.focus(); onDismiss(); }}
-          className="-mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris">
+          className="-mr-1 -mt-1 grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
           <SolidGlyph name="x" className="size-3" />
         </button>
       </div>
       <div className="mt-4 flex justify-end">
         <button type="button" onClick={() => { triggerRef.current?.focus(); onRetry(); }}
-          className="btn-iris h-9 px-4 py-0 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris">
+          className="btn-iris h-9 px-4 py-0 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
           Try again
         </button>
       </div>

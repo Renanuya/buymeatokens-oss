@@ -52,7 +52,7 @@ export function CopyButton({
         aria-busy={pending}
         title={copied ? "Copied" : failed ? "Copy failed. Try again." : label}
         aria-label={copied ? "Copied" : failed ? "Copy failed. Try again." : label}
-        className={`relative grid shrink-0 place-items-center text-ink transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris ${copied ? "text-accent-text" : ""} ${className}`}
+        className={`relative grid shrink-0 place-items-center text-ink transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${copied ? "text-accent-text" : ""} ${className}`}
       >
         <SolidGlyph
           name="copy"
