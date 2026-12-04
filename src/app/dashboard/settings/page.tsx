@@ -16,6 +16,7 @@ import {
   USERNAME_REDIRECT_DAYS,
 } from "@/lib/users";
 import { PageEditor } from "./page-editor";
+import { HiddenWhilePreviewing, PreviewScope } from "./preview-scope";
 import { PageSettings } from "./settings-list";
 
 /**
@@ -31,53 +32,57 @@ export default async function SettingsPage() {
   const host = new URL(appUrl()).host;
 
   return (
-    <div className="space-y-10">
-      <PageTitle eyebrow="Your page" title="Make it yours.">
-        This is your page as supporters see it. Use a pencil or Add to change a part: it shows right away, and Save keeps it.
-      </PageTitle>
-      <section id="page-editor" aria-label="Your page" className="scroll-mt-6">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-3 text-[13px] text-muted">
-          <p>
-            <span className="font-semibold text-ink">
-              {host}/{user.username}
-            </span>{" "}
-            · paying is off in this preview
+    <PreviewScope>
+      <div className="space-y-10">
+        <PageTitle eyebrow="Your page" title="Make it yours.">
+          This is your page as supporters see it. Use a pencil or Add to change a part: it shows right away, and Save keeps it.
+        </PageTitle>
+        <section id="page-editor" aria-label="Your page" className="scroll-mt-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-3 text-[13px] text-muted">
+            <p>
+              <span className="font-semibold text-ink">
+                {host}/{user.username}
+              </span>{" "}
+              · paying is off in this preview
+            </p>
+            <Link href={`/${user.username}`} target="_blank" className="link-arrow text-[13px]">
+              Open your page <ArrowUpRight className="size-3" />
+            </Link>
+          </div>
+          <PageEditor saved={page} repos={repos} aiDrafts={aiDraftEnabled()} />
+        </section>
+        {/* What isn't on the page: under it, so the page comes first, and out of sight while the page is previewed. */}
+        <HiddenWhilePreviewing className="space-y-10">
+          <PageSettings
+            address={{
+              host,
+              current: user.username,
+              nextChange: nextChange === null ? null : formatDate(nextChange),
+              redirectsUntil: redirectsUntil === null ? null : formatDate(redirectsUntil),
+              cooldownDays: USERNAME_CHANGE_COOLDOWN_DAYS,
+              redirectDays: USERNAME_REDIRECT_DAYS,
+            }}
+            directory={{
+              categories: [...CATEGORIES],
+              languages: [...LANGUAGES],
+              initial: {
+                listed: user.listedAt !== null,
+                category: user.projectCategory ?? "",
+                // Follows the linked repo until the creator picks a language.
+                language: user.projectLanguage ?? languageFromGitHub(page.repo?.language),
+              },
+              ready: hasPaymentMethod(user) && Boolean(user.projectName?.trim() || user.bio.trim()),
+            }}
+          />
+          <p className="text-[13px] text-muted">
+            Your payment history and deleting your account are under{" "}
+            <Link href="/dashboard/account" className="font-semibold text-ink underline underline-offset-4">
+              Account
+            </Link>
+            .
           </p>
-          <Link href={`/${user.username}`} target="_blank" className="link-arrow text-[13px]">
-            Open your page <ArrowUpRight className="size-3" />
-          </Link>
-        </div>
-        <PageEditor saved={page} repos={repos} aiDrafts={aiDraftEnabled()} />
-      </section>
-      {/* What isn't on the page: under it, so the page comes first. */}
-      <PageSettings
-        address={{
-          host,
-          current: user.username,
-          nextChange: nextChange === null ? null : formatDate(nextChange),
-          redirectsUntil: redirectsUntil === null ? null : formatDate(redirectsUntil),
-          cooldownDays: USERNAME_CHANGE_COOLDOWN_DAYS,
-          redirectDays: USERNAME_REDIRECT_DAYS,
-        }}
-        directory={{
-          categories: [...CATEGORIES],
-          languages: [...LANGUAGES],
-          initial: {
-            listed: user.listedAt !== null,
-            category: user.projectCategory ?? "",
-            // Follows the linked repo until the creator picks a language.
-            language: user.projectLanguage ?? languageFromGitHub(page.repo?.language),
-          },
-          ready: hasPaymentMethod(user) && Boolean(user.projectName?.trim() || user.bio.trim()),
-        }}
-      />
-      <p className="text-[13px] text-muted">
-        Your payment history and deleting your account are under{" "}
-        <Link href="/dashboard/account" className="font-semibold text-ink underline underline-offset-4">
-          Account
-        </Link>
-        .
-      </p>
-    </div>
+        </HiddenWhilePreviewing>
+      </div>
+    </PreviewScope>
   );
 }
