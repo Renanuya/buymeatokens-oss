@@ -251,6 +251,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **Add to README reaches GitHub again.** GitHub refused the separate return address it used, so it now comes back
+  through the app's one registered callback, which hands "readme." states to the README step (as it does Discord's).
 - **The Page tab's Preview shows only the page.** The page address and directory settings and the Account line under
   it are hidden while previewing, so nothing reads as if it will appear on the live page
   ([#223](https://github.com/Renanuya/buymeatokens-oss/issues/223)).

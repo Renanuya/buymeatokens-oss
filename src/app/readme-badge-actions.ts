@@ -6,12 +6,12 @@ import { parseBadgeStyle, parseBadgeTheme } from "@/lib/badge-options";
 import { appUrl, githubConfigured, isProduction } from "@/lib/config";
 import { randomToken } from "@/lib/crypto";
 import { githubRepo } from "@/lib/profile";
-import { README_RETURN_PATHS, README_STATE_COOKIE, readmeReturnPath } from "@/lib/readme-badge";
+import { README_RETURN_PATHS, README_STATE_COOKIE, README_STATE_PREFIX, readmeReturnPath } from "@/lib/readme-badge";
 import { requireCreator } from "@/lib/session";
 
 /**
  * "Add to README": ask GitHub for one-time write access to the creator's public repos, then the callback
- * (src/app/api/auth/github/callback/readme/route.ts) adds the badge and revokes the token. A server action (a POST
+ * (src/lib/readme-badge-callback.ts, through the login callback) adds the badge and revokes the token. A server action (a POST
  * with an Origin check) starts it, never a link: once someone has granted the scope GitHub skips its consent screen,
  * so a cross-site GET could otherwise change their README without a click here.
  */
@@ -25,7 +25,7 @@ export async function startReadmeBadgeAction(formData: FormData): Promise<void> 
   if (!user.authId.startsWith("github:")) answer("github_login");
   if (!githubRepo(user.projectUrl)) answer("no_project");
 
-  const state = randomToken();
+  const state = README_STATE_PREFIX + randomToken();
   (await cookies()).set(
     README_STATE_COOKIE,
     JSON.stringify({
@@ -40,8 +40,8 @@ export async function startReadmeBadgeAction(formData: FormData): Promise<void> 
 
   const url = new URL("https://github.com/login/oauth/authorize");
   url.searchParams.set("client_id", process.env.GITHUB_CLIENT_ID!);
-  // A subpath of the login callback, which GitHub accepts for the same OAuth app.
-  url.searchParams.set("redirect_uri", `${appUrl()}/api/auth/github/callback/readme`);
+  // The login callback: the only address registered for the app. It hands README states to finishReadmeBadge.
+  url.searchParams.set("redirect_uri", `${appUrl()}/api/auth/github/callback`);
   url.searchParams.set("scope", "public_repo");
   url.searchParams.set("state", state);
   url.searchParams.set("allow_signup", "false");

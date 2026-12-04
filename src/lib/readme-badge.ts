@@ -1,7 +1,7 @@
 import { readmeUsernames } from "./readme-status";
 
 // "Add to README": puts the creator's badge into their project's README with their own GitHub token, which is used
-// for this one change and then revoked (src/app/api/auth/github/callback/readme/route.ts).
+// for this one change and then revoked (src/lib/readme-badge-callback.ts).
 
 /** Where the badge went: above other support links, at the top of a support section, or at the end. */
 export type BadgePlace = "links" | "section" | "end";
@@ -353,3 +353,13 @@ export function readmeReturnPath(back: string, query: Record<string, string>): s
   return `${back}${params ? `?${params}` : ""}#${back === "/dashboard/settings" ? "project" : "readme-badge"}`;
 }
 export const README_STATE_COOKIE = "bmt_readme_oauth";
+
+/**
+ * GitHub returns to the one callback registered for the app (/api/auth/github/callback); a state with this prefix
+ * belongs to "Add to README", not to a sign-in.
+ */
+export const README_STATE_PREFIX = "readme.";
+
+export function isReadmeState(state: string | null): boolean {
+  return Boolean(state?.startsWith(README_STATE_PREFIX));
+}
