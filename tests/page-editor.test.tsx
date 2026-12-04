@@ -20,7 +20,6 @@ const EMPTY: CreatorPageModel = {
   contributor: false,
   stats: { units: 0, supporters: 0 },
   repo: null,
-  readmeIntegration: null,
   supporters: [],
   payments: { cardEnabled: false, paypalEnabled: true, usdcAddress: null, disabledReason: null },
 };
@@ -95,7 +94,7 @@ describe("the page with unsaved changes", () => {
     const same = draftPage(FULL, { project: { url: "github.com/Maker/Docsmith", name: "Docs" } });
     expect(same).toMatchObject({ projectUrl: "https://github.com/Maker/Docsmith", projectName: "Docs", repo: STATS });
     const other = draftPage(FULL, { project: { url: "github.com/maker/other", name: "" } });
-    expect(other).toMatchObject({ projectUrl: "https://github.com/maker/other", projectName: "other", repo: null, readmeIntegration: null });
+    expect(other).toMatchObject({ projectUrl: "https://github.com/maker/other", projectName: "other", repo: null });
     expect(draftPage(FULL, { project: { url: "github.com/maker/other", name: "-" } }, STATS)).toMatchObject({ projectName: "other", repo: STATS });
     // A link that isn't a repo shows the saved project; an empty one shows none.
     expect(draftPage(FULL, { project: { url: "https://youtube.com/watch?v=x", name: "x" } }).projectUrl).toBe(FULL.projectUrl);

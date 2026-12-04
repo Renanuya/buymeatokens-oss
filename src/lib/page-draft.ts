@@ -33,13 +33,11 @@ export function draftPage(saved: CreatorPageModel, draft: PageDraft, typedRepoSt
         page.projectUrl = null;
         page.projectName = null;
         page.repo = null;
-        page.readmeIntegration = null;
       } else {
         const sameRepo = Boolean(saved.projectUrl) && githubRepo(saved.projectUrl)?.toLowerCase() === githubRepo(link.url)?.toLowerCase();
         page.projectUrl = link.url;
         page.projectName = hasProjectNameText(draft.project.name) ? draft.project.name.trim() : projectNameFromUrl(link.url);
         page.repo = sameRepo ? saved.repo : typedRepoStats;
-        if (!sameRepo) page.readmeIntegration = null;
       }
     }
   }
