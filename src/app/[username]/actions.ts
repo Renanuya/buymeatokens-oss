@@ -33,13 +33,14 @@ export async function startPaypal(formData: FormData) {
 
   const creator = await getUserByUsername(username);
   if (!creator?.username) redirect("/");
-  if (!creator.paypalEmail) redirect(`/${creator.username}?error=setup`);
+  if (!creator.paypalMerchantId) redirect(`/${creator.username}?error=setup`);
 
   const amountCents = creator.unitPriceCents * units;
   const donationId = await createPendingDonation({
     creatorId: creator.id,
     stripeMode: "live",
     method: "paypal",
+    paypalRecipient: creator.paypalMerchantId,
     units,
     amountCents,
     supporterName,
@@ -50,7 +51,7 @@ export async function startPaypal(formData: FormData) {
   const base = appUrl();
   redirect(
     paypalCheckoutUrl({
-      email: creator.paypalEmail,
+      recipient: creator.paypalMerchantId,
       amountCents,
       itemName: `${formatTokens(units)} AI tokens for ${creator.displayName || creator.username} (buymeatokens)`,
       donationId,

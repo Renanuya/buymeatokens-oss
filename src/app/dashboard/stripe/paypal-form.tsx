@@ -1,32 +1,56 @@
 "use client";
 
+import { useActionState } from "react";
 import { FormMessage } from "@/components/form-message";
-import { usePaymentForm, type PaymentFormEvents } from "@/components/use-payment-form";
 import { SubmitButton } from "@/components/submit-button";
-import { savePaypalEmailAction } from "../actions";
+import { startPaypalVerificationAction } from "../actions";
 
-export function PaypalEmailForm({ current, submitLabel, onSaved, onActivity }: { current: string | null; submitLabel?: string } & PaymentFormEvents) {
-  const { state, action, formProps, inputProps, feedbackId } = usePaymentForm(savePaypalEmailAction, { onSaved, onActivity, initialValue: current ?? "", requiredMessage: "Enter your PayPal email address." });
+export function PaypalConnectionForm({ verified, pending, canRestart, configured, result, setup }: {
+  verified: boolean;
+  pending: boolean;
+  canRestart: boolean;
+  configured: boolean;
+  result?: string;
+  setup?: boolean;
+}) {
+  const [state, action] = useActionState(startPaypalVerificationAction, {});
+  const feedback = state.error || state.message ? state : !verified && result === "retry" ? { error: "We couldn't check your PayPal account. Try verification again in a moment." }
+    : !verified && result === "pending" ? { error: "PayPal hasn't confirmed your account can receive payments. Check your email and account setup in PayPal, then try again." }
+    : verified && result === "verified" ? { message: "PayPal verified your account. Supporters can now choose PayPal." }
+    : {};
 
   return (
-    <form action={action} {...formProps} className="space-y-4">
-      <div>
-        <label htmlFor="paypal-email" className="label">
-          {current ? "Change PayPal email" : "Your PayPal email"}
-        </label>
-        <input
-          id="paypal-email"
-          {...inputProps}
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          placeholder="you@example.com"
-          className="field aria-invalid:border-red-300 aria-invalid:focus:border-red-500 aria-invalid:focus:ring-red-100"
-        />
-      </div>
-      <FormMessage state={state} variant="payment" id={feedbackId} />
-      <SubmitButton pendingText="Saving…">{submitLabel ?? (current ? "Update email" : "Save & go live")}</SubmitButton>
+    <form action={action} className="space-y-4">
+      {setup && <input type="hidden" name="from" value="setup" />}
+      {pending && (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          PayPal is paused until you verify an account that can receive payments.
+        </p>
+      )}
+      {verified && (
+        <p className="text-sm text-muted">Changing your PayPal account pauses checkout while the new account is verified.</p>
+      )}
+      <FormMessage state={feedback} variant="payment" />
+      {configured ? (
+        <>
+          <label className="flex items-start gap-2.5 text-sm text-ink">
+            <input type="checkbox" name="sharePaypalStatus" required className="mt-1 size-4 shrink-0 accent-iris" />
+            <span>I agree to let PayPal share my account status with buymeatokens.</span>
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <SubmitButton pendingText="Checking PayPal…">
+              {verified ? "Change PayPal account" : pending ? "Retry PayPal verification" : "Verify with PayPal"}
+            </SubmitButton>
+            {canRestart && (
+              <button type="submit" name="intent" value="restart" className="btn-line">
+                Use a different PayPal account
+              </button>
+            )}
+          </div>
+        </>
+      ) : (
+        <p className="text-sm text-muted">PayPal verification is unavailable right now. You can use another payment method.</p>
+      )}
     </form>
   );
 }

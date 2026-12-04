@@ -206,7 +206,7 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     expect((await getCreatorEmailRecipient("maker"))?.reminderKind).toBe("payment");
   });
 
-  it.each(["stripe_key_enc", "paypal_email", "usdc_address"])("checks current %s settings and chooses the badge reminder", async (column) => {
+  it.each(["stripe_key_enc", "paypal_merchant_id", "usdc_address"])("checks current %s settings and chooses the badge reminder", async (column) => {
     await enroll(); const fetchMock = provider(); await sendCreatorWelcome("maker");
     await query(`UPDATE users SET ${column} = ? WHERE id = ?`, ["connected", "maker"]);
     vi.mocked(Date.now).mockReturnValue(NOW + REMINDER_DELAY);
@@ -217,12 +217,12 @@ describe("registration welcome and one conditional one-hour reminder", () => {
 
   it("cancels the reminder when both steps are complete and never sends it later", async () => {
     await enroll(); const fetchMock = provider(); await sendCreatorWelcome("maker");
-    await query("UPDATE users SET paypal_email = ? WHERE id = ?", ["pay@example.com", "maker"]);
+    await query("UPDATE users SET paypal_merchant_id = ? WHERE id = ?", ["SELLERID12345", "maker"]);
     await recordBadgeCopy("maker", "compact");
     vi.mocked(Date.now).mockReturnValue(NOW + REMINDER_DELAY);
     expect(await sendCreatorReminder("maker")).toBe("skipped");
     expect((await getCreatorEmailRecipient("maker"))?.reminderCompletedAt).toBe(NOW + REMINDER_DELAY);
-    await query("UPDATE users SET paypal_email = NULL WHERE id = ?", ["maker"]);
+    await query("UPDATE users SET paypal_merchant_id = NULL WHERE id = ?", ["maker"]);
     expect(await sendCreatorReminder("maker")).toBe("skipped");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -231,7 +231,7 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     await enroll(); const fetchMock = provider(); await sendCreatorWelcome("maker");
     vi.mocked(Date.now).mockReturnValue(NOW + REMINDER_DELAY);
     expect((await Promise.all([sendCreatorReminder("maker"), sendCreatorReminder("maker")])).sort()).toEqual(["sent", "skipped"]);
-    await query("UPDATE users SET paypal_email = ? WHERE id = ?", ["pay@example.com", "maker"]);
+    await query("UPDATE users SET paypal_merchant_id = ? WHERE id = ?", ["SELLERID12345", "maker"]);
     expect(await sendCreatorReminder("maker")).toBe("skipped");
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect((await query("SELECT template FROM creator_email_deliveries ORDER BY template")).rows).toEqual([
@@ -324,9 +324,9 @@ describe("registration welcome and one conditional one-hour reminder", () => {
 
   it("backfills existing accounts with one reminder at their due time and never a welcome", async () => {
     await account("nopay");
-    await account("payer"); await query("UPDATE users SET paypal_email = ? WHERE id = ?", ["pay@example.com", "payer"]);
+    await account("payer"); await query("UPDATE users SET paypal_merchant_id = ? WHERE id = ?", ["SELLERID12345", "payer"]);
     await account("late"); await query("UPDATE users SET usdc_address = ? WHERE id = ?", ["0xabc", "late"]);
-    await account("done"); await query("UPDATE users SET paypal_email = ? WHERE id = ?", ["done@example.com", "done"]);
+    await account("done"); await query("UPDATE users SET paypal_merchant_id = ? WHERE id = ?", ["SELLERID12347", "done"]);
     await recordBadgeCopy("done", "button");
     await account("demo", "demo", "dev:demo");
     await enroll("signup");

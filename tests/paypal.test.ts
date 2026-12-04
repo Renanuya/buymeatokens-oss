@@ -26,7 +26,7 @@ describe("paypalCheckoutUrl", () => {
   function checkoutUrl(itemName = "Buy me AI tokens", amountCents = 1500) {
     return new URL(
       paypalCheckoutUrl({
-        email: "maker@example.com",
+        recipient: "maker@example.com",
         amountCents,
         itemName,
         donationId: "don-1",

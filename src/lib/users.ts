@@ -21,7 +21,11 @@ export type User = {
   stripeKeyEnc: string | null;
   stripeMode: StripeMode | null;
   usdcAddress: string | null;
+  /** Legacy email-only connection. It can settle old checkouts but does not enable new payments. */
   paypalEmail: string | null;
+  paypalTrackingId: string | null;
+  paypalCandidateId: string | null;
+  paypalMerchantId: string | null;
   accessStatus: AccessStatus | null;
   lifetimeFreeGrantedAt: number | null;
   projectUrl: string | null;
@@ -80,6 +84,9 @@ function mapUser(r: Row): User {
     stripeMode: mode === "test" || mode === "live" ? mode : null,
     usdcAddress: str(r.usdc_address),
     paypalEmail: str(r.paypal_email),
+    paypalTrackingId: str(r.paypal_tracking_id),
+    paypalCandidateId: str(r.paypal_candidate_id),
+    paypalMerchantId: str(r.paypal_merchant_id),
     accessStatus: ((s) => (s === "pending" || s === "approved" || s === "rejected" ? s : null))(str(r.access_status)),
     lifetimeFreeGrantedAt: num(r.lifetime_free_granted_at),
     projectUrl: str(r.project_url),
@@ -419,11 +426,42 @@ export async function setAccessStatus(id: string, status: AccessStatus) {
   await run("UPDATE users SET access_status = ? WHERE id = ?", [status, id]);
 }
 
-export async function setPaypalEmail(id: string, email: string | null) {
-  await run("UPDATE users SET paypal_email = ? WHERE id = ?", [email, id]);
+export async function startPaypalVerification(
+  user: Pick<User, "id" | "paypalTrackingId" | "paypalMerchantId">, trackingId: string,
+): Promise<boolean> {
+  const result = await query(
+    `UPDATE users SET paypal_tracking_id = ?, paypal_candidate_id = NULL, paypal_merchant_id = NULL
+     WHERE id = ? AND paypal_tracking_id IS NOT DISTINCT FROM ? AND paypal_merchant_id IS NOT DISTINCT FROM ?`,
+    [trackingId, user.id, user.paypalTrackingId, user.paypalMerchantId],
+  );
+  return result.rowsAffected > 0;
+}
+
+export async function finishPaypalVerification(id: string, trackingId: string, merchantId: string): Promise<boolean> {
+  const result = await query(
+    `UPDATE users SET paypal_merchant_id = ?, paypal_candidate_id = NULL, paypal_email = NULL
+     WHERE id = ? AND paypal_tracking_id = ? AND paypal_candidate_id = ? AND paypal_merchant_id IS NULL`,
+    [merchantId, id, trackingId, merchantId],
+  );
+  return result.rowsAffected > 0;
+}
+
+export async function rememberPaypalCandidate(id: string, trackingId: string, merchantId: string): Promise<boolean> {
+  const result = await query(
+    `UPDATE users SET paypal_candidate_id = ?
+     WHERE id = ? AND paypal_tracking_id = ? AND paypal_merchant_id IS NULL
+       AND (paypal_candidate_id IS NULL OR paypal_candidate_id = ?)`,
+    [merchantId, id, trackingId, merchantId],
+  );
+  return result.rowsAffected > 0;
+}
+
+export async function disconnectPaypal(id: string) {
+  await run(`UPDATE users SET paypal_email = NULL, paypal_tracking_id = NULL, paypal_candidate_id = NULL,
+    paypal_merchant_id = NULL WHERE id = ?`, [id]);
 }
 
 /** True when the creator can take at least one kind of payment. */
-export function hasPaymentMethod(user: Pick<User, "stripeKeyEnc" | "usdcAddress" | "paypalEmail">): boolean {
-  return Boolean(user.stripeKeyEnc || user.usdcAddress || user.paypalEmail);
+export function hasPaymentMethod(user: Pick<User, "stripeKeyEnc" | "usdcAddress" | "paypalMerchantId">): boolean {
+  return Boolean(user.stripeKeyEnc || user.usdcAddress || user.paypalMerchantId);
 }

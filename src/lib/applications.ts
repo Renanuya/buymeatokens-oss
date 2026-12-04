@@ -296,7 +296,7 @@ export async function listRecentCreators(): Promise<RecentCreator[]> {
 export async function listCreators(): Promise<CreatorSummary[]> {
   const rs = await query(
     `SELECT u.id, u.login, u.username, u.display_name, u.avatar_url, u.created_at,
-            (u.stripe_key_enc IS NOT NULL) AS has_stripe, (u.paypal_email IS NOT NULL) AS has_paypal,
+            (u.stripe_key_enc IS NOT NULL) AS has_stripe, (u.paypal_merchant_id IS NOT NULL) AS has_paypal,
             (u.usdc_address IS NOT NULL) AS has_usdc,
             EXISTS (SELECT 1 FROM applications a WHERE a.user_id = u.id) AS has_application,
             COUNT(d.id)::int AS supporters,

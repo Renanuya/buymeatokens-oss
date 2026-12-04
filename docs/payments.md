@@ -16,12 +16,19 @@ Provider and network fees still apply.
 
 ## PayPal
 
-- The creator enters their PayPal email (`users.paypal_email`). Supporters are sent to PayPal's classic
-  "Buy Now" link (`cmd=_xclick`), so the money goes straight to the creator and no platform PayPal account is needed.
-- The link carries a `notify_url`. PayPal posts an IPN to `/api/paypal/ipn`, and we post the message back with
-  `_notify-validate`. A payment counts only if PayPal confirms it **and** the receiver email and USD amount match.
+- The creator signs in on PayPal through [PayPal's seller onboarding](https://developer.paypal.com/platforms/seller-onboarding/before-payment/).
+  The server checks that the merchant matches the onboarding attempt, can receive payments, has a confirmed primary email,
+  and has granted the platform the required payment permission. New checkouts use the verified merchant ID.
+- Existing email-only connections are pending until the creator verifies. Changing the connected account pauses new PayPal
+  checkouts until verification succeeds. PayPal may require the creator to finish account setup before retrying.
+- Supporters use PayPal's classic "Buy Now" checkout (`cmd=_xclick`), with the creator as the direct recipient.
+  The link carries a `notify_url`. PayPal posts an IPN to `/api/paypal/ipn`, and we post the message back with
+  `_notify-validate`. New IPNs must match the merchant ID saved on the checkout. Older checkouts match their original
+  recipient email. PayPal must confirm the payment and report an eligible USD amount in both cases.
 - Refunds and reversals arrive as IPNs too, and stop the payment from counting.
-- PayPal considers this method legacy. If it's shut down, moving to the Orders API needs a platform PayPal account.
+- The hosted checkout and IPN are legacy. Verify the full flow with the approved PayPal partner account before enabling
+  onboarding in production. Set `PAYPAL_PARTNER_CLIENT_ID`, `PAYPAL_PARTNER_CLIENT_SECRET`,
+  `PAYPAL_PARTNER_MERCHANT_ID` and `PAYPAL_PARTNER_ATTRIBUTION_ID` only for that integration.
 
 ## USDC on Base (experimental)
 

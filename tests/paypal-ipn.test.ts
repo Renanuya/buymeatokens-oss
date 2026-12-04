@@ -31,6 +31,7 @@ vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 
 import { SCHEMA, query } from "../src/lib/db";
 import { POST } from "../src/app/api/paypal/ipn/route";
+import { disconnectPaypal, finishPaypalVerification, getUserById, hasPaymentMethod, rememberPaypalCandidate, startPaypalVerification } from "../src/lib/users";
 
 const NOW = Date.now();
 const CREATOR_ID = "maker";
@@ -168,6 +169,39 @@ describe("POST /api/paypal/ipn", () => {
       units: 3,
     });
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/maker");
+  });
+
+  it("matches a new payment to its original merchant ID even after disconnecting", async () => {
+    const merchantId = "SELLERID12345";
+    await query("UPDATE donations SET paypal_recipient = ? WHERE id = ?", [merchantId, DONATION_ID]);
+    await disconnectPaypal(CREATOR_ID);
+    await postIpn(ipnBody({ business: merchantId, receiver_id: "WRONGACCT1234" }));
+    expect(await donationRow()).toMatchObject({ status: "pending" });
+    await postIpn(ipnBody({ receiver_id: merchantId }));
+    expect(await donationRow()).toMatchObject({ status: "paid" });
+  });
+
+  it("preserves a legacy pending email recipient in the one-time schema migration", async () => {
+    await query("DELETE FROM schema_migrations WHERE id = 'paypal-legacy-recipients'");
+    await mocks.db.exec(SCHEMA);
+    await disconnectPaypal(CREATOR_ID);
+    await mocks.db.exec(SCHEMA);
+    await postIpn(ipnBody());
+    expect(await donationRow()).toMatchObject({ status: "paid" });
+  });
+
+  it("only enables checkout for the verified attempt and rejects a stale account after changing it", async () => {
+    const original = (await getUserById(CREATOR_ID))!;
+    const merchantId = "SELLERID12345";
+    expect(hasPaymentMethod(original)).toBe(false);
+    expect(await startPaypalVerification(original, "first-attempt")).toBe(true);
+    expect(await rememberPaypalCandidate(CREATOR_ID, "first-attempt", merchantId)).toBe(true);
+    expect(await finishPaypalVerification(CREATOR_ID, "first-attempt", merchantId)).toBe(true);
+    const connected = (await getUserById(CREATOR_ID))!;
+    expect(hasPaymentMethod(connected)).toBe(true);
+    expect(await startPaypalVerification(connected, "second-attempt")).toBe(true);
+    expect(await finishPaypalVerification(CREATOR_ID, "first-attempt", merchantId)).toBe(false);
+    expect(hasPaymentMethod((await getUserById(CREATOR_ID))!)).toBe(false);
   });
 
   it("counts the same IPN sent twice only once", async () => {

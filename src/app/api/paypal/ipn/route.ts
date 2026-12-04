@@ -53,18 +53,20 @@ export async function POST(req: Request) {
     return ok();
   }
   const creator = await getUserById(donation.creatorId);
-  if (!creator?.username || !creator.paypalEmail) {
+  const recipient = donation.recipient ?? creator?.paypalEmail;
+  if (!creator?.username || !recipient) {
     await reportError("[paypal ipn] completed payment for a creator without PayPal", donation.id);
     return ok();
   }
 
   // The money must have gone to this creator's PayPal, in USD.
-  const email = creator.paypalEmail.toLowerCase();
-  const paidTo = [ipn.get("business"), ipn.get("receiver_email")].map((v) => (v ?? "").toLowerCase());
+  const paidToCreator = recipient.includes("@")
+    ? [ipn.get("business"), ipn.get("receiver_email")].some((email) => email?.toLowerCase() === recipient.toLowerCase())
+    : ipn.get("receiver_id") === recipient;
   const cents = toCents(ipn.get("mc_gross"));
-  if (!paidTo.includes(email) || ipn.get("mc_currency") !== "USD" || cents === null || cents < 100) {
+  if (!paidToCreator || ipn.get("mc_currency") !== "USD" || cents === null || cents < 100) {
     await reportError("[paypal ipn] payment does not match the support", donation.id,
-      `${ipn.get("mc_currency") ?? "?"} ${ipn.get("mc_gross") ?? "?"}`, paidTo.includes(email) ? "receiver ok" : "other receiver");
+      `${ipn.get("mc_currency") ?? "?"} ${ipn.get("mc_gross") ?? "?"}`, paidToCreator ? "receiver ok" : "other receiver");
     return ok();
   }
 

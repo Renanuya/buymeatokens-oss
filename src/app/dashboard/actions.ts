@@ -1,16 +1,17 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import type { ActionState } from "@/components/form-message";
 import { appUrl } from "@/lib/config";
 import { assertConsent } from "@/lib/consent";
-import { encrypt } from "@/lib/crypto";
+import { encrypt, newId } from "@/lib/crypto";
 import { setListing } from "@/lib/directory";
 import { reportError } from "@/lib/ops";
 import { requireCreator } from "@/lib/session";
 import { StripeApiError, keyMode, verifyRestrictedKey } from "@/lib/stripe";
 import { BASE, isEvmAddress } from "@/lib/usdc";
-import { isEmail } from "@/lib/paypal";
+import { createPaypalReferral, paypalPartnerConfig, verifyPaypalSeller } from "@/lib/paypal-onboarding";
 import {
   PRICE_ERROR,
   normalizeProjectUrl,
@@ -29,7 +30,9 @@ import {
   changeUsername,
   getUserByUsername,
   nextUsernameChangeAt,
-  setPaypalEmail,
+  disconnectPaypal,
+  finishPaypalVerification,
+  startPaypalVerification,
   setStripeKey,
   setUsdcAddress,
   updateProfile,
@@ -228,20 +231,50 @@ export async function saveUsdcAddressAction(_prev: ActionState, formData: FormDa
   return { message: "Saved. Your page now accepts USDC on Base." };
 }
 
-export async function savePaypalEmailAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function startPaypalVerificationAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireCreator();
   assertConsent(user);
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!isEmail(email)) return { error: "Please enter the email address of your PayPal account." };
+  if (formData.get("sharePaypalStatus") !== "on") return { error: "Confirm that PayPal can share your account status." };
+  const partner = paypalPartnerConfig();
+  if (!partner) return { error: "PayPal verification is unavailable here. Try another payment method or check back later." };
 
-  await setPaypalEmail(user.id, email);
+  if (user.paypalCandidateId && user.paypalTrackingId && formData.get("intent") !== "restart") {
+    try {
+      if (!await verifyPaypalSeller(partner, user.paypalTrackingId, user.paypalCandidateId)) {
+        return { error: "PayPal hasn't confirmed this account can receive payments. Finish your setup in PayPal, then try again." };
+      }
+      if (!await finishPaypalVerification(user.id, user.paypalTrackingId, user.paypalCandidateId)) {
+        return { error: "Your PayPal settings changed. Reload this page and try again." };
+      }
+      refresh(user.username);
+      return { message: "PayPal verified your account. Supporters can now choose PayPal." };
+    } catch (error) {
+      await reportError("[paypal onboarding] retry", error);
+      return { error: "We couldn't check your PayPal account. Try verification again in a moment." };
+    }
+  }
+
+  const trackingId = newId();
+  if (!await startPaypalVerification(user, trackingId)) {
+    return { error: "Your PayPal settings changed. Reload this page and try again." };
+  }
   refresh(user.username);
-  return { message: "Saved. Your page now accepts PayPal." };
+  const returnUrl = new URL("/api/paypal/onboarding/return", appUrl());
+  if (formData.get("from") === "setup") returnUrl.searchParams.set("from", "setup");
+
+  let referral: string;
+  try {
+    referral = await createPaypalReferral(partner, trackingId, returnUrl.toString());
+  } catch (error) {
+    await reportError("[paypal onboarding] start", error);
+    return { error: "We couldn't start PayPal verification. Try again in a moment." };
+  }
+  redirect(referral);
 }
 
 export async function removePaypalEmailAction() {
   const user = await requireCreator();
-  await setPaypalEmail(user.id, null);
+  await disconnectPaypal(user.id);
   refresh(user.username);
 }
 

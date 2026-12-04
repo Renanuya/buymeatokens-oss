@@ -62,7 +62,7 @@ export function resumePath(user: SetupState): string {
 type PageFields = SetupState & {
   stripeKeyEnc: string | null;
   usdcAddress: string | null;
-  paypalEmail: string | null;
+  paypalMerchantId: string | null;
   projectUrl: string | null;
   bio: string;
   tokenUse: string;
@@ -79,7 +79,7 @@ export function filledSteps(user: PageFields): Record<SetupSlug, boolean> {
   const passed = (slug: SetupSlug) => stepIndex(slug) < setupProgress(user);
   return {
     name: Boolean(user.username),
-    payments: Boolean(user.stripeKeyEnc || user.usdcAddress || user.paypalEmail),
+    payments: Boolean(user.stripeKeyEnc || user.usdcAddress || user.paypalMerchantId),
     price: passed("price"),
     project: Boolean(user.projectUrl),
     description: Boolean(user.bio.trim()),

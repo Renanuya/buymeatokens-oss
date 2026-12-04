@@ -59,7 +59,7 @@ export default async function DashboardPage() {
   const inviteUrl = `${base}/r/${username}`;
   const firstName = shortName(user.displayName) || username;
   const payments = [
-    { method: "paypal" as const, title: "PayPal", color: "text-[#003087]", detail: user.paypalEmail },
+    { method: "paypal" as const, title: "PayPal", color: "text-[#003087]", detail: user.paypalMerchantId ? "Verified merchant" : null },
     {
       method: "usdc" as const,
       title: "USDC on Base",

@@ -94,7 +94,7 @@ describe("discovery defaults", () => {
     expect(await listed()).toEqual([]);
     expect(await topCreators("lifetime", NOW)).toEqual([]);
 
-    await query("UPDATE users SET paypal_email = 'pay@example.com', bio = 'A small tool.' WHERE id = ?", [id]);
+    await query("UPDATE users SET paypal_merchant_id = 'SELLERID12345', bio = 'A small tool.' WHERE id = ?", [id]);
     expect(await listed()).toEqual(["maker"]);
     expect((await topCreators("lifetime", NOW)).map((e) => e.username)).toEqual(["maker"]);
 
