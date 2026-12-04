@@ -1,9 +1,11 @@
+// "Add to README", the second half: what happens when GitHub sends the creator back with a code.
+
 import { NextResponse, type NextRequest } from "next/server";
-import { badgeMarkdown, parseBadgeStyle, parseBadgeTheme } from "@/lib/badge-options";
-import { appUrl } from "@/lib/config";
-import { safeEqual } from "@/lib/crypto";
-import { reportError } from "@/lib/ops";
-import { githubRepo } from "@/lib/profile";
+import { badgeMarkdown, parseBadgeStyle, parseBadgeTheme } from "./badge-options";
+import { appUrl } from "./config";
+import { safeEqual } from "./crypto";
+import { reportError } from "./ops";
+import { githubRepo } from "./profile";
 import {
   README_RETURN_PATHS,
   README_STATE_COOKIE,
@@ -11,8 +13,8 @@ import {
   readmeOutcomeQuery,
   readmeReturnPath,
   revokeGithubToken,
-} from "@/lib/readme-badge";
-import { getCurrentUser } from "@/lib/session";
+} from "./readme-badge";
+import { getCurrentUser } from "./session";
 
 type Saved = { state: string; user: string; style: string; theme: string; back: string };
 
@@ -27,11 +29,12 @@ function readSaved(raw: string | undefined): Saved | null {
 }
 
 /**
- * GitHub's answer to "Add to README" (started by startReadmeBadgeAction). The token it gives is used for this one
- * change: it must belong to the signed-in creator's GitHub account and may only touch the repo on their page. It's
- * never stored or logged, and it's revoked before the creator is sent back.
+ * GitHub's answer to "Add to README" (started by startReadmeBadgeAction). GitHub sends it to the login callback (the
+ * one address registered for the app), which hands it here when the state is a README state. The token it gives is
+ * used for this one change: it must belong to the signed-in creator's GitHub account and may only touch the repo on
+ * their page. It's never stored or logged, and it's revoked before the creator is sent back.
  */
-export async function GET(req: NextRequest) {
+export async function finishReadmeBadge(req: NextRequest): Promise<NextResponse> {
   const saved = readSaved(req.cookies.get(README_STATE_COOKIE)?.value);
   const back = saved && (README_RETURN_PATHS as readonly string[]).includes(saved.back) ? saved.back : "/dashboard";
   const done = (query: Record<string, string>) => {
@@ -59,7 +62,7 @@ export async function GET(req: NextRequest) {
         client_id: process.env.GITHUB_CLIENT_ID,
         client_secret: process.env.GITHUB_CLIENT_SECRET,
         code,
-        redirect_uri: `${appUrl()}/api/auth/github/callback/readme`,
+        redirect_uri: `${appUrl()}/api/auth/github/callback`,
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),

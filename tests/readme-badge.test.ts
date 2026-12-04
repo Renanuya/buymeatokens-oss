@@ -23,7 +23,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { startReadmeBadgeAction } from "../src/app/readme-badge-actions";
-import { GET as readmeCallback } from "../src/app/api/auth/github/callback/readme/route";
+import { GET as githubCallback } from "../src/app/api/auth/github/callback/route";
 import { badgeMarkdown } from "../src/lib/badge-options";
 import {
   README_STATE_COOKIE,
@@ -240,12 +240,14 @@ describe("what the page says afterwards", () => {
 });
 
 describe("the GitHub round trip", () => {
+  // GitHub comes back to the app's one callback; the "readme." prefix tells it this isn't a sign-in.
+  const STATE = `readme.${"s".repeat(32)}`;
   const creator = { id: "u1", username: "maker", authId: "github:42", projectUrl: "https://github.com/maker/tool" };
   const saved = (over: Record<string, string> = {}) =>
-    JSON.stringify({ state: "s".repeat(32), user: "u1", style: "pill", theme: "iris", back: "/onboarding/done", ...over });
+    JSON.stringify({ state: STATE, user: "u1", style: "pill", theme: "iris", back: "/onboarding/done", ...over });
   const callback = (query: string, cookie = saved()) =>
-    readmeCallback(
-      new NextRequest(`http://localhost:3000/api/auth/github/callback/readme?${query}`, {
+    githubCallback(
+      new NextRequest(`http://localhost:3000/api/auth/github/callback?${query}`, {
         headers: { cookie: `${README_STATE_COOKIE}=${encodeURIComponent(cookie)}` },
       }),
     );
@@ -271,7 +273,9 @@ describe("the GitHub round trip", () => {
     const url = new URL(String(thrown.url));
     expect(url.origin + url.pathname).toBe("https://github.com/login/oauth/authorize");
     expect(url.searchParams.get("scope")).toBe("public_repo");
-    expect(url.searchParams.get("redirect_uri")).toMatch(/\/api\/auth\/github\/callback\/readme$/);
+    // The one callback registered for the app, which GitHub accepts; the state says it's for the README.
+    expect(url.searchParams.get("redirect_uri")).toBe("http://localhost:3000/api/auth/github/callback");
+    expect(url.searchParams.get("state")).toMatch(/^readme\./);
     const cookie = mocks.cookieJar.get(README_STATE_COOKIE);
     expect(cookie?.options).toMatchObject({ httpOnly: true, sameSite: "lax" });
     expect(JSON.parse(String(cookie?.value))).toMatchObject({ user: "u1", style: "pill", theme: "iris", back: "/dashboard", state: url.searchParams.get("state") });
@@ -296,17 +300,20 @@ describe("the GitHub round trip", () => {
     expect(((await startReadmeBadgeAction(form).catch((e: { url?: string }) => e)) as { url?: string }).url).toBe(
       "/dashboard/settings?readme=no_project#project",
     );
-    const res = await callback("error=access_denied", saved({ back: "/dashboard/settings" }));
+    const res = await callback(`error=access_denied&state=${STATE}`, saved({ back: "/dashboard/settings" }));
     expect(res.headers.get("location")).toBe("http://localhost:3000/dashboard/settings?readme=denied#project");
   });
 
   it("refuses a state that doesn't match, before calling GitHub", async () => {
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);
-    const res = await callback(`code=c&state=${"x".repeat(32)}`);
+    const res = await callback(`code=c&state=readme.${"x".repeat(32)}`);
     expect(res.headers.get("location")).toBe("http://localhost:3000/onboarding/done?readme=github#readme-badge");
     expect(fetcher).not.toHaveBeenCalled();
-    expect((await callback("error=access_denied")).headers.get("location")).toContain("readme=denied");
+    expect((await callback(`error=access_denied&state=${STATE}`)).headers.get("location")).toContain("readme=denied");
+    // A sign-in's state is never taken for a README one: it goes to the sign-in, which turns it away here.
+    expect((await callback(`code=c&state=${"s".repeat(32)}`)).headers.get("location")).toBe("http://localhost:3000/login?error=oauth");
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("uses a token only for the creator's own GitHub account, and revokes it", async () => {
@@ -316,7 +323,7 @@ describe("the GitHub round trip", () => {
       ["DELETE", "/applications/cid/token", 204],
     ]);
     vi.stubGlobal("fetch", fetcher);
-    const res = await callback(`code=c&state=${"s".repeat(32)}`);
+    const res = await callback(`code=c&state=${STATE}`);
     expect(res.headers.get("location")).toContain("readme=wrong_account");
     expect(calls.map((c) => c.method)).toEqual(["POST", "GET", "DELETE"]);
   });
@@ -331,7 +338,7 @@ describe("the GitHub round trip", () => {
       ["DELETE", "/applications/cid/token", 204],
     ]);
     vi.stubGlobal("fetch", fetcher);
-    const res = await callback(`code=c&state=${"s".repeat(32)}`);
+    const res = await callback(`code=c&state=${STATE}`);
     expect(res.headers.get("location")).toBe(`http://localhost:3000/onboarding/done?readme=added&sha=${SHA}&place=end#readme-badge`);
     expect(decoded(calls.find((c) => c.method === "PUT")?.body)).toContain("/api/badge/maker?style=pill&theme=iris");
     expect(calls.at(-1)?.method).toBe("DELETE");
