@@ -205,6 +205,10 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **Dashboard and slow Stripe:** the dashboard now gives Stripe reconciliation at most 3 seconds and every Stripe
+  request a 15-second timeout, so a slow or unavailable Stripe no longer keeps the dashboard from loading. Payments
+  left unchecked are confirmed on the next visit or by the daily cron, which has its own 30-second Stripe budget
+  ([#147](https://github.com/Renanuya/buymeatokens-oss/issues/147)).
 - **Clipboard failures:** copy controls announce denied or unavailable clipboard access, allow retrying,
   and record badge copies only after a successful write ([#164](https://github.com/Renanuya/buymeatokens-oss/pull/164)).
 - Restore the previous PostgreSQL client after production dashboard and creator-page requests exceeded the
