@@ -205,6 +205,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **PayPal token counts:** a PayPal payment is counted at the token price the support started at, not the
+  creator's price when PayPal's notification arrives, which can be days later.
 - **Clipboard failures:** copy controls announce denied or unavailable clipboard access, allow retrying,
   and record badge copies only after a successful write ([#164](https://github.com/Renanuya/buymeatokens-oss/pull/164)).
 - Restore the previous PostgreSQL client after production dashboard and creator-page requests exceeded the

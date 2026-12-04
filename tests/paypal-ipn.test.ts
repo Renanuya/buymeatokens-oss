@@ -183,6 +183,26 @@ describe("POST /api/paypal/ipn", () => {
     expect(mocks.revalidatePath).toHaveBeenCalledTimes(1);
   });
 
+  it("counts tokens at the price the support started at, even if the creator changed it since", async () => {
+    // Started at $5 per 1M; the IPN arrives after the creator raised the price to $10.
+    await query("UPDATE users SET unit_price_cents = 1000 WHERE id = ?", [CREATOR_ID]);
+
+    expect((await postIpn(ipnBody())).status).toBe(200);
+
+    expect(await donationRow()).toMatchObject({ status: "paid", amount_cents: 1500, units: 3 });
+  });
+
+  it("counts a duplicate IPN once when both arrive together after a price change", async () => {
+    await query("UPDATE users SET unit_price_cents = 200 WHERE id = ?", [CREATOR_ID]);
+
+    const results = await Promise.all([postIpn(ipnBody()), postIpn(ipnBody())]);
+
+    expect(results.map((r) => r.status)).toEqual([200, 200]);
+    expect(await donationRow()).toMatchObject({ status: "paid", tx_hash: TXN_ID, amount_cents: 1500, units: 3 });
+    expect(mocks.revalidatePath).toHaveBeenCalledTimes(1);
+    expect(await alerts()).toEqual([]);
+  });
+
   it("stops counting a paid donation on a Refunded message", async () => {
     expect((await postIpn(ipnBody())).status).toBe(200);
     expect(await donationRow()).toMatchObject({ status: "paid" });

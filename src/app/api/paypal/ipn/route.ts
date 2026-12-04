@@ -68,7 +68,10 @@ export async function POST(req: Request) {
     return ok();
   }
 
-  const units = Math.max(1, Math.round(cents / creator.unitPriceCents));
+  // The price when the support started, not now: the IPN can arrive days later, after the creator changed it.
+  const unitPriceCents =
+    donation.units > 0 && donation.amountCents > 0 ? donation.amountCents / donation.units : creator.unitPriceCents;
+  const units = Math.max(1, Math.round(cents / unitPriceCents));
   try {
     if (await markPaypalPaid(donation.id, txnId, cents, units)) revalidatePath(`/${creator.username}`);
   } catch (error) {
