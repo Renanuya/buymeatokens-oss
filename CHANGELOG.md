@@ -13,9 +13,11 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
-- **Discord roles on buymeatokens.com:** the community server's Contributor and Creator buttons are answered by
-  the site itself (`/api/discord/interactions`), so they work at any hour. Verification signs in through the site's
-  GitHub app and ends on `/discord/roles`, a page in the site's own design.
+- **Discord roles on buymeatokens.com:** the community server's role button is answered by the site itself
+  (`/api/discord/interactions`), so it works at any hour. One GitHub sign-in through the site's GitHub app checks
+  both roles and grants every one that applies (Creator for a page, Contributor for a merged pull request). The
+  private reply in Discord disappears 10 seconds after its link is opened. The outcome shows on `/discord/roles`,
+  a page in the site's own design.
 - **Add to README.** The badge builder, on the setup summary and the dashboard, and the project on the Page tab can put
   the badge straight into your project's README. GitHub asks once for access to your public repos; the badge goes above the README's sponsor
   or donation links, else at the top of a support section, else at the end, as one commit (a pull request when the
