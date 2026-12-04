@@ -49,7 +49,8 @@ Provider and network fees still apply.
 
 For PayPal and USDC the amount that counts is what actually arrived, not what the supporter picked on the page:
 payments under $1 aren't counted, and the token count is the amount divided by the creator's bundle price, rounded,
-with a minimum of one bundle.
+with a minimum of one bundle. For PayPal that is the price when the supporter started checkout, stored on the pending
+support, because the IPN can arrive days later; USDC uses the price when the transfer is confirmed.
 
 Creators can download their own confirmed support as a CSV from *Dashboard → Account*
 (`/api/creators/<username>/payments.csv`). Anyone else asking for that file gets a 404.
