@@ -4,7 +4,9 @@ import { oneLine } from "./format";
 import { hasOffensiveLanguage } from "./name-moderation";
 
 export const BIO_MAX_LENGTH = 1_000;
-export const TOKEN_USE_MAX_LENGTH = 500;
+/** "Where the tokens go" is a short list: up to 6 lines of up to 100 characters each. */
+export const TOKEN_USE_MAX_ITEMS = 6;
+export const TOKEN_USE_ITEM_MAX_LENGTH = 100;
 export const THANK_YOU_MAX_LENGTH = 280;
 export const PROJECT_NAME_MAX_LENGTH = 80;
 /** Goals are in units of 1M tokens; 100,000 units is 100B tokens. */
@@ -17,10 +19,35 @@ export function validateBio(bio: string): string | null {
     : null;
 }
 
-export function validateTokenUse(text: string): string | null {
-  return text.length > TOKEN_USE_MAX_LENGTH
-    ? `Please keep this to ${TOKEN_USE_MAX_LENGTH.toLocaleString("en-US")} characters or fewer.`
+/**
+ * The lines of "Where the tokens go": trimmed, empty ones dropped, and a leading "- ", "* " or "• " taken off, since
+ * every line already shows as its own row. Older pages were one free text box, so they can hold more or longer lines
+ * than the list allows now; those are kept as they are until the creator edits them.
+ */
+export function tokenUseItems(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim().replace(/^[-*•]\s+/, "").trim())
+    .filter(Boolean);
+}
+
+/** Why a token-use line can't be saved, or null. Characters are counted the way people see them (an emoji is one). */
+export function tokenUseLineProblem(line: string): string | null {
+  const length = Array.from(line.trim()).length;
+  return length > TOKEN_USE_ITEM_MAX_LENGTH
+    ? `This line is ${length} characters. Keep it to ${TOKEN_USE_ITEM_MAX_LENGTH} or fewer.`
     : null;
+}
+
+/** "Where the tokens go" as saved: its lines joined by newlines, or the first problem with them. */
+export function parseTokenUse(input: unknown): { text: string } | { error: string } {
+  const items = tokenUseItems(String(input ?? ""));
+  if (items.length > TOKEN_USE_MAX_ITEMS) {
+    return { error: `Your page shows up to ${TOKEN_USE_MAX_ITEMS} lines here. Remove ${items.length - TOKEN_USE_MAX_ITEMS === 1 ? "one" : items.length - TOKEN_USE_MAX_ITEMS}.` };
+  }
+  const long = items.find((line) => tokenUseLineProblem(line));
+  if (long) return { error: `Keep each line to ${TOKEN_USE_ITEM_MAX_LENGTH} characters or fewer.` };
+  return { text: items.join("\n") };
 }
 
 // Zero-width, bidi and other invisible format characters: they can hide or reorder text on the page.

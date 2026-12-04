@@ -1,12 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
-import { FormMessage, type ActionState } from "@/components/form-message";
+import { useEffect, useState, type ReactNode } from "react";
 import { Glyph, SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
-import { SubmitButton } from "@/components/submit-button";
-import { useFreshAnswer } from "@/components/use-fresh-answer";
-import { updateProfileAction } from "../actions";
 import { DirectoryCard } from "./directory-card";
 import { HandleCard } from "./handle-card";
 
@@ -97,37 +93,6 @@ function Row({
         </div>
       </div>
     </div>
-  );
-}
-
-/** An editor's fields, then Cancel and Save. Only the fields it holds are saved. */
-export function RowForm({ children, onSaved, onCancel }: { children: ReactNode; onSaved: () => void; onCancel: () => void }) {
-  const [state, action] = useActionState<ActionState, FormData>(updateProfileAction, {});
-  const { answer, onInput } = useFreshAnswer(state);
-  const saved = useRef(onSaved);
-  saved.current = onSaved;
-  useEffect(() => {
-    if (state.message) saved.current();
-  }, [state]);
-  return (
-    <form action={action} onInput={onInput} className="space-y-5">
-      <div>
-        <div className="space-y-5">{children}</div>
-        {answer.error && <FormMessage state={answer} className="mt-2" />}
-      </div>
-      <div className="flex items-center justify-end gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="inline-flex h-12 items-center rounded-full px-5 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink"
-        >
-          Cancel
-        </button>
-        <SubmitButton pendingText="Saving…" className="btn-dark min-w-[7.5rem]">
-          Save
-        </SubmitButton>
-      </div>
-    </form>
   );
 }
 

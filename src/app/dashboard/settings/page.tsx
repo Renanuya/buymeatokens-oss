@@ -33,9 +33,9 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-10">
       <PageTitle eyebrow="Your page" title="Make it yours.">
-        This is your page as supporters see it. Use a pencil or Add to change a part; what you type shows right away.
+        This is your page as supporters see it. Use a pencil or Add to change a part: it shows right away, and Save keeps it.
       </PageTitle>
-      <section aria-label="Your page">
+      <section id="page-editor" aria-label="Your page" className="scroll-mt-6">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-3 text-[13px] text-muted">
           <p>
             <span className="font-semibold text-ink">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { CreatorPageBody, EDITABLE_PARTS, type CreatorPageModel, type EditablePart } from "@/components/creator-page";
 import { Message } from "@/components/form-message";
 import { SolidGlyph, Spinner } from "@/components/glyph";
@@ -10,10 +10,11 @@ import { shortName } from "@/lib/format";
 import type { RepoStats, RepoSuggestion } from "@/lib/github";
 import { draftPage, type PageDraft } from "@/lib/page-draft";
 import { githubRepo, hasProjectNameText, normalizeProjectUrl, type GoalPeriod } from "@/lib/profile";
+import { DISPLAY_NAME_MAX_LENGTH, parseProfileForm } from "@/lib/profile-form";
 import { updateProfileAction } from "../actions";
 import { uploadAvatarAction } from "./avatar-actions";
+import { PhotoCropper } from "./photo-cropper";
 import { previewRepoStatsAction } from "./preview-actions";
-import { RowForm } from "./settings-list";
 
 // The parts with fields that open under them (the photo and the name are edited where they are).
 type FieldPart = Exclude<EditablePart, "avatar" | "name">;
@@ -37,9 +38,7 @@ const HINTS: Record<FieldPart, string> = {
 };
 
 // Which draft key each part fills.
-const KEY: Record<EditablePart, keyof PageDraft> = {
-  avatar: "avatarUrl",
-  name: "name",
+const KEY: Record<FieldPart, keyof PageDraft> = {
   goal: "goal",
   project: "project",
   about: "bio",
@@ -49,6 +48,30 @@ const KEY: Record<EditablePart, keyof PageDraft> = {
 };
 
 const isPart = (value: string): value is EditablePart => (EDITABLE_PARTS as readonly string[]).includes(value);
+
+/** A form's values as one string, to tell whether anything in it differs from how it opened. */
+const formValues = (form: HTMLFormElement) =>
+  JSON.stringify([...new FormData(form).entries()].map(([name, value]) => [name, typeof value === "string" ? value : value.name]));
+
+/**
+ * Whether a part's form can be put away and saved: the browser's checks first (each field shows its own message),
+ * then the same reading the server does. Returns the problem to show under the fields, "" when a field already shows
+ * it, or null when the part is fine.
+ */
+function problemIn(form: HTMLFormElement): string | null {
+  if (!form.checkValidity()) {
+    form.querySelector<HTMLElement>(":invalid")?.focus();
+    return "";
+  }
+  const parsed = parseProfileForm(new FormData(form));
+  if (!("error" in parsed)) return null;
+  const flagged = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+  if (flagged) {
+    flagged.focus();
+    return "";
+  }
+  return parsed.error;
+}
 
 /**
  * Children that change size glide to it instead of jumping: a link card added, a line typed, a part opened. The box
@@ -97,13 +120,15 @@ function Smooth({ children }: { children: ReactNode }) {
 /**
  * A part of the page as the editor shows it, in the brand's iris. Filled: the part inside a dashed outline with room
  * around it, and a pencil on its corner. Empty: a dashed box with the part's title at its real size, what goes there,
- * and Add. Open: the part as it will look, live, with its fields folding open under it.
+ * and Add. Open: the part as it will look, live, with its fields folding open under it. Fields with unsaved changes
+ * stay in the page (folded away) until they're saved or discarded, so nothing typed is lost by closing a part.
  */
 function EditFrame({
   part,
   title,
   content,
   editing,
+  keep,
   onEdit,
   children,
 }: {
@@ -112,25 +137,31 @@ function EditFrame({
   title: { text: string; real: boolean };
   content: ReactNode | null;
   editing: boolean;
+  keep: boolean;
   onEdit: () => void;
   children: ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
-  // The fields stay while they fold away, then go, so the next open starts from what's saved.
-  const [mounted, setMounted] = useState(editing);
+  const show = editing || keep;
+  const [mounted, setMounted] = useState(show);
   useEffect(() => {
-    if (editing) {
+    if (show) {
       setMounted(true);
-      const focus = setTimeout(() => frame.current?.querySelector<HTMLElement>("input:not([type=hidden]), textarea")?.focus({ preventScroll: true }), 60);
-      // Once open, the whole part (fields included) comes into view if it ran off the screen.
-      const reveal = setTimeout(() => frame.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 470);
-      return () => {
-        clearTimeout(focus);
-        clearTimeout(reveal);
-      };
+      return;
     }
+    // Folded away first, then gone, so the next open starts from what's saved.
     const timer = setTimeout(() => setMounted(false), 480);
     return () => clearTimeout(timer);
+  }, [show]);
+  useEffect(() => {
+    if (!editing) return;
+    const focus = setTimeout(() => frame.current?.querySelector<HTMLElement>("input:not([type=hidden]), textarea")?.focus({ preventScroll: true }), 60);
+    // Once open, the whole part (fields included) comes into view if it ran off the screen.
+    const reveal = setTimeout(() => frame.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 470);
+    return () => {
+      clearTimeout(focus);
+      clearTimeout(reveal);
+    };
   }, [editing]);
 
   const outline = editing ? "outline outline-iris" : content ? "outline-dashed outline-iris/40 hover:outline-iris" : "outline-none";
@@ -138,56 +169,57 @@ function EditFrame({
     <div
       id={part}
       ref={frame}
-      className={`relative scroll-mt-28 rounded-[20px] outline-2 outline-offset-[16px] transition-[outline-color] duration-300 ${outline}`}
+      className={`relative scroll-mt-28 rounded-[20px] outline-2 outline-offset-[12px] transition-[outline-color] duration-300 sm:outline-offset-[24px] ${outline}`}
     >
       <Smooth>
         {/* A part that appears (or goes back to its empty box) rises in, rather than swapping in a frame. */}
         <div key={content ? "part" : "empty"} className={content ? "rise-in" : ""}>
-        {content ?? (
-          <button
-            type="button"
-            id={`edit-${part}`}
-            onClick={onEdit}
-            disabled={editing}
-            aria-expanded={editing}
-            className="group flex w-full items-center gap-5 rounded-[20px] border-2 border-dashed border-iris/35 bg-lilac-soft/40 px-6 py-6 text-left transition hover:border-iris hover:bg-lilac-soft/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris disabled:cursor-default disabled:hover:border-iris/35 disabled:hover:bg-lilac-soft/40 sm:px-7"
-          >
-            <span className="min-w-0 flex-1">
-              <span
-                className={`block font-semibold tracking-tight text-ink ${title.real ? "text-2xl leading-tight sm:text-[28px]" : "text-lg leading-6"}`}
-              >
-                {title.text}
-              </span>
-              <span className="mt-1.5 block text-sm leading-5 text-muted">{HINTS[part]}</span>
-            </span>
-            <span
-              className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-iris px-4 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(91,108,242,0.8)] transition duration-300 ${
-                editing ? "scale-95 opacity-0" : "group-hover:brightness-110"
-              }`}
+          {content ?? (
+            <button
+              type="button"
+              id={`edit-${part}`}
+              onClick={onEdit}
+              disabled={editing}
+              aria-expanded={editing}
+              className="group flex w-full items-center gap-5 rounded-[20px] border-2 border-dashed border-iris/35 bg-lilac-soft/40 px-6 py-6 text-left transition hover:border-iris hover:bg-lilac-soft/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris disabled:cursor-default disabled:hover:border-iris/35 disabled:hover:bg-lilac-soft/40 sm:px-7"
             >
-              <SolidGlyph name="plus" className="size-3" />
-              Add
-            </span>
-          </button>
-        )}
+              <span className="min-w-0 flex-1">
+                <span
+                  className={`block font-semibold tracking-tight text-ink ${title.real ? "text-2xl leading-tight sm:text-[28px]" : "text-lg leading-6"}`}
+                >
+                  {title.text}
+                </span>
+                <span className="mt-1.5 block text-sm leading-5 text-muted">{HINTS[part]}</span>
+              </span>
+              <span
+                className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-iris px-4 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(91,108,242,0.8)] transition duration-300 ${
+                  editing ? "scale-95 opacity-0" : "group-hover:brightness-110"
+                }`}
+              >
+                <SolidGlyph name="plus" className="size-3" />
+                Add
+              </span>
+            </button>
+          )}
         </div>
       </Smooth>
       {content && !editing && (
+        // On the outline's corner: the corner is rounded, so the pencil sits where the curve is, not past it.
         <button
           type="button"
           id={`edit-${part}`}
           onClick={onEdit}
           aria-label={`Edit ${TITLES[part].toLowerCase()}`}
           title={`Edit ${TITLES[part].toLowerCase()}`}
-          className="absolute -right-6 -top-6 z-10 grid size-9 place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris"
+          className="absolute -right-5 -top-5 z-10 grid size-8 place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris sm:-right-[30px] sm:-top-[30px] sm:size-9"
         >
-          <SolidGlyph name="pencil" className="size-4" />
+          <SolidGlyph name="pencil" className="size-3.5 sm:size-4" />
         </button>
       )}
       <div className={`expand ${styles.panel}`} data-open={editing ? "" : undefined} inert={!editing}>
         <div>
-          {(editing || mounted) && (
-            <div className="pt-6">
+          {mounted && (
+            <div className="pt-6 sm:pt-10">
               <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_18px_40px_-30px_rgba(28,28,30,0.45)] sm:p-6">{children}</div>
             </div>
           )}
@@ -198,15 +230,81 @@ function EditFrame({
 }
 
 /**
- * The display name, edited where it is: a click turns it into a field set in the same type, Enter or clicking away
- * saves it, Escape puts it back.
+ * A part's fields in a form of their own. Done (or Enter) checks them the way the save will and folds them away; what
+ * was typed stays on the page and in the save bar until it's saved or discarded. Undo puts this part back as saved.
  */
-function NameEditor({ saved, content, onDraft }: { saved: CreatorPageModel; content: ReactNode; onDraft: (draft: PageDraft) => void }) {
+function PartForm({
+  part,
+  register,
+  changed,
+  error,
+  onError,
+  onDone,
+  onUndo,
+  children,
+}: {
+  part: FieldPart;
+  register: (part: FieldPart, form: HTMLFormElement | null) => void;
+  changed: boolean;
+  error: string | null;
+  onError: (message: string | null) => void;
+  onDone: () => void;
+  onUndo: () => void;
+  children: ReactNode;
+}) {
+  const form = useRef<HTMLFormElement>(null);
+  // After the fields' own layout effects, so the form is read as it first shows.
+  useLayoutEffect(() => {
+    register(part, form.current);
+    return () => register(part, null);
+  }, [part, register]);
+  return (
+    <form
+      ref={form}
+      noValidate
+      onInput={() => error && onError(null)}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const problem = problemIn(e.currentTarget);
+        if (problem === null) onDone();
+        else onError(problem || null);
+      }}
+      className="space-y-5"
+    >
+      <div>
+        <div className="space-y-5">{children}</div>
+        {error && (
+          <Message role="alert" className="mt-2">
+            {error}
+          </Message>
+        )}
+      </div>
+      <div className="flex items-center justify-end gap-2">
+        {changed && (
+          <button
+            type="button"
+            onClick={onUndo}
+            className="inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink"
+          >
+            Undo changes
+          </button>
+        )}
+        <button type="submit" className="btn-line h-11 min-w-[6.5rem] py-0">
+          Done
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * The display name, edited where it is: a click turns it into a field set in the same type. Enter or clicking away
+ * keeps what was typed for the save bar, Escape puts back what was there.
+ */
+function NameEditor({ saved, current, content, onDraft }: { saved: string; current: string; content: ReactNode; onDraft: (draft: PageDraft) => void }) {
   const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(saved.name);
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  const [pending, start] = useTransition();
+  const [value, setValue] = useState(current);
+  const before = useRef(current);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -215,38 +313,21 @@ function NameEditor({ saved, content, onDraft }: { saved: CreatorPageModel; cont
     field?.focus();
     field?.setSelectionRange(field.value.length, field.value.length);
   }, [editing]);
-  useEffect(() => {
-    if (!done) return;
-    const timer = setTimeout(() => setDone(false), 2000);
-    return () => clearTimeout(timer);
-  }, [done]);
 
   const begin = () => {
-    setValue(saved.name);
+    before.current = current;
+    setValue(current);
     setEditing(true);
   };
-  const stop = () => {
+  const keep = (name: string) => onDraft({ name: name.trim() && name.trim() !== saved ? name : undefined });
+  const finish = () => {
+    // An empty name can't be saved, so it goes back to what's saved.
+    keep(value.trim() ? value : saved);
     setEditing(false);
-    setError(null);
-    setValue(saved.name);
-    onDraft({ name: undefined });
   };
-  const save = () => {
-    const next = value.trim();
-    if (!next || next === saved.name) return stop();
-    start(async () => {
-      const form = new FormData();
-      form.set("displayName", next);
-      const answer = await updateProfileAction({}, form);
-      if (answer.error) {
-        setError(answer.error);
-        return;
-      }
-      setEditing(false);
-      setError(null);
-      onDraft({ name: undefined });
-      setDone(true);
-    });
+  const undo = () => {
+    keep(before.current);
+    setEditing(false);
   };
 
   if (!editing) {
@@ -265,29 +346,24 @@ function NameEditor({ saved, content, onDraft }: { saved: CreatorPageModel; cont
             }
           }}
           title="Click to change your name"
-          className="group relative block max-w-full rounded-[14px] text-left outline-2 outline-offset-[10px] outline-dashed outline-iris/40 transition-[outline-color] hover:outline-iris focus-visible:outline-iris"
+          className="group relative inline-block max-w-full rounded-[14px] text-left outline-2 outline-offset-[10px] outline-dashed outline-iris/40 transition-[outline-color] hover:outline-iris focus-visible:outline-iris"
         >
           {content}
           <span className="sr-only">Change your display name</span>
           <span
             aria-hidden
-            className="absolute -right-5 -top-5 grid size-8 place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] transition group-hover:brightness-110"
+            className="absolute -right-6 -top-6 grid size-8 place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] transition group-hover:brightness-110"
           >
             <SolidGlyph name="pencil" className="size-3.5" />
           </span>
         </div>
-        {done && (
-          <Message tone="success" role="status" className="mt-2">
-            Saved.
-          </Message>
-        )}
       </div>
     );
   }
   return (
     <div id="name" className="scroll-mt-28">
-      <h1 className="display rounded-[14px] text-[clamp(2rem,3vw,3rem)] outline-2 outline-offset-[10px] outline outline-iris">
-        {/* The field is as wide as its text, so the name reads as the name while it's typed. */}
+      <h1 className="display inline-block max-w-full rounded-[14px] text-[clamp(2rem,3vw,3rem)] outline-2 outline-offset-[10px] outline outline-iris">
+        {/* As wide as its text (size=1 drops the input's own default width), so the period stays right after it. */}
         <span className="inline-grid max-w-full align-baseline">
           <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-pre">
             {value || " "}
@@ -295,89 +371,60 @@ function NameEditor({ saved, content, onDraft }: { saved: CreatorPageModel; cont
           <input
             ref={input}
             value={value}
-            maxLength={60}
+            size={1}
+            maxLength={DISPLAY_NAME_MAX_LENGTH}
             aria-label="Display name"
-            disabled={pending}
             onChange={(e) => {
               setValue(e.target.value);
-              setError(null);
-              onDraft({ name: e.target.value });
+              keep(e.target.value);
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
-                save();
+                finish();
               }
-              if (e.key === "Escape") stop();
+              if (e.key === "Escape") {
+                e.preventDefault();
+                undo();
+              }
             }}
-            onBlur={save}
-            className="col-start-1 row-start-1 w-full min-w-[2ch] bg-transparent p-0 outline-none"
+            onBlur={finish}
+            className="col-start-1 row-start-1 w-full min-w-[1ch] bg-transparent p-0 outline-none"
           />
         </span>
-        .{pending && <Spinner className="ml-3 inline size-5 align-middle text-muted" />}
+        .
       </h1>
-      {error ? (
-        <Message role="alert" className="mt-2">
-          {error}
-        </Message>
-      ) : (
-        <p className="mt-2 text-[13px] leading-5 text-muted">Enter saves, Esc puts it back.</p>
-      )}
+      <p className="mt-3 text-[13px] leading-5 text-muted">Enter to finish, Esc to undo.</p>
     </div>
   );
 }
 
-/** A photo squared from the middle and shrunk to `size` px, as WebP where the browser can make it, else JPEG. */
-async function squarePhoto(file: File, size: number): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const side = Math.min(bitmap.width, bitmap.height);
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = Math.min(size, side);
-  canvas.getContext("2d")!.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const encode = (type: string, quality: number) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
-  const webp = await encode("image/webp", 0.86);
-  if (webp && webp.type === "image/webp") return webp;
-  const jpeg = await encode("image/jpeg", 0.88);
-  if (!jpeg) throw new Error("This browser couldn't encode the photo.");
-  return jpeg;
-}
-
-/** The photo with a camera on its corner: pick a photo, see it at once, and it saves as it uploads. */
-function AvatarEditor({ content, onDraft }: { content: ReactNode; onDraft: (draft: PageDraft) => void }) {
+/** The photo with a camera on its corner: pick a photo, place and zoom it, and it shows on the page until it's saved. */
+function AvatarEditor({
+  content,
+  saving,
+  error,
+  onPhoto,
+}: {
+  content: ReactNode;
+  saving: boolean;
+  error: string | null;
+  onPhoto: (photo: Blob | null, problem?: string) => void;
+}) {
   const picker = useRef<HTMLInputElement>(null);
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
 
-  const pick = (file: File | undefined) => {
-    if (!file) return;
-    setError(null);
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return setError("Use a PNG, JPEG or WebP photo.");
-    if (file.size > 20_000_000) return setError("That photo is too big. Try one under 20 MB.");
-    start(async () => {
-      let shown: string | null = null;
-      try {
-        const photo = await squarePhoto(file, 512);
-        shown = URL.createObjectURL(photo);
-        onDraft({ avatarUrl: shown });
-        const form = new FormData();
-        form.set("avatar", new File([photo], photo.type === "image/webp" ? "avatar.webp" : "avatar.jpg", { type: photo.type }));
-        const answer = await uploadAvatarAction(form);
-        if ("error" in answer) setError(answer.error);
-      } catch {
-        setError("We couldn't read that photo. Try another one.");
-      } finally {
-        // The saved photo arrives with the page; the browser's copy has done its job.
-        onDraft({ avatarUrl: undefined });
-        if (shown) URL.revokeObjectURL(shown);
-      }
-    });
+  const pick = (picked: File | undefined) => {
+    if (!picked) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(picked.type)) return onPhoto(null, "Use a PNG, JPEG or WebP photo.");
+    if (picked.size > 20_000_000) return onPhoto(null, "That photo is too big. Try one under 20 MB.");
+    setFile(picked);
   };
 
   return (
     <div id="avatar" className="relative shrink-0 scroll-mt-28">
       {content}
-      {pending && (
+      {saving && (
         <span className="absolute inset-0 grid place-items-center rounded-[20px] bg-white/55 sm:rounded-[26px]">
           <Spinner className="size-6 text-ink" />
         </span>
@@ -386,7 +433,7 @@ function AvatarEditor({ content, onDraft }: { content: ReactNode; onDraft: (draf
         type="button"
         id="edit-avatar"
         onClick={() => picker.current?.click()}
-        disabled={pending}
+        disabled={saving}
         aria-label="Change your photo"
         title="Change your photo"
         className="absolute -bottom-2 -right-2 grid size-9 place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] ring-4 ring-paper transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris disabled:opacity-60"
@@ -405,6 +452,20 @@ function AvatarEditor({ content, onDraft }: { content: ReactNode; onDraft: (draf
           e.target.value = "";
         }}
       />
+      {file && (
+        <PhotoCropper
+          file={file}
+          onCancel={() => {
+            setFile(null);
+            requestAnimationFrame(() => document.getElementById("edit-avatar")?.focus());
+          }}
+          onUse={(photo) => {
+            setFile(null);
+            onPhoto(photo);
+            requestAnimationFrame(() => document.getElementById("edit-avatar")?.focus());
+          }}
+        />
+      )}
       {error && (
         <Message role="alert" className="absolute left-0 top-full z-10 mt-2 w-64">
           {error}
@@ -434,77 +495,191 @@ function GoalEditor({ saved, onDraft }: { saved: CreatorPageModel; onDraft: (dra
   );
 }
 
-/** A part's fields, saved on their own; each change shows on the page at once. */
-function PartEditor({
+/** A part's fields, starting from what's saved; each change shows on the page at once. */
+function PartFields({
   part,
   saved,
   repos,
   aiDrafts,
   onDraft,
-  onClose,
 }: {
   part: FieldPart;
   saved: CreatorPageModel;
   repos: RepoSuggestion[];
   aiDrafts: boolean;
   onDraft: (draft: PageDraft) => void;
-  onClose: () => void;
 }) {
-  const fields = (() => {
-    switch (part) {
-      case "project":
-        return (
-          <ProjectFields
-            defaultUrl={saved.projectUrl ?? ""}
-            defaultName={saved.projectName && hasProjectNameText(saved.projectName) ? saved.projectName : ""}
-            repos={repos}
-            onValueChange={(project) => onDraft({ project })}
-          />
-        );
-      case "about":
-        return (
-          <DescriptionField
-            defaultValue={saved.bio}
-            onValueChange={(bio) => onDraft({ bio })}
-            ai={aiDrafts ? { projectUrl: saved.projectUrl ?? "" } : undefined}
-          />
-        );
-      case "token-use":
-        return <TokenUseField defaultValue={saved.tokenUse} onValueChange={(tokenUse) => onDraft({ tokenUse })} />;
-      case "thank-you":
-        return <ThankYouField defaultValue={saved.thankYou} onValueChange={(thankYou) => onDraft({ thankYou })} />;
-      case "goal":
-        return <GoalEditor saved={saved} onDraft={onDraft} />;
-      case "links":
-        return (
-          <>
-            <SocialFields defaultValue={saved.socials} onValueChange={(socials) => onDraft({ socials })} />
-            <p className="text-xs text-muted">Shown under your name. Leave a field empty to remove it.</p>
-          </>
-        );
-    }
-  })();
+  switch (part) {
+    case "project":
+      return (
+        <ProjectFields
+          defaultUrl={saved.projectUrl ?? ""}
+          defaultName={saved.projectName && hasProjectNameText(saved.projectName) ? saved.projectName : ""}
+          repos={repos}
+          onValueChange={(project) => onDraft({ project })}
+        />
+      );
+    case "about":
+      return (
+        <DescriptionField
+          defaultValue={saved.bio}
+          onValueChange={(bio) => onDraft({ bio })}
+          ai={aiDrafts ? { projectUrl: saved.projectUrl ?? "" } : undefined}
+        />
+      );
+    case "token-use":
+      return <TokenUseField defaultValue={saved.tokenUse} onValueChange={(tokenUse) => onDraft({ tokenUse })} />;
+    case "thank-you":
+      return <ThankYouField defaultValue={saved.thankYou} onValueChange={(thankYou) => onDraft({ thankYou })} />;
+    case "goal":
+      return <GoalEditor saved={saved} onDraft={onDraft} />;
+    case "links":
+      return (
+        <>
+          <SocialFields defaultValue={saved.socials} onValueChange={(socials) => onDraft({ socials })} />
+          <p className="text-xs text-muted">Shown under your name. Leave a field empty to remove it.</p>
+        </>
+      );
+  }
+}
+
+/**
+ * Rises from the bottom of the screen as soon as anything on the page differs from what's saved: Save, Preview (the
+ * page exactly as visitors will see it) and Discard.
+ */
+function SaveBar({
+  shown,
+  previewing,
+  saving,
+  note,
+  done,
+  onSave,
+  onPreview,
+  onDiscard,
+}: {
+  shown: boolean;
+  previewing: boolean;
+  saving: boolean;
+  note: string | null;
+  done: boolean;
+  onSave: () => void;
+  onPreview: (on: boolean) => void;
+  onDiscard: () => void;
+}) {
   return (
-    <RowForm onSaved={onClose} onCancel={onClose}>
-      {fields}
-    </RowForm>
+    <div
+      inert={!shown}
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))] transition-[transform,opacity] duration-[450ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] sm:px-6 ${
+        shown ? "translate-y-0 opacity-100" : "translate-y-[calc(100%+1.5rem)] opacity-0"
+      }`}
+    >
+      <div
+        role="region"
+        aria-label="Unsaved changes"
+        className="pointer-events-auto flex w-full max-w-[600px] items-center gap-2 rounded-[22px] bg-ink p-2 text-white shadow-[0_24px_60px_-18px_rgba(28,28,30,0.7)] sm:pl-5"
+      >
+        <p role="status" className="hidden min-w-0 flex-1 items-center gap-2.5 text-sm font-medium sm:flex">
+          {done ? (
+            <>
+              <SolidGlyph name="check" className="size-4 shrink-0 text-lilac" />
+              Saved. Your page is updated.
+            </>
+          ) : (
+            <>
+              <span className={`size-2 shrink-0 rounded-full ${note ? "bg-red-400" : "bg-lilac"}`} />
+              <span className="truncate">{note ?? (previewing ? "Previewing your page" : "Unsaved changes")}</span>
+            </>
+          )}
+        </p>
+        {done ? (
+          <p className="flex flex-1 items-center gap-2 px-3 py-2.5 text-sm font-medium sm:hidden">
+            <SolidGlyph name="check" className="size-4 shrink-0 text-lilac" />
+            Saved
+          </p>
+        ) : (
+          <div className="flex flex-1 items-center justify-end gap-1.5 sm:flex-none">
+            {!previewing && (
+              <button
+                type="button"
+                onClick={onDiscard}
+                disabled={saving}
+                className="inline-flex h-11 items-center rounded-full px-3.5 text-sm font-semibold text-white/65 transition hover:bg-white/10 hover:text-white disabled:opacity-40 sm:px-4"
+              >
+                Discard
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onPreview(!previewing)}
+              disabled={saving}
+              aria-pressed={previewing}
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition hover:border-white/50 disabled:opacity-40"
+            >
+              {previewing ? (
+                <>
+                  <SolidGlyph name="pencil" className="size-3.5" />
+                  Back to editing
+                </>
+              ) : (
+                "Preview"
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={saving}
+              className="inline-flex h-11 min-w-[5.5rem] items-center justify-center gap-2 rounded-full bg-iris px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-wait"
+            >
+              {saving ? <Spinner className="size-4" /> : "Save"}
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
 /**
  * The page editor: the creator's real page, drawn by the same component as /<username>, with every part editable
- * where it sits and paying switched off. What's typed shows on the page at once; each part saves on its own.
- * /dashboard/settings#about (and the other parts) opens that part.
+ * where it sits and paying switched off. What's typed shows on the page at once; nothing is saved until Save in the
+ * bar that rises once something changed. /dashboard/settings#about (and the other parts) opens that part.
  */
 export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel; repos: RepoSuggestion[]; aiDrafts: boolean }) {
   const [open, setOpen] = useState<FieldPart[]>([]);
   const [draft, setDraft] = useState<PageDraft>({});
+  const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
   const [typed, setTyped] = useState<{ repo: string; stats: RepoStats | null } | null>(null);
+  // Parts whose form differs from how it opened, read from the forms themselves.
+  const [changedForms, setChangedForms] = useState<FieldPart[]>([]);
+  const [errors, setErrors] = useState<Partial<Record<FieldPart, string>>>({});
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [previewing, setPreviewing] = useState(false);
+  const [done, setDone] = useState(false);
+  const [saving, startSaving] = useTransition();
+  // Bumped to start every form again from what's saved (after Save or Discard); per part for Undo.
+  const [generation, setGeneration] = useState(0);
+  const [resets, setResets] = useState<Partial<Record<FieldPart, number>>>({});
+  const [inputs, setInputs] = useState(0);
+
+  const forms = useRef(new Map<FieldPart, { form: HTMLFormElement; first: string }>());
+  const register = useCallback((part: FieldPart, form: HTMLFormElement | null) => {
+    if (form) forms.current.set(part, { form, first: formValues(form) });
+    else forms.current.delete(part);
+    setInputs((n) => n + 1);
+  }, []);
+
+  // Which forms differ from how they opened, after every change (fields report each one as a draft).
+  useEffect(() => {
+    const changed = [...forms.current].filter(([, f]) => formValues(f.form) !== f.first).map(([part]) => part);
+    setChangedForms((current) => (current.length === changed.length && current.every((p) => changed.includes(p)) ? current : changed));
+  }, [draft, inputs]);
 
   useEffect(() => {
     const fromHash = () => {
       const id = decodeURIComponent(window.location.hash.slice(1));
       if (!isPart(id)) return;
+      setPreviewing(false);
       if (id !== "avatar" && id !== "name") setOpen((current) => (current.includes(id) ? current : [...current, id]));
       requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "center", behavior: "smooth" }));
     };
@@ -531,23 +706,151 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
     };
   }, [typedRepo, savedRepo]);
 
-  const page = draftPage(saved, draft, typed && typed.repo === typedRepo ? typed.stats : null);
+  const nameChanged = draft.name !== undefined && draft.name.trim() !== "" && draft.name.trim() !== saved.name;
+  const changed = changedForms.length > 0 || nameChanged || photo !== null;
+  const page = draftPage(saved, { ...draft, avatarUrl: photo?.url }, typed && typed.repo === typedRepo ? typed.stats : null);
   const firstName = shortName(page.name) || page.name;
 
-  const update = (next: PageDraft) =>
+  // Leaving with unsaved changes asks first: closing or reloading the tab, and links to other pages of the site.
+  useEffect(() => {
+    if (!changed) return;
+    const beforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    const click = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const anchor = (e.target as Element | null)?.closest?.("a[href]");
+      if (!(anchor instanceof HTMLAnchorElement) || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      const to = new URL(anchor.href, window.location.href);
+      if (to.origin !== window.location.origin || (to.pathname === window.location.pathname && to.search === window.location.search)) return;
+      if (!window.confirm("Leave without saving? Your changes to your page will be lost.")) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", beforeUnload);
+    document.addEventListener("click", click, true);
+    return () => {
+      window.removeEventListener("beforeunload", beforeUnload);
+      document.removeEventListener("click", click, true);
+    };
+  }, [changed]);
+
+  // The bar's "Saved" stays a moment, then the bar goes down.
+  useEffect(() => {
+    if (!done) return;
+    const timer = setTimeout(() => setDone(false), 1600);
+    return () => clearTimeout(timer);
+  }, [done]);
+
+  // The bar never covers the end of the page.
+  const barShown = changed || done;
+  useEffect(() => {
+    if (!barShown) return;
+    document.body.style.paddingBottom = "6.5rem";
+    return () => {
+      document.body.style.paddingBottom = "";
+    };
+  }, [barShown]);
+
+  // The browser's copy of a picked photo is let go once it's replaced, saved or discarded.
+  useEffect(() => {
+    if (!photo) return;
+    return () => URL.revokeObjectURL(photo.url);
+  }, [photo]);
+
+  const update = (next: PageDraft) => {
+    setNote(null);
     setDraft((current) => {
       const merged = { ...current, ...next };
       for (const key of Object.keys(next) as (keyof PageDraft)[]) if (next[key] === undefined) delete merged[key];
       return merged;
     });
-  const openPart = (part: FieldPart) => setOpen((current) => (current.includes(part) ? current : [...current, part]));
+  };
+  const openPart = (part: FieldPart) => {
+    setPreviewing(false);
+    setOpen((current) => (current.includes(part) ? current : [...current, part]));
+  };
   const closePart = (part: FieldPart) => {
     setOpen((current) => current.filter((p) => p !== part));
-    update({ [KEY[part]]: undefined });
     requestAnimationFrame(() => document.getElementById(`edit-${part}`)?.focus({ preventScroll: true }));
   };
+  const setError = (part: FieldPart, message: string | null) =>
+    setErrors((current) => {
+      const next = { ...current };
+      if (message) next[part] = message;
+      else delete next[part];
+      return next;
+    });
+  const undoPart = (part: FieldPart) => {
+    setResets((current) => ({ ...current, [part]: (current[part] ?? 0) + 1 }));
+    setError(part, null);
+    update({ [KEY[part]]: undefined });
+  };
+  const startOver = () => {
+    setDraft({});
+    setPhoto(null);
+    setOpen([]);
+    setErrors({});
+    setPhotoError(null);
+    setNote(null);
+    setPreviewing(false);
+    setGeneration((n) => n + 1);
+  };
 
-  return (
+  const save = () => {
+    if (saving) return;
+    // Every changed part is checked the way Done checks it; the first that can't be saved opens with its problem.
+    const problems = changedForms.flatMap((part) => {
+      const entry = forms.current.get(part);
+      if (!entry) return [];
+      const problem = problemIn(entry.form);
+      return problem === null ? [] : [{ part, problem }];
+    });
+    if (problems.length) {
+      setPreviewing(false);
+      for (const { part, problem } of problems) {
+        openPart(part);
+        setError(part, problem || null);
+      }
+      setNote(problems.length === 1 ? `Check ${TITLES[problems[0].part].toLowerCase()} first.` : "Check the open parts first.");
+      return;
+    }
+    const profile = new FormData();
+    for (const part of changedForms) for (const [name, value] of new FormData(forms.current.get(part)!.form)) profile.append(name, value);
+    if (nameChanged) profile.set("displayName", draft.name!.trim());
+
+    startSaving(async () => {
+      setNote(null);
+      try {
+        if (photo) {
+          const upload = new FormData();
+          upload.set("avatar", new File([photo.blob], photo.blob.type === "image/webp" ? "avatar.webp" : "avatar.jpg", { type: photo.blob.type }));
+          const answer = await uploadAvatarAction(upload);
+          if ("error" in answer) {
+            setPhotoError(answer.error);
+            setNote("Your photo couldn't be saved.");
+            return;
+          }
+          setPhoto(null);
+        }
+        if ([...profile.keys()].length) {
+          const answer = await updateProfileAction({}, profile);
+          if (answer.error) {
+            setNote(answer.error);
+            return;
+          }
+        }
+        startOver();
+        setDone(true);
+      } catch {
+        setNote("We couldn't save just now. Try again.");
+      }
+    });
+  };
+
+  const body = (
     <CreatorPageBody
       page={page}
       preview
@@ -555,20 +858,72 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
       // are open, which could be taller than the screen.
       pinned={!open.includes("goal")}
       edit={(part, content) => {
-        if (part === "avatar") return <AvatarEditor content={content} onDraft={update} />;
-        if (part === "name") return <NameEditor saved={saved} content={content} onDraft={update} />;
+        if (part === "avatar")
+          return (
+            <AvatarEditor
+              content={content}
+              saving={saving && photo !== null}
+              error={photoError}
+              onPhoto={(blob, problem) => {
+                setPhotoError(problem ?? null);
+                setNote(null);
+                if (blob) setPhoto({ blob, url: URL.createObjectURL(blob) });
+              }}
+            />
+          );
+        if (part === "name") return <NameEditor saved={saved.name} current={page.name} content={content} onDraft={update} />;
         const title =
           part === "about" || part === "token-use"
             ? { text: TITLES[part], real: true }
             : part === "links"
               ? { text: `Find ${firstName} on`, real: true }
               : { text: TITLES[part], real: false };
+        const isChanged = changedForms.includes(part);
         return (
-          <EditFrame part={part} title={title} content={content} editing={open.includes(part)} onEdit={() => openPart(part)}>
-            <PartEditor part={part} saved={saved} repos={repos} aiDrafts={aiDrafts} onDraft={update} onClose={() => closePart(part)} />
+          <EditFrame part={part} title={title} content={content} editing={open.includes(part)} keep={isChanged} onEdit={() => openPart(part)}>
+            <PartForm
+              key={`${generation}-${resets[part] ?? 0}`}
+              part={part}
+              register={register}
+              changed={isChanged}
+              error={errors[part] ?? null}
+              onError={(message) => setError(part, message)}
+              onDone={() => {
+                setError(part, null);
+                closePart(part);
+              }}
+              onUndo={() => undoPart(part)}
+            >
+              <PartFields part={part} saved={saved} repos={repos} aiDrafts={aiDrafts} onDraft={update} />
+            </PartForm>
           </EditFrame>
         );
       }}
     />
+  );
+
+  return (
+    <>
+      {/* The editor stays in the page while previewing (hidden), so nothing typed is lost by looking. */}
+      <div hidden={previewing}>{body}</div>
+      {previewing && (
+        <div className="rise-in">
+          <CreatorPageBody page={page} preview />
+        </div>
+      )}
+      <SaveBar
+        shown={barShown}
+        previewing={previewing}
+        saving={saving}
+        note={note}
+        done={done}
+        onSave={save}
+        onPreview={(on) => {
+          setPreviewing(on);
+          document.getElementById("page-editor")?.scrollIntoView({ block: "start", behavior: "smooth" });
+        }}
+        onDiscard={startOver}
+      />
+    </>
   );
 }

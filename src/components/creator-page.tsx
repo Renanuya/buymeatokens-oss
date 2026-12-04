@@ -12,7 +12,7 @@ import { ProfileMarkdown } from "@/components/profile-markdown";
 import { Reveal } from "@/components/reveal";
 import { shortName } from "@/lib/format";
 import type { RepoStats } from "@/lib/github";
-import type { GoalPeriod } from "@/lib/profile";
+import { tokenUseItems, type GoalPeriod } from "@/lib/profile";
 import type { Socials } from "@/lib/socials";
 import { ReadmeIntegrationStatus } from "@/components/readme-integration";
 import type { ReadmeIntegration } from "@/lib/readme-status";
@@ -96,8 +96,11 @@ export function CreatorPageBody({
     <Avatar name={page.name} url={page.avatarUrl} className="size-20 rounded-[20px]! text-2xl max-[360px]:size-16 max-[360px]:rounded-2xl! max-[360px]:text-xl sm:size-32 sm:rounded-[26px]! sm:text-[32px]" />
   );
 
+  // The editor draws a frame around each part, so there the parts get the room for one.
   return (
-    <div className="grid grid-cols-1 gap-10 pt-8 md:pt-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:gap-x-16 xl:gap-x-24">
+    <div
+      className={`grid grid-cols-1 pt-8 md:pt-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:gap-x-16 xl:gap-x-24 ${edit ? "gap-16" : "gap-10"}`}
+    >
       <section className="min-w-0 lg:col-start-1 lg:row-start-1">
         {reveal(
           <div className="flex items-center gap-4 sm:gap-6 lg:gap-4 xl:gap-6">
@@ -118,7 +121,7 @@ export function CreatorPageBody({
 
       <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         {/* Pinned at the spot it starts in (header + top padding), so it stays put while the page scrolls. */}
-        <div className={`space-y-4 ${pinned ? "lg:sticky lg:top-8 lg:[@media(min-height:860px)]:top-[121px]" : ""}`}>
+        <div className={`${edit ? "space-y-12" : "space-y-4"} ${pinned ? "lg:sticky lg:top-8 lg:[@media(min-height:860px)]:top-[121px]" : ""}`}>
           {part("goal", page.goal ? <GoalProgress reached={page.goal.reached} goal={page.goal.units} period={page.goal.period} /> : null, 100)}
           {reveal(
             <SupportForm
@@ -136,7 +139,7 @@ export function CreatorPageBody({
         </div>
       </aside>
 
-      <div className="min-w-0 space-y-12 lg:col-start-1 lg:row-start-2">
+      <div className={`min-w-0 lg:col-start-1 lg:row-start-2 ${edit ? "space-y-16 sm:space-y-20" : "space-y-12"}`}>
         {part(
           "project",
           page.projectUrl ? (
@@ -158,7 +161,7 @@ export function CreatorPageBody({
         )}
         {part(
           "token-use",
-          page.tokenUse.trim() ? (
+          tokenUseItems(page.tokenUse).length ? (
             <Section title="Where the tokens go">
               <TokenUse text={page.tokenUse} className="sm:grid-cols-2" />
             </Section>

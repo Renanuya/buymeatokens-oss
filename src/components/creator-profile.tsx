@@ -6,7 +6,7 @@ import { SocialIcon } from "@/components/social-icons";
 import { SupportThread, type ThreadCreator } from "@/components/support-thread";
 import { compactNumber, formatTokens, formatUsd, initials, shortName, timeAgo } from "@/lib/format";
 import type { RepoStats } from "@/lib/github";
-import { displayUrl, githubRepo, type GoalPeriod } from "@/lib/profile";
+import { displayUrl, githubRepo, tokenUseItems, type GoalPeriod } from "@/lib/profile";
 import { socialEntries, type Socials } from "@/lib/socials";
 
 /** One card per network: logo, network name, and the handle or address. */
@@ -119,10 +119,7 @@ export function ProjectCard({
 
 /** "Where the tokens go": one row per line the creator wrote. */
 export function TokenUse({ text, className = "" }: { text: string; className?: string }) {
-  const lines = text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
+  const lines = tokenUseItems(text);
   if (!lines.length) return null;
   return (
     <ul className={`grid grid-cols-1 gap-2 ${className}`}>
