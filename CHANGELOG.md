@@ -172,13 +172,21 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   last answer goes as soon as the form is edited, so an old error never sits next to a new one.
 - **Edit your page on the page.** The Page tab shows your real page, drawn by the same component as `/<username>`
   with paying switched off. Each part (name, goal, project, about, where the tokens go, links, thank-you note) has a
-  dashed outline and a pencil; an empty part is a dashed box that says what goes there, with Add. Opening a part puts
-  its fields under it, the page shows what you type at once (a newly typed repo gets its GitHub numbers), and each
-  part saves on its own; changes glide into place. Click your name to type over it (Enter saves), and the camera on
-  your photo uploads a new one (squared and shrunk in the browser, kept in `user_avatars` and served from
-  `/api/avatar/<id>`; GitHub sign-ins no longer replace it). The goal and support card stay in view while you scroll,
-  as on the page. `#about` and the other part links open that part; page address and directory sit under the page. The draft preview is gone, since each row saves on its own; *View my page* shows the result. Links
-  such as `/dashboard/settings#goal` open their row.
+  dashed outline and a pencil, with room around it; an empty part is a dashed box with its title and Add. Opening a part
+  puts its fields under it, and the page shows every change at once (a newly typed repo gets its GitHub numbers).
+  Nothing is saved until **Save** in a bar that rises from the bottom as soon as anything differs from what's saved,
+  next to **Preview** (the page exactly as visitors will see it) and **Discard**. A part's **Done** checks it the way
+  the save will (`parseProfileForm` in `src/lib/profile-form.ts`, shared with the server) and folds it away;
+  **Undo changes** puts one part back. Leaving the page with unsaved changes asks first. Click your name to type over
+  it, and the camera on your photo opens a dialog to move and zoom it (drag, two fingers, the wheel, the slider or the
+  keyboard) before it shows; it uploads with Save (a 512px square made in the browser, kept in `user_avatars` and
+  served from `/api/avatar/<id>`; GitHub sign-ins no longer replace it). The goal and support card stay in view while
+  you scroll, as on the page. `#about` and the other part links open that part; page address and directory sit under
+  the page and save on their own.
+- **Where the tokens go is a list:** up to 6 lines of up to 100 characters, one box each (Enter starts the next line,
+  pasted lines get boxes of their own, ideas fill the next empty box). A leading "- " is no longer shown on the page.
+  Pages saved before keep their text as it is; when one is edited, every line shows, the ones past the limits are
+  flagged, and it saves once they fit, so nothing is cut without the creator choosing.
 - **Copy error notifications:** a compact notice in the site palette adds retry and dismiss controls,
   stays within mobile screens and remains visible above clipped previews.
 - **New pages start on the leaderboard and in the project directory.** Both are turned on when a creator

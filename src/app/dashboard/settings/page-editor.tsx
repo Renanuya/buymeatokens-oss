@@ -169,7 +169,7 @@ function EditFrame({
     <div
       id={part}
       ref={frame}
-      className={`relative scroll-mt-28 rounded-[20px] outline-2 outline-offset-[12px] transition-[outline-color] duration-300 sm:outline-offset-[24px] ${outline}`}
+      className={`relative scroll-mt-28 scroll-mb-32 rounded-[20px] outline-2 outline-offset-[12px] transition-[outline-color] duration-300 sm:outline-offset-[24px] ${outline}`}
     >
       <Smooth>
         {/* A part that appears (or goes back to its empty box) rises in, rather than swapping in a frame. */}
@@ -332,7 +332,8 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
 
   if (!editing) {
     return (
-      <div id="name" className="scroll-mt-28">
+      // Room under the name for its outline, so the outline never runs into the line below.
+      <div id="name" className="scroll-mt-28 pb-3">
         {/* Not a <button>: the name is a heading, and a heading can't sit inside one. */}
         <div
           role="button"
@@ -394,7 +395,7 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
         </span>
         .
       </h1>
-      <p className="mt-3 text-[13px] leading-5 text-muted">Enter to finish, Esc to undo.</p>
+      <p className="mt-4 text-[13px] leading-5 text-muted">Enter to finish, Esc to undo.</p>
     </div>
   );
 }
