@@ -10,6 +10,7 @@ const SECRET_PATTERNS: RegExp[] = [
   /bmtwh_[A-Za-z0-9_-]+/g, // our own webhook signing secrets (no \b: one may follow a word character)
   /bmta_[A-Za-z0-9_-]{20,}/g, // stream alert URLs; no \b, the token may follow "%2F" in an encoded URL
   /\bBearer\s+[A-Za-z0-9._~+/-]{12,}=*/g, // Authorization headers
+  /\bIYZWSv2\s+[A-Za-z0-9+/]{16,}=*/g, // iyzico Authorization headers
 ];
 
 /** Common key prefixes that must never appear in log output. Used by the tests as well. */

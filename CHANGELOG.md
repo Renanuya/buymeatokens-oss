@@ -13,6 +13,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **iyzico payments for creators in Türkiye:** a fourth way to get paid, using single-use iyzico Links in USD that
+  are confirmed with iyzico's API, with a connect form on the payments page and iyzico in the supporter's payment
+  tabs. See [docs/payments.md](docs/payments.md#iyzico)
 - **Three new badge themes:** paper, slate and mist join dark, light, iris and lilac for every README badge style
   (`?theme=paper|slate|mist`) and the website button (`data-theme`), with swatches in both builders
   ([#23](https://github.com/Renanuya/buymeatokens-oss/issues/23)).

@@ -1,4 +1,5 @@
 import { decrypt } from "./crypto";
+import { apiKeyLast4, decodeCredentials, type IyzicoCredentials } from "./iyzico";
 import { keyLast4 } from "./stripe";
 
 /**
@@ -12,4 +13,20 @@ export function storedStripeKeyLast4(encrypted: string | null): string | null {
   } catch {
     return null;
   }
+}
+
+/** A creator's saved iyzico keys, decrypted on the server only. Null when none are saved or they can't be read. */
+export function readIyzicoCredentials(encrypted: string | null): IyzicoCredentials | null {
+  if (!encrypted) return null;
+  try {
+    return decodeCredentials(decrypt(encrypted));
+  } catch {
+    return null;
+  }
+}
+
+/** The last four characters of the saved iyzico API key, for display. */
+export function storedIyzicoKeyLast4(encrypted: string | null): string | null {
+  const creds = readIyzicoCredentials(encrypted);
+  return creds ? apiKeyLast4(creds.apiKey) : null;
 }

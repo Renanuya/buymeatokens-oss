@@ -34,7 +34,8 @@ export async function getCreatorEmailRecipient(userId: string): Promise<CreatorE
   const result = await query(
     `SELECT u.id, u.display_name, u.username, u.email,
        EXISTS (SELECT 1 FROM badge_copy_stats WHERE user_id = u.id) AS copied,
-       (NULLIF(u.stripe_key_enc, '') IS NOT NULL OR NULLIF(u.paypal_email, '') IS NOT NULL OR NULLIF(u.usdc_address, '') IS NOT NULL) AS has_payment_method,
+       (NULLIF(u.stripe_key_enc, '') IS NOT NULL OR NULLIF(u.paypal_email, '') IS NOT NULL OR NULLIF(u.usdc_address, '') IS NOT NULL
+         OR NULLIF(u.iyzico_key_enc, '') IS NOT NULL) AS has_payment_method,
        f.user_id AS enrolled, f.source, f.reminder_due_at, f.reminder_completed_at, f.reminder_kind,
        w.status AS welcome_status, r.status AS reminder_status
      FROM users u

@@ -22,6 +22,7 @@ export type User = {
   stripeMode: StripeMode | null;
   usdcAddress: string | null;
   paypalEmail: string | null;
+  iyzicoKeyEnc: string | null;
   accessStatus: AccessStatus | null;
   lifetimeFreeGrantedAt: number | null;
   projectUrl: string | null;
@@ -80,6 +81,7 @@ function mapUser(r: Row): User {
     stripeMode: mode === "test" || mode === "live" ? mode : null,
     usdcAddress: str(r.usdc_address),
     paypalEmail: str(r.paypal_email),
+    iyzicoKeyEnc: str(r.iyzico_key_enc),
     accessStatus: ((s) => (s === "pending" || s === "approved" || s === "rejected" ? s : null))(str(r.access_status)),
     lifetimeFreeGrantedAt: num(r.lifetime_free_granted_at),
     projectUrl: str(r.project_url),
@@ -423,7 +425,13 @@ export async function setPaypalEmail(id: string, email: string | null) {
   await run("UPDATE users SET paypal_email = ? WHERE id = ?", [email, id]);
 }
 
+export async function setIyzicoKey(id: string, encryptedKeys: string | null) {
+  await run("UPDATE users SET iyzico_key_enc = ? WHERE id = ?", [encryptedKeys, id]);
+}
+
 /** True when the creator can take at least one kind of payment. */
-export function hasPaymentMethod(user: Pick<User, "stripeKeyEnc" | "usdcAddress" | "paypalEmail">): boolean {
-  return Boolean(user.stripeKeyEnc || user.usdcAddress || user.paypalEmail);
+export function hasPaymentMethod(
+  user: Pick<User, "stripeKeyEnc" | "usdcAddress" | "paypalEmail"> & { iyzicoKeyEnc?: string | null },
+): boolean {
+  return Boolean(user.stripeKeyEnc || user.usdcAddress || user.paypalEmail || user.iyzicoKeyEnc);
 }

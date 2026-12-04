@@ -43,7 +43,7 @@ export type SupportItem = {
 
 export type SupportEmailResult = "sent" | "skipped" | "failed" | "unknown" | "none";
 
-const METHOD_LABEL: Record<string, string> = { stripe: "card", paypal: "PayPal", usdc: "USDC on Base" };
+const METHOD_LABEL: Record<string, string> = { stripe: "card", paypal: "PayPal", usdc: "USDC on Base", iyzico: "iyzico" };
 
 /** A supporter name that is safe in a subject line: one line, no control characters, not too long. */
 export const cleanName = (name: string, max = 40) => oneLine(name, max);

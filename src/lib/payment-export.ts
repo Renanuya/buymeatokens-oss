@@ -4,6 +4,7 @@ import { num, query, str } from "./db";
 //   stripe     Checkout payments made through the creator's page (confirmed with Stripe)
 //   paypal     PayPal payments made through the creator's page (confirmed by PayPal IPN)
 //   usdc_base  USDC transfers on Base that were confirmed on the creator's page
+//   iyzico     iyzico Link payments made through the creator's page (confirmed with iyzico's API)
 // USDC sent straight to the wallet without that confirmation, and anything paid outside buymeatokens, was never
 // recorded and is not in the file. Test-mode payments are left out, and nothing is invented for missing values.
 // CSV has no comment syntax, so the coverage note is shown next to the download button instead.
@@ -17,7 +18,7 @@ export const PAYMENT_EXPORT_COLUMNS = [
   "provider_reference",
 ] as const;
 
-export type PaymentMethodLabel = "paypal" | "stripe" | "usdc_base";
+export type PaymentMethodLabel = "paypal" | "stripe" | "usdc_base" | "iyzico";
 
 export type ExportRow = {
   dateUtc: string;
@@ -28,7 +29,7 @@ export type ExportRow = {
   providerReference: string;
 };
 
-const METHOD: Record<string, PaymentMethodLabel> = { stripe: "stripe", paypal: "paypal", usdc: "usdc_base" };
+const METHOD: Record<string, PaymentMethodLabel> = { stripe: "stripe", paypal: "paypal", usdc: "usdc_base", iyzico: "iyzico" };
 
 /** "2026-11-25T10:42:07Z": ISO 8601 in UTC, to the second. */
 export function isoUtc(ms: number): string {
@@ -45,7 +46,7 @@ export function plainAmount(cents: number): string {
 /** The creator's own live payments, oldest first. Only the columns the export needs are read. */
 export async function listExportRows(creatorId: string): Promise<ExportRow[]> {
   const rs = await query(
-    `SELECT method, amount_cents, currency, supporter_name, stripe_session_id, tx_hash, paid_at, created_at
+    `SELECT method, amount_cents, currency, supporter_name, stripe_session_id, tx_hash, iyzico_link_token, paid_at, created_at
      FROM donations
      WHERE creator_id = ? AND status = 'paid' AND stripe_mode = 'live'
      ORDER BY COALESCE(paid_at, created_at) ASC, id ASC`,
@@ -62,7 +63,8 @@ export async function listExportRows(creatorId: string): Promise<ExportRow[]> {
       paymentMethod: method,
       // Supporters choose whether to give a name; the page shows it publicly. No supporter emails are stored.
       supporterLabel: name || "anonymous",
-      providerReference: (method === "stripe" ? str(r.stripe_session_id) : str(r.tx_hash)) ?? "",
+      providerReference:
+        (method === "stripe" ? str(r.stripe_session_id) : method === "iyzico" ? str(r.iyzico_link_token) : str(r.tx_hash)) ?? "",
     };
   });
 }

@@ -143,6 +143,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS donations_tx_hash ON donations(tx_hash);
 -- PayPal: creators add their PayPal email; tx_hash holds PayPal's txn_id for method 'paypal'.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS paypal_email TEXT;
 
+-- iyzico: creators add an API key pair (one encrypted JSON value). Each support is one single-use iyzico Link;
+-- its token is what the reconciliation asks iyzico about.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS iyzico_key_enc TEXT;
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS iyzico_link_token TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS donations_iyzico_link_token ON donations(iyzico_link_token);
+
 -- Early access: only approved users can claim a page. access_status is NULL (never applied),
 -- 'pending', 'approved' or 'rejected'. Everyone who already has a page keeps access.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS access_status TEXT;
