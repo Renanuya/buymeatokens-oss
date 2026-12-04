@@ -29,10 +29,11 @@ it was the second step, so the setup now asks only for what a page needs before 
 Settings' Page tab now shows the creator's real page, drawn by the same component as `/<username>` with paying
 switched off, and every part is edited where it sits.
 
-- **Each part has a dashed outline and a pencil**, with room around it; an empty part is a dashed box with its real
-  title and **Add**. Opening a part puts its fields under it, and the page shows every change at once.
+- **Each part has a dashed outline and a pencil**, with room around it; an empty part is a dashed box drawn where that
+  outline will be, with its title already where the part's heading goes, and **Add**, so filling a part moves nothing. Opening a part puts its fields under it, and the page shows every change at once.
 - **One save bar.** As soon as anything differs from what's saved, a bar rises from the bottom with **Save**,
-  **Preview** (the page exactly as visitors see it) and **Discard**. A part's **Done** checks it the way the server
+  **Preview** (the page exactly as visitors see it) and **Discard**; what a save did, or why it couldn't, is the site's
+  usual message. A part's **Done** checks it the way the server
   will (`parseProfileForm`, shared by both) and folds it away; **Undo changes** puts one part back. After Save the
   editor keeps the new values on screen until the saved page arrives, so nothing flashes back. Leaving with unsaved
   changes asks first. The page address and directory listing, under the page, save on their own.
@@ -61,12 +62,12 @@ forms (#201, #204) and the consent dialog for creators who still have to accept 
   clicked through at 1440×900 and 390×844 with no console errors, and the resume and old-link redirects were checked
   over HTTP.
 
-- The Page tab in a browser at 1440×900 and 390×844 with a fresh account, 34 checks each: no bar before a change; the
+- The Page tab in a browser at 1440×900 and 390×844 with a fresh account, 37 checks each: no bar before a change; the
   name stays on one line while typed; six boxes at most, Enter and Backspace between them, 100 characters a line;
   Done keeps a broken link open with its message; Undo, Preview, Discard; frames at least 16px apart; a link away
   asks first; every frame for 3.5 s after Save shows the new values (the old ones flashed for 24 frames before the
-  fix); a photo placed in the cropper is the square that's saved; the public page shows the saved values and no
-  editing marks. A page with older text (7 lines, one of 119 characters) shows all of it flagged and saves only once
+  fix); a photo placed in the cropper is the square that's saved; the headings of About and Where the tokens go stay on the same pixel in every frame while the part fills in;
+  the Saved line is the standard message; the public page shows the saved values and no editing marks. A page with older text (7 lines, one of 119 characters) shows all of it flagged and saves only once
   it fits.
 
 ## Screenshots
