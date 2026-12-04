@@ -16,6 +16,33 @@ const ATX_HEADING = /^ {0,3}#{1,6}(?:\s+(.*?))?\s*#*\s*$/;
 const SETEXT_UNDERLINE = /^ {0,3}(?:=+|-+)\s*$/;
 const THEMATIC_BREAK = /^ {0,3}(?:(?:-\s*){3,}|(?:\*\s*){3,}|(?:_\s*){3,})$/;
 
+/** Whether `line` closes a code fence opened with `fence`: the same character, at least as many, nothing after. */
+function closesFence(line: string, fence: string): boolean {
+  const indent = line.length - line.trimStart().length;
+  if (indent > 3) return false;
+  const rest = line.slice(indent);
+  let run = 0;
+  while (rest[run] === fence[0]) run++;
+  return run >= fence.length && rest.slice(run).trim() === "";
+}
+
+/**
+ * `line` with its HTML comments taken out, and whether a comment opened on it runs on to the next lines. Only used to
+ * find where prose is; the README itself is written back as it was.
+ */
+function withoutComments(line: string): { text: string; open: boolean } {
+  let text = "";
+  let at = 0;
+  for (;;) {
+    const start = line.indexOf("<!--", at);
+    if (start < 0) return { text: text + line.slice(at), open: false };
+    text += line.slice(at, start);
+    const end = line.indexOf("-->", start + 4);
+    if (end < 0) return { text, open: true };
+    at = end + 3;
+  }
+}
+
 /** Which lines are prose, leaving out fenced code and HTML comments, with single-line comments cut out. */
 function proseLines(lines: string[]): (string | null)[] {
   const out: (string | null)[] = [];
@@ -24,7 +51,7 @@ function proseLines(lines: string[]): (string | null)[] {
   for (const line of lines) {
     if (fence) {
       out.push(null);
-      if (new RegExp(`^ {0,3}${fence[0] === "`" ? "`" : "~"}{${fence.length},}\\s*$`).test(line)) fence = null;
+      if (closesFence(line, fence)) fence = null;
       continue;
     }
     if (comment) {
@@ -38,12 +65,8 @@ function proseLines(lines: string[]): (string | null)[] {
       out.push(null);
       continue;
     }
-    const text = line.replace(/<!--.*?-->/g, "");
-    if (text.includes("<!--")) {
-      comment = true;
-      out.push(text.slice(0, text.indexOf("<!--")));
-      continue;
-    }
+    const { text, open: opensComment } = withoutComments(line);
+    if (opensComment) comment = true;
     out.push(text);
   }
   return out;

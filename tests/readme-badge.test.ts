@@ -91,6 +91,23 @@ describe("where the badge goes in a README", () => {
     expect(insertReadmeBadge("# Tool\n\nText.\n\n\n", BADGE).text).toBe(`# Tool\n\nText.\n\n${BADGE}\n\n\n`);
   });
 
+  it("closes a fence only with as many of its own marks, nothing after and at most three spaces in", () => {
+    // A three-backtick line inside a four-backtick fence is still code, so the link under it is too.
+    const longer = "# Tool\n\n````md\n```\n[sponsor](https://github.com/sponsors/maker)\n````\n";
+    expect(insertReadmeBadge(longer, BADGE)).toEqual({ place: "end", text: `${longer}\n${BADGE}\n` });
+    const indented = "# Tool\n\n```\n    ```\n[sponsor](https://github.com/sponsors/maker)\n```\n";
+    expect(insertReadmeBadge(indented, BADGE).place).toBe("end");
+    const closed = "# Tool\n\n~~~\ncode\n~~~~  \n\n[sponsor](https://github.com/sponsors/maker)\n";
+    expect(insertReadmeBadge(closed, BADGE).place).toBe("links");
+  });
+
+  it("reads the prose between comments on one line, and skips a comment that runs on", () => {
+    const between = "# Tool\n\n<!-- a --> [sponsor me](https://github.com/sponsors/maker) <!-- b -->\n";
+    expect(insertReadmeBadge(between, BADGE)).toEqual({ place: "links", text: `# Tool\n\n${BADGE}\n\n<!-- a --> [sponsor me](https://github.com/sponsors/maker) <!-- b -->\n` });
+    const runsOn = "# Tool\n\nText. <!-- note\n[sponsor](https://github.com/sponsors/maker)\n-->\n";
+    expect(insertReadmeBadge(runsOn, BADGE).place).toBe("end");
+  });
+
   it("keeps the file's line endings, BOM and missing final newline", () => {
     expect(insertReadmeBadge("﻿# Tool\r\n\r\nText\r\n", BADGE).text).toBe(`﻿# Tool\r\n\r\nText\r\n\r\n${BADGE}\r\n`);
     expect(insertReadmeBadge("# Tool\n\n[Sponsor](https://github.com/sponsors/maker)", BADGE).text).toBe(
