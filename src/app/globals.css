@@ -597,8 +597,18 @@ html[data-auth="in"] .auth-in { display: contents; }
 .rise-in {
   animation: setup-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+/* Appears where it stands, without moving: for something replacing a placeholder that's already in its place. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.fade-in {
+  animation: fade-in 0.3s ease-out both;
+}
 @media (prefers-reduced-motion: reduce) {
-  .rise-in {
+  .rise-in,
+  .fade-in {
     animation: none;
   }
 }

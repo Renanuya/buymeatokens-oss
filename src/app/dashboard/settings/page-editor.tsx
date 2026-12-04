@@ -91,7 +91,8 @@ function Smooth({ children }: { children: ReactNode }) {
       const next = content.offsetHeight;
       if (next === last) return;
       box.style.transition = "none";
-      box.style.overflow = "hidden";
+      // Cut below (where the height moves), not at the sides or top, where an empty part's box reaches out.
+      box.style.clipPath = "inset(-32px -32px -28px -32px)";
       box.style.height = `${box.style.height ? box.getBoundingClientRect().height : last}px`;
       void box.offsetHeight;
       box.style.transition = "height 320ms cubic-bezier(0.2, 0.7, 0.2, 1)";
@@ -101,7 +102,7 @@ function Smooth({ children }: { children: ReactNode }) {
       timer = setTimeout(() => {
         box.style.transition = "";
         box.style.height = "";
-        box.style.overflow = "";
+        box.style.clipPath = "";
       }, 340);
     });
     observer.observe(content);
@@ -172,8 +173,8 @@ function EditFrame({
       className={`relative scroll-mt-28 scroll-mb-32 rounded-[20px] outline-2 outline-offset-[12px] transition-[outline-color] duration-300 sm:outline-offset-[24px] ${outline}`}
     >
       <Smooth>
-        {/* A part that appears (or goes back to its empty box) rises in, rather than swapping in a frame. */}
-        <div key={content ? "part" : "empty"} className={content ? "rise-in" : ""}>
+        {/* A part that appears (or goes back to its empty box) fades in where it stands: its title is already in place. */}
+        <div key={content ? "part" : "empty"} className="fade-in">
           {content ?? (
             <button
               type="button"
@@ -181,7 +182,9 @@ function EditFrame({
               onClick={onEdit}
               disabled={editing}
               aria-expanded={editing}
-              className="group flex w-full items-center gap-5 rounded-[20px] border-2 border-dashed border-iris/35 bg-lilac-soft/40 px-6 py-6 text-left transition hover:border-iris hover:bg-lilac-soft/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris disabled:cursor-default disabled:hover:border-iris/35 disabled:hover:bg-lilac-soft/40 sm:px-7"
+              // The dashed box is drawn where the part's outline will be (12px out, 24px on wider screens), so the
+              // title is already where the part's own heading goes: filling the part moves nothing.
+              className="group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[14px] before:-z-10 before:rounded-[34px] before:border-2 before:border-dashed before:border-iris/35 before:bg-lilac-soft/40 before:transition before:content-[''] hover:before:border-iris hover:before:bg-lilac-soft/70 focus-visible:before:border-solid focus-visible:before:border-iris disabled:cursor-default disabled:hover:before:border-iris/35 disabled:hover:before:bg-lilac-soft/40 sm:before:-inset-[26px] sm:before:rounded-[46px]"
             >
               <span className="min-w-0 flex-1">
                 <span
@@ -546,7 +549,7 @@ function PartFields({
 
 /**
  * Rises from the bottom of the screen as soon as anything on the page differs from what's saved: Save, Preview (the
- * page exactly as visitors will see it) and Discard.
+ * page exactly as visitors will see it) and Discard. What a save did, or why it couldn't, is the site's usual message.
  */
 function SaveBar({
   shown,
@@ -567,6 +570,7 @@ function SaveBar({
   onPreview: (on: boolean) => void;
   onDiscard: () => void;
 }) {
+  const said = done || Boolean(note);
   return (
     <div
       inert={!shown}
@@ -577,45 +581,34 @@ function SaveBar({
       <div
         role="region"
         aria-label="Unsaved changes"
-        className="pointer-events-auto flex w-full max-w-[600px] items-center gap-2 rounded-[22px] bg-ink p-2 text-white shadow-[0_24px_60px_-18px_rgba(28,28,30,0.7)] sm:pl-5"
+        className="pointer-events-auto flex w-full max-w-[600px] flex-wrap items-center gap-x-3 gap-y-1 rounded-[22px] border border-line bg-white p-2 shadow-[0_24px_60px_-22px_rgba(28,28,30,0.45)] sm:flex-nowrap"
       >
-        <p role="status" className="hidden min-w-0 flex-1 items-center gap-2.5 text-sm font-medium sm:flex">
+        {/* On a phone the plain label gives way to the buttons; a result or a problem gets a line of its own. */}
+        <div aria-live="polite" className={`min-w-0 flex-1 px-3 ${said ? "max-sm:basis-full max-sm:pt-2" : "max-sm:hidden"} ${done ? "py-3" : ""}`}>
           {done ? (
-            <>
-              <SolidGlyph name="check" className="size-4 shrink-0 text-lilac" />
-              Saved. Your page is updated.
-            </>
+            <Message tone="success">Saved. Your page is updated.</Message>
+          ) : note ? (
+            <Message>{note}</Message>
           ) : (
-            <>
-              <span className={`size-2 shrink-0 rounded-full ${note ? "bg-red-400" : "bg-lilac"}`} />
-              <span className="truncate">{note ?? (previewing ? "Previewing your page" : "Unsaved changes")}</span>
-            </>
+            <p className="flex items-center gap-2.5 text-[13px] font-medium leading-5 text-ink">
+              <span className="size-2 shrink-0 rounded-full bg-iris" />
+              {previewing ? "Previewing your page" : "Unsaved changes"}
+            </p>
           )}
-        </p>
-        {done ? (
-          <p className="flex flex-1 items-center gap-2 px-3 py-2.5 text-sm font-medium sm:hidden">
-            <SolidGlyph name="check" className="size-4 shrink-0 text-lilac" />
-            Saved
-          </p>
-        ) : (
-          <div className="flex flex-1 items-center justify-end gap-1.5 sm:flex-none">
+        </div>
+        {!done && (
+          <div className="ml-auto flex items-center gap-1.5">
             {!previewing && (
               <button
                 type="button"
                 onClick={onDiscard}
                 disabled={saving}
-                className="inline-flex h-11 items-center rounded-full px-3.5 text-sm font-semibold text-white/65 transition hover:bg-white/10 hover:text-white disabled:opacity-40 sm:px-4"
+                className="inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink disabled:opacity-40"
               >
                 Discard
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => onPreview(!previewing)}
-              disabled={saving}
-              aria-pressed={previewing}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition hover:border-white/50 disabled:opacity-40"
-            >
+            <button type="button" onClick={() => onPreview(!previewing)} disabled={saving} aria-pressed={previewing} className="btn-line h-11 px-4 py-0">
               {previewing ? (
                 <>
                   <SolidGlyph name="pencil" className="size-3.5" />
@@ -625,12 +618,7 @@ function SaveBar({
                 "Preview"
               )}
             </button>
-            <button
-              type="button"
-              onClick={onSave}
-              disabled={saving}
-              className="inline-flex h-11 min-w-[5.5rem] items-center justify-center gap-2 rounded-full bg-iris px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-wait"
-            >
+            <button type="button" onClick={onSave} disabled={saving} className="btn-dark h-11 min-w-[5.5rem] px-5 py-0 disabled:cursor-wait disabled:opacity-100">
               {saving ? <Spinner className="size-4" /> : "Save"}
             </button>
           </div>
