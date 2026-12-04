@@ -8,7 +8,7 @@ import styles from "@/components/payment-feedback.module.css";
 import { DescriptionField, GoalField, ProjectFields, SocialFields, ThankYouField, TokenUseField } from "@/components/profile-fields";
 import { shortName } from "@/lib/format";
 import type { RepoStats, RepoSuggestion } from "@/lib/github";
-import { draftPage, type PageDraft } from "@/lib/page-draft";
+import { draftPage, pageShowsSave, type PageDraft, type SavedChanges } from "@/lib/page-draft";
 import { githubRepo, hasProjectNameText, normalizeProjectUrl, type GoalPeriod } from "@/lib/profile";
 import { DISPLAY_NAME_MAX_LENGTH, parseProfileForm } from "@/lib/profile-form";
 import { updateProfileAction } from "../actions";
@@ -648,7 +648,8 @@ function SaveBar({
 export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel; repos: RepoSuggestion[]; aiDrafts: boolean }) {
   const [open, setOpen] = useState<FieldPart[]>([]);
   const [draft, setDraft] = useState<PageDraft>({});
-  const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
+  // A photo placed in the cropper: the browser's copy shows until the saved one is on the page; `stored` once uploaded.
+  const [photo, setPhoto] = useState<{ blob: Blob; url: string; stored?: string } | null>(null);
   const [typed, setTyped] = useState<{ repo: string; stats: RepoStats | null } | null>(null);
   // Parts whose form differs from how it opened, read from the forms themselves.
   const [changedForms, setChangedForms] = useState<FieldPart[]>([]);
@@ -658,6 +659,9 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
   const [previewing, setPreviewing] = useState(false);
   const [done, setDone] = useState(false);
   const [saving, startSaving] = useTransition();
+  // A save that went through, until the page from the server shows it.
+  const [landing, setLanding] = useState<SavedChanges | null>(null);
+  const busy = saving || landing !== null;
   // Bumped to start every form again from what's saved (after Save or Discard); per part for Undo.
   const [generation, setGeneration] = useState(0);
   const [resets, setResets] = useState<Partial<Record<FieldPart, number>>>({});
@@ -756,10 +760,11 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
   }, [barShown]);
 
   // The browser's copy of a picked photo is let go once it's replaced, saved or discarded.
+  const photoUrl = photo?.url;
   useEffect(() => {
-    if (!photo) return;
-    return () => URL.revokeObjectURL(photo.url);
-  }, [photo]);
+    if (!photoUrl) return;
+    return () => URL.revokeObjectURL(photoUrl);
+  }, [photoUrl]);
 
   const update = (next: PageDraft) => {
     setNote(null);
@@ -800,8 +805,25 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
     setGeneration((n) => n + 1);
   };
 
+  // The unsaved values stay on the page until the saved page arrives showing them, then the editor starts over from
+  // it, so nothing flashes back to how it was. If the page is slow to come, the editor starts over anyway.
+  useEffect(() => {
+    if (!landing) return;
+    const settle = () => {
+      setLanding(null);
+      startOver();
+      setDone(true);
+    };
+    if (pageShowsSave(saved, landing)) {
+      settle();
+      return;
+    }
+    const timer = setTimeout(settle, 5000);
+    return () => clearTimeout(timer);
+  }, [saved, landing]);
+
   const save = () => {
-    if (saving) return;
+    if (busy) return;
     // Every changed part is checked the way Done checks it; the first that can't be saved opens with its problem.
     const problems = changedForms.flatMap((part) => {
       const entry = forms.current.get(part);
@@ -821,11 +843,14 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
     const profile = new FormData();
     for (const part of changedForms) for (const [name, value] of new FormData(forms.current.get(part)!.form)) profile.append(name, value);
     if (nameChanged) profile.set("displayName", draft.name!.trim());
+    const parsed = parseProfileForm(profile);
+    const update = "update" in parsed ? parsed.update : {};
 
     startSaving(async () => {
       setNote(null);
       try {
-        if (photo) {
+        let stored = photo?.stored ?? null;
+        if (photo && !stored) {
           const upload = new FormData();
           upload.set("avatar", new File([photo.blob], photo.blob.type === "image/webp" ? "avatar.webp" : "avatar.jpg", { type: photo.blob.type }));
           const answer = await uploadAvatarAction(upload);
@@ -834,7 +859,10 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
             setNote("Your photo couldn't be saved.");
             return;
           }
-          setPhoto(null);
+          // Kept as uploaded, so trying again after a problem below doesn't upload it twice.
+          stored = answer.url;
+          const url = answer.url;
+          setPhoto((current) => current && { ...current, stored: url });
         }
         if ([...profile.keys()].length) {
           const answer = await updateProfileAction({}, profile);
@@ -843,8 +871,7 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
             return;
           }
         }
-        startOver();
-        setDone(true);
+        setLanding({ update, avatarUrl: stored });
       } catch {
         setNote("We couldn't save just now. Try again.");
       }
@@ -863,7 +890,7 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
           return (
             <AvatarEditor
               content={content}
-              saving={saving && photo !== null}
+              saving={busy && photo !== null}
               error={photoError}
               onPhoto={(blob, problem) => {
                 setPhotoError(problem ?? null);
@@ -915,7 +942,7 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
       <SaveBar
         shown={barShown}
         previewing={previewing}
-        saving={saving}
+        saving={busy}
         note={note}
         done={done}
         onSave={save}

@@ -2,6 +2,7 @@ import type { CreatorPageModel } from "@/components/creator-page";
 import type { RepoStats } from "./github";
 import { githubRepo, hasProjectNameText, normalizeProjectUrl, projectNameFromUrl, type GoalPeriod } from "./profile";
 import type { Socials } from "./socials";
+import type { ProfileUpdate } from "./users";
 
 /** What the page editor's open parts hold, unsaved; a missing key is a part nobody is editing. */
 export type PageDraft = {
@@ -50,4 +51,28 @@ export function draftPage(saved: CreatorPageModel, draft: PageDraft, typedRepoSt
   }
   if (draft.socials) page.socials = draft.socials;
   return page;
+}
+
+/** What a save sent, read the way the server reads it, and the photo it stored. */
+export type SavedChanges = { update: ProfileUpdate; avatarUrl: string | null };
+
+const sortedSocials = (socials: Socials) =>
+  JSON.stringify(Object.entries(socials).filter(([, url]) => url).sort(([a], [b]) => a.localeCompare(b)));
+
+/**
+ * Whether the page from the server already shows a save. The editor keeps showing the unsaved values until it does,
+ * so nothing on the page flashes back to how it was while the saved page is on its way.
+ */
+export function pageShowsSave(page: CreatorPageModel, changes: SavedChanges): boolean {
+  const u = changes.update;
+  return (
+    (!changes.avatarUrl || page.avatarUrl === changes.avatarUrl) &&
+    (u.displayName === undefined || page.name === u.displayName) &&
+    (u.bio === undefined || page.bio === u.bio) &&
+    (u.tokenUse === undefined || page.tokenUse === u.tokenUse) &&
+    (u.thankYou === undefined || page.thankYou === u.thankYou) &&
+    (u.projectUrl === undefined || (page.projectUrl ?? null) === u.projectUrl) &&
+    (u.goalUnits === undefined || (page.goal?.units ?? null) === u.goalUnits) &&
+    (u.socials === undefined || sortedSocials(page.socials) === sortedSocials(u.socials))
+  );
 }

@@ -30,6 +30,8 @@ import { MAX_PHOTO_ZOOM, clampOffset, clampZoom, visibleSquare, zoomOffset } fro
 import { parseTokenUse, tokenUseItems, tokenUseLineProblem } from "../src/lib/profile";
 import { parseProfileForm } from "../src/lib/profile-form";
 import { getUserById } from "../src/lib/users";
+import { loadCreatorPage } from "../src/lib/creator-page-data";
+import { pageShowsSave } from "../src/lib/page-draft";
 
 const form = (values: Record<string, string>) => {
   const data = new FormData();
@@ -131,6 +133,21 @@ describe("the save bar's one save", () => {
     const mixed = form({ bio: "Changed again", goal: "-3", goalPeriod: "one-time" });
     expect(await updateProfileAction({}, mixed)).toMatchObject({ error: expect.any(String) });
     expect((await getUserById("maker"))?.bio).toBe("About it");
+  });
+});
+
+describe("after Save", () => {
+  it("knows when the page from the server shows what was saved, and not before", async () => {
+    const changes = form({ displayName: "New Name", bio: "About it", tokenUse: "- Evals", social_github: "maker", goal: "25", goalPeriod: "monthly" });
+    const parsed = parseProfileForm(changes);
+    if (!("update" in parsed)) throw new Error("expected an update");
+    const before = await loadCreatorPage((await getUserById("maker"))!);
+    expect(pageShowsSave(before, { update: parsed.update, avatarUrl: null })).toBe(false);
+    await updateProfileAction({}, changes);
+    const after = await loadCreatorPage((await getUserById("maker"))!);
+    expect(pageShowsSave(after, { update: parsed.update, avatarUrl: null })).toBe(true);
+    // A photo counts too: until the page has the stored one, it isn't there yet.
+    expect(pageShowsSave(after, { update: {}, avatarUrl: "http://localhost:3000/api/avatar/maker?v=1" })).toBe(false);
   });
 });
 
