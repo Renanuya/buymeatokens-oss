@@ -26,11 +26,11 @@ export function Logo({ href = "/" }: { href?: string }) {
   );
 }
 
-export function HeaderBrand({ showTheme = true }: { showTheme?: boolean }) {
+export function HeaderBrand() {
   return (
     <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
       <Logo />
-      {showTheme && <ThemeToggle />}
+      <ThemeToggle />
     </div>
   );
 }

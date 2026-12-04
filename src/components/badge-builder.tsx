@@ -13,8 +13,8 @@ const STYLES: { key: BadgeStyle; label: string }[] = [
 ];
 
 const THEMES: { key: BadgeTheme; label: string; swatch: string }[] = [
-  { key: "dark", label: "Dark", swatch: "bg-action" },
-  { key: "light", label: "Light", swatch: "bg-surface ring-1 ring-inset ring-ink/15" },
+  { key: "dark", label: "Dark", swatch: "bg-ink" },
+  { key: "light", label: "Light", swatch: "bg-white ring-1 ring-inset ring-ink/15" },
   { key: "iris", label: "Iris", swatch: "bg-iris" },
   { key: "lilac", label: "Lilac", swatch: "bg-lilac" },
   { key: "paper", label: "Paper", swatch: "bg-paper ring-1 ring-inset ring-ink/15" },
@@ -65,7 +65,7 @@ export function BadgeBuilder({
               onClick={() => setTheme(t.key)}
               className={`size-7 rounded-full p-[3px] ring-2 transition ${theme === t.key ? "ring-iris" : "ring-transparent hover:ring-ink/15"}`}
             >
-              <span className={`block size-full rounded-full ${t.swatch}`} />
+              <span className={`preview-light block size-full rounded-full ${t.swatch}`} />
             </button>
           ))}
         </div>
