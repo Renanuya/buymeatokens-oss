@@ -243,6 +243,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   request a 15-second timeout, so a slow or unavailable Stripe no longer keeps the dashboard from loading. Payments
   left unchecked are confirmed on the next visit or by the daily cron, which has its own 30-second Stripe budget
   ([#147](https://github.com/Renanuya/buymeatokens-oss/issues/147)).
+- **An unreadable answer from Stripe is reported as one.** A successful status with a body that isn't JSON used to
+  surface as a `TypeError` in the operator alerts (checkout, key check and reconciliation); it now says Stripe sent a
+  response we couldn't read.
 - **A second Save in the payment forms no longer makes the form jump.** The last answer stays until the next one
   arrives, and a setup payment panel that opens again starts without the old "Saved.".
 - **A project name needs a letter or a digit.** A name like "-" falls back to the repo's name.
