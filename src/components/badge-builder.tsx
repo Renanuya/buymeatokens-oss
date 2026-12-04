@@ -1,11 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { startReadmeBadgeAction } from "@/app/readme-badge-actions";
-import { MESSAGE_ACTION, Message } from "@/components/form-message";
-import { GitHubIcon } from "@/components/icons";
+import { ReadmeAddButton, ReadmeBadgeMessage } from "@/components/readme-quick-add";
 import { ReadmePreview, Segmented, type ReadmeMode } from "@/components/readme-preview";
-import { SubmitButton } from "@/components/submit-button";
 import { badgeMarkdown, badgeQuery, type BadgeStyle, type BadgeTheme } from "@/lib/badge-options";
 import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
 
@@ -106,32 +103,10 @@ export function BadgeBuilder({
             "Copy the Markdown into your README. The count updates by itself."
           )}
         </p>
-        {repo && back && (
-          // GitHub asks for access, then the badge you picked here goes into the README (or a pull request).
-          <form action={startReadmeBadgeAction}>
-            <input type="hidden" name="style" value={style} />
-            <input type="hidden" name="theme" value={theme} />
-            <input type="hidden" name="back" value={back} />
-            <SubmitButton pendingText="Opening GitHub…" className="btn-line h-10 shrink-0 gap-2 px-4 py-0 text-[13px]">
-              <GitHubIcon className="size-4" />
-              Add to README
-            </SubmitButton>
-          </form>
-        )}
+        {/* GitHub asks for access, then the badge you picked here goes into the README (or a pull request). */}
+        {repo && back && <ReadmeAddButton style={style} theme={theme} back={back} />}
       </div>
-      {notice && (
-        <Message tone={notice.tone} role={notice.tone === "error" ? "alert" : "status"} className="mt-2">
-          {notice.text}
-          {notice.link && (
-            <>
-              {" "}
-              <a href={notice.link.href} target="_blank" rel="noreferrer" className={MESSAGE_ACTION}>
-                {notice.link.label}
-              </a>
-            </>
-          )}
-        </Message>
-      )}
+      {notice && <ReadmeBadgeMessage notice={notice} />}
     </div>
   );
 }

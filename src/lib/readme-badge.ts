@@ -319,5 +319,14 @@ export function readmeBadgeNotice(
 }
 
 /** The pages "Add to README" may return to. */
-export const README_RETURN_PATHS = ["/onboarding/done", "/dashboard"] as const;
+export const README_RETURN_PATHS = ["/onboarding/done", "/dashboard", "/dashboard/settings"] as const;
+
+/**
+ * Where on that page the answer shows: the badge builder, or on the Page tab the project, which opens with the answer
+ * under its fields.
+ */
+export function readmeReturnPath(back: string, query: Record<string, string>): string {
+  const params = new URLSearchParams(query).toString();
+  return `${back}${params ? `?${params}` : ""}#${back === "/dashboard/settings" ? "project" : "readme-badge"}`;
+}
 export const README_STATE_COOKIE = "bmt_readme_oauth";

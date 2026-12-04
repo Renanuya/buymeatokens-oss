@@ -9,6 +9,7 @@ import {
   README_STATE_COOKIE,
   addBadgeToReadme,
   readmeOutcomeQuery,
+  readmeReturnPath,
   revokeGithubToken,
 } from "@/lib/readme-badge";
 import { getCurrentUser } from "@/lib/session";
@@ -34,10 +35,7 @@ export async function GET(req: NextRequest) {
   const saved = readSaved(req.cookies.get(README_STATE_COOKIE)?.value);
   const back = saved && (README_RETURN_PATHS as readonly string[]).includes(saved.back) ? saved.back : "/dashboard";
   const done = (query: Record<string, string>) => {
-    const url = new URL(`${appUrl()}${back}`);
-    for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
-    url.hash = "readme-badge";
-    const res = NextResponse.redirect(url);
+    const res = NextResponse.redirect(`${appUrl()}${readmeReturnPath(back, query)}`);
     res.cookies.delete(README_STATE_COOKIE);
     return res;
   };

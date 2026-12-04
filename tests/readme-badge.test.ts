@@ -32,6 +32,7 @@ import {
   readmeBadgeNotice,
   readmeHasBadge,
   readmeOutcomeQuery,
+  readmeReturnPath,
   revokeGithubToken,
 } from "../src/lib/readme-badge";
 
@@ -267,6 +268,19 @@ describe("the GitHub round trip", () => {
     expect(((await startReadmeBadgeAction(new FormData()).catch((e: { url?: string }) => e)) as { url?: string }).url).toBe(
       "/dashboard?readme=github_login#readme-badge",
     );
+  });
+
+  it("comes back to the Page tab's project when it started there", async () => {
+    expect(readmeReturnPath("/dashboard/settings", { readme: "added", sha: SHA })).toBe(`/dashboard/settings?readme=added&sha=${SHA}#project`);
+    expect(readmeReturnPath("/dashboard", { readme: "denied" })).toBe("/dashboard?readme=denied#readme-badge");
+    mocks.user = { ...creator, projectUrl: null };
+    const form = new FormData();
+    form.set("back", "/dashboard/settings");
+    expect(((await startReadmeBadgeAction(form).catch((e: { url?: string }) => e)) as { url?: string }).url).toBe(
+      "/dashboard/settings?readme=no_project#project",
+    );
+    const res = await callback("error=access_denied", saved({ back: "/dashboard/settings" }));
+    expect(res.headers.get("location")).toBe("http://localhost:3000/dashboard/settings?readme=denied#project");
   });
 
   it("refuses a state that doesn't match, before calling GitHub", async () => {
