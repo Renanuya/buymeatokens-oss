@@ -239,6 +239,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **The Page tab's Preview shows only the page.** The page address and directory settings and the Account line under
+  it are hidden while previewing, so nothing reads as if it will appear on the live page
+  ([#223](https://github.com/Renanuya/buymeatokens-oss/issues/223)).
 - **Dashboard and slow Stripe:** the dashboard now gives Stripe reconciliation at most 3 seconds and every Stripe
   request a 15-second timeout, so a slow or unavailable Stripe no longer keeps the dashboard from loading. Payments
   left unchecked are confirmed on the next visit or by the daily cron, which has its own 30-second Stripe budget

@@ -15,6 +15,7 @@ import { updateProfileAction } from "../actions";
 import { uploadAvatarAction } from "./avatar-actions";
 import { PhotoCropper } from "./photo-cropper";
 import { previewRepoStatsAction } from "./preview-actions";
+import { usePreviewing } from "./preview-scope";
 
 // The parts with fields that open under them (the photo and the name are edited where they are).
 type FieldPart = Exclude<EditablePart, "avatar" | "name">;
@@ -660,7 +661,8 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
   const [errors, setErrors] = useState<Partial<Record<FieldPart, string>>>({});
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [previewing, setPreviewing] = useState(false);
+  // Shared with the Page tab, which hides its settings while the page is previewed.
+  const [previewing, setPreviewing] = usePreviewing();
   const [done, setDone] = useState(false);
   const [saving, startSaving] = useTransition();
   // A save that went through, until the page from the server shows it.
