@@ -31,10 +31,15 @@ import { repoIntegration } from "@/lib/readme-integration";
 import { ReadmeIntegrationStatus } from "@/components/readme-integration";
 import { ReadmeCheck } from "./readme-check";
 
+const DASHBOARD_SYNC_BUDGET_MS = 3_000;
+
 export default async function DashboardPage() {
   const sessionUser = await requireCreator();
-  // Pick up payments whose supporters closed the tab before returning to the thank-you page.
-  await syncCreator(sessionUser).catch((error) => reportError("[dashboard sync]", error));
+  // Pick up payments whose supporters closed the tab before returning to the thank-you page. Stripe gets a short
+  // budget so a slow Stripe can't keep the dashboard from loading; what's left is checked on the next visit or by cron.
+  await syncCreator(sessionUser, AbortSignal.timeout(DASHBOARD_SYNC_BUDGET_MS)).catch((error) =>
+    reportError("[dashboard sync]", error),
+  );
   const user = (await getUserById(sessionUser.id)) ?? sessionUser;
   const username = sessionUser.username!;
 

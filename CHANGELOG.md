@@ -239,6 +239,10 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **Dashboard and slow Stripe:** the dashboard now gives Stripe reconciliation at most 3 seconds and every Stripe
+  request a 15-second timeout, so a slow or unavailable Stripe no longer keeps the dashboard from loading. Payments
+  left unchecked are confirmed on the next visit or by the daily cron, which has its own 30-second Stripe budget
+  ([#147](https://github.com/Renanuya/buymeatokens-oss/issues/147)).
 - **A second Save in the payment forms no longer makes the form jump.** The last answer stays until the next one
   arrives, and a setup payment panel that opens again starts without the old "Saved.".
 - **A project name needs a letter or a digit.** A name like "-" falls back to the repo's name.
