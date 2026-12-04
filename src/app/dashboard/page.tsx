@@ -65,17 +65,17 @@ export default async function DashboardPage() {
   const inviteUrl = `${base}/r/${username}`;
   const firstName = shortName(user.displayName) || username;
   const payments = [
-    { method: "paypal" as const, title: "PayPal", color: "text-[#003087]", detail: user.paypalEmail },
+    { method: "paypal" as const, title: "PayPal", color: "text-paypal-mark", detail: user.paypalEmail },
     {
       method: "usdc" as const,
       title: "USDC on Base",
-      color: "text-[#2775ca]",
+      color: "text-usdc-mark",
       detail: user.usdcAddress ? `${user.usdcAddress.slice(0, 6)}…${user.usdcAddress.slice(-4)}` : null,
     },
     {
       method: "stripe" as const,
       title: "Stripe",
-      color: "text-[#635bff]",
+      color: "text-stripe-mark",
       detail: user.stripeKeyEnc ? `Cards · ${mode} mode · key ••••${storedStripeKeyLast4(user.stripeKeyEnc) ?? "····"}` : null,
     },
   ];
@@ -98,7 +98,7 @@ export default async function DashboardPage() {
         <Reveal className="flex flex-col gap-6 rounded-[18px] bg-lilac p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
             <p className="eyebrow flex items-center gap-2 text-ink/60">
-              <span className="size-1.5 rounded-full bg-iris" />
+              <span className="size-1.5 rounded-full bg-primary" />
               Setup · {stepsDone} of {SETUP_STEPS.length} done
             </p>
             <p className="display mt-3 text-3xl">Finish setting up your page.</p>
@@ -107,7 +107,7 @@ export default async function DashboardPage() {
             </p>
             <div className="mt-5 grid max-w-sm gap-1.5" style={{ gridTemplateColumns: `repeat(${SETUP_STEPS.length}, minmax(0, 1fr))` }} aria-hidden>
               {SETUP_STEPS.map((step, i) => (
-                <span key={step.slug} className={`h-1 rounded-full ${i < stepsDone ? "bg-ink" : "bg-ink/15"}`} />
+                <span key={step.slug} className={`h-1 rounded-full ${i < stepsDone ? "bg-primary" : "bg-ink/15"}`} />
               ))}
             </div>
           </div>
@@ -149,7 +149,7 @@ export default async function DashboardPage() {
         <Reveal delay={60} className="lg:col-span-7">
           <EarningsCard history={history} lifetime={stats} now={Date.now()} />
           {mode === "test" && user.stripeKeyEnc && (
-            <p className="mt-2 text-xs text-iris">Showing test-mode numbers. Switch to a live key to go public.</p>
+            <p className="mt-2 text-xs text-accent-text">Showing test-mode numbers. Switch to a live key to go public.</p>
           )}
         </Reveal>
         <div className="flex flex-col gap-4 lg:col-span-5 [&>:last-child]:flex-1">
@@ -176,7 +176,7 @@ export default async function DashboardPage() {
                       {user.goalPeriod === "monthly" && ", this month"}
                     </p>
                     <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-ink/75">
-                      <Glyph name="trending" className="size-3.5 text-iris" />
+                      <Glyph name="trending" className="size-3.5 text-accent-text" />
                       {goalReached >= user.goalUnits! ? "Goal reached" : `${formatTokens(user.goalUnits! - goalReached)} to go`}
                     </p>
                   </div>
@@ -189,7 +189,7 @@ export default async function DashboardPage() {
                     <p className="mt-1 text-sm text-muted">A goal adds a progress bar to your page.</p>
                     <Link
                       href="/dashboard/settings#goal"
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-ink transition hover:text-iris"
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-ink transition hover:text-accent-text"
                     >
                       Set a goal
                       <Glyph name="arrow-right" strokeWidth={2} className="size-3.5" />
@@ -274,7 +274,7 @@ export default async function DashboardPage() {
               <ul className="mt-4 space-y-2">
                 {payments.map((m) => (
                   <li key={m.method} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-white">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-surface">
                       <PaymentMark method={m.method} className={`size-4 ${m.color}`} />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -284,7 +284,7 @@ export default async function DashboardPage() {
                     {m.detail ? (
                       <CheckDot on className="size-[18px]" />
                     ) : (
-                      <Link href="/dashboard/stripe" className="text-xs font-semibold text-iris transition hover:text-ink">
+                      <Link href="/dashboard/stripe" className="text-xs font-semibold text-accent-text transition hover:text-ink">
                         Set up
                       </Link>
                     )}
@@ -370,7 +370,7 @@ function GoalRing({ percent }: { percent: number | null }) {
         )}
       </svg>
       {percent === null ? (
-        <span className="absolute inset-0 grid place-items-center text-iris">
+        <span className="absolute inset-0 grid place-items-center text-accent-text">
           <Glyph name="goal" className="size-7" />
         </span>
       ) : (

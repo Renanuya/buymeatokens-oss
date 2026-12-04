@@ -301,10 +301,10 @@ describe("guided setup", () => {
     const saved = renderToStaticMarkup(<FormMessage state={{ message: "Saved." }} />);
     for (const html of [error, saved]) {
       expect(html).toContain("<svg");
-      expect(html).not.toMatch(/bg-(red|emerald)-50|border-(red|emerald)-200|rounded-xl|Check your details/);
+      expect(html).not.toMatch(/bg-(?:red-50|emerald-50|danger-surface|success-surface)|border-(?:red-200|emerald-200|danger-border|success-border)|rounded-xl|Check your details/);
     }
     expect(error).toContain('role="alert"');
-    expect(error).toContain("text-red-700");
+    expect(error).toContain("text-danger-text");
     expect(saved).toContain('role="status"');
     expect(renderToStaticMarkup(<FormMessage state={{}} />)).toBe("");
   });

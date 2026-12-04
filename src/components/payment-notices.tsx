@@ -9,11 +9,11 @@ import { Glyph } from "./glyph";
 export function CreatorPaymentNotice({ className = "" }: { className?: string }) {
   const copy = legalCopy();
   return (
-    <div className={`flex items-start gap-3 rounded-xl border border-line bg-white px-4 py-3.5 text-sm leading-relaxed ${className}`}>
-      <Glyph name="info" className="mt-0.5 size-4 shrink-0 text-iris" />
+    <div className={`flex items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3.5 text-sm leading-relaxed ${className}`}>
+      <Glyph name="info" className="mt-0.5 size-4 shrink-0 text-accent-text" />
       <p className="min-w-0 text-ink/80">
         {copy.creatorPaymentNotice}{" "}
-        <Link href="/faq/taxes" className="whitespace-nowrap font-semibold text-ink underline underline-offset-2 hover:text-iris">
+        <Link href="/faq/taxes" className="whitespace-nowrap font-semibold text-ink underline underline-offset-2 hover:text-accent-text">
           {copy.taxesFaqLink}
         </Link>
       </p>
@@ -35,9 +35,9 @@ export function UsdcNetworkWarning({ className = "" }: { className?: string }) {
   return (
     <p
       role="note"
-      className={`flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[12px] leading-relaxed text-amber-950 ${className}`}
+      className={`flex items-start gap-2 rounded-lg border border-warning-border bg-warning-surface px-3 py-2.5 text-[12px] leading-relaxed text-warning-strong ${className}`}
     >
-      <Glyph name="info" className="mt-px size-3.5 shrink-0 text-amber-700" />
+      <Glyph name="info" className="mt-px size-3.5 shrink-0 text-warning-icon" />
       <span>{legalCopy().usdcNetworkWarning}</span>
     </p>
   );

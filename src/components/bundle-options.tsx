@@ -14,11 +14,11 @@ export function BundleOptions({ value, onChange }: { value: number | null; onCha
             aria-pressed={active}
             onClick={() => onChange(units)}
             className={`rounded-xl border px-2 py-3 text-center transition max-[360px]:px-1 ${
-              active ? "border-iris bg-lilac-soft" : "border-line bg-white hover:border-ink/30"
+              active ? "border-focus bg-lilac-soft" : "border-field-edge bg-surface hover:border-field-hover-edge"
             }`}
           >
             <span className="block text-lg font-bold leading-tight tracking-[-0.04em] text-ink">{units}M</span>
-            <span className={`block text-[11px] max-[360px]:text-[10px] ${active ? "text-iris" : "text-muted"}`}>AI tokens × {units}</span>
+            <span className={`block text-[11px] max-[360px]:text-[10px] ${active ? "text-accent-text" : "text-muted"}`}>AI tokens × {units}</span>
           </button>
         );
       })}

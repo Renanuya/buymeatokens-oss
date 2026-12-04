@@ -20,7 +20,7 @@ const LABELS: Record<Method, string> = { card: "Card", paypal: "PayPal", usdc: "
 /** A bundle, or the custom amount: lilac-soft with an iris edge when picked, like the setup's option tiles. */
 const tile = (active: boolean) =>
   `flex h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
-    active ? "border-iris bg-lilac-soft ring-4 ring-iris/10" : "border-line bg-white hover:border-ink/30"
+    active ? "border-focus bg-lilac-soft ring-4 ring-iris/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
   }`;
 
 export function SupportForm({
@@ -81,7 +81,7 @@ export function SupportForm({
   const arrow = <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />;
 
   return (
-    <div className="rounded-[18px] border border-line bg-white p-6 shadow-[0_30px_70px_-40px_rgba(28,28,30,0.45)] sm:p-7">
+    <div className="rounded-[18px] border border-line bg-surface p-6 shadow-[0_30px_70px_-40px_rgba(28,28,30,0.45)] sm:p-7">
       <div className="flex items-center gap-3.5">
         <Avatar name={displayName} url={avatarUrl} className="size-11 text-sm" />
         <div className="min-w-0">
@@ -108,7 +108,7 @@ export function SupportForm({
               className={tile(active)}
             >
               <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{n}M</span>
-              <span className={`mt-1 text-[11px] font-medium ${active ? "text-iris" : "text-muted"}`}>
+              <span className={`mt-1 text-[11px] font-medium ${active ? "text-accent-text" : "text-muted"}`}>
                 {formatUsd(supportCents(n))}
               </span>
             </button>
@@ -127,7 +127,7 @@ export function SupportForm({
             />
             {custom && "M"}
           </span>
-          {custom && <span className="mt-1 text-[11px] font-medium text-iris">{formatUsd(amountCents)}</span>}
+          {custom && <span className="mt-1 text-[11px] font-medium text-accent-text">{formatUsd(amountCents)}</span>}
         </label>
       </div>
 
@@ -173,7 +173,7 @@ export function SupportForm({
               aria-selected={method === m}
               onClick={() => setPicked(m)}
               className={`inline-flex items-center justify-center gap-2 rounded-full py-2 text-sm font-semibold transition ${
-                method === m ? "bg-white text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
+                method === m ? "bg-raised text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)] inset-ring-1 inset-ring-active-tab-edge" : "text-muted hover:text-ink"
               }`}
             >
               {m === "card" ? <Glyph name="card" className="size-4" /> : <PaymentMark method={m} className="size-3.5" />}

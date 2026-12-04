@@ -15,7 +15,7 @@ export function CopyButton({
   value,
   label = "Copy",
   badgeStyle,
-  className = "size-[42px] rounded-xl border border-line bg-white hover:border-ink/30",
+  className = "size-[42px] rounded-xl border border-line bg-surface hover:border-ink/30",
 }: {
   value: string;
   label?: string;
@@ -52,7 +52,7 @@ export function CopyButton({
         aria-busy={pending}
         title={copied ? "Copied" : failed ? "Copy failed. Try again." : label}
         aria-label={copied ? "Copied" : failed ? "Copy failed. Try again." : label}
-        className={`relative grid shrink-0 place-items-center text-ink transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris ${copied ? "text-iris" : ""} ${className}`}
+        className={`relative grid shrink-0 place-items-center text-ink transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${copied ? "text-accent-text" : ""} ${className}`}
       >
         <SolidGlyph
           name="copy"
@@ -71,7 +71,7 @@ export function CopyButton({
   );
 }
 
-const fieldIcon = "size-9 rounded-lg text-ink/60 hover:bg-white hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]";
+const fieldIcon = "size-9 rounded-lg text-ink/60 hover:bg-surface hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]";
 
 /** A link shown as a field, with "open" and "copy" icon buttons inside its right edge. */
 export function LinkField({ href, children }: { href: string; children: ReactNode }) {

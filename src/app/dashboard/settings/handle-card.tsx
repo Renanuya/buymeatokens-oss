@@ -77,8 +77,8 @@ export function HandleCard({
               New address
             </label>
             <div
-              className={`flex h-11 items-center gap-2 rounded-xl border bg-white px-3.5 text-sm transition focus-within:ring-4 ${
-                taken ? "border-red-300 focus-within:border-red-500 focus-within:ring-red-100" : "border-line focus-within:border-iris focus-within:ring-iris/15"
+              className={`flex h-11 items-center gap-2 rounded-xl border bg-surface px-3.5 text-sm transition focus-within:ring-4 ${
+                taken ? "border-danger-edge focus-within:border-danger-focus focus-within:ring-danger-ring" : "border-field-edge focus-within:border-focus focus-within:ring-focus/15"
               }`}
             >
               <span className="select-none whitespace-nowrap text-muted">{host}/</span>
@@ -96,7 +96,7 @@ export function HandleCard({
                 spellCheck={false}
                 aria-describedby="new-username-status"
                 aria-invalid={taken || undefined}
-                className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none"
+                className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none placeholder:text-placeholder"
               />
               {/* The line under the field says how the check went; the field only shows that it's checking. */}
               <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
@@ -122,7 +122,7 @@ export function HandleCard({
                 name="confirm"
                 checked={confirmed}
                 onChange={(e) => setConfirmed(e.target.checked)}
-                className="mt-0.5 size-4 shrink-0 accent-iris"
+                className="mt-0.5 size-4 shrink-0 accent-primary"
               />
               <span>
                 I understand my page moves to the new address. /{current} sends visitors there for {redirectDays} days,

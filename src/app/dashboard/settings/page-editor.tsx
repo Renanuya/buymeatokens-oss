@@ -186,7 +186,7 @@ function EditFrame({
     };
   }, [editing]);
 
-  const outline = editing ? "outline outline-iris" : content ? "outline-dashed outline-iris/40 hover:outline-iris" : "outline-none";
+  const outline = editing ? "outline outline-focus" : content ? "outline-dashed outline-focus/40 hover:outline-focus" : "outline-none";
   return (
     <div
       id={part}
@@ -205,7 +205,7 @@ function EditFrame({
               aria-expanded={editing}
               // The dashed box is drawn where the part's outline will be (12px out, 24px on wider screens), so the
               // title is already where the part's own heading goes: filling the part moves nothing.
-              className="group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[14px] before:-z-10 before:rounded-[34px] before:border-2 before:border-dashed before:border-iris/35 before:bg-lilac-soft/40 before:transition before:content-[''] hover:before:border-iris hover:before:bg-lilac-soft/70 focus-visible:before:border-solid focus-visible:before:border-iris disabled:cursor-default disabled:hover:before:border-iris/35 disabled:hover:before:bg-lilac-soft/40 sm:before:-inset-[26px] sm:before:rounded-[46px]"
+              className="group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[14px] before:-z-10 before:rounded-[34px] before:border-2 before:border-dashed before:border-focus/35 before:bg-lilac-soft/40 before:transition before:content-[''] hover:before:border-focus hover:before:bg-lilac-soft/70 focus-visible:before:border-solid focus-visible:before:border-focus disabled:cursor-default disabled:hover:before:border-focus/35 disabled:hover:before:bg-lilac-soft/40 sm:before:-inset-[26px] sm:before:rounded-[46px]"
             >
               <span className="min-w-0 flex-1">
                 <span
@@ -216,8 +216,8 @@ function EditFrame({
                 <span className="mt-1.5 block text-sm leading-5 text-muted">{HINTS[part]}</span>
               </span>
               <span
-                className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-iris px-4 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(91,108,242,0.8)] transition duration-300 ${
-                  editing ? "scale-95 opacity-0" : "group-hover:brightness-110"
+                className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-on-primary shadow-[0_8px_20px_-10px_rgba(91,108,242,0.8)] transition duration-300 ${
+                  editing ? "scale-95 opacity-0" : "group-hover:bg-primary-hover"
                 }`}
               >
                 <SolidGlyph name="plus" className="size-3" />
@@ -235,7 +235,7 @@ function EditFrame({
           onClick={onEdit}
           aria-label={`Edit ${TITLES[part].toLowerCase()}`}
           title={`Edit ${TITLES[part].toLowerCase()}`}
-          className="absolute -right-5 -top-5 z-10 grid size-8 place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris sm:-right-[30px] sm:-top-[30px] sm:size-9"
+          className="absolute -right-5 -top-5 z-10 grid size-8 place-items-center rounded-full bg-primary text-on-primary shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:-right-[30px] sm:-top-[30px] sm:size-9"
         >
           <SolidGlyph name="pencil" className="size-3.5 sm:size-4" />
         </button>
@@ -244,7 +244,7 @@ function EditFrame({
         <div>
           {mounted && (
             <div className="pt-6 sm:pt-10">
-              <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_18px_40px_-30px_rgba(28,28,30,0.45)] sm:p-6">{children}</div>
+              <div className="rounded-2xl border border-line bg-surface p-5 shadow-[0_18px_40px_-30px_rgba(28,28,30,0.45)] sm:p-6">{children}</div>
             </div>
           )}
         </div>
@@ -371,13 +371,13 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
             }
           }}
           title="Click to change your name"
-          className="group relative inline-block max-w-full rounded-[14px] text-left outline-2 outline-offset-[10px] outline-dashed outline-iris/40 transition-[outline-color] hover:outline-iris focus-visible:outline-iris"
+          className="group relative inline-block max-w-full rounded-[14px] text-left outline-2 outline-offset-[10px] outline-dashed outline-focus/40 transition-[outline-color] hover:outline-focus focus-visible:outline-focus"
         >
           {content}
           <span className="sr-only">Change your display name</span>
           <span
             aria-hidden
-            className="absolute -right-6 -top-6 grid size-8 place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] transition group-hover:brightness-110"
+            className="absolute -right-6 -top-6 grid size-8 place-items-center rounded-full bg-primary text-on-primary shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] transition group-hover:bg-primary-hover"
           >
             <SolidGlyph name="pencil" className="size-3.5" />
           </span>
@@ -387,7 +387,7 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
   }
   return (
     <div id="name" className="scroll-mt-28">
-      <h1 className="display inline-block max-w-full rounded-[14px] text-[clamp(2rem,3vw,3rem)] outline-2 outline-offset-[10px] outline outline-iris">
+      <h1 className="display inline-block max-w-full rounded-[14px] text-[clamp(2rem,3vw,3rem)] outline-2 outline-offset-[10px] outline outline-focus">
         {/* As wide as its text (size=1 drops the input's own default width), so the period stays right after it. */}
         <span className="inline-grid max-w-full align-baseline">
           <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-pre">
@@ -456,7 +456,7 @@ function AvatarEditor({
         disabled={saving}
         aria-label="Change your photo"
         title="Change your photo"
-        className="absolute -bottom-2 -right-2 grid size-9 place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] ring-4 ring-paper transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris disabled:opacity-60"
+        className="absolute -bottom-2 -right-2 grid size-9 place-items-center rounded-full bg-primary text-on-primary shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] ring-4 ring-paper transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
       >
         <SolidGlyph name="camera" className="size-4" />
       </button>
@@ -597,7 +597,7 @@ function SaveBar({
       <div
         role="region"
         aria-label="Unsaved changes"
-        className="pointer-events-auto flex w-full max-w-[600px] flex-wrap items-center gap-x-3 gap-y-1 rounded-[22px] border border-line bg-white p-2 shadow-[0_24px_60px_-22px_rgba(28,28,30,0.45)] sm:flex-nowrap"
+        className="pointer-events-auto flex w-full max-w-[600px] flex-wrap items-center gap-x-3 gap-y-1 rounded-[22px] border border-raised-edge bg-raised p-2 shadow-[0_24px_60px_-22px_rgba(28,28,30,0.45)] sm:flex-nowrap"
       >
         {/* On a phone the plain label gives way to the buttons; a result or a problem gets a line of its own. */}
         <div aria-live="polite" className={`min-w-0 flex-1 px-3 ${said ? "max-sm:basis-full max-sm:pt-2" : "max-sm:hidden"} ${done ? "py-3" : ""}`}>
@@ -607,7 +607,7 @@ function SaveBar({
             <Message>{note}</Message>
           ) : (
             <p className="flex items-center gap-2.5 text-[13px] font-medium leading-5 text-ink">
-              <span className="size-2 shrink-0 rounded-full bg-iris" />
+              <span className="size-2 shrink-0 rounded-full bg-primary" />
               {previewing ? "Previewing your page" : "Unsaved changes"}
             </p>
           )}

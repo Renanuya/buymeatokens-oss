@@ -140,7 +140,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
         e.preventDefault();
         onCancel();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-[400px] overflow-hidden rounded-[24px] border border-line bg-white p-0 text-ink shadow-xl backdrop:bg-ink/45 backdrop:backdrop-blur-[2px]"
+      className="m-auto w-[calc(100%-2rem)] max-w-[400px] overflow-hidden rounded-[24px] border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-scrim/45 backdrop:backdrop-blur-[2px]"
     >
       <div className="rise-in p-5 sm:p-6">
         <h2 id={`${id}-title`} className="font-display text-xl font-semibold tracking-tight">
@@ -197,7 +197,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
                 zoomTo(now.zoom - 0.2);
               }
             }}
-            className="relative aspect-square w-[min(18rem,calc(100vw-5rem))] cursor-grab touch-none select-none overflow-hidden rounded-[20%] bg-paper ring-1 ring-line active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-iris"
+            className="relative aspect-square w-[min(18rem,calc(100vw-5rem))] cursor-grab touch-none select-none overflow-hidden rounded-[20%] bg-paper ring-1 ring-line active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
           >
             {image ? (
               // eslint-disable-next-line @next/next/no-img-element -- a local photo being placed, not a page image
@@ -236,7 +236,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
             disabled={!image}
             aria-label="Zoom"
             onChange={(e) => zoomTo(Number(e.target.value))}
-            className="h-1.5 w-full cursor-pointer accent-iris"
+            className="h-1.5 w-full cursor-pointer accent-primary"
           />
           <button
             type="button"

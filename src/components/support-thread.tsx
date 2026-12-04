@@ -87,7 +87,7 @@ export function SupportThread({
               onClick={toggleLike}
               aria-pressed={liked}
               disabled={pending}
-              className={`${action} ${liked ? "text-iris hover:bg-lilac-soft" : "text-muted hover:bg-paper hover:text-ink"}`}
+              className={`${action} ${liked ? "text-accent-text hover:bg-lilac-soft" : "text-muted hover:bg-paper hover:text-ink"}`}
             >
               <span key={String(liked)} className={liked ? "setup-pop" : ""}>
                 <SolidGlyph name="heart" className="size-4" />
@@ -177,7 +177,7 @@ export function SupportThread({
                 type="button"
                 disabled={pending}
                 onClick={() => save("")}
-                className={`${action} text-muted hover:bg-red-50 hover:text-red-700`}
+                className={`${action} text-muted hover:bg-danger-surface hover:text-danger-text`}
               >
                 Delete
               </button>
