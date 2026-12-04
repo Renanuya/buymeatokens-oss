@@ -3,6 +3,7 @@ import { homePathFor } from "@/lib/access";
 import { claimGuestApplication } from "@/lib/applications";
 import { appUrl } from "@/lib/config";
 import { safeEqual } from "@/lib/crypto";
+import { finishDiscordVerification, isDiscordState } from "@/lib/discord-roles";
 import { sessionCookie } from "@/lib/session";
 import { upsertAuthUser } from "@/lib/users";
 import { enrollCreatorEmails, sendCreatorWelcome } from "@/lib/creator-emails";
@@ -22,6 +23,8 @@ function fail() {
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get("code");
   const state = req.nextUrl.searchParams.get("state");
+  // Discord role verification signs in through the same GitHub app and callback, but never logs anyone in.
+  if (isDiscordState(state)) return finishDiscordVerification(req);
   const expected = req.cookies.get(STATE_COOKIE)?.value;
   if (!code || !state || !expected || !safeEqual(state, expected)) return fail();
 
