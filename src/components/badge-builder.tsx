@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ReadmePreview, Segmented, type ReadmeMode } from "@/components/readme-preview";
-import { badgeQuery, type BadgeStyle, type BadgeTheme } from "@/lib/badge-options";
+import { BADGE_BACKGROUNDS, badgeQuery, type BadgeStyle, type BadgeTheme } from "@/lib/badge-options";
 
 const STYLES: { key: BadgeStyle; label: string }[] = [
   { key: "button", label: "Button" },
@@ -12,14 +12,14 @@ const STYLES: { key: BadgeStyle; label: string }[] = [
   { key: "supporters", label: "Supporters" },
 ];
 
-const THEMES: { key: BadgeTheme; label: string; swatch: string }[] = [
-  { key: "dark", label: "Dark", swatch: "bg-ink" },
-  { key: "light", label: "Light", swatch: "bg-white ring-1 ring-inset ring-ink/15" },
-  { key: "iris", label: "Iris", swatch: "bg-iris" },
-  { key: "lilac", label: "Lilac", swatch: "bg-lilac" },
-  { key: "paper", label: "Paper", swatch: "bg-paper ring-1 ring-inset ring-ink/15" },
-  { key: "slate", label: "Slate", swatch: "bg-muted" },
-  { key: "mist", label: "Mist", swatch: "bg-lilac-soft ring-1 ring-inset ring-iris/25" },
+const THEMES: { key: BadgeTheme; label: string; ring?: string }[] = [
+  { key: "dark", label: "Dark" },
+  { key: "light", label: "Light", ring: "ring-1 ring-inset ring-ink/15" },
+  { key: "iris", label: "Iris" },
+  { key: "lilac", label: "Lilac" },
+  { key: "paper", label: "Paper", ring: "ring-1 ring-inset ring-ink/15" },
+  { key: "slate", label: "Slate" },
+  { key: "mist", label: "Mist", ring: "ring-1 ring-inset ring-iris/25" },
 ];
 
 /**
@@ -65,7 +65,7 @@ export function BadgeBuilder({
               onClick={() => setTheme(t.key)}
               className={`size-7 rounded-full p-[3px] ring-2 transition ${theme === t.key ? "ring-iris" : "ring-transparent hover:ring-ink/15"}`}
             >
-              <span className={`preview-light block size-full rounded-full ${t.swatch}`} />
+              <span className={`block size-full rounded-full ${t.ring ?? ""}`} style={{ backgroundColor: BADGE_BACKGROUNDS[t.key] }} />
             </button>
           ))}
         </div>
