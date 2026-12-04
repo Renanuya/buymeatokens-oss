@@ -7,6 +7,8 @@ import { loadCreatorPage } from "@/lib/creator-page-data";
 import { CATEGORIES, LANGUAGES, languageFromGitHub } from "@/lib/directory";
 import { formatDate } from "@/lib/format";
 import { topRepos } from "@/lib/github";
+import { githubRepo } from "@/lib/profile";
+import { readmeBadgeNotice } from "@/lib/readme-badge";
 import { requireCreator } from "@/lib/session";
 import {
   hasPaymentMethod,
@@ -24,12 +26,15 @@ import { PageSettings } from "./settings-list";
  * with the two settings that aren't on the page (its address and the directory listing) under it. Payments and the account have
  * their own tabs.
  */
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireCreator();
   const [repos, page] = await Promise.all([user.login ? topRepos(user.login) : Promise.resolve([]), loadCreatorPage(user)]);
   const nextChange = nextUsernameChangeAt(user);
   const redirectsUntil = oldHandleRedirectsUntil(user.usernameChangedAt);
   const host = new URL(appUrl()).host;
+  // Back from "Add to README" (src/app/readme-badge-actions.ts), the answer shows under the project.
+  const repo = githubRepo(user.projectUrl);
+  const readme = repo ? { repo, badgeSrc: `/api/badge/${user.username}`, notice: readmeBadgeNotice(await searchParams, repo) } : null;
 
   return (
     <PreviewScope>
@@ -49,7 +54,7 @@ export default async function SettingsPage() {
               Open your page <ArrowUpRight className="size-3" />
             </Link>
           </div>
-          <PageEditor saved={page} repos={repos} aiDrafts={aiDraftEnabled()} />
+          <PageEditor saved={page} repos={repos} aiDrafts={aiDraftEnabled()} readme={readme} />
         </section>
         {/* What isn't on the page: under it, so the page comes first, and out of sight while the page is previewed. */}
         <HiddenWhilePreviewing className="space-y-10">

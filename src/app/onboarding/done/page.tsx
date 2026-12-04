@@ -8,6 +8,8 @@ import { BadgeBuilder } from "@/components/badge-builder";
 import { LinkField } from "@/components/copy-field";
 import { ShareButtons } from "@/components/share-buttons";
 import { appUrl } from "@/lib/config";
+import { githubRepo } from "@/lib/profile";
+import { readmeBadgeNotice } from "@/lib/readme-badge";
 import { SETUP_STEPS, resumePath, setupProgress, stepPath } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { hasPaymentMethod } from "@/lib/users";
@@ -24,7 +26,9 @@ const BURST = [
   { jx: "96px", jy: "-64px", rot: "-12deg", delay: 310 },
 ];
 
-export default async function SetupDonePage() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function SetupDonePage({ searchParams }: Props) {
   const user = await requireCreator();
   if (setupProgress(user) < SETUP_STEPS.length) redirect(resumePath(user));
 
@@ -32,6 +36,9 @@ export default async function SetupDonePage() {
   const host = new URL(base).host;
   const pageUrl = `${base}/${user.username}`;
   const canBePaid = hasPaymentMethod(user);
+  const repo = githubRepo(user.projectUrl);
+  // Back from "Add to README": how it went.
+  const notice = readmeBadgeNotice(await searchParams, repo);
 
   return (
     <StepBody>
@@ -81,13 +88,15 @@ export default async function SetupDonePage() {
         <ShareButtons url={pageUrl} className="mt-2.5" />
       </div>
 
-      <div className="mt-6">
+      <div id="readme-badge" className="mt-6 scroll-mt-24">
         <p className="label">README badge</p>
         <BadgeBuilder
           username={user.username!}
-          pageUrl={pageUrl}
           base={base}
           hasGoal={user.goalUnits !== null && user.goalStartedAt !== null}
+          repo={repo}
+          back="/onboarding/done"
+          notice={notice}
         />
       </div>
 
