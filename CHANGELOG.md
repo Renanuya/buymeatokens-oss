@@ -153,6 +153,40 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **The guided setup is three steps instead of eight:** claim your page, pick the project, then choose how you get
+  paid, last, so the setup ends on the step that lets the page take support. The description, token use and
+  thank-you note, goal and links are set in Settings, and old step links lead there too; the summary ends on
+  *Customize page* and *Open page*. The project is a GitHub repository: other links are refused, and flagged as soon
+  as the creator leaves the field. Creators who were partway through keep their place on the new scale
+  (one-time ledger migration `guided-setup-three-steps-v1`): past the old project step, only payments is left.
+- **One rate on every page: 1M AI tokens = $1.** Creators no longer set a price. Supporters pick 5M, 10M or 25M AI
+  tokens (5M to start) or any amount up to 500M, and tokens read as dollars on pages, badges, goals and the leaderboard.
+  Every checkout charges the fixed rate on the server; a PayPal payment of exactly what its checkout asked for keeps the
+  amount the supporter picked, and any other confirmed amount counts at 1M per dollar. `users.unit_price_cents` stays in
+  the schema, unread. Goals keep their token numbers, so a 50M goal now stands for $50.
+- **One message style.** Every error and result on the site is a small filled icon and the text, with no box, right
+  under what it's about: a field, the form's last field, or the top of the card or page (`Message` in
+  `src/components/form-message.tsx`). Errors are red with an exclamation icon, results iris. Form answers, field
+  errors, the address check, repo search, payment forms, toggles, webhooks, sign-in, the creator page, USDC results,
+  the waitlist, replies and the copy notice all use it, and every invalid field gets the same red border. A form's
+  last answer goes as soon as the form is edited, so an old error never sits next to a new one.
+- **Edit your page on the page.** The Page tab shows your real page, drawn by the same component as `/<username>`
+  with paying switched off. Each part (name, goal, project, about, where the tokens go, links, thank-you note) has a
+  dashed outline and a pencil, with room around it; an empty part is a dashed box with its title and Add. Opening a part
+  puts its fields under it, and the page shows every change at once (a newly typed repo gets its GitHub numbers).
+  Nothing is saved until **Save** in a bar that rises from the bottom as soon as anything differs from what's saved,
+  next to **Preview** (the page exactly as visitors will see it) and **Discard**. A part's **Done** checks it the way
+  the save will (`parseProfileForm` in `src/lib/profile-form.ts`, shared with the server) and folds it away;
+  **Undo changes** puts one part back. Leaving the page with unsaved changes asks first. Click your name to type over
+  it, and the camera on your photo opens a dialog to move and zoom it (drag, two fingers, the wheel, the slider or the
+  keyboard) before it shows; it uploads with Save (a 512px square made in the browser, kept in `user_avatars` and
+  served from `/api/avatar/<id>`; GitHub sign-ins no longer replace it). The goal and support card stay in view while
+  you scroll, as on the page. `#about` and the other part links open that part; page address and directory sit under
+  the page and save on their own.
+- **Where the tokens go is a list:** up to 6 lines of up to 100 characters, one box each (Enter starts the next line,
+  pasted lines get boxes of their own, ideas fill the next empty box). A leading "- " is no longer shown on the page.
+  Pages saved before keep their text as it is; when one is edited, every line shows, the ones past the limits are
+  flagged, and it saves once they fit, so nothing is cut without the creator choosing.
 - **Copy error notifications:** a compact notice in the site palette adds retry and dismiss controls,
   stays within mobile screens and remains visible above clipped previews.
 - **New pages start on the leaderboard and in the project directory.** Both are turned on when a creator
@@ -205,6 +239,18 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **Dashboard and slow Stripe:** the dashboard now gives Stripe reconciliation at most 3 seconds and every Stripe
+  request a 15-second timeout, so a slow or unavailable Stripe no longer keeps the dashboard from loading. Payments
+  left unchecked are confirmed on the next visit or by the daily cron, which has its own 30-second Stripe budget
+  ([#147](https://github.com/Renanuya/buymeatokens-oss/issues/147)).
+- **A second Save in the payment forms no longer makes the form jump.** The last answer stays until the next one
+  arrives, and a setup payment panel that opens again starts without the old "Saved.".
+- **A project name needs a letter or a digit.** A name like "-" falls back to the repo's name.
+- **No "(optional)" on the support form.** The name and message fields, and the landing page demo, just say what
+  goes in them.
+- **Enter on the setup's project step checks the link instead of skipping the step.** Enter used to press *Skip*, so
+  a wrong link looked accepted. A wrong link now keeps the creator on the step (and the Settings row open) with the
+  error under the field; *Skip* skips only when it's clicked.
 - **Clipboard failures:** copy controls announce denied or unavailable clipboard access, allow retrying,
   and record badge copies only after a successful write ([#164](https://github.com/Renanuya/buymeatokens-oss/pull/164)).
 - Restore the previous PostgreSQL client after production dashboard and creator-page requests exceeded the

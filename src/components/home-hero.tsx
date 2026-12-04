@@ -7,6 +7,7 @@ import tokenStyles from "./flippable-token.module.css";
 import { TokenCoin } from "./icons";
 import { Reveal, RevealLines } from "./reveal";
 import { HeroCta, type CreatorChip } from "./start-cta";
+import { SUPPORT_BUNDLES } from "@/lib/pricing";
 
 /**
  * A small piece of the product floating in a corner of the hero. Most are decorative; the page link is interactive.
@@ -110,14 +111,14 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
             <Piece className="justify-self-start max-lg:hidden lg:ml-[4%]" depth={0.6} rotate={4} delay={240}>
               <p className={LABEL}>Choose an amount</p>
               <div className="mt-2.5 flex gap-1.5">
-                {["1M", "3M", "5M"].map((v) => (
+                {SUPPORT_BUNDLES.map((n) => (
                   <span
-                    key={v}
+                    key={n}
                     className={`grid h-10 w-14 place-items-center rounded-xl border text-[14px] font-semibold tracking-[-0.02em] ${
-                      v === "3M" ? "border-iris bg-lilac-soft text-iris" : "border-line text-ink"
+                      n === SUPPORT_BUNDLES[1] ? "border-iris bg-lilac-soft text-iris" : "border-line text-ink"
                     }`}
                   >
-                    {v}
+                    {n}M
                   </span>
                 ))}
               </div>

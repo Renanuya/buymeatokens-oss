@@ -1,6 +1,7 @@
 import { isLocalDatabaseHost, query, type Arg } from "../../src/lib/db";
 import { encrypt } from "../../src/lib/crypto";
 import { TERMS_VERSION } from "../../src/lib/legal/config";
+import { SETUP_STEPS } from "../../src/lib/setup";
 
 // Demo data for local development (npm run db:seed, docs/development.md). Every row has a fixed id and is inserted with
 // ON CONFLICT DO NOTHING, so running it again changes nothing. Each creator signs in through the development login
@@ -18,7 +19,7 @@ export const DEMO_STRIPE_KEY = "rk_test_demo_seed_not_a_real_key";
 type DemoCreator = {
   name: string;
   displayName: string;
-  /** Finished guided setup steps (src/lib/setup.ts); 8 is done. */
+  /** Finished guided setup steps (src/lib/setup.ts); SETUP_STEPS.length is done. */
   setupProgress: number;
   ageDays: number;
   columns: Record<string, Arg | boolean>;
@@ -37,7 +38,7 @@ export const DEMO_CREATORS: DemoCreator[] = [
     // Stripe in test mode, nothing else. Its page and dashboard show test-mode support.
     name: "demo-stripe",
     displayName: "Sam Rivera",
-    setupProgress: 8,
+    setupProgress: SETUP_STEPS.length,
     ageDays: 30,
     columns: {
       stripe_mode: "test",
@@ -51,7 +52,7 @@ export const DEMO_CREATORS: DemoCreator[] = [
     // PayPal and USDC, with a one-time goal.
     name: "demo-wallet",
     displayName: "Ada Okafor",
-    setupProgress: 8,
+    setupProgress: SETUP_STEPS.length,
     ageDays: 45,
     columns: {
       paypal_email: "demo-wallet@example.dev",
@@ -68,11 +69,10 @@ export const DEMO_CREATORS: DemoCreator[] = [
     // Everything filled in: monthly goal, thank-you note, socials, directory listing and the leaderboard.
     name: "demo-full",
     displayName: "Lena Fischer",
-    setupProgress: 8,
+    setupProgress: SETUP_STEPS.length,
     ageDays: 90,
     columns: {
       paypal_email: "demo-full@example.dev",
-      unit_price_cents: 300,
       project_name: "docsmith",
       project_url: "https://github.com/octocat/docsmith",
       bio: "Docsmith turns a repository into readable docs. Free and open source, paid for by its users.",
@@ -148,7 +148,7 @@ export async function seedDemoData(now = Date.now()): Promise<SeedResult> {
   let creators = 0;
   for (const c of DEMO_CREATORS) {
     const createdAt = now - c.ageDays * DAY;
-    const done = c.setupProgress >= 8;
+    const done = c.setupProgress >= SETUP_STEPS.length;
     const values: Record<string, Arg | boolean> = {
       id: `seed-${c.name}`,
       auth_id: `dev:${c.name}`,

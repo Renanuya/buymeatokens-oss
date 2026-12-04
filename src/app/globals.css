@@ -91,7 +91,7 @@ body {
     @apply rounded-2xl border border-line bg-white;
   }
   .field {
-    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-zinc-400 focus:border-iris focus:ring-4 focus:ring-iris/15;
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-zinc-400 focus:border-iris focus:ring-4 focus:ring-iris/15 aria-invalid:border-red-300 aria-invalid:focus:border-red-500 aria-invalid:focus:ring-red-100;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink;
@@ -597,8 +597,18 @@ html[data-auth="in"] .auth-in { display: contents; }
 .rise-in {
   animation: setup-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+/* Appears where it stands, without moving: for something replacing a placeholder that's already in its place. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.fade-in {
+  animation: fade-in 0.3s ease-out both;
+}
 @media (prefers-reduced-motion: reduce) {
-  .rise-in {
+  .rise-in,
+  .fade-in {
     animation: none;
   }
 }
