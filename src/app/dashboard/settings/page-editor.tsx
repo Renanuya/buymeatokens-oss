@@ -73,6 +73,19 @@ function problemIn(form: HTMLFormElement): string | null {
   return parsed.error;
 }
 
+/** Loads an image into the browser's cache, so an <img> switched to it shows it at once instead of a blank. */
+function preloadImage(url: string): Promise<void> {
+  return new Promise((resolve) => {
+    const image = new Image();
+    const done = () => resolve();
+    image.onload = done;
+    image.onerror = done;
+    image.src = url;
+    image.decode().then(done, done);
+    setTimeout(done, 4000);
+  });
+}
+
 /**
  * Children that change size glide to it instead of jumping: a link card added, a line typed, a part opened. The box
  * only clips while it moves, so shadows and focus rings show the rest of the time.
@@ -143,6 +156,14 @@ function EditFrame({
   children: ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
+  // Whether the part has swapped between its empty box and its content since the page showed: only a swap fades in.
+  const shown = content ? "part" : "empty";
+  const lastShown = useRef(shown);
+  const swapped = useRef(false);
+  if (lastShown.current !== shown) {
+    lastShown.current = shown;
+    swapped.current = true;
+  }
   const show = editing || keep;
   const [mounted, setMounted] = useState(show);
   useEffect(() => {
@@ -174,7 +195,7 @@ function EditFrame({
     >
       <Smooth>
         {/* A part that appears (or goes back to its empty box) fades in where it stands: its title is already in place. */}
-        <div key={content ? "part" : "empty"} className="fade-in">
+        <div key={shown} className={swapped.current ? "fade-in" : ""}>
           {content ?? (
             <button
               type="button"
@@ -428,11 +449,6 @@ function AvatarEditor({
   return (
     <div id="avatar" className="relative shrink-0 scroll-mt-28">
       {content}
-      {saving && (
-        <span className="absolute inset-0 grid place-items-center rounded-[20px] bg-white/55 sm:rounded-[26px]">
-          <Spinner className="size-6 text-ink" />
-        </span>
-      )}
       <button
         type="button"
         id="edit-avatar"
@@ -847,8 +863,10 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
             setNote("Your photo couldn't be saved.");
             return;
           }
-          // Kept as uploaded, so trying again after a problem below doesn't upload it twice.
+          // Kept as uploaded, so trying again after a problem below doesn't upload it twice. Loaded before the page
+          // switches to it, so the photo never blinks to empty on the way.
           stored = answer.url;
+          await preloadImage(answer.url);
           const url = answer.url;
           setPhoto((current) => current && { ...current, stored: url });
         }
