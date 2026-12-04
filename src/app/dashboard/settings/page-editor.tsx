@@ -156,7 +156,7 @@ function EditFrame({
   onEdit,
   children,
   after = null,
-  chipInside = false,
+  inCard = false,
 }: {
   part: FieldPart;
   /** The heading the part has on the page, where it has one ("About"), shown at that size in the empty box. */
@@ -168,8 +168,8 @@ function EditFrame({
   children: ReactNode;
   /** Shown under the fields, outside their form (the project's "Add to README"). */
   after?: ReactNode;
-  /** The Edit label inside the part's corner instead of on its outline (the thank-you note sits in a card). */
-  chipInside?: boolean;
+  /** The part sits inside a card (the thank-you note): its outline stays close and its Edit label inside it. */
+  inCard?: boolean;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   // Whether the part has swapped between its empty box and its content since the page showed: only a swap fades in.
@@ -204,11 +204,13 @@ function EditFrame({
 
   // At rest a filled part is just the page; the outline comes with hover or focus, and holds while it's open.
   const idle = Boolean(content) && !editing;
+  // Drawn as a line of its own around the part (12px out, 24px on wider screens) with the cards' own corner: an outline
+  // that far out would round its corners to 44px.
   const outline = editing
-    ? "outline outline-2 outline-iris"
+    ? "before:border-2 before:border-iris"
     : idle
-      ? "cursor-pointer outline outline-[1.5px] outline-transparent hover:outline-iris/30 has-[:focus-visible]:outline-iris/40"
-      : "outline-none";
+      ? "cursor-pointer before:border-[1.5px] before:border-transparent hover:before:border-iris/30 has-[:focus-visible]:before:border-iris/40"
+      : "before:border-0";
   return (
     <div
       id={part}
@@ -217,7 +219,7 @@ function EditFrame({
       onClick={(e) => {
         if (idle && !(e.target as Element).closest("a, button, input, textarea, select, label")) onEdit();
       }}
-      className={`group/part relative scroll-mt-28 scroll-mb-32 rounded-[20px] outline-offset-[12px] transition-[outline-color] duration-300 sm:outline-offset-[24px] ${outline}`}
+      className={`group/part relative scroll-mt-28 scroll-mb-32 before:pointer-events-none before:absolute before:-inset-[12px] before:rounded-[16px] before:transition-colors before:duration-300 before:content-[''] ${inCard ? "" : "sm:before:-inset-[24px] sm:before:rounded-[20px]"} ${outline}`}
     >
       <Smooth>
         {/* A part that appears (or goes back to its empty box) fades in where it stands: its title is already in place. */}
@@ -237,11 +239,11 @@ function EditFrame({
               aria-expanded={editing}
               // The dashed box is drawn where the part's outline will be (12px out, 24px on wider screens), so the
               // title is already where the part's own heading goes: filling the part moves nothing.
-              className="group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[34px] before:border-[1.5px] before:border-dashed before:border-iris/25 before:transition before:content-[''] hover:before:border-iris/60 hover:before:bg-lilac-soft/30 focus-visible:before:border-solid focus-visible:before:border-iris sm:before:-inset-[25.5px] sm:before:rounded-[46px]"
+              className={`group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[16px] before:border-[1.5px] before:border-dashed before:border-iris/25 before:transition before:content-[''] hover:before:border-iris/60 hover:before:bg-lilac-soft/30 focus-visible:before:border-solid focus-visible:before:border-iris ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-[20px]"}`}
             >
               <span className="min-w-0 flex-1">
                 <span
-                  className={`block font-semibold tracking-tight text-ink/75 ${title.real ? "text-2xl leading-tight sm:text-[28px]" : "text-lg leading-6"}`}
+                  className="block text-2xl font-semibold leading-tight tracking-tight text-ink/75 sm:text-[28px]"
                 >
                   {title.text}
                 </span>
@@ -262,7 +264,7 @@ function EditFrame({
           onClick={onEdit}
           aria-label={`Edit ${TITLES[part].toLowerCase()}`}
           // On the outline's straight top line, clear of its rounded corner; inside the corner for the thank-you note.
-          className={`absolute ${EDIT_CHIP} ${chipInside ? "right-3 top-3" : "-top-[27px] right-5 sm:-top-[39px] sm:right-6"}`}
+          className={`absolute ${EDIT_CHIP} ${inCard ? "right-3 top-3" : "-top-[27px] right-5 sm:-top-[39px] sm:right-6"}`}
         >
           <SolidGlyph name="pencil" className="size-3" />
           Edit
@@ -412,7 +414,7 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
             }
           }}
           title="Click to change your name"
-          className="group/part relative inline-block max-w-full cursor-pointer rounded-[14px] text-left outline outline-[1.5px] outline-offset-[10px] outline-transparent transition-[outline-color] duration-300 hover:outline-iris/30 focus-visible:outline-iris/40"
+          className="group/part relative inline-block max-w-full cursor-pointer rounded-[2px] text-left outline outline-[1.5px] outline-offset-[10px] outline-transparent transition-[outline-color] duration-300 hover:outline-iris/30 focus-visible:outline-iris/40"
         >
           {content}
           <span className="sr-only">Change your display name</span>
@@ -426,7 +428,7 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
   }
   return (
     <div id="name" className="scroll-mt-28">
-      <h1 className="display inline-block max-w-full rounded-[14px] text-[clamp(2rem,3vw,3rem)] outline-2 outline-offset-[10px] outline outline-iris">
+      <h1 className="display inline-block max-w-full rounded-[2px] text-[clamp(2rem,3vw,3rem)] outline-2 outline-offset-[10px] outline outline-iris">
         {/* As wide as its text (size=1 drops the input's own default width), so the period stays right after it. */}
         <span className="inline-grid max-w-full align-baseline">
           <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-pre">
@@ -973,7 +975,7 @@ export function PageEditor({
             keep={isChanged}
             onEdit={() => openPart(part)}
             after={part === "project" && readme ? <ReadmeQuickAdd {...readme} unsaved={changed} /> : null}
-            chipInside={part === "thank-you"}
+            inCard={part === "thank-you"}
           >
             <PartForm
               key={`${generation}-${resets[part] ?? 0}`}
