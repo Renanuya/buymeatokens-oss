@@ -6,17 +6,18 @@ import { SocialIcon } from "@/components/social-icons";
 import { SupportThread, type ThreadCreator } from "@/components/support-thread";
 import { compactNumber, formatTokens, formatUsd, initials, shortName, timeAgo } from "@/lib/format";
 import type { RepoStats } from "@/lib/github";
-import { displayUrl, githubRepo, type GoalPeriod } from "@/lib/profile";
+import { displayUrl, githubRepo, tokenUseItems, type GoalPeriod } from "@/lib/profile";
 import { socialEntries, type Socials } from "@/lib/socials";
 
 /** One card per network: logo, network name, and the handle or address. */
-export function SocialLinks({ socials, className = "" }: { socials: Socials; className?: string }) {
+/** `appear` (the page editor) lets each link rise in as it's added. */
+export function SocialLinks({ socials, className = "", appear = false }: { socials: Socials; className?: string; appear?: boolean }) {
   const entries = socialEntries(socials);
   if (!entries.length) return null;
   return (
     <ul className={`grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3 ${className}`} aria-label="Links">
       {entries.map((s) => (
-        <li key={s.key} className="min-w-0">
+        <li key={s.key} className={`min-w-0 ${appear ? "rise-in" : ""}`}>
           <a
             href={s.url}
             target="_blank"
@@ -118,10 +119,7 @@ export function ProjectCard({
 
 /** "Where the tokens go": one row per line the creator wrote. */
 export function TokenUse({ text, className = "" }: { text: string; className?: string }) {
-  const lines = text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
+  const lines = tokenUseItems(text);
   if (!lines.length) return null;
   return (
     <ul className={`grid grid-cols-1 gap-2 ${className}`}>

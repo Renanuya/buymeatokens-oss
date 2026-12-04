@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { homePathFor, signupsGated } from "@/lib/access";
 import { AppHeader } from "@/components/app-header";
+import { Message } from "@/components/form-message";
 import { ArrowUpRight, GitHubIcon } from "@/components/icons";
 import { LegalFooter } from "@/components/legal-footer";
 import { SignedInHint } from "@/components/signed-in";
@@ -62,12 +63,12 @@ export default async function LoginPage({
 
         <div className="space-y-3">
           {deleted && (
-            <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-900">
+            <Message tone="success" role="status">
               Your account and your page were deleted.
-            </p>
+            </Message>
           )}
           {error && (
-            <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">{error}</p>
+            <Message role="alert">{error}</Message>
           )}
 
           {github ? (

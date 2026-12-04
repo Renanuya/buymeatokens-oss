@@ -155,6 +155,15 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 );
 ALTER TABLE schema_migrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS lifetime_free_granted_at BIGINT;
+-- A photo the creator uploaded (src/lib/avatars.ts). While it is set, GitHub sign-ins keep their avatar_url.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_uploaded_at BIGINT;
+CREATE TABLE IF NOT EXISTS user_avatars (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  content_type TEXT NOT NULL,
+  data TEXT NOT NULL,
+  updated_at BIGINT NOT NULL
+);
+ALTER TABLE user_avatars ENABLE ROW LEVEL SECURITY;
 WITH first_run AS (
   INSERT INTO schema_migrations (id, applied_at)
   VALUES ('lifetime-free-existing-creators-v1', (EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000)::bigint)
@@ -238,6 +247,19 @@ WITH first_run AS (
 UPDATE users SET setup_done_at = first_run.applied_at
 FROM first_run
 WHERE username IS NOT NULL AND setup_done_at IS NULL;
+-- The guided setup went from eight steps (name, payments, price, project, description, tokens, goal, socials) to
+-- three (name, project, payments); the others moved to Settings. setup_progress counts steps by position, so this
+-- runs once (ledger) and puts creators who are partway through on the new scale: past the old project step (4 or
+-- more) only payments is left, otherwise the project step is next. Nobody is marked done: payments always comes up.
+WITH first_run AS (
+  INSERT INTO schema_migrations (id, applied_at)
+  VALUES ('guided-setup-three-steps-v1', (EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) * 1000)::bigint)
+  ON CONFLICT (id) DO NOTHING
+  RETURNING applied_at
+)
+UPDATE users SET setup_progress = CASE WHEN setup_progress >= 4 THEN 2 ELSE 1 END
+FROM first_run
+WHERE setup_done_at IS NULL AND setup_progress > 0;
 
 -- Creators reply to and like (heart) supporters' messages. Both show under the message on their page.
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS reply TEXT;
