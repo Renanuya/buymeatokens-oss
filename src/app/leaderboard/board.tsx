@@ -129,7 +129,7 @@ export async function Board({ period }: { period: Period }) {
         )}
         <p className="mt-4 text-[13px] text-muted">
           Ranked by recorded card and PayPal support, not verified popularity: payments aren't checked, so a creator could
-          pay themselves. Tokens depend on each creator's own price. Windows are rolling, not calendar days. Updated every
+          pay themselves. Windows are rolling, not calendar days. Updated every
           few minutes.
         </p>
       </div>

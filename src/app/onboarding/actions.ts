@@ -5,34 +5,10 @@ import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/form-message";
 import { hasAccess } from "@/lib/access";
 import { assertConsent, CONSENT_FIELDS, consentFromForm, PRIVACY_CONSENT_FIELD } from "@/lib/consent";
-import {
-  PRICE_ERROR,
-  normalizeProjectUrl,
-  parseGoalPeriod,
-  parseGoalUnits,
-  parsePriceUsd,
-  resolveProjectName,
-  validateBio,
-  parseThankYou,
-  validateTokenUse,
-} from "@/lib/profile";
+import { normalizeProjectUrl, resolveProjectName } from "@/lib/profile";
 import { canOpenStep, isSetupSlug, nextPath, resumePath, stepIndex, stepPath, type SetupSlug } from "@/lib/setup";
 import { requireCreator, requireUser } from "@/lib/session";
-import { socialsFromForm } from "@/lib/socials";
-import {
-  advanceSetup,
-  claimUsername,
-  getUserByUsername,
-  setBio,
-  setDisplayName,
-  setGoal,
-  setPrice,
-  setProject,
-  setSocials,
-  setThankYou,
-  setTokenUse,
-  type Creator,
-} from "@/lib/users";
+import { advanceSetup, claimUsername, getUserByUsername, setDisplayName, setProject, type Creator } from "@/lib/users";
 import { normalizeUsername, validateUsername } from "@/lib/validation";
 
 function refreshPages(username: string) {
@@ -105,22 +81,14 @@ export async function claimUsernameAction(_prev: ActionState, formData: FormData
   redirect(nextPath("name"));
 }
 
-const SKIPPABLE = new Set<SetupSlug>(["payments", "project", "description", "tokens", "goal", "socials"]);
+const SKIPPABLE = new Set<SetupSlug>(["project", "payments"]);
 
-/** "Skip for now", and "Continue" on the payments step (the payment forms save themselves). */
+/** "Skip", and "Finish" or "Skip for now" on the payments step (the payment forms save themselves). */
 export async function advanceStepAction(formData: FormData): Promise<void> {
   const slug = String(formData.get("step") ?? "");
   if (!isSetupSlug(slug) || !SKIPPABLE.has(slug)) return;
   const user = await creatorAt(slug);
   await finishStep(user, slug);
-}
-
-export async function savePriceAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const user = await creatorAt("price");
-  const price = parsePriceUsd(formData.get("price"));
-  if (price === null) return { error: PRICE_ERROR };
-  await setPrice(user.id, price * 100);
-  return finishStep(user, "price");
 }
 
 export async function saveProjectAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -132,46 +100,4 @@ export async function saveProjectAction(_prev: ActionState, formData: FormData):
   if ("error" in project) return { error: project.error };
   await setProject(user.id, link.url, project.name);
   return finishStep(user, "project");
-}
-
-export async function saveDescriptionAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const user = await creatorAt("description");
-  const input = String(formData.get("bio") ?? "");
-  const invalid = validateBio(input);
-  if (invalid) return { error: invalid };
-  if (!input.trim()) return { error: "Write a sentence or two, or skip this step for now." };
-  await setBio(user.id, input.trim());
-  return finishStep(user, "description");
-}
-
-export async function saveTokenUseAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const user = await creatorAt("tokens");
-  const input = String(formData.get("tokenUse") ?? "");
-  const invalid = validateTokenUse(input);
-  if (invalid) return { error: invalid };
-  const note = parseThankYou(formData.get("thankYou"));
-  if ("error" in note) return { error: note.error };
-  if (!input.trim() && !note.text) return { error: "Add a line about what the tokens pay for, or skip this step for now." };
-  await setTokenUse(user.id, input.trim());
-  // Only when the form carries the field: a stale or crafted submission without it must not wipe the note.
-  if (formData.has("thankYou")) await setThankYou(user.id, note.text);
-  return finishStep(user, "tokens");
-}
-
-export async function saveGoalAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const user = await creatorAt("goal");
-  const goal = parseGoalUnits(formData.get("goal"));
-  if ("error" in goal) return { error: goal.error };
-  const period = parseGoalPeriod(formData.get("goalPeriod"));
-  if ("error" in period) return { error: period.error };
-  await setGoal(user.id, goal.units, period.period);
-  return finishStep(user, "goal");
-}
-
-export async function saveSocialsAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const user = await creatorAt("socials");
-  const parsed = socialsFromForm(formData);
-  if ("error" in parsed) return { error: parsed.error };
-  await setSocials(user.id, parsed.socials);
-  return finishStep(user, "socials");
 }

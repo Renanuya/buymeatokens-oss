@@ -87,8 +87,8 @@ function StartPage({ referrer }: { referrer: User | null }) {
   const copy = accessCopy();
   const steps = [
     "Continue with GitHub (we only read your public profile).",
-    "Pick your page name, how you get paid and your price.",
-    "Add your project and what the tokens are for. Goal and links are optional.",
+    "Pick your page name and the project people will support.",
+    "Choose how you get paid. The rest of your page can wait.",
   ];
   return (
     <div className="flex min-h-dvh flex-col">
