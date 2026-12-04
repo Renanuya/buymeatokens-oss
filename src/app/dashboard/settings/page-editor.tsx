@@ -135,6 +135,13 @@ function Smooth({ children }: { children: ReactNode }) {
 }
 
 /**
+ * The small "Edit" label of a part, sitting on the top line of its outline like a legend. Where there's a mouse it
+ * shows with the outline on hover or keyboard focus; on touch screens, which can't hover, it stays, quietly.
+ */
+const EDIT_CHIP =
+  "z-10 inline-flex h-7 items-center gap-1.5 rounded-full border border-iris/25 bg-white px-2.5 text-[12px] font-semibold text-iris shadow-[0_4px_12px_-6px_rgba(28,28,30,0.25)] transition-[opacity,border-color] duration-200 hover:border-iris focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/part:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/part:opacity-100";
+
+/**
  * A part of the page as the editor shows it, in the brand's iris. Filled: the part inside a dashed outline with room
  * around it, and a pencil on its corner. Empty: a dashed box with the part's title at its real size, what goes there,
  * and Add. Open: the part as it will look, live, with its fields folding open under it. Fields with unsaved changes
@@ -149,6 +156,7 @@ function EditFrame({
   onEdit,
   children,
   after = null,
+  chipInside = false,
 }: {
   part: FieldPart;
   /** The heading the part has on the page, where it has one ("About"), shown at that size in the empty box. */
@@ -158,8 +166,10 @@ function EditFrame({
   keep: boolean;
   onEdit: () => void;
   children: ReactNode;
-  /** Shown under the fields, in their card, outside their form (the project's "Add to README"). */
+  /** Shown under the fields, outside their form (the project's "Add to README"). */
   after?: ReactNode;
+  /** The Edit label inside the part's corner instead of on its outline (the thank-you note sits in a card). */
+  chipInside?: boolean;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   // Whether the part has swapped between its empty box and its content since the page showed: only a swap fades in.
@@ -192,17 +202,33 @@ function EditFrame({
     };
   }, [editing]);
 
-  const outline = editing ? "outline outline-iris" : content ? "outline-dashed outline-iris/40 hover:outline-iris" : "outline-none";
+  // At rest a filled part is just the page; the outline comes with hover or focus, and holds while it's open.
+  const idle = Boolean(content) && !editing;
+  const outline = editing
+    ? "outline outline-2 outline-iris"
+    : idle
+      ? "cursor-pointer outline outline-[1.5px] outline-transparent hover:outline-iris/30 has-[:focus-visible]:outline-iris/40"
+      : "outline-none";
   return (
     <div
       id={part}
       ref={frame}
-      className={`relative scroll-mt-28 scroll-mb-32 rounded-[20px] outline-2 outline-offset-[12px] transition-[outline-color] duration-300 sm:outline-offset-[24px] ${outline}`}
+      // A click anywhere on the part opens it, except on what's clickable in it (a link, a button).
+      onClick={(e) => {
+        if (idle && !(e.target as Element).closest("a, button, input, textarea, select, label")) onEdit();
+      }}
+      className={`group/part relative scroll-mt-28 scroll-mb-32 rounded-[20px] outline-offset-[12px] transition-[outline-color] duration-300 sm:outline-offset-[24px] ${outline}`}
     >
       <Smooth>
         {/* A part that appears (or goes back to its empty box) fades in where it stands: its title is already in place. */}
         <div key={shown} className={swapped.current ? "fade-in" : ""}>
-          {content ?? (
+          {content ??
+            (editing ? (
+              // Open but still empty: the part's heading where it will be, faint until something's typed under it.
+              title.real ? (
+                <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink/35 sm:text-[28px]">{title.text}</h2>
+              ) : null
+            ) : (
             <button
               type="button"
               id={`edit-${part}`}
@@ -211,49 +237,44 @@ function EditFrame({
               aria-expanded={editing}
               // The dashed box is drawn where the part's outline will be (12px out, 24px on wider screens), so the
               // title is already where the part's own heading goes: filling the part moves nothing.
-              className="group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[14px] before:-z-10 before:rounded-[34px] before:border-2 before:border-dashed before:border-iris/35 before:bg-lilac-soft/40 before:transition before:content-[''] hover:before:border-iris hover:before:bg-lilac-soft/70 focus-visible:before:border-solid focus-visible:before:border-iris disabled:cursor-default disabled:hover:before:border-iris/35 disabled:hover:before:bg-lilac-soft/40 sm:before:-inset-[26px] sm:before:rounded-[46px]"
+              className="group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[34px] before:border-[1.5px] before:border-dashed before:border-iris/25 before:transition before:content-[''] hover:before:border-iris/60 hover:before:bg-lilac-soft/30 focus-visible:before:border-solid focus-visible:before:border-iris sm:before:-inset-[25.5px] sm:before:rounded-[46px]"
             >
               <span className="min-w-0 flex-1">
                 <span
-                  className={`block font-semibold tracking-tight text-ink ${title.real ? "text-2xl leading-tight sm:text-[28px]" : "text-lg leading-6"}`}
+                  className={`block font-semibold tracking-tight text-ink/75 ${title.real ? "text-2xl leading-tight sm:text-[28px]" : "text-lg leading-6"}`}
                 >
                   {title.text}
                 </span>
                 <span className="mt-1.5 block text-sm leading-5 text-muted">{HINTS[part]}</span>
               </span>
-              <span
-                className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-iris px-4 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(91,108,242,0.8)] transition duration-300 ${
-                  editing ? "scale-95 opacity-0" : "group-hover:brightness-110"
-                }`}
-              >
+              <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-iris/30 bg-white px-3.5 text-[13px] font-semibold text-iris transition group-hover:border-iris">
                 <SolidGlyph name="plus" className="size-3" />
                 Add
               </span>
             </button>
-          )}
+          ))}
         </div>
       </Smooth>
-      {content && !editing && (
-        // On the outline's corner: the corner is rounded, so the pencil sits where the curve is, not past it.
+      {idle && (
         <button
           type="button"
           id={`edit-${part}`}
           onClick={onEdit}
           aria-label={`Edit ${TITLES[part].toLowerCase()}`}
-          title={`Edit ${TITLES[part].toLowerCase()}`}
-          className="absolute -right-5 -top-5 z-10 grid size-8 place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris sm:-right-[30px] sm:-top-[30px] sm:size-9"
+          // On the outline's straight top line, clear of its rounded corner; inside the corner for the thank-you note.
+          className={`absolute ${EDIT_CHIP} ${chipInside ? "right-3 top-3" : "-top-[27px] right-5 sm:-top-[39px] sm:right-6"}`}
         >
-          <SolidGlyph name="pencil" className="size-3.5 sm:size-4" />
+          <SolidGlyph name="pencil" className="size-3" />
+          Edit
         </button>
       )}
       <div className={`expand ${styles.panel}`} data-open={editing ? "" : undefined} inert={!editing}>
         <div>
           {mounted && (
-            <div className="pt-6 sm:pt-10">
-              <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_18px_40px_-30px_rgba(28,28,30,0.45)] sm:p-6">
-                {children}
-                {after && <div className="mt-6 border-t border-line pt-5">{after}</div>}
-              </div>
+            // Under the part as it will look (or its faint heading), after a hairline.
+            <div className={content || title.real ? "mt-6 border-t border-iris/15 pt-6 sm:mt-8 sm:pt-8" : ""}>
+              {children}
+              {after && <div className="mt-6 border-t border-line pt-5">{after}</div>}
             </div>
           )}
         </div>
@@ -286,6 +307,14 @@ function PartForm({
   children: ReactNode;
 }) {
   const form = useRef<HTMLFormElement>(null);
+  const footer = useRef<HTMLDivElement>(null);
+  // As the fields grow (a line added, a longer text), Done is kept above the save bar when it's near the screen's end.
+  const keepDoneInView = () =>
+    requestAnimationFrame(() => {
+      const box = footer.current?.getBoundingClientRect();
+      const limit = window.innerHeight - 112;
+      if (box && box.bottom > limit && box.top < window.innerHeight) window.scrollBy({ top: box.bottom - limit, behavior: "smooth" });
+    });
   // After the fields' own layout effects, so the form is read as it first shows.
   useLayoutEffect(() => {
     register(part, form.current);
@@ -295,7 +324,10 @@ function PartForm({
     <form
       ref={form}
       noValidate
-      onInput={() => error && onError(null)}
+      onInput={() => {
+        if (error) onError(null);
+        keepDoneInView();
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         const problem = problemIn(e.currentTarget);
@@ -312,7 +344,7 @@ function PartForm({
           </Message>
         )}
       </div>
-      <div className="flex items-center justify-end gap-2">
+      <div ref={footer} className="flex items-center justify-end gap-2">
         {changed && (
           <button
             type="button"
@@ -380,15 +412,13 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
             }
           }}
           title="Click to change your name"
-          className="group relative inline-block max-w-full rounded-[14px] text-left outline-2 outline-offset-[10px] outline-dashed outline-iris/40 transition-[outline-color] hover:outline-iris focus-visible:outline-iris"
+          className="group/part relative inline-block max-w-full cursor-pointer rounded-[14px] text-left outline outline-[1.5px] outline-offset-[10px] outline-transparent transition-[outline-color] duration-300 hover:outline-iris/30 focus-visible:outline-iris/40"
         >
           {content}
           <span className="sr-only">Change your display name</span>
-          <span
-            aria-hidden
-            className="absolute -right-6 -top-6 grid size-8 place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] transition group-hover:brightness-110"
-          >
-            <SolidGlyph name="pencil" className="size-3.5" />
+          <span aria-hidden className={`absolute -top-[25px] right-3.5 ${EDIT_CHIP.replace("group-has-[:focus-visible]/part", "group-focus-visible/part")}`}>
+            <SolidGlyph name="pencil" className="size-3" />
+            Edit
           </span>
         </div>
       </div>
@@ -943,6 +973,7 @@ export function PageEditor({
             keep={isChanged}
             onEdit={() => openPart(part)}
             after={part === "project" && readme ? <ReadmeQuickAdd {...readme} unsaved={changed} /> : null}
+            chipInside={part === "thank-you"}
           >
             <PartForm
               key={`${generation}-${resets[part] ?? 0}`}
