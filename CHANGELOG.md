@@ -13,9 +13,11 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
-- **Discord roles on buymeatokens.com:** the community server's Contributor and Creator buttons are answered by
-  the site itself (`/api/discord/interactions`), so they work at any hour. Verification signs in through the site's
-  GitHub app and ends on `/discord/roles`, a page in the site's own design.
+- **Discord roles on buymeatokens.com:** the community server's role button is answered by the site itself
+  (`/api/discord/interactions`), so it works at any hour. One GitHub sign-in through the site's GitHub app checks
+  both roles and grants every one that applies (Creator for a page, Contributor for a merged pull request). The
+  private reply in Discord disappears 10 seconds after its link is opened. The outcome shows on `/discord/roles`,
+  a page in the site's own design.
 - **Three new badge themes:** paper, slate and mist join dark, light, iris and lilac for every README badge style
   (`?theme=paper|slate|mist`) and the website button (`data-theme`), with swatches in both builders
   ([#23](https://github.com/Renanuya/buymeatokens-oss/issues/23)).

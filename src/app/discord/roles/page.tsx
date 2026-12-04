@@ -21,41 +21,44 @@ type Outcome = {
 };
 
 const BACK: Action = { label: "Back to Discord", href: DISCORD_ROLE_CHANNEL_URL, mark: "discord" };
+const CREATE_PAGE: Action = { label: "Create your page", href: "/api/auth/github", mark: "github" };
+const FIRST_ISSUE: Action = { label: "Find a first issue", href: `${SOURCE_URL}/contribute` };
 
 /** Every way a verification from the Discord role message can end, plus the page on its own. */
 const OUTCOMES: Record<RoleResult | "start", Outcome> = {
   start: {
     icon: "discord",
-    title: "Verify your Discord role",
-    body: "Open the role message in Discord and choose Contributor or Creator to start verification.",
+    title: "Get your Discord roles",
+    body: "Open the role message in Discord and choose Get your roles. One GitHub sign-in checks both roles.",
     primary: { label: "Open the role message", href: DISCORD_ROLE_CHANNEL_URL, mark: "discord" },
     secondary: { label: "Join the server", href: DISCORD_URL },
+  },
+  both: {
+    icon: "granted",
+    title: "Both roles granted",
+    body: "You have a buymeatokens page and a merged pull request. The Creator and Contributor roles have been added to your Discord account.",
+    primary: BACK,
   },
   creator: {
     icon: "granted",
     title: "Creator role granted",
-    body: "Your buymeatokens account is verified. The Creator role has been added to your Discord account.",
+    body: "Your buymeatokens page is verified. Once a pull request of yours is merged, choose Get your roles again for the Contributor role.",
     primary: BACK,
+    secondary: FIRST_ISSUE,
   },
   contributor: {
     icon: "granted",
     title: "Contributor role granted",
-    body: "We found your merged pull request. The Contributor role has been added to your Discord account.",
+    body: "We found your merged pull request. Create your page with this GitHub account, then choose Get your roles again for the Creator role.",
     primary: BACK,
+    secondary: CREATE_PAGE,
   },
-  "no-account": {
+  none: {
     icon: "user",
-    title: "Creator account not found",
-    body: "Create your page with this GitHub account, then choose Creator in Discord again. Or try the GitHub account you signed up with.",
-    primary: { label: "Create your page", href: "/api/auth/github", mark: "github" },
-    secondary: BACK,
-  },
-  "no-pull-request": {
-    icon: "code",
-    title: "No merged pull request found",
-    body: "The Contributor role needs at least one merged pull request on the buymeatokens repository.",
-    primary: BACK,
-    secondary: { label: "Find a first issue", href: `${SOURCE_URL}/contribute` },
+    title: "No roles yet",
+    body: "Creator needs a buymeatokens page and Contributor needs a merged pull request, both on this GitHub account.",
+    primary: CREATE_PAGE,
+    secondary: FIRST_ISSUE,
   },
   canceled: {
     icon: "x",

@@ -1,48 +1,43 @@
-// Discord roles for the community server: the Contributor role for anyone with a merged pull request on the source
-// repo, and the Creator role for anyone with a buymeatokens account.
+// Discord roles for the community server, from one button: the Creator role for anyone with a buymeatokens account and
+// the Contributor role for anyone with a merged pull request on the source repo. One GitHub sign-in checks both.
 //
-// The bot has no gateway connection. Discord posts every button click to /api/discord/interactions, which answers with
-// a private link to /api/discord/verify. That sends the person through GitHub with the site's own OAuth app; GitHub
-// returns to the login callback, which hands Discord states to finishDiscordVerification. The person lands on
-// /discord/roles with the outcome.
+// The site answers the role message itself. Discord posts every button click to /api/discord/interactions, which
+// answers with a private link to /api/discord/verify. That sends the person through GitHub with the site's own OAuth
+// app; GitHub returns to the login callback, which hands Discord states to finishDiscordVerification. The person lands
+// on /discord/roles with the outcome.
 //
-// Nothing is stored: the Discord member travels in a signed ticket, the browser holds a PKCE verifier in a cookie,
-// and the role is granted with one idempotent request.
+// The Discord member travels in a signed ticket and the browser holds a PKCE verifier in a cookie. The only thing
+// stored is the private reply's token, so the reply can be deleted 10 seconds after its link is opened.
 
 import { createHash, createPublicKey, randomBytes, verify } from "node:crypto";
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { appUrl, githubConfigured, isProduction, SOURCE_REPO } from "./config";
-import { safeEqual, sign } from "./crypto";
+import { decrypt, encrypt, randomToken, safeEqual, sign } from "./crypto";
 import { query } from "./db";
 import { logError } from "./redact";
 import { reportError } from "./ops";
 
 export const DISCORD_GUILD_ID = "1575540719676817499";
-/** The channel with the role message and its two buttons. */
+/** The channel with the role message. */
 export const DISCORD_ROLE_CHANNEL_ID = "1578252118987382865";
 export const DISCORD_ROLE_CHANNEL_URL = `https://discord.com/channels/${DISCORD_GUILD_ID}/${DISCORD_ROLE_CHANNEL_ID}`;
 
-export type RoleFlow = "contributor" | "creator";
+export type Role = "creator" | "contributor";
+const ROLE_IDS: Record<Role, string> = { creator: "1575546296834724090", contributor: "1575546392821112872" };
 
-/** Each button on the role message, and the role it grants. The custom IDs are on the posted message: keep them. */
-const FLOWS: Record<RoleFlow, { button: string; role: string }> = {
-  contributor: { button: "bmt_verify", role: "1575546392821112872" },
-  creator: { button: "bmt_verify_creator", role: "1575546296834724090" },
-};
+/** The role message's button. The two older buttons (one per role) still work and check both roles too. */
+export const ROLE_BUTTON = "bmt_roles";
+const BUTTONS = new Set([ROLE_BUTTON, "bmt_verify", "bmt_verify_creator"]);
 
 /** Where a verification ends. Each one is a state of /discord/roles. */
-export type RoleResult =
-  | "creator"
-  | "contributor"
-  | "no-account"
-  | "no-pull-request"
-  | "canceled"
-  | "expired"
-  | "unavailable"
-  | "failed";
+export type RoleResult = "both" | "creator" | "contributor" | "none" | "canceled" | "expired" | "unavailable" | "failed";
 
 /** A ticket or state is good for ten minutes, long enough to sign in to GitHub. */
 export const VERIFY_TTL_MS = 10 * 60_000;
+/** How long after its link is opened the private reply in Discord disappears. */
+export const REPLY_DELETE_DELAY_MS = 10_000;
+/** Discord expires interaction tokens after 15 minutes. */
+const REPLY_TOKEN_TTL_MS = 15 * 60_000;
 /** Discord rejects a request whose timestamp is older than this, and so do we. */
 const SIGNATURE_WINDOW_SEC = 5 * 60;
 const MAX_BODY_BYTES = 64 * 1024;
@@ -50,8 +45,10 @@ const TIMEOUT_MS = 5000;
 /** GitHub returns to the login callback; a state with this prefix belongs to Discord verification instead. */
 const STATE_PREFIX = "discord.";
 export const CALLBACK_PATH = "/api/auth/github/callback";
+const NONCE_COOKIE = "bmt_discord_roles";
+const DISCORD_API = "https://discord.com/api/v10";
 
-/** The bot token and the app's public key, on top of GitHub login. Without them the buttons say "unavailable". */
+/** The bot token and the app's public key, on top of GitHub login. Without them the button says "unavailable". */
 export function discordRolesConfigured(): boolean {
   return Boolean(process.env.DISCORD_BOT_TOKEN && discordPublicKey() && githubConfigured());
 }
@@ -68,7 +65,8 @@ export function resultUrl(result: RoleResult): string {
 // ---------------------------------------------------------------------------------------------------------------
 // Signed tickets and states. HMAC with the session secret, under a prefix no session cookie can carry.
 
-type Ticket = { kind: "ticket"; user: string; flow: RoleFlow; exp: number };
+/** `reply` names the stored token of the private reply that carried this ticket's link. */
+type Ticket = { kind: "ticket"; user: string; reply?: string; exp: number };
 type State = { kind: "state"; ticket: Ticket; challenge: string; exp: number };
 
 class Expired extends Error {}
@@ -94,6 +92,44 @@ export function isDiscordState(state: string | null): boolean {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// The private reply: kept so it can be deleted once it has done its job. Purely cosmetic, so failures are only logged.
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function saveReply(id: string, applicationId: string, token: string, now: number): Promise<void> {
+  try {
+    await query("DELETE FROM discord_replies WHERE created_at < ?", [now - REPLY_TOKEN_TTL_MS]);
+    await query("INSERT INTO discord_replies (id, application_id, token, created_at) VALUES (?, ?, ?, ?)", [
+      id,
+      applicationId,
+      encrypt(token),
+      now,
+    ]);
+  } catch (error) {
+    logError("[discord roles] reply not saved:", error);
+  }
+}
+
+/** Deletes the private reply. Taking the row first means a link opened twice deletes once. */
+async function deleteReply(id: string): Promise<void> {
+  try {
+    const { rows } = await query("DELETE FROM discord_replies WHERE id = ? RETURNING application_id, token", [id]);
+    const row = rows[0];
+    if (!row) return;
+    const res = await fetch(`${DISCORD_API}/webhooks/${row.application_id}/${decrypt(String(row.token))}/messages/@original`, {
+      method: "DELETE",
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    // 404: the person already dismissed it.
+    if (!res.ok && res.status !== 404) throw new Error(`Discord reply delete returned HTTP ${res.status}`);
+  } catch (error) {
+    logError("[discord roles] reply not deleted:", error);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // The interactions endpoint.
 
 /** Discord signs timestamp + body with Ed25519; anything else, or anything older than five minutes, is refused. */
@@ -116,6 +152,8 @@ export function verifyDiscordSignature(
 
 type Interaction = {
   type?: number;
+  application_id?: string;
+  token?: string;
   guild_id?: string;
   channel_id?: string;
   channel?: { id?: string };
@@ -125,7 +163,7 @@ type Interaction = {
 
 const json = (data: unknown, status = 200) => NextResponse.json(data, { status, headers: { "Cache-Control": "no-store" } });
 
-/** POST /api/discord/interactions. Answers without calling anyone, well inside Discord's three seconds. */
+/** POST /api/discord/interactions. Answers before calling anyone, well inside Discord's three seconds. */
 export async function handleInteraction(req: Request, now = Date.now()): Promise<Response> {
   const publicKey = discordPublicKey();
   if (!publicKey) return json({ error: "Discord interactions are not configured" }, 503);
@@ -146,11 +184,10 @@ export async function handleInteraction(req: Request, now = Date.now()): Promise
   }
   if (event.type === 1) return json({ type: 1 });
 
-  const flow = (Object.keys(FLOWS) as RoleFlow[]).find((key) => FLOWS[key].button === event.data?.custom_id);
   const user = event.member?.user?.id;
   if (
     event.type !== 3 ||
-    !flow ||
+    !BUTTONS.has(event.data?.custom_id ?? "") ||
     event.guild_id !== DISCORD_GUILD_ID ||
     (event.channel?.id ?? event.channel_id) !== DISCORD_ROLE_CHANNEL_ID ||
     !user ||
@@ -163,16 +200,25 @@ export async function handleInteraction(req: Request, now = Date.now()): Promise
   if (!discordRolesConfigured()) {
     return json({ type: 4, data: { flags: 64, content: "Verification is temporarily unavailable. Please try again later." } });
   }
+
+  // The reply's token is saved after answering, so the database never delays the answer.
+  const { application_id: applicationId, token } = event;
+  let reply: string | undefined;
+  if (applicationId && /^\d{15,25}$/.test(applicationId) && token && /^[\w.-]{20,1000}$/.test(token)) {
+    const id = randomToken(12);
+    reply = id;
+    after(() => saveReply(id, applicationId, token, now));
+  }
+
   const url = new URL("/api/discord/verify", appUrl());
-  url.searchParams.set("ticket", seal({ kind: "ticket", user, flow, exp: now + VERIFY_TTL_MS }));
+  url.searchParams.set("ticket", seal({ kind: "ticket", user, reply, exp: now + VERIFY_TTL_MS }));
   return json({
     type: 4,
     data: {
       flags: 64,
       content:
-        flow === "creator"
-          ? "Sign in with the GitHub account you use on buymeatokens to get the Creator role."
-          : "Sign in with GitHub to verify your merged pull request and get the Contributor role.",
+        "Sign in with GitHub and we'll check both roles at once: **Creator** if you have a buymeatokens page, " +
+        "**Contributor** if you have a merged pull request.",
       components: [{ type: 1, components: [{ type: 2, style: 5, label: "Verify with GitHub", url: url.href }] }],
     },
   });
@@ -180,10 +226,6 @@ export async function handleInteraction(req: Request, now = Date.now()): Promise
 
 // ---------------------------------------------------------------------------------------------------------------
 // GitHub sign-in.
-
-function nonceCookie(flow: RoleFlow) {
-  return `bmt_discord_${flow}`;
-}
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("base64url");
 
@@ -195,6 +237,15 @@ export function startDiscordVerification(req: NextRequest, now = Date.now()): Ne
     ticket = unseal<Ticket>(req.nextUrl.searchParams.get("ticket"), "ticket", now);
   } catch (error) {
     return NextResponse.redirect(resultUrl(error instanceof Expired ? "expired" : "failed"));
+  }
+
+  // The link has been used: the reply in Discord goes 10 seconds later.
+  const reply = ticket.reply;
+  if (reply) {
+    after(async () => {
+      await sleep(REPLY_DELETE_DELAY_MS);
+      await deleteReply(reply);
+    });
   }
 
   const verifier = randomBytes(32).toString("base64url");
@@ -209,8 +260,7 @@ export function startDiscordVerification(req: NextRequest, now = Date.now()): Ne
   github.searchParams.set("code_challenge_method", "S256");
 
   const res = NextResponse.redirect(github);
-  // One cookie per role, so starting both verifications side by side doesn't break either.
-  res.cookies.set(nonceCookie(ticket.flow), verifier, {
+  res.cookies.set(NONCE_COOKIE, verifier, {
     httpOnly: true,
     secure: isProduction(),
     sameSite: "lax",
@@ -247,20 +297,17 @@ async function hasMergedPullRequest(token: string, user: { id: number; login: st
   return false;
 }
 
-async function grantRole(member: string, flow: RoleFlow): Promise<void> {
-  const res = await fetch(
-    `https://discord.com/api/v10/guilds/${DISCORD_GUILD_ID}/members/${member}/roles/${FLOWS[flow].role}`,
-    {
-      method: "PUT",
-      headers: {
-        Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`,
-        "X-Audit-Log-Reason": flow === "creator" ? "Verified buymeatokens account" : "Verified merged pull request",
-      },
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+async function grantRole(member: string, role: Role): Promise<void> {
+  const res = await fetch(`${DISCORD_API}/guilds/${DISCORD_GUILD_ID}/members/${member}/roles/${ROLE_IDS[role]}`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`,
+      "X-Audit-Log-Reason": role === "creator" ? "Verified buymeatokens account" : "Verified merged pull request",
     },
-  );
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
   if (!res.ok) {
     const error = (await res.json().catch(() => null)) as { code?: unknown } | null;
     const code = Number.isInteger(error?.code) ? ` (code ${error!.code})` : "";
@@ -268,7 +315,7 @@ async function grantRole(member: string, flow: RoleFlow): Promise<void> {
   }
 }
 
-/** The login callback, for a state where isDiscordState is true. Grants the role, then shows the outcome. */
+/** The login callback, for a state where isDiscordState is true. Grants every role that applies, then shows them. */
 export async function finishDiscordVerification(req: NextRequest, now = Date.now()): Promise<NextResponse> {
   const params = req.nextUrl.searchParams;
   let state: State;
@@ -279,15 +326,13 @@ export async function finishDiscordVerification(req: NextRequest, now = Date.now
     return NextResponse.redirect(resultUrl(error instanceof Expired ? "expired" : "failed"));
   }
 
-  const { ticket } = state;
-  const cookie = nonceCookie(ticket.flow);
   const done = (result: RoleResult) => {
     const res = NextResponse.redirect(resultUrl(result));
-    res.cookies.set(cookie, "", { httpOnly: true, secure: isProduction(), sameSite: "lax", path: CALLBACK_PATH, maxAge: 0 });
+    res.cookies.set(NONCE_COOKIE, "", { httpOnly: true, secure: isProduction(), sameSite: "lax", path: CALLBACK_PATH, maxAge: 0 });
     return res;
   };
 
-  const verifier = req.cookies.get(cookie)?.value;
+  const verifier = req.cookies.get(NONCE_COOKIE)?.value;
   // A different browser than the one that started, or a replayed link.
   if (!verifier || !safeEqual(state.challenge, sha256(verifier))) return done("failed");
   const code = params.get("code");
@@ -317,13 +362,22 @@ export async function finishDiscordVerification(req: NextRequest, now = Date.now
       throw new Error("GitHub returned an invalid user");
     }
 
-    if (ticket.flow === "creator") {
-      if (!(await hasAccount(user.id))) return done("no-account");
-    } else if (!(await hasMergedPullRequest(token, { id: user.id, login: user.login }))) {
-      return done("no-pull-request");
+    // Each check stands on its own: a GitHub search hiccup must not cost someone a Creator role they qualify for.
+    const [account, merged] = await Promise.allSettled([
+      hasAccount(user.id),
+      hasMergedPullRequest(token, { id: user.id, login: user.login }),
+    ]);
+    const roles: Role[] = [];
+    if (account.status === "fulfilled" && account.value) roles.push("creator");
+    if (merged.status === "fulfilled" && merged.value) roles.push("contributor");
+    for (const check of [account, merged]) {
+      if (check.status === "rejected") await reportError("[discord roles]", check.reason);
     }
-    await grantRole(ticket.user, ticket.flow);
-    return done(ticket.flow);
+
+    await Promise.all(roles.map((role) => grantRole(state.ticket.user, role)));
+    if (roles.length === 2) return done("both");
+    if (roles.length === 1) return done(roles[0]);
+    return done(account.status === "rejected" || merged.status === "rejected" ? "failed" : "none");
   } catch (error) {
     await reportError("[discord roles]", error);
     return done("failed");
