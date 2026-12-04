@@ -18,7 +18,7 @@ import { logError } from "./redact";
 import { reportError } from "./ops";
 
 export const DISCORD_GUILD_ID = "1575540719676817499";
-/** The channel with the role message. */
+/** The channel with the role message; "Back to Discord" links go here. The button works in any channel of the server. */
 export const DISCORD_ROLE_CHANNEL_ID = "1578252118987382865";
 export const DISCORD_ROLE_CHANNEL_URL = `https://discord.com/channels/${DISCORD_GUILD_ID}/${DISCORD_ROLE_CHANNEL_ID}`;
 
@@ -189,7 +189,6 @@ export async function handleInteraction(req: Request, now = Date.now()): Promise
     event.type !== 3 ||
     !BUTTONS.has(event.data?.custom_id ?? "") ||
     event.guild_id !== DISCORD_GUILD_ID ||
-    (event.channel?.id ?? event.channel_id) !== DISCORD_ROLE_CHANNEL_ID ||
     !user ||
     !/^\d{15,25}$/.test(user)
   ) {

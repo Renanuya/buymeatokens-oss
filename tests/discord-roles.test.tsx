@@ -219,12 +219,14 @@ describe("the interactions endpoint", () => {
     expect((await interactions(signed(JSON.stringify({ type: 1 })))).status).toBe(503);
   });
 
-  it("answers the role button and the two older buttons, only in our server's role channel", async () => {
+  it("answers the role button and the two older buttons in any channel of our server, and nowhere else", async () => {
     for (const id of [ROLE_BUTTON, ...OLD_BUTTONS]) expect(await replyLink(id)).toMatch(/\/api\/discord\/verify\?ticket=/);
+    // !setup can post the role message in any channel of the server.
+    const elsewhere = await (await interactions(signed(click(ROLE_BUTTON, { channel_id: "999999999999999999" })))).json();
+    expect(elsewhere.data.components[0].components[0].url).toMatch(/\/api\/discord\/verify\?ticket=/);
     for (const body of [
       click("something_else"),
       click(ROLE_BUTTON, { guild_id: "999999999999999999" }),
-      click(ROLE_BUTTON, { channel_id: "999999999999999999" }),
       click(ROLE_BUTTON, { member: undefined }),
       JSON.stringify({ type: 2, guild_id: DISCORD_GUILD_ID, data: { name: "role" } }),
     ]) {
