@@ -214,6 +214,10 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   flagged, and it saves once they fit, so nothing is cut without the creator choosing.
 - **Copy error notifications:** a compact notice in the site palette adds retry and dismiss controls,
   stays within mobile screens and remains visible above clipped previews.
+- **Discord notifications are cards.** Support and the test message are posted as one Components V2 card: a title,
+  numbered supporters with their message and payment time, a divider, a line of details and a *View page* button.
+  Missing details are left out rather than failing the message, and if Discord refuses a card the old plain message is
+  sent instead ([#142](https://github.com/Renanuya/buymeatokens-oss/issues/142)).
 - **New pages start on the leaderboard and in the project directory.** Both are turned on when a creator
   claims their page during onboarding, and each can be turned off on its own. Pages that already exist keep their
   choice, and the usual rules (a payment method, a description, live mode) still decide who shows
