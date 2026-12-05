@@ -195,6 +195,19 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   served from `/api/avatar/<id>`; GitHub sign-ins no longer replace it). The goal and support card stay in view while
   you scroll, as on the page. `#about` and the other part links open that part; page address and directory sit under
   the page and save on their own.
+- **The page editor reads like the page** ([#232](https://github.com/Renanuya/buymeatokens-oss/issues/232)).
+  - **Frames:** they are quieter, with card-sized corners and one title size. An *Edit* label on the outline shows
+    on hover (always on touch screens).
+  - **About:** it is written in place, in the page's own type. The formatting buttons sit beside its heading, and
+    "What are you building?" is a faint placeholder; there are no Write / Preview tabs.
+  - **Thank-you note:** empty, it is the pinned note with its example faint.
+  - **Goal:**
+    - Empty, it is the dark goal card ("No token goal set") with Add where the percent shows.
+    - A new goal starts at 10M. Its amounts are tiles like the support card's (tokens and dollars), without *None*
+      or the "$ of support" strip.
+    - *Remove goal* takes the part back to its empty card.
+  - **Opening a part:** it opens where it was clicked and grows in one movement. The page moves only as far as it
+    takes to show Done.
 - **Where the tokens go is a list:** up to 6 lines of up to 100 characters, one box each (Enter starts the next line,
   pasted lines get boxes of their own, ideas fill the next empty box). A leading "- " is no longer shown on the page.
   Pages saved before keep their text as it is; when one is edited, every line shows, the ones past the limits are

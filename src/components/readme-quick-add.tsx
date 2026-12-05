@@ -69,7 +69,7 @@ export function ReadmeQuickAdd({
 }) {
   return (
     <div id="readme-badge" className="scroll-mt-28">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-paper px-4 py-3.5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-line bg-white px-4 py-3.5">
         {/* eslint-disable-next-line @next/next/no-img-element -- the live badge, served by this site */}
         <img src={badgeSrc} alt="Your support badge" className="h-7 w-auto shrink-0" />
         <p className="min-w-0 flex-1 basis-48 text-[13px] leading-5 text-muted">

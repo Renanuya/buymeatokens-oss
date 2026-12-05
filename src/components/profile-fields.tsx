@@ -4,12 +4,12 @@
 // (so React's form reset after a failed action never wipes what was typed) and reports changes through
 // `onValueChange` for callers that need the value as it changes.
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { draftWithAiAction, type DraftResult } from "@/app/draft-actions";
+import { Avatar } from "@/components/avatar";
 import { Glyph, SolidGlyph, Spinner, type GlyphName } from "@/components/glyph";
 import { MESSAGE_ACTION, Message } from "@/components/form-message";
-import { CheckDot, TokenTile } from "@/components/icons";
-import { ProfileMarkdown } from "@/components/profile-markdown";
+import { CheckDot } from "@/components/icons";
 import { SocialIcon } from "@/components/social-icons";
 import type { DraftField } from "@/lib/ai-draft";
 import { formatTokens, formatUsd } from "@/lib/format";
@@ -20,7 +20,6 @@ import {
   BIO_MAX_LENGTH,
   GOAL_MAX_UNITS,
   GOAL_PERIODS,
-  GOAL_PRESETS,
   type GoalPeriod,
   PROJECT_NAME_MAX_LENGTH,
   THANK_YOU_MAX_LENGTH,
@@ -53,16 +52,6 @@ function Counter({ id, length, max }: { id: string; length: number; max: number 
     <p id={id} className={`shrink-0 tabular-nums ${length >= max ? "font-semibold text-iris" : ""}`}>
       {length.toLocaleString("en-US")} / {max.toLocaleString("en-US")}
     </p>
-  );
-}
-
-/** A light strip that explains a choice; not a control. */
-function Hint({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return (
-    <div className="flex items-center gap-3 rounded-xl bg-paper px-3.5 py-3 text-[13px] leading-relaxed text-ink/75">
-      {icon}
-      <p className="min-w-0">{children}</p>
-    </div>
   );
 }
 
@@ -460,27 +449,51 @@ export function ProjectFields({
   );
 }
 
+/** A textarea as tall as its text, so it reads like the page's own paragraph while it's typed in. */
+function useGrowingTextarea(value: string) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    };
+    fit();
+    // Hidden while its part is closed, it has no height; it fits again as soon as it shows.
+    let last = el.offsetWidth;
+    const observer = new ResizeObserver(() => {
+      if (el.offsetWidth !== last) {
+        last = el.offsetWidth;
+        fit();
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [value]);
+  return ref;
+}
+
+/**
+ * The About text, written where it shows on the page: the part's heading with the formatting buttons on its right,
+ * then the text itself in the page's own type, with what goes there shown faintly until something's typed.
+ */
 export function DescriptionField({
   defaultValue,
   onValueChange,
-  label = "What are you building?",
-  rows = 6,
-  note,
-  placeholder = "Maintainer of tiny-llm, a 2 MB inference engine for edge devices. Used by 3,000+ developers.",
+  heading = "About",
+  placeholder = "What are you building?",
   ai: aiSource,
 }: {
   defaultValue: string;
   onValueChange?: (bio: string) => void;
-  label?: string;
-  rows?: number;
-  /** Where a prefilled description came from. */
-  note?: string | null;
+  /** The part's heading on the page. */
+  heading?: string;
   placeholder?: string;
   ai?: AiDraftSource;
 }) {
   const [description, setDescription] = useState(defaultValue);
-  const [preview, setPreview] = useState(false);
-  const textarea = useRef<HTMLTextAreaElement>(null);
+  const textarea = useGrowingTextarea(description);
 
   const set = (value: string) => {
     setDescription(value);
@@ -521,12 +534,10 @@ export function DescriptionField({
 
   return (
     <div>
-      <label htmlFor="bio" className="label">
-        {label}
-      </label>
-      <div className="overflow-hidden rounded-xl border border-line bg-white transition focus-within:border-iris focus-within:ring-4 focus-within:ring-iris/15">
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-line bg-paper/60 px-1.5 py-1">
-          <div role="toolbar" aria-label="Formatting" className={`flex items-center ${preview ? "invisible" : ""}`}>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-[28px]">{heading}</h2>
+        <div className="flex items-center gap-1.5">
+          <div role="toolbar" aria-label="Formatting" className="flex items-center">
             {MARKDOWN_TOOLS.map((tool, i) => (
               <span key={tool.name} className="flex items-center">
                 {(i === 2 || i === 3) && <span aria-hidden className="mx-1 h-4 w-px bg-line" />}
@@ -536,38 +547,26 @@ export function DescriptionField({
                   aria-label={tool.name}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => format(tool)}
-                  className="grid size-8 place-items-center rounded-lg text-ink/60 transition hover:bg-white hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
+                  className="grid size-8 place-items-center rounded-lg text-ink/55 transition hover:bg-white hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
                 >
                   <Glyph name={tool.icon} strokeWidth={2} className="size-4" />
                 </button>
               </span>
             ))}
           </div>
-          <div className="ml-auto flex items-center gap-1.5">
-            {aiSource && <AiDraftButton ai={ai} onStart={() => setPreview(false)} />}
-            <div role="group" aria-label="Description mode" className="flex rounded-lg bg-ink/[0.05] p-0.5 text-xs font-semibold">
-              {[{ label: "Write", value: false }, { label: "Preview", value: true }].map((mode) => (
-                <button
-                  key={mode.label}
-                  type="button"
-                  aria-pressed={preview === mode.value}
-                  aria-controls={mode.value ? "bio-preview" : "bio"}
-                  onClick={() => setPreview(mode.value)}
-                  className={`rounded-md px-2.5 py-1 transition ${
-                    preview === mode.value ? "bg-white text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
-                  }`}
-                >
-                  {mode.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          {aiSource && <AiDraftButton ai={ai} onStart={() => undefined} />}
         </div>
+      </div>
+      <label htmlFor="bio" className="sr-only">
+        {placeholder}
+      </label>
+      {/* In the page's text size on phones too: the phone rule keeps a field at 16px or its surroundings' size. */}
+      <div className="mt-4 text-lg">
         <textarea
           ref={textarea}
           id="bio"
           name="bio"
-          rows={rows}
+          rows={1}
           maxLength={BIO_MAX_LENGTH}
           value={description}
           readOnly={ai.busy}
@@ -584,36 +583,16 @@ export function DescriptionField({
               format(tool);
             }
           }}
-          hidden={preview}
           aria-describedby="bio-help bio-count"
           placeholder={placeholder}
-          className={`block w-full resize-none bg-transparent px-3.5 py-3 text-sm leading-relaxed text-ink outline-none placeholder:text-zinc-400 ${
+          className={`block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-lg leading-relaxed text-ink/85 outline-none placeholder:text-ink/35 ${
             ai.status === "reading" ? "ai-sheen" : ""
           }`}
         />
-        {preview && (
-          <div
-            id="bio-preview"
-            role="region"
-            aria-label="Description preview"
-            className="overflow-y-auto px-3.5 py-3 text-sm leading-relaxed"
-            style={{ height: `${rows * 1.625 + 1.5}rem` }}
-          >
-            {description.trim() ? (
-              <ProfileMarkdown>{description}</ProfileMarkdown>
-            ) : (
-              <p className="text-muted">Nothing to preview yet.</p>
-            )}
-          </div>
-        )}
       </div>
-      <div className="mt-2 flex items-start justify-between gap-4 text-xs text-muted">
+      <div className="mt-4 flex items-start justify-between gap-4 text-xs text-muted">
         <div id="bio-help" className="min-w-0">
-          {ai.error || ai.drafted ? (
-            <AiDraftNote ai={ai} />
-          ) : (
-            (note ?? "Markdown works. Select text and use the buttons, or Ctrl+B, I and K.")
-          )}
+          {ai.error || ai.drafted ? <AiDraftNote ai={ai} /> : "Markdown works: select text and use the buttons, or Ctrl+B, I and K."}
         </div>
         <Counter id="bio-count" length={description.length} max={BIO_MAX_LENGTH} />
       </div>
@@ -649,32 +628,91 @@ const TOKEN_IDEAS = [
   "Answering issues faster",
 ];
 
-export function ThankYouField({ defaultValue, onValueChange }: { defaultValue: string; onValueChange?: (text: string) => void }) {
+const THANK_YOU_PLACEHOLDER = "Thank you for fueling this. Every token goes straight into the project.";
+const THANK_YOU_TEXT =
+  "mt-2 block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-sm leading-relaxed text-ink/85 outline-none placeholder:text-ink/35 [overflow-wrap:anywhere]";
+
+/** The pinned note as supporters see it: the creator's photo and name on it, then its text. */
+function ThankYouCard({ name, firstName, avatarUrl, children }: { name: string; firstName: string; avatarUrl: string | null; children: ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 rounded-2xl border border-lilac/60 bg-lilac-soft/50 p-4 sm:p-5">
+      <Avatar name={name} url={avatarUrl} className="size-10 shrink-0 rounded-xl! text-sm" />
+      <div className="min-w-0 flex-1">
+        <p className="flex items-start gap-2 text-sm font-semibold leading-5 text-ink">
+          <SolidGlyph name="pin" className="mt-0.5 size-4 shrink-0 text-muted" />
+          <span>Pinned note from {firstName}</span>
+        </p>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The thank-you note, written where it shows: in the pinned note with the creator's photo and name, in the note's own
+ * type, with an example shown faintly until something's typed. Its count and Done rise in under it as it opens.
+ */
+export function ThankYouField({
+  defaultValue,
+  onValueChange,
+  name,
+  firstName,
+  avatarUrl,
+}: {
+  defaultValue: string;
+  onValueChange?: (text: string) => void;
+  name: string;
+  firstName: string;
+  avatarUrl: string | null;
+}) {
   const [text, setText] = useState(defaultValue);
+  const textarea = useGrowingTextarea(text);
   return (
     <div>
-      <label htmlFor="thankYou" className="label">
-        Thank-you note
-      </label>
-      <textarea
-        id="thankYou"
-        name="thankYou"
-        rows={2}
-        value={text}
-        onChange={(e) => {
-          setText(e.target.value);
-          onValueChange?.(e.target.value);
-        }}
-        aria-describedby="thankYou-count"
-        placeholder="Thank you for fueling this. Every token goes straight into the project."
-        className="field resize-none py-3 leading-relaxed"
-      />
-      <div className="mt-2 flex items-start justify-between gap-4 text-xs text-muted">
-        <p>Plain text, shown above your supporters.</p>
+      <ThankYouCard name={name} firstName={firstName} avatarUrl={avatarUrl}>
+        <label htmlFor="thankYou" className="sr-only">
+          Thank-you note
+        </label>
+        <textarea
+          ref={textarea}
+          id="thankYou"
+          name="thankYou"
+          rows={1}
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            onValueChange?.(e.target.value);
+          }}
+          aria-describedby="thankYou-count"
+          placeholder={THANK_YOU_PLACEHOLDER}
+          className={THANK_YOU_TEXT}
+        />
+      </ThankYouCard>
+      <div className="rise-in mt-3 flex items-start justify-between gap-4 text-xs text-muted">
+        <p>Plain text, pinned above your supporters.</p>
         {/* Counted the way the server counts (an emoji is one character), so the counter and the save agree. */}
         <Counter id="thankYou-count" length={Array.from(text).length} max={THANK_YOU_MAX_LENGTH} />
       </div>
     </div>
+  );
+}
+
+/** The thank-you note before there is one: the note as it will stand, its example faint, so opening it moves nothing. */
+export function RestingThankYou({ name, firstName, avatarUrl }: { name: string; firstName: string; avatarUrl: string | null }) {
+  const textarea = useGrowingTextarea("");
+  return (
+    <ThankYouCard name={name} firstName={firstName} avatarUrl={avatarUrl}>
+      {/* The same box as the note's field, so its example wraps the same way; only a picture of it. */}
+      <textarea
+        ref={textarea}
+        aria-hidden
+        tabIndex={-1}
+        readOnly
+        rows={1}
+        placeholder={THANK_YOU_PLACEHOLDER}
+        className={`${THANK_YOU_TEXT} pointer-events-none`}
+      />
+    </ThankYouCard>
   );
 }
 
@@ -912,21 +950,38 @@ export function TokenUseField({
   );
 }
 
+/** The goal amounts offered as tiles, like the support card's; any other amount goes in Other. */
+const GOAL_TILES = [10, 25, 50] as const;
+/** The goal a new one starts at. */
+export const GOAL_START_UNITS = 10;
+
+/** A goal amount as the support card shows one: the tokens, and under them what they come to in dollars. */
+const amountTile = (active: boolean) =>
+  `flex h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
+    active ? "border-iris bg-lilac-soft ring-4 ring-iris/10" : "border-line bg-white hover:border-ink/30"
+  }`;
+
 export function GoalField({
   defaultValue,
   defaultPeriod = "one-time",
+  startAt = null,
   onValueChange,
   onPeriodChange,
+  onRemove,
 }: {
   defaultValue: number | null;
   defaultPeriod?: GoalPeriod;
+  /** For a part with no goal yet: the amount it starts at once it opens (picked for the creator, so it counts as a change). */
+  startAt?: number | null;
   onValueChange?: (units: number | null) => void;
   onPeriodChange?: (period: GoalPeriod) => void;
+  /** After "Remove goal": the part goes back to how it stands without one. */
+  onRemove?: () => void;
 }) {
-  const presets = GOAL_PRESETS as readonly number[];
+  const tiles = GOAL_TILES as readonly number[];
   // Which tile is picked. Typing a preset's number in the custom tile keeps the custom tile picked.
   const [mode, setMode] = useState<"none" | "preset" | "custom">(
-    defaultValue === null ? "none" : presets.includes(defaultValue) ? "preset" : "custom",
+    defaultValue === null ? "none" : tiles.includes(defaultValue) ? "preset" : "custom",
   );
   const [text, setText] = useState(defaultValue === null ? "" : String(defaultValue));
   const [period, setPeriod] = useState<GoalPeriod>(defaultPeriod);
@@ -942,6 +997,17 @@ export function GoalField({
     onValueChange?.(next !== "none" && value !== "" && "units" in result ? result.units : null);
   };
 
+  // A new goal starts at an amount rather than at nothing. Picked after the first render, so the form first reads
+  // as saved (no goal) and the goal counts as a change.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || defaultValue !== null || startAt === null) return;
+    started.current = true;
+    choose(tiles.includes(startAt) ? "preset" : "custom", String(startAt));
+    // Once, when it opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div className="space-y-5">
       <input type="hidden" name="goal" value={enabled ? text : ""} />
@@ -950,31 +1016,40 @@ export function GoalField({
         <p id="goal-label" className="label">
           Tokens to raise
         </p>
-        <div role="group" aria-labelledby="goal-label" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-          <button type="button" aria-pressed={mode === "none"} onClick={() => choose("none", "")} className={tile(mode === "none")}>
-            None
-          </button>
-          {presets.map((preset) => {
+        <div role="group" aria-labelledby="goal-label" className="grid grid-cols-4 gap-2">
+          {tiles.map((preset) => {
             const active = mode === "preset" && units === preset;
             return (
-              <button key={preset} type="button" aria-pressed={active} onClick={() => choose("preset", String(preset))} className={tile(active)}>
-                {formatTokens(preset)}
+              <button key={preset} type="button" aria-pressed={active} onClick={() => choose("preset", String(preset))} className={amountTile(active)}>
+                <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{formatTokens(preset)}</span>
+                <span className={`mt-1 text-[11px] font-medium ${active ? "text-iris" : "text-muted"}`}>{formatUsd(supportCents(preset))}</span>
               </button>
             );
           })}
-          <CustomTile
-            active={isCustom}
-            value={isCustom ? text : ""}
-            onChange={(digits) => choose("custom", digits)}
-            maxLength={String(GOAL_MAX_UNITS).length}
-            after="M"
-            label="Custom goal in millions of tokens"
-          />
+          <label className={`${amountTile(isCustom)} cursor-text`}>
+            <span className="flex items-baseline justify-center font-display text-lg font-semibold leading-none tracking-[-0.04em] max-[360px]:text-base">
+              <input
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={String(GOAL_MAX_UNITS).length}
+                autoComplete="off"
+                aria-label="Custom goal in millions of tokens"
+                placeholder="Other"
+                value={isCustom ? text : ""}
+                onChange={(e) => choose("custom", e.target.value.replace(/\D/g, ""))}
+                style={{ width: isCustom && text ? `${text.length + 0.2}ch` : "4.6ch" }}
+                className="min-w-0 bg-transparent text-center text-ink outline-none placeholder:font-sans placeholder:text-[13px] placeholder:font-semibold placeholder:tracking-normal placeholder:text-muted"
+              />
+              {isCustom && text && "M"}
+            </span>
+            {isCustom && units && <span className="mt-1 text-[11px] font-medium text-iris">{formatUsd(supportCents(units))}</span>}
+          </label>
         </div>
         {enabled && "error" in parsed && text !== "" ? (
           <Message className="mt-2">{parsed.error}</Message>
         ) : (
-          <p className="mt-2 text-xs text-muted">In millions of tokens. Pick one or type your own.</p>
+          <p className="mt-2 text-xs text-muted">In millions of AI tokens. Pick one or type your own.</p>
         )}
       </div>
       {enabled && (
@@ -984,10 +1059,16 @@ export function GoalField({
           </p>
           <div role="group" aria-labelledby="goal-period-label" className="grid grid-cols-2 gap-2">
             {GOAL_PERIODS.map((p) => (
-              <button key={p} type="button" aria-pressed={period === p} onClick={() => {
+              <button
+                key={p}
+                type="button"
+                aria-pressed={period === p}
+                onClick={() => {
                   setPeriod(p);
                   onPeriodChange?.(p);
-                }} className={tile(period === p)}>
+                }}
+                className={tile(period === p)}
+              >
                 {p === "monthly" ? "Monthly" : "Never"}
               </button>
             ))}
@@ -999,16 +1080,18 @@ export function GoalField({
           </p>
         </div>
       )}
-      <Hint icon={<TokenTile className="size-8 shrink-0 rounded-lg" />}>
-        {units ? (
-          <>
-            <span className="font-semibold text-ink">{formatTokens(units)} tokens</span> is{" "}
-            <span className="font-semibold text-ink">{formatUsd(supportCents(units))}</span> of support.
-          </>
-        ) : (
-          "A goal adds a progress bar to your page."
-        )}
-      </Hint>
+      {enabled && (
+        <button
+          type="button"
+          onClick={() => {
+            choose("none", "");
+            onRemove?.();
+          }}
+          className="text-[13px] font-semibold text-muted underline decoration-ink/20 underline-offset-4 transition hover:text-ink hover:decoration-ink"
+        >
+          Remove goal
+        </button>
+      )}
     </div>
   );
 }
