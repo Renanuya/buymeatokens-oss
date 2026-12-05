@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { CreatorPageBody, EDITABLE_PARTS, type CreatorPageModel, type EditablePart } from "@/components/creator-page";
+import { RestingGoal } from "@/components/creator-profile";
 import { Message } from "@/components/form-message";
 import { SolidGlyph, Spinner } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
@@ -143,6 +144,39 @@ function Smooth({ children }: { children: ReactNode }) {
   );
 }
 
+/** What an empty part's own Add button is given: it opens the part. */
+type AddButtonProps = { id: string; onClick: () => void; "aria-expanded": boolean; label: string };
+
+/** Add under the empty thank-you note, where Done comes in once it opens. */
+function AddUnder({ label, ...button }: AddButtonProps) {
+  return (
+    <div className="mt-3 flex justify-end">
+      <button
+        type="button"
+        {...button}
+        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-iris/30 bg-white px-3.5 text-[13px] font-semibold text-iris outline-none transition hover:border-iris focus-visible:border-iris"
+      >
+        <SolidGlyph name="plus" className="size-3" />
+        Add<span className="sr-only"> {label}</span>
+      </button>
+    </div>
+  );
+}
+
+/** Add on the empty goal card, where its percent shows once there's a goal: the same height, so nothing moves. */
+function AddOnCard({ label, ...button }: AddButtonProps) {
+  return (
+    <button
+      type="button"
+      {...button}
+      className="relative inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink outline-none transition hover:bg-lilac focus-visible:ring-2 focus-visible:ring-fuel"
+    >
+      <SolidGlyph name="plus" className="size-2.5" />
+      Add<span className="sr-only"> {label}</span>
+    </button>
+  );
+}
+
 /**
  * The small "Edit" label of a part, sitting on the top line of its outline like a legend. Where there's a mouse it
  * shows with the outline on hover or keyboard focus; on touch screens, which can't hover, it stays, quietly.
@@ -183,8 +217,11 @@ function EditFrame({
   inCard?: boolean;
   /** Written where it shows (About, the thank-you note): the fields take the part's place instead of opening under it. */
   inline?: boolean;
-  /** How the empty part looks instead of its title and hint (the thank-you note: the note itself, its example faint). */
-  emptyLook?: ReactNode;
+  /**
+   * How the empty part looks instead of its title and hint: the part itself, empty (the goal's dark card, the pinned
+   * note with its example faint), with its Add button placed where it fits.
+   */
+  emptyLook?: ((add: AddButtonProps) => ReactNode) | null;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   // Whether the part has swapped between its empty box and its content since the page showed: only a swap fades in.
@@ -287,26 +324,14 @@ function EditFrame({
       ? "cursor-pointer before:border-[1.5px] before:border-transparent hover:before:border-iris/30 has-[:focus-visible]:before:border-iris/40"
       : "before:border-0";
   const emptyBox = emptyLook ? (
-    // The part as it will stand, with Add under it, where Done comes in once it opens.
+    // The part as it will stand, empty: a click anywhere on it adds it, like its Add.
     <div
       onClick={(e) => {
         if (!(e.target as Element).closest("button")) startEdit();
       }}
       className={`relative isolate cursor-pointer before:pointer-events-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[16px] before:border-[1.5px] before:border-dashed before:border-iris/25 before:transition before:content-[''] hover:before:border-iris/60 has-[:focus-visible]:before:border-solid has-[:focus-visible]:before:border-iris ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-[20px]"}`}
     >
-      {emptyLook}
-      <div className="mt-3 flex justify-end">
-        <button
-          type="button"
-          id={`edit-${part}`}
-          onClick={startEdit}
-          aria-expanded={editing}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-iris/30 bg-white px-3.5 text-[13px] font-semibold text-iris outline-none transition hover:border-iris focus-visible:border-iris"
-        >
-          <SolidGlyph name="plus" className="size-3" />
-          Add<span className="sr-only"> {TITLES[part].toLowerCase()}</span>
-        </button>
-      </div>
+      {emptyLook({ id: `edit-${part}`, onClick: startEdit, "aria-expanded": editing, label: TITLES[part].toLowerCase() })}
     </div>
   ) : (
     <button
@@ -351,7 +376,7 @@ function EditFrame({
             {/* Written in place: the fields stand where the part shows; closed, the part shows again. The part stays put in
                 the page's tree, so closing never rebuilds it (or loses the focus on its button) when the fields go. */}
             <div hidden={editing}>
-              <div key={shown} className={swapped.current ? "fade-in" : ""}>
+              <div key={shown} className={swapped.current && !emptyLook ? "fade-in" : ""}>
                 {content ?? emptyBox}
               </div>
             </div>
@@ -359,7 +384,7 @@ function EditFrame({
           </>
         ) : (
           // A part that appears (or goes back to its empty box) fades in where it stands: its title is already in place.
-          <div key={shown} className={swapped.current ? "fade-in" : ""}>
+          <div key={shown} className={swapped.current && !emptyLook ? "fade-in" : ""}>
             {content ??
               (editing ? (
                 // Open but still empty: the part's heading where it will be, faint until something's typed under it.
@@ -1140,7 +1165,16 @@ export function PageEditor({
             inCard={part === "thank-you"}
             inline={part === "about" || part === "thank-you"}
             emptyLook={
-              part === "thank-you" ? <RestingThankYou name={page.name} firstName={firstName} avatarUrl={page.avatarUrl} /> : null
+              part === "thank-you"
+                ? (add) => (
+                    <>
+                      <RestingThankYou name={page.name} firstName={firstName} avatarUrl={page.avatarUrl} />
+                      <AddUnder {...add} />
+                    </>
+                  )
+                : part === "goal"
+                  ? (add) => <RestingGoal action={<AddOnCard {...add} />} />
+                  : null
             }
           >
             <PartForm
