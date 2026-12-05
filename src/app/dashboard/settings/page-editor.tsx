@@ -206,24 +206,75 @@ function EditFrame({
     const timer = setTimeout(() => setMounted(false), 480);
     return () => clearTimeout(timer);
   }, [show]);
+  // Where the part stood on the screen when it was clicked open, before anything moved.
+  const openedAt = useRef<number | null>(null);
+  const startEdit = () => {
+    openedAt.current = frame.current?.getBoundingClientRect().top ?? null;
+    onEdit();
+  };
+  // Before the open is first drawn, the page is put back so the part is where it was clicked: the goal's column lets
+  // go of the screen while the goal is open (so it never sticks taller than the screen), which would otherwise throw
+  // the goal back to the page's top when it's opened further down.
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!editing || !el || openedAt.current === null) return;
+    const off = el.getBoundingClientRect().top - openedAt.current;
+    if (Math.abs(off) >= 1) window.scrollBy({ top: off, behavior: "instant" });
+  }, [editing]);
   useEffect(() => {
     if (!editing) return;
-    const opened = setTimeout(() => {
-      const el = frame.current;
-      if (!el) return;
-      // The first thing to type in that shows, or the picked option (the goal's amount), never the goal's "Other" box.
-      const fields = el.querySelectorAll<HTMLElement>('textarea, input:not([type=hidden]):not([inputmode=numeric]), [aria-pressed="true"]');
-      [...fields].find((field) => field.getClientRects().length && !field.hasAttribute("aria-hidden"))?.focus({ preventScroll: true });
-      // If the opened part would run under the save bar, the page moves while it grows, in the same movement, rather
-      // than after: its full height is known now (the part's content, and its fields as they'll stand once unfolded).
-      const content = el.firstElementChild?.firstElementChild as HTMLElement | null | undefined;
-      const panel = el.querySelector<HTMLElement>(":scope > .expand > div");
-      const top = el.getBoundingClientRect().top;
-      const over = top + (content?.offsetHeight ?? 0) + (panel?.scrollHeight ?? 0) - (window.innerHeight - 112);
-      const by = Math.min(over, Math.max(0, top - 96));
-      if (by > 0) window.scrollBy({ top: by, behavior: "smooth" });
+    const el = frame.current;
+    // The first thing to type in that shows, or the picked option (the goal's amount), never the goal's "Other" box.
+    const focus = setTimeout(() => {
+      const fields = el?.querySelectorAll<HTMLElement>('textarea, input:not([type=hidden]):not([inputmode=numeric]), [aria-pressed="true"]');
+      [...(fields ?? [])].find((field) => field.getClientRects().length && !field.hasAttribute("aria-hidden"))?.focus({ preventScroll: true });
     }, 60);
-    return () => clearTimeout(opened);
+    const start = openedAt.current;
+    openedAt.current = null;
+    // Opened from a link (#goal), the page scrolls to the part on its own.
+    if (!el || start === null) return () => clearTimeout(focus);
+
+    // A part opens where it was clicked: it stays put on the screen while it grows, and moves (in the same movement)
+    // only as far as it takes for its end, Done, to clear the save bar.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    let t0 = 0;
+    let by = 0;
+    let pinned = false;
+    let asked = 0;
+    let last = start;
+    const step = (now: number) => {
+      if (!t0) {
+        t0 = now;
+        // Its full height once open, known from the start: the part's content, and its fields as they'll stand unfolded.
+        const content = el.firstElementChild?.firstElementChild as HTMLElement | null | undefined;
+        const panel = el.querySelector<HTMLElement>(":scope > .expand > div");
+        const height = (content?.offsetHeight ?? 0) + (panel?.scrollHeight ?? 0);
+        by = Math.max(0, Math.min(start + height - (window.innerHeight - 112), start - 96));
+      }
+      const top = el.getBoundingClientRect().top;
+      // A scroll down that didn't move it: the sticky column holds it, so it's only kept from being pushed away.
+      if (asked > 0 && top > last - asked / 2) pinned = true;
+      const p = reduce ? 1 : Math.min(1, (now - t0) / 450);
+      const want = start - (pinned ? 0 : by) * (1 - (1 - p) ** 3);
+      let off = top - want;
+      if (pinned && off > 0) off = 0;
+      asked = off >= 1 ? off : 0;
+      last = top;
+      if (Math.abs(off) >= 1) window.scrollBy({ top: off, behavior: "instant" });
+      if (now - t0 < 700) raf = requestAnimationFrame(step);
+    };
+    // From the second frame: in the first, the part's new height is read before it's set back to grow from the old one.
+    raf = requestAnimationFrame(() => (raf = requestAnimationFrame(step)));
+    // The reader's own scrolling or typing takes over.
+    const stop = () => cancelAnimationFrame(raf);
+    const events = ["wheel", "touchstart", "keydown"] as const;
+    for (const type of events) window.addEventListener(type, stop, { passive: true });
+    return () => {
+      clearTimeout(focus);
+      stop();
+      for (const type of events) window.removeEventListener(type, stop);
+    };
   }, [editing]);
 
   // At rest a filled part is just the page; the outline comes with hover or focus, and holds while it's open.
@@ -239,7 +290,7 @@ function EditFrame({
     // The part as it will stand, with Add under it, where Done comes in once it opens.
     <div
       onClick={(e) => {
-        if (!(e.target as Element).closest("button")) onEdit();
+        if (!(e.target as Element).closest("button")) startEdit();
       }}
       className={`relative isolate cursor-pointer before:pointer-events-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[16px] before:border-[1.5px] before:border-dashed before:border-iris/25 before:transition before:content-[''] hover:before:border-iris/60 has-[:focus-visible]:before:border-solid has-[:focus-visible]:before:border-iris ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-[20px]"}`}
     >
@@ -248,7 +299,7 @@ function EditFrame({
         <button
           type="button"
           id={`edit-${part}`}
-          onClick={onEdit}
+          onClick={startEdit}
           aria-expanded={editing}
           className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-iris/30 bg-white px-3.5 text-[13px] font-semibold text-iris outline-none transition hover:border-iris focus-visible:border-iris"
         >
@@ -261,7 +312,7 @@ function EditFrame({
     <button
       type="button"
       id={`edit-${part}`}
-      onClick={onEdit}
+      onClick={startEdit}
       disabled={editing}
       aria-expanded={editing}
       // The dashed box is drawn where the part's outline will be (12px out, 24px on wider screens), so the
@@ -290,7 +341,7 @@ function EditFrame({
       ref={frame}
       // A click anywhere on the part opens it, except on what's clickable in it (a link, a button).
       onClick={(e) => {
-        if (idle && !(e.target as Element).closest("a, button, input, textarea, select, label")) onEdit();
+        if (idle && !(e.target as Element).closest("a, button, input, textarea, select, label")) startEdit();
       }}
       className={`group/part relative scroll-mt-28 scroll-mb-32 before:pointer-events-none before:absolute before:-inset-[12px] before:rounded-[16px] before:transition-colors before:duration-300 before:content-[''] ${inCard ? "" : "sm:before:-inset-[24px] sm:before:rounded-[20px]"} ${outline}`}
     >
@@ -325,7 +376,7 @@ function EditFrame({
         <button
           type="button"
           id={`edit-${part}`}
-          onClick={onEdit}
+          onClick={startEdit}
           aria-label={`Edit ${TITLES[part].toLowerCase()}`}
           // On the outline's straight top line, clear of its rounded corner; inside the corner for the thank-you note.
           className={`absolute ${EDIT_CHIP} ${inCard ? "right-3 top-3" : "-top-[27px] right-5 sm:-top-[39px] sm:right-6"}`}
@@ -337,7 +388,7 @@ function EditFrame({
       {!inline && (
         <div className={`expand ${styles.panel}`} data-open={editing ? "" : undefined} inert={!editing}>
           <div>
-            {mounted && (
+            {live && (
               // Under the part as it will look (or its faint heading), after a hairline.
               <div className={content || title.real ? "mt-6 border-t border-iris/15 pt-6 sm:mt-8 sm:pt-8" : ""}>
                 {children}
