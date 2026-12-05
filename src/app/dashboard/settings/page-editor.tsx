@@ -501,7 +501,7 @@ function PartForm({
             Undo changes
           </button>
         )}
-        <button type="submit" className="btn-line h-11 min-w-[6.5rem] py-0">
+        <button type="submit" className="btn-dark h-11 min-w-[6.5rem] py-0">
           Done
         </button>
       </div>
