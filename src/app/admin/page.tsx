@@ -32,7 +32,7 @@ function RegistrationRow({ user }: { user: Registration }) {
           )}
           <p className="mt-2 text-xs">
             {user.username ? (
-              <Link href={`/${user.username}`} className="break-all font-medium text-iris hover:underline">/{user.username}</Link>
+              <Link href={`/${user.username}`} className="break-all font-medium text-accent-text hover:underline">/{user.username}</Link>
             ) : (
               <span className="text-muted">Page not created yet</span>
             )}
@@ -59,7 +59,7 @@ function RegistrationRow({ user }: { user: Registration }) {
         {user.lastCopiedAt !== null && <p className="mt-1 text-xs text-muted">Last copied {timeAgo(user.lastCopiedAt)}</p>}
         <CreatorReadmeStatus check={user.readmeCheck} setupDoneAt={user.setupDoneAt} />
         {user.email && (
-          <Link href={`/admin/emails?user=${encodeURIComponent(user.id)}`} className="mt-2 inline-block text-xs font-semibold text-iris hover:underline">
+          <Link href={`/admin/emails?user=${encodeURIComponent(user.id)}`} className="mt-2 inline-block text-xs font-semibold text-accent-text hover:underline">
             {user.welcomeStatus === "sent" ? "Welcome sent · Preview emails" : user.welcomeStatus === "unknown" || user.welcomeStatus === "sending" ? "Check email status" : "Preview emails"}
           </Link>
         )}
@@ -124,7 +124,7 @@ export default async function AdminPage({ searchParams }: {
           <p className="eyebrow">Admin · Activity</p>
           <h1 className="display mt-4 break-words text-[clamp(2.5rem,6vw,4.5rem)]">Who&apos;s building.</h1>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">New registrations and README badge adoption, all in one place.</p>
-          <Link href="/admin/readme" className="mt-4 inline-block text-sm font-semibold text-iris hover:underline">Check README integrations</Link>
+          <Link href="/admin/readme" className="mt-4 inline-block text-sm font-semibold text-accent-text hover:underline">Check README integrations</Link>
         </div>
         <div className="grid grid-cols-2 gap-x-5 gap-y-6 border-y border-line py-6 sm:grid-cols-4">
           {[

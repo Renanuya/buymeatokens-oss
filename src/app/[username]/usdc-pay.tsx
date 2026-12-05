@@ -133,7 +133,7 @@ export function UsdcPay({
         <dl className="mt-3 space-y-2.5">
           <div className="flex items-center justify-between gap-3">
             <dt className="text-xs text-muted">{copy.usdcNetworkLabel}</dt>
-            <dd className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-semibold text-ink">
+            <dd className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink">
               <span aria-hidden className="size-1.5 rounded-full bg-[#0052ff]" />
               {BASE.name}
             </dd>

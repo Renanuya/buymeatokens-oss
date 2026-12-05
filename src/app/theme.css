@@ -1,0 +1,122 @@
+/* Resolve colors against the local scheme so embedded previews can choose their own appearance. */
+@theme {
+  /* Surfaces and text */
+  --color-paper: light-dark(#f5f5f7, #18191f);
+  --color-surface: light-dark(#fff, #21222b);
+  --color-raised: light-dark(#fff, #2a2c38);
+  --color-raised-edge: light-dark(rgb(0 0 0 / 6%), #474959);
+  --color-night: light-dark(#242427, #242536);
+  --color-coal: light-dark(#1d1e21, #14151c);
+  --color-line: light-dark(#e3e3e8, #3c3d4b);
+  --color-ink: light-dark(#1c1c1e, #f0eff7);
+  --color-muted: light-dark(#66666b, #b9b8ca);
+  --color-placeholder: light-dark(#6e7080, #a5a5ba);
+  --color-section-label: light-dark(#535568, #c9c7d9);
+  --color-list-marker: light-dark(color-mix(in srgb, #4e5fdf 70%, transparent), #b0a8e7);
+
+  /* Brand and accents */
+  --color-lilac: light-dark(#cdd2fb, #37334f);
+  --color-lilac-soft: light-dark(#eef0fe, #2d2a40);
+  --color-iris: light-dark(#4e5fdf, #5b50aa);
+  --color-iris-ink: light-dark(#4858cf, #c5bcff);
+  --color-accent-text: light-dark(#3f4fbf, #c5bcff);
+  --color-accent-subdued: light-dark(#5968c4, #b0a8e7);
+  --color-fuel: #aeb8fa;
+  --color-on-fuel: #1c1c1e;
+  --color-hero-avatar-ring: light-dark(#fff, var(--color-surface));
+  --color-coin-rim: light-dark(var(--color-iris), #8978dd);
+  --color-coin-face: light-dark(#dfe3fd, #c6b8fa);
+  --color-hero-goal-track: light-dark(var(--color-lilac-soft), #777a93);
+  --color-hero-goal-fill: light-dark(var(--color-focus), #e8e1ff);
+
+  /* Controls */
+  --color-field-edge: light-dark(#83869a, #7e8097);
+  --color-field-hover-edge: light-dark(#686d82, #b6b2cc);
+  --color-button-edge: light-dark(#83869a, #7e8097);
+  --color-button-hover-edge: light-dark(#6e7287, #c7c2e3);
+  --color-active-tab-edge: light-dark(transparent, #9a92c7);
+  --color-focus: light-dark(#4e5fdf, #c0b3ff);
+  --color-primary: light-dark(#4e5fdf, #bcb1ff);
+  --color-primary-hover: light-dark(#4253d1, #d1c9ff);
+  --color-on-primary: light-dark(#fff, #241d40);
+  --color-action: light-dark(#1c1c1e, #3a3554);
+  --color-action-hover: light-dark(#000, #494166);
+  --color-action-edge: light-dark(transparent, #9b92c0);
+  --color-on-action-muted: light-dark(rgb(255 255 255 / 60%), #d3cde8);
+  --color-on-action-subtle: light-dark(rgb(255 255 255 / 55%), #d3cde8);
+  --color-on-action-success: light-dark(var(--color-emerald-400), #9de7c0);
+  --color-night-control-edge: light-dark(rgb(255 255 255 / 20%), #8f8ca7);
+  --color-switch-on: light-dark(#4e5fdf, #bcb1ff);
+  --color-switch-on-thumb: light-dark(#fff, #241d40);
+  --color-switch-off: light-dark(#818799, #6e718a);
+  --color-switch-thumb: light-dark(#fff, #f0eff7);
+  --color-disabled-fill: light-dark(#a4a4a5, #30313d);
+  --color-disabled-ink: light-dark(#303033, #b4b5c7);
+  --color-disabled-edge: light-dark(#8c8c91, #686a82);
+  --color-scrim: light-dark(#1c1c1e, #08080d);
+
+  /* Data and payment marks */
+  --color-chart-fill: light-dark(#4e5fdf, #bcb1ff);
+  --color-chart-current: light-dark(var(--color-fuel), #90c4ce);
+  --color-chart-planned: light-dark(var(--color-line), #777a93);
+  --color-chart-label: light-dark(#b9bac4, #bdbbcf);
+  --color-chart-empty: light-dark(#c6c7d0, #bdbbcf);
+  --color-secondary-icon: light-dark(rgb(28 28 30 / 30%), #aaa9c1);
+  --color-progress-total: light-dark(#6c7080, #aaa9c1);
+  --color-paypal-mark: light-dark(#003087, #9fc9ff);
+  --color-usdc-mark: light-dark(#2775ca, #93c5fd);
+  --color-stripe-mark: light-dark(#635bff, #bdb5ff);
+
+  /* Feedback */
+  --color-danger-surface: light-dark(var(--color-red-50), #35242e);
+  --color-danger-border: light-dark(var(--color-red-200), #74485a);
+  --color-danger-edge: light-dark(var(--color-red-300), #cc8a9d);
+  --color-danger-focus: light-dark(var(--color-red-500), #ffa7b9);
+  --color-danger-ring: light-dark(var(--color-red-100), #51313f);
+  --color-danger-text: light-dark(var(--color-red-700), #f8b7c5);
+  --color-danger-strong: light-dark(var(--color-red-800), #ffd2dc);
+  --color-danger-deep: light-dark(var(--color-red-900), #ffe1e8);
+  --color-danger-icon: light-dark(var(--color-red-600), #ffa7b9);
+  --color-danger-action: light-dark(var(--color-red-600), #9d334d);
+  --color-danger-action-hover: light-dark(var(--color-red-700), #b13d59);
+  --color-success-surface: light-dark(var(--color-emerald-50), #1c322d);
+  --color-success-border: light-dark(var(--color-emerald-200), #41665a);
+  --color-success-text: light-dark(var(--color-emerald-900), #baf0d6);
+  --color-success-strong: light-dark(var(--color-emerald-800), #b0e9ce);
+  --color-success-icon: light-dark(var(--color-emerald-700), #8cdbb6);
+  --color-warning-surface: light-dark(var(--color-amber-50), #362d22);
+  --color-warning-border: light-dark(var(--color-amber-200), #735c3e);
+  --color-warning-text: light-dark(var(--color-amber-900), #ffe0ac);
+  --color-warning-strong: light-dark(var(--color-amber-950), #ffe9c7);
+  --color-warning-icon: light-dark(var(--color-amber-700), #ffce88);
+}
+
+html {
+  color-scheme: light dark;
+}
+
+html[data-theme="light"], .preview-light { color-scheme: light; }
+html[data-theme="dark"], .preview-dark { color-scheme: dark; }
+
+/* Read the applied preference before the picker hydrates. */
+.theme-indicator { display: none; }
+html:not([data-theme]) [data-theme-choice="system"],
+html[data-theme="light"] [data-theme-choice="light"],
+html[data-theme="dark"] [data-theme-choice="dark"] { display: inline-flex; }
+
+/* The new palette is live under the outgoing frame, which fades without moving the page. */
+html.theme-crossfade::view-transition { pointer-events: none; }
+html.theme-crossfade::view-transition-group(root) { animation-duration: 300ms; }
+html.theme-crossfade::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-crossfade::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: theme-fade-out 300ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes theme-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

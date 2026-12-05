@@ -126,7 +126,7 @@ function OutcomeIcon({ icon, tone }: Pick<Outcome, "icon" | "tone">) {
       </div>
     );
   }
-  const colors = tone === "error" ? "bg-red-50 text-red-600" : "bg-lilac-soft text-iris";
+  const colors = tone === "error" ? "bg-danger-surface text-danger-icon" : "bg-lilac-soft text-accent-text";
   return (
     <span className={`setup-pop grid size-14 place-items-center rounded-2xl ${colors}`}>
       {icon === "discord" ? <SocialIcon network="discord" className="size-7" /> : <SolidGlyph name={icon} className="size-6" />}
@@ -159,7 +159,7 @@ export default async function DiscordRolesPage({ searchParams }: Props) {
       <main className="flex flex-1 items-start justify-center px-4 pb-10 pt-6 sm:items-center sm:px-6 sm:pb-16 sm:pt-10">
         <section
           aria-labelledby="outcome-title"
-          className="w-full max-w-[520px] rounded-[20px] border border-line bg-white shadow-[0_30px_70px_-40px_rgba(28,28,30,0.35)]"
+          className="w-full max-w-[520px] rounded-[20px] border border-line bg-surface shadow-[0_30px_70px_-40px_rgba(28,28,30,0.35)]"
         >
           <div className="stagger flex flex-col items-center px-5 pb-6 pt-9 text-center sm:px-10 sm:pb-9 sm:pt-12">
             <OutcomeIcon icon={outcome.icon} tone={outcome.tone} />

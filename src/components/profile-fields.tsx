@@ -37,19 +37,19 @@ import { SOCIAL_NETWORKS, normalizeSocial, socialInputValue, type SocialKey, typ
 const tile = (active: boolean) =>
   `grid h-12 min-w-0 place-items-center rounded-xl border text-[15px] font-semibold tabular-nums transition duration-200 ${
     active
-      ? "border-iris bg-lilac-soft text-ink ring-4 ring-iris/10"
-      : "border-line bg-white text-ink/65 hover:border-ink/30 hover:text-ink"
+      ? "border-focus bg-lilac-soft text-ink ring-4 ring-iris/10"
+      : "border-field-edge bg-surface text-ink/65 hover:border-field-hover-edge hover:text-ink"
   }`;
 
 /** A text input with something fixed in front of it (an icon, a "$", a domain). */
 const group = (invalid = false) =>
-  `flex items-center rounded-xl border bg-white transition focus-within:ring-4 ${
-    invalid ? "border-red-300 focus-within:border-red-500 focus-within:ring-red-100" : "border-line focus-within:border-iris focus-within:ring-iris/15"
+  `flex items-center rounded-xl border bg-surface transition focus-within:ring-4 ${
+    invalid ? "border-danger-edge focus-within:border-danger-focus focus-within:ring-danger-ring" : "border-field-edge focus-within:border-focus focus-within:ring-focus/15"
   }`;
 
 function Counter({ id, length, max }: { id: string; length: number; max: number }) {
   return (
-    <p id={id} className={`shrink-0 tabular-nums ${length >= max ? "font-semibold text-iris" : ""}`}>
+    <p id={id} className={`shrink-0 tabular-nums ${length >= max ? "font-semibold text-accent-text" : ""}`}>
       {length.toLocaleString("en-US")} / {max.toLocaleString("en-US")}
     </p>
   );
@@ -181,7 +181,7 @@ function AiDraftButton({ ai, onStart }: { ai: AiDraft; onStart?: () => void }) {
         void ai.run();
       }}
       title="Drafts this from your repo's README, or from your project details"
-      className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-lilac-soft px-2.5 text-xs font-semibold text-iris transition duration-200 hover:bg-lilac/70 hover:text-ink disabled:cursor-default disabled:hover:bg-lilac-soft disabled:hover:text-iris"
+      className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-lilac-soft px-2.5 text-xs font-semibold text-accent-text transition duration-200 hover:bg-lilac/70 hover:text-ink disabled:cursor-default disabled:hover:bg-lilac-soft disabled:hover:text-accent-text"
     >
       {ai.status === "reading" ? (
         <Spinner className="size-3.5" />
@@ -353,7 +353,7 @@ export function ProjectFields({
                   aria-checked={active}
                   onClick={() => update({ url: r.url, name: searchEnabled ? name : nameTouched && name ? name : r.name })}
                   className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition duration-200 ${
-                    active ? "border-iris bg-lilac-soft ring-4 ring-iris/10" : "border-line bg-white hover:border-ink/30"
+                    active ? "border-focus bg-lilac-soft ring-4 ring-iris/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
                   }`}
                 >
                   <SocialIcon network="github" className="size-4 shrink-0 text-ink" />
@@ -403,7 +403,7 @@ export function ProjectFields({
               placeholder="github.com/you/project"
               aria-invalid={linkError ? true : undefined}
               aria-describedby={rowError ? "projectUrl-error" : undefined}
-              className="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm text-ink outline-none placeholder:text-zinc-400"
+              className="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm text-ink outline-none placeholder:text-placeholder"
             />
           </div>
         </div>
@@ -420,7 +420,7 @@ export function ProjectFields({
                   setNameTouched(true);
                   update({ url, name: offer });
                 }}
-                className="-my-0.5 inline-flex h-6 min-w-0 items-center rounded-full border border-line bg-paper px-2 text-[13px] font-medium text-ink transition hover:border-iris hover:bg-lilac-soft"
+                className="-my-0.5 inline-flex h-6 min-w-0 items-center rounded-full border border-line bg-paper px-2 text-[13px] font-medium text-ink transition hover:border-focus hover:bg-lilac-soft"
               >
                 <span className="truncate">{offer}</span>
               </button>
@@ -547,7 +547,7 @@ export function DescriptionField({
                   aria-label={tool.name}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => format(tool)}
-                  className="grid size-8 place-items-center rounded-lg text-ink/55 transition hover:bg-white hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
+                  className="grid size-8 place-items-center rounded-lg text-ink/55 transition hover:bg-surface hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
                 >
                   <Glyph name={tool.icon} strokeWidth={2} className="size-4" />
                 </button>
@@ -585,7 +585,7 @@ export function DescriptionField({
           }}
           aria-describedby="bio-help bio-count"
           placeholder={placeholder}
-          className={`block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-lg leading-relaxed text-ink/85 outline-none placeholder:text-ink/35 ${
+          className={`block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-lg leading-relaxed text-ink/85 outline-none placeholder:text-placeholder ${
             ai.status === "reading" ? "ai-sheen" : ""
           }`}
         />
@@ -630,7 +630,7 @@ const TOKEN_IDEAS = [
 
 const THANK_YOU_PLACEHOLDER = "Thank you for fueling this. Every token goes straight into the project.";
 const THANK_YOU_TEXT =
-  "mt-2 block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-sm leading-relaxed text-ink/85 outline-none placeholder:text-ink/35 [overflow-wrap:anywhere]";
+  "mt-2 block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-sm leading-relaxed text-ink/85 outline-none placeholder:text-placeholder [overflow-wrap:anywhere]";
 
 /** The pinned note as supporters see it: the creator's photo and name on it, then its text. */
 function ThankYouCard({ name, firstName, avatarUrl, children }: { name: string; firstName: string; avatarUrl: string | null; children: ReactNode }) {
@@ -821,7 +821,7 @@ export function TokenUseField({
                   <span
                     aria-hidden
                     className={`grid w-10 shrink-0 place-items-center self-stretch border-r text-xs font-semibold tabular-nums transition ${
-                      r.text.trim() && !problem ? "border-iris/25 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-ink/45"
+                      r.text.trim() && !problem ? "border-focus/30 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-ink/45"
                     }`}
                   >
                     {i + 1}
@@ -872,12 +872,12 @@ export function TokenUseField({
                       // The message under the box says what's wrong; no browser bubble on top of it.
                       e.preventDefault();
                     }}
-                    className="w-full min-w-0 bg-transparent py-2.5 pl-3 pr-2 text-sm text-ink outline-none placeholder:text-zinc-400"
+                    className="w-full min-w-0 bg-transparent py-2.5 pl-3 pr-2 text-sm text-ink outline-none placeholder:text-placeholder"
                   />
                   {length >= TOKEN_USE_ITEM_MAX_LENGTH - 20 && (
                     <span
                       aria-hidden
-                      className={`shrink-0 pr-1 text-xs tabular-nums ${length > TOKEN_USE_ITEM_MAX_LENGTH ? "font-semibold text-red-600" : "text-muted"}`}
+                      className={`shrink-0 pr-1 text-xs tabular-nums ${length > TOKEN_USE_ITEM_MAX_LENGTH ? "font-semibold text-danger-text" : "text-muted"}`}
                     >
                       {length}/{TOKEN_USE_ITEM_MAX_LENGTH}
                     </span>
@@ -888,7 +888,7 @@ export function TokenUseField({
                       onClick={() => remove(i)}
                       aria-label={`Remove line ${i + 1}`}
                       title="Remove"
-                      className="mr-1.5 grid size-8 shrink-0 place-items-center rounded-lg text-ink/40 transition hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-iris"
+                      className="mr-1.5 grid size-8 shrink-0 place-items-center rounded-lg text-ink/40 transition hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
                     >
                       <SolidGlyph name="x" className="size-3" />
                     </button>
@@ -907,9 +907,9 @@ export function TokenUseField({
           <button
             type="button"
             onClick={() => insertAfter(rows.length - 1, [""])}
-            className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-iris/30 text-sm font-semibold text-ink/70 transition hover:border-iris hover:bg-lilac-soft/50 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris"
+            className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-focus/45 text-sm font-semibold text-ink/70 transition hover:border-focus hover:bg-lilac-soft/50 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <SolidGlyph name="plus" className="size-3 text-iris" />
+            <SolidGlyph name="plus" className="size-3 text-accent-text" />
             Add a line
           </button>
         )}
@@ -933,11 +933,11 @@ export function TokenUseField({
                 onClick={() => addIdea(idea)}
                 className={`inline-flex items-center gap-1.5 rounded-full border py-1.5 pl-2 pr-3 text-xs font-medium transition duration-200 ${
                   added
-                    ? "cursor-default border-iris bg-lilac-soft text-ink"
-                    : "border-line bg-white text-ink/70 hover:border-ink/30 hover:text-ink disabled:cursor-default disabled:opacity-45 disabled:hover:border-line disabled:hover:text-ink/70"
+                    ? "cursor-default border-focus bg-lilac-soft text-ink"
+                    : "border-line bg-surface text-ink/70 hover:border-ink/30 hover:text-ink disabled:cursor-default disabled:opacity-45 disabled:hover:border-line disabled:hover:text-ink/70"
                 }`}
               >
-                <span className={`grid size-4 place-items-center rounded-full ${added ? "bg-iris text-white" : "bg-paper text-ink"}`}>
+                <span className={`grid size-4 place-items-center rounded-full ${added ? "bg-primary text-on-primary" : "bg-paper text-ink"}`}>
                   <Glyph name={added ? "check" : "plus"} strokeWidth={3} className="size-2.5" />
                 </span>
                 {idea}
@@ -958,7 +958,7 @@ export const GOAL_START_UNITS = 10;
 /** A goal amount as the support card shows one: the tokens, and under them what they come to in dollars. */
 const amountTile = (active: boolean) =>
   `flex h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
-    active ? "border-iris bg-lilac-soft ring-4 ring-iris/10" : "border-line bg-white hover:border-ink/30"
+    active ? "border-focus bg-lilac-soft ring-4 ring-focus/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
   }`;
 
 export function GoalField({
@@ -1022,7 +1022,7 @@ export function GoalField({
             return (
               <button key={preset} type="button" aria-pressed={active} onClick={() => choose("preset", String(preset))} className={amountTile(active)}>
                 <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{formatTokens(preset)}</span>
-                <span className={`mt-1 text-[11px] font-medium ${active ? "text-iris" : "text-muted"}`}>{formatUsd(supportCents(preset))}</span>
+                <span className={`mt-1 text-[11px] font-medium ${active ? "text-accent-text" : "text-muted"}`}>{formatUsd(supportCents(preset))}</span>
               </button>
             );
           })}
@@ -1043,7 +1043,7 @@ export function GoalField({
               />
               {isCustom && text && "M"}
             </span>
-            {isCustom && units && <span className="mt-1 text-[11px] font-medium text-iris">{formatUsd(supportCents(units))}</span>}
+            {isCustom && units && <span className="mt-1 text-[11px] font-medium text-accent-text">{formatUsd(supportCents(units))}</span>}
           </label>
         </div>
         {enabled && "error" in parsed && text !== "" ? (
@@ -1139,7 +1139,7 @@ export function SocialFields({
             <div title={n.label} className={`${group(Boolean(error))} overflow-hidden`}>
               <span
                 className={`grid w-11 shrink-0 place-items-center self-stretch border-r transition max-[360px]:w-9 ${
-                  filled ? "border-iris/25 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-ink/55"
+                  filled ? "border-focus/30 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-ink/55"
                 }`}
               >
                 <SocialIcon network={n.key} className="size-4" />
@@ -1166,7 +1166,7 @@ export function SocialFields({
                   onValueChange?.(socialsFromDraft(next));
                 }}
                 onBlur={() => setChecked((c) => ({ ...c, [n.key]: true }))}
-                className={`w-full min-w-0 bg-transparent py-2.5 pr-3.5 text-sm text-ink outline-none placeholder:text-zinc-400 max-[360px]:pr-1.5 ${n.prefix ? "" : "pl-3"}`}
+                className={`w-full min-w-0 bg-transparent py-2.5 pr-3.5 text-sm text-ink outline-none placeholder:text-placeholder max-[360px]:pr-1.5 ${n.prefix ? "" : "pl-3"}`}
               />
             </div>
             {error && (

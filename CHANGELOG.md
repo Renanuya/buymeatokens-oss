@@ -13,6 +13,7 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **Color theme:** choose Light, Dark or System from the site header. The preference is remembered across visits.
 - **Discord roles on buymeatokens.com:** the community server's role button is answered by the site itself
   (`/api/discord/interactions`), so it works at any hour. One GitHub sign-in through the site's GitHub app checks
   both roles and grants every one that applies (Creator for a page, Contributor for a merged pull request). The

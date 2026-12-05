@@ -78,7 +78,7 @@ function Row({
           <span className="block text-sm font-semibold leading-5 text-ink">{title}</span>
           <span className="mt-0.5 block truncate text-[13px] leading-5 text-ink/70">{summary}</span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-iris transition group-hover:brightness-90">
+        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-accent-text transition group-hover:underline">
           {open ? "Close" : "Edit"}
           <Glyph name="chevron-down" className={`size-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
         </span>

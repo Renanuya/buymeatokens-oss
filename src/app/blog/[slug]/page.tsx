@@ -11,7 +11,7 @@ import { appUrl } from "@/lib/config";
 import { faqJsonLd, jsonLdScript } from "@/lib/seo";
 
 const WHITE_BUTTON =
-  "inline-flex items-center gap-3 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper";
+  "inline-flex items-center gap-3 rounded-full bg-surface px-6 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -126,7 +126,7 @@ export default async function BlogPostPage({ params }: Props) {
                 </section>
               )}
               {post.headings.length > 2 && (
-                <details className="mb-10 rounded-2xl border border-line bg-white px-5 py-4 lg:hidden">
+                <details className="mb-10 rounded-2xl border border-line bg-surface px-5 py-4 lg:hidden">
                   <summary className="cursor-pointer text-sm font-semibold">On this page</summary>
                   <ol className="mt-3 space-y-2 text-sm">
                     {post.headings.map((heading) => (

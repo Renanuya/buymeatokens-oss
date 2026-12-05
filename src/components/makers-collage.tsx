@@ -2,7 +2,7 @@
 
 function Badge({ count }: { count: string }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3 shadow-[0_8px_20px_-12px_rgba(28,28,30,0.45)]">
+    <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-1 pr-3 shadow-[0_8px_20px_-12px_rgba(28,28,30,0.45)]">
       <span className="grid size-5 place-items-center rounded-full bg-lilac">
         <svg viewBox="0 0 16 16" fill="none" className="size-3" aria-hidden>
           <path
@@ -16,14 +16,14 @@ function Badge({ count }: { count: string }) {
       </span>
       <span className="whitespace-nowrap text-[11px] font-semibold">Buy me AI tokens</span>
       <span className="h-3 w-px bg-line" />
-      <span className="text-[11px] font-bold tabular-nums text-iris">{count}</span>
+      <span className="text-[11px] font-bold tabular-nums text-accent-text">{count}</span>
     </span>
   );
 }
 
 function Readme({ name, about, count }: { name: string; about: string; count: string }) {
   return (
-    <div className="overflow-hidden rounded-2xl bg-white shadow-[0_30px_60px_-30px_rgba(28,28,30,0.55)]">
+    <div className="overflow-hidden rounded-2xl bg-surface shadow-[0_30px_60px_-30px_rgba(28,28,30,0.55)]">
       <div className="flex items-center gap-1.5 border-b border-line bg-paper px-3.5 py-2">
         <span className="size-1.5 rounded-full bg-line" />
         <span className="size-1.5 rounded-full bg-line" />
@@ -52,7 +52,7 @@ export function MakersCollage() {
       </div>
 
       <div className={`absolute right-0 top-[172px] w-[min(250px,72%)] rotate-[3deg] sm:top-16 sm:w-[min(250px,64%)] ${float} [animation-delay:-2s]`}>
-        <div className="rounded-2xl bg-white p-4 shadow-[0_30px_60px_-30px_rgba(28,28,30,0.55)]">
+        <div className="rounded-2xl bg-surface p-4 shadow-[0_30px_60px_-30px_rgba(28,28,30,0.55)]">
           <div className="flex items-center gap-2.5">
             <span className="grid size-9 place-items-center rounded-lg bg-lilac text-xs font-bold">MH</span>
             <div>
@@ -77,13 +77,13 @@ export function MakersCollage() {
       </div>
 
       <div className={`absolute left-0 top-[340px] w-[min(310px,96%)] -rotate-[2deg] sm:top-[250px] sm:w-[min(310px,84%)] ${float} [animation-delay:-4s]`}>
-        <div className="flex items-center gap-3 rounded-2xl bg-ink p-3.5 text-white shadow-[0_30px_60px_-30px_rgba(28,28,30,0.7)]">
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-fuel text-[12px] font-bold text-ink">J</span>
+        <div className="flex items-center gap-3 rounded-2xl bg-action p-3.5 text-white shadow-[0_30px_60px_-30px_rgba(28,28,30,0.7)]">
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-fuel text-[12px] font-bold text-on-fuel">J</span>
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-semibold leading-snug sm:truncate">Jonas bought you 5M AI tokens</p>
-            <p className="text-[11px] text-white/55 sm:truncate">to your USDC wallet · just now</p>
+            <p className="text-[11px] text-on-action-subtle sm:truncate">to your USDC wallet · just now</p>
           </div>
-          <span className="font-display text-lg font-semibold text-emerald-400">+$25</span>
+          <span className="font-display text-lg font-semibold text-on-action-success">+$25</span>
         </div>
       </div>
 
@@ -92,7 +92,7 @@ export function MakersCollage() {
       </div>
 
       <div className={`absolute bottom-4 right-[4%] -rotate-[6deg] sm:bottom-10 sm:left-[4%] sm:right-auto ${float} [animation-delay:-3s]`}>
-        <span className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 font-display text-lg font-semibold tracking-[-0.02em] text-white shadow-[0_24px_50px_-24px_rgba(28,28,30,0.8)] sm:text-xl">
+        <span className="inline-flex items-center gap-2 rounded-full bg-action px-5 py-3 font-display text-lg font-semibold tracking-[-0.02em] text-white shadow-[0_24px_50px_-24px_rgba(28,28,30,0.8)] sm:text-xl">
           <span className="text-fuel">0%</span> platform fee
         </span>
       </div>

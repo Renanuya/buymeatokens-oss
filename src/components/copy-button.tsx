@@ -31,7 +31,7 @@ export function CopyButton({ value, label = "Copy", badgeStyle }: { value: strin
   return (
     <span className="inline-flex shrink-0">
       <button ref={button} type="button" onClick={copy} disabled={pending} aria-busy={pending}
-        className="btn-line shrink-0 px-4 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris">
+        className="btn-line shrink-0 px-4 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
         {copied ? "Copied" : label}
       </button>
       <span role="status" className="sr-only">{copied ? "Copied to clipboard." : ""}</span>
