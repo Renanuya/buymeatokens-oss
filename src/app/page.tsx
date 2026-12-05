@@ -10,7 +10,8 @@ import { SiteHeader } from "@/components/site-header";
 import { HomeHero } from "@/components/home-hero";
 import { listRecentCreators } from "@/lib/applications";
 import { accessCopy } from "@/lib/access-copy";
-import { categoryOf, getPost, type Post } from "@/lib/blog";
+import { categoryOf, getBundledPublishedPosts } from "@/lib/blog";
+import { getPublishedPosts } from "@/lib/blog-store";
 import { DISCORD_URL, IDEAS_URL } from "@/lib/config";
 import { faqJsonLd, homepageJsonLd, jsonLdScript, organizationJsonLd, softwareJsonLd, websiteJsonLd } from "@/lib/seo";
 
@@ -68,8 +69,11 @@ const GUIDE_SLUGS = ["reduce-claude-code-token-usage", "reduce-llm-api-costs", "
 export default async function Home() {
   const copy = accessCopy();
   const faqs = homeFaqs(copy);
-  const creators = await listRecentCreators().catch(() => []);
-  const guides = GUIDE_SLUGS.map((slug) => getPost(slug)).filter((post): post is Post => Boolean(post));
+  const [creators, posts] = await Promise.all([
+    listRecentCreators().catch(() => []),
+    process.env.NEXT_PHASE === "phase-production-build" ? getBundledPublishedPosts() : getPublishedPosts().catch(() => []),
+  ]);
+  const guides = GUIDE_SLUGS.flatMap((slug) => posts.filter((post) => post.slug === slug));
   const jsonLd = [organizationJsonLd(), websiteJsonLd(), homepageJsonLd(), softwareJsonLd(), faqJsonLd(faqs)];
   return (
     <>

@@ -506,6 +506,22 @@ CREATE TABLE IF NOT EXISTS discord_replies (
 CREATE INDEX IF NOT EXISTS discord_replies_created ON discord_replies(created_at);
 ALTER TABLE discord_replies ENABLE ROW LEVEL SECURITY;
 
+CREATE TABLE IF NOT EXISTS blog_posts (
+  slug TEXT PRIMARY KEY CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  title TEXT NOT NULL CHECK (length(btrim(title)) > 0),
+  description TEXT NOT NULL CHECK (length(btrim(description)) > 0),
+  answer TEXT NOT NULL DEFAULT '',
+  published_on DATE NOT NULL DEFAULT ((now() AT TIME ZONE 'UTC')::date),
+  updated_on DATE CHECK (updated_on >= published_on),
+  category TEXT NOT NULL CHECK (category IN ('coding-agents', 'api-costs', 'prompting', 'token-basics', 'open-source')),
+  keywords TEXT NOT NULL DEFAULT '',
+  featured BOOLEAN NOT NULL DEFAULT false,
+  draft BOOLEAN NOT NULL DEFAULT true,
+  body TEXT NOT NULL CHECK (length(btrim(body)) > 0)
+);
+CREATE INDEX IF NOT EXISTS blog_posts_published ON blog_posts(published_on DESC, featured DESC, title) WHERE NOT draft;
+ALTER TABLE blog_posts ENABLE ROW LEVEL SECURITY;
+
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE donations ENABLE ROW LEVEL SECURITY;
 `;
