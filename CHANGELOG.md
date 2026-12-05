@@ -13,6 +13,18 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **Discord roles on buymeatokens.com:** the community server's role button is answered by the site itself
+  (`/api/discord/interactions`), so it works at any hour. One GitHub sign-in through the site's GitHub app checks
+  both roles and grants every one that applies (Creator for a page, Contributor for a merged pull request). The
+  private reply in Discord disappears 10 seconds after its link is opened. The outcome shows on `/discord/roles`,
+  a page in the site's own design.
+- **Add to README.** The badge builder, on the setup summary and the dashboard, and the project on the Page tab can put
+  the badge straight into your project's README. GitHub asks once for access to your public repos; the badge goes above the README's sponsor
+  or donation links, else at the top of a support section, else at the end, as one commit (a pull request when the
+  default branch is protected). Fenced code, HTML blocks and comments are left alone, a README that already has the
+  badge isn't touched, and the token is used for that one change and revoked right after.
+- **README checks are for admins.** The "Project README: Integrated · Checked …" line and *Check my README* are gone
+  from the creator dashboard; the README status stays on the admin pages, and the daily checks keep running.
 - **Three new badge themes:** paper, slate and mist join dark, light, iris and lilac for every README badge style
   (`?theme=paper|slate|mist`) and the website button (`data-theme`), with swatches in both builders
   ([#23](https://github.com/Renanuya/buymeatokens-oss/issues/23)).
@@ -239,6 +251,11 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **Add to README reaches GitHub again.** GitHub refused the separate return address it used, so it now comes back
+  through the app's one registered callback, which hands "readme." states to the README step (as it does Discord's).
+- **The Page tab's Preview shows only the page.** The page address and directory settings and the Account line under
+  it are hidden while previewing, so nothing reads as if it will appear on the live page
+  ([#223](https://github.com/Renanuya/buymeatokens-oss/issues/223)).
 - **Dashboard and slow Stripe:** the dashboard now gives Stripe reconciliation at most 3 seconds and every Stripe
   request a 15-second timeout, so a slow or unavailable Stripe no longer keeps the dashboard from loading. Payments
   left unchecked are confirmed on the next visit or by the daily cron, which has its own 30-second Stripe budget

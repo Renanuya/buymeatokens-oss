@@ -277,7 +277,7 @@ describe("guided setup", () => {
     await run(() => advanceStepAction(form({ step: "project" })));
     await run(() => advanceStepAction(form({ step: "payments" })));
     const summary = async () => {
-      const page = await run(() => SetupDonePage());
+      const page = await run(() => SetupDonePage({ searchParams: Promise.resolve({}) }));
       if (!("state" in page)) throw new Error(`summary redirected to ${page.redirect}`);
       return renderToStaticMarkup(page.state);
     };
@@ -426,7 +426,7 @@ describe("existing creators and goals", () => {
     await query("UPDATE users SET setup_progress = 6 WHERE id = 'maker'");
     expect(setupProgress(await user())).toBe(2);
     expect(resumePath(await user())).toBe("/onboarding/payments");
-    expect(await run(() => SetupDonePage())).toEqual({ redirect: "/onboarding/payments" });
+    expect(await run(() => SetupDonePage({ searchParams: Promise.resolve({}) }))).toEqual({ redirect: "/onboarding/payments" });
     // Going back to an earlier step doesn't finish the setup.
     expect(await run(() => claimUsernameAction({}, form({ displayName: "Maker", ...AGREED })))).toEqual({ redirect: "/onboarding/project" });
     expect(await user()).toMatchObject({ setupProgress: 6, setupDoneAt: null });

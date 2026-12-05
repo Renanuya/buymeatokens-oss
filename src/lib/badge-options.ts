@@ -23,6 +23,11 @@ export function badgeQuery(style: BadgeStyle, theme: BadgeTheme): string {
   return query ? `?${query}` : "";
 }
 
+/** The badge's Markdown, as the builder copies it and "Add to README" commits it. ?ref=badge credits its visits. */
+export function badgeMarkdown({ base, username, style, theme }: { base: string; username: string; style: BadgeStyle; theme: BadgeTheme }): string {
+  return `[![Buy me AI tokens](${base}/api/badge/${username}${badgeQuery(style, theme)})](${base}/${username}?ref=badge)`;
+}
+
 /** The README supporter wall (src/lib/wall.ts) comes in two colours; README snippets can pick one per GitHub theme. */
 export const WALL_THEMES = ["light", "dark"] as const;
 export type WallTheme = (typeof WALL_THEMES)[number];

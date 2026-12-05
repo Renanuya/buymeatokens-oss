@@ -6,15 +6,18 @@ import { Message } from "@/components/form-message";
 import { SolidGlyph, Spinner } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
 import { DescriptionField, GoalField, ProjectFields, SocialFields, ThankYouField, TokenUseField } from "@/components/profile-fields";
+import { ReadmeQuickAdd } from "@/components/readme-quick-add";
 import { shortName } from "@/lib/format";
 import type { RepoStats, RepoSuggestion } from "@/lib/github";
 import { draftPage, pageShowsSave, type PageDraft, type SavedChanges } from "@/lib/page-draft";
 import { githubRepo, hasProjectNameText, normalizeProjectUrl, type GoalPeriod } from "@/lib/profile";
 import { DISPLAY_NAME_MAX_LENGTH, parseProfileForm } from "@/lib/profile-form";
+import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
 import { updateProfileAction } from "../actions";
 import { uploadAvatarAction } from "./avatar-actions";
 import { PhotoCropper } from "./photo-cropper";
 import { previewRepoStatsAction } from "./preview-actions";
+import { usePreviewing } from "./preview-scope";
 
 // The parts with fields that open under them (the photo and the name are edited where they are).
 type FieldPart = Exclude<EditablePart, "avatar" | "name">;
@@ -145,6 +148,7 @@ function EditFrame({
   keep,
   onEdit,
   children,
+  after = null,
 }: {
   part: FieldPart;
   /** The heading the part has on the page, where it has one ("About"), shown at that size in the empty box. */
@@ -154,6 +158,8 @@ function EditFrame({
   keep: boolean;
   onEdit: () => void;
   children: ReactNode;
+  /** Shown under the fields, in their card, outside their form (the project's "Add to README"). */
+  after?: ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   // Whether the part has swapped between its empty box and its content since the page showed: only a swap fades in.
@@ -244,7 +250,10 @@ function EditFrame({
         <div>
           {mounted && (
             <div className="pt-6 sm:pt-10">
-              <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_18px_40px_-30px_rgba(28,28,30,0.45)] sm:p-6">{children}</div>
+              <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_18px_40px_-30px_rgba(28,28,30,0.45)] sm:p-6">
+                {children}
+                {after && <div className="mt-6 border-t border-line pt-5">{after}</div>}
+              </div>
             </div>
           )}
         </div>
@@ -649,7 +658,18 @@ function SaveBar({
  * where it sits and paying switched off. What's typed shows on the page at once; nothing is saved until Save in the
  * bar that rises once something changed. /dashboard/settings#about (and the other parts) opens that part.
  */
-export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel; repos: RepoSuggestion[]; aiDrafts: boolean }) {
+export function PageEditor({
+  saved,
+  repos,
+  aiDrafts,
+  readme = null,
+}: {
+  saved: CreatorPageModel;
+  repos: RepoSuggestion[];
+  aiDrafts: boolean;
+  /** The saved GitHub project, its badge and how the last "Add to README" went, for the quick add under the project. */
+  readme?: { repo: string; badgeSrc: string; notice: ReadmeBadgeNotice | null } | null;
+}) {
   const [open, setOpen] = useState<FieldPart[]>([]);
   const [draft, setDraft] = useState<PageDraft>({});
   // A photo placed in the cropper: the browser's copy shows until the saved one is on the page; `stored` once uploaded.
@@ -660,7 +680,8 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
   const [errors, setErrors] = useState<Partial<Record<FieldPart, string>>>({});
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [previewing, setPreviewing] = useState(false);
+  // Shared with the Page tab, which hides its settings while the page is previewed.
+  const [previewing, setPreviewing] = usePreviewing();
   const [done, setDone] = useState(false);
   const [saving, startSaving] = useTransition();
   // A save that went through, until the page from the server shows it.
@@ -914,7 +935,15 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
               : { text: TITLES[part], real: false };
         const isChanged = changedForms.includes(part);
         return (
-          <EditFrame part={part} title={title} content={content} editing={open.includes(part)} keep={isChanged} onEdit={() => openPart(part)}>
+          <EditFrame
+            part={part}
+            title={title}
+            content={content}
+            editing={open.includes(part)}
+            keep={isChanged}
+            onEdit={() => openPart(part)}
+            after={part === "project" && readme ? <ReadmeQuickAdd {...readme} unsaved={changed} /> : null}
+          >
             <PartForm
               key={`${generation}-${resets[part] ?? 0}`}
               part={part}
