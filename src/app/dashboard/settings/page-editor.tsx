@@ -2,19 +2,32 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { CreatorPageBody, EDITABLE_PARTS, type CreatorPageModel, type EditablePart } from "@/components/creator-page";
+import { RestingGoal } from "@/components/creator-profile";
 import { Message } from "@/components/form-message";
 import { SolidGlyph, Spinner } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
-import { DescriptionField, GoalField, ProjectFields, SocialFields, ThankYouField, TokenUseField } from "@/components/profile-fields";
+import {
+  DescriptionField,
+  GOAL_START_UNITS,
+  GoalField,
+  ProjectFields,
+  RestingThankYou,
+  SocialFields,
+  ThankYouField,
+  TokenUseField,
+} from "@/components/profile-fields";
+import { ReadmeQuickAdd } from "@/components/readme-quick-add";
 import { shortName } from "@/lib/format";
 import type { RepoStats, RepoSuggestion } from "@/lib/github";
 import { draftPage, pageShowsSave, type PageDraft, type SavedChanges } from "@/lib/page-draft";
 import { githubRepo, hasProjectNameText, normalizeProjectUrl, type GoalPeriod } from "@/lib/profile";
 import { DISPLAY_NAME_MAX_LENGTH, parseProfileForm } from "@/lib/profile-form";
+import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
 import { updateProfileAction } from "../actions";
 import { uploadAvatarAction } from "./avatar-actions";
 import { PhotoCropper } from "./photo-cropper";
 import { previewRepoStatsAction } from "./preview-actions";
+import { usePreviewing } from "./preview-scope";
 
 // The parts with fields that open under them (the photo and the name are edited where they are).
 type FieldPart = Exclude<EditablePart, "avatar" | "name">;
@@ -131,6 +144,46 @@ function Smooth({ children }: { children: ReactNode }) {
   );
 }
 
+/** What an empty part's own Add button is given: it opens the part. */
+type AddButtonProps = { id: string; onClick: () => void; "aria-expanded": boolean; label: string };
+
+/** Add under the empty thank-you note, where Done comes in once it opens. */
+function AddUnder({ label, ...button }: AddButtonProps) {
+  return (
+    <div className="mt-3 flex justify-end">
+      <button
+        type="button"
+        {...button}
+        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-iris/30 bg-white px-3.5 text-[13px] font-semibold text-iris outline-none transition hover:border-iris focus-visible:border-iris"
+      >
+        <SolidGlyph name="plus" className="size-3" />
+        Add<span className="sr-only"> {label}</span>
+      </button>
+    </div>
+  );
+}
+
+/** Add on the empty goal card, where its percent shows once there's a goal: the same height, so nothing moves. */
+function AddOnCard({ label, ...button }: AddButtonProps) {
+  return (
+    <button
+      type="button"
+      {...button}
+      className="relative inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink outline-none transition hover:bg-lilac focus-visible:ring-2 focus-visible:ring-fuel"
+    >
+      <SolidGlyph name="plus" className="size-2.5" />
+      Add<span className="sr-only"> {label}</span>
+    </button>
+  );
+}
+
+/**
+ * The small "Edit" label of a part, sitting on the top line of its outline like a legend. Where there's a mouse it
+ * shows with the outline on hover or keyboard focus; on touch screens, which can't hover, it stays, quietly.
+ */
+const EDIT_CHIP =
+  "z-10 inline-flex h-7 items-center gap-1.5 rounded-full border border-iris/25 bg-white px-2.5 text-[12px] font-semibold text-iris shadow-[0_4px_12px_-6px_rgba(28,28,30,0.25)] transition-[opacity,border-color] duration-200 hover:border-iris focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/part:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/part:opacity-100";
+
 /**
  * A part of the page as the editor shows it, in the brand's iris. Filled: the part inside a dashed outline with room
  * around it, and a pencil on its corner. Empty: a dashed box with the part's title at its real size, what goes there,
@@ -145,6 +198,10 @@ function EditFrame({
   keep,
   onEdit,
   children,
+  after = null,
+  inCard = false,
+  inline = false,
+  emptyLook = null,
 }: {
   part: FieldPart;
   /** The heading the part has on the page, where it has one ("About"), shown at that size in the empty box. */
@@ -154,6 +211,17 @@ function EditFrame({
   keep: boolean;
   onEdit: () => void;
   children: ReactNode;
+  /** Shown under the fields, outside their form (the project's "Add to README"). */
+  after?: ReactNode;
+  /** The part sits inside a card (the thank-you note): its outline stays close and its Edit label inside it. */
+  inCard?: boolean;
+  /** Written where it shows (About, the thank-you note): the fields take the part's place instead of opening under it. */
+  inline?: boolean;
+  /**
+   * How the empty part looks instead of its title and hint: the part itself, empty (the goal's dark card, the pinned
+   * note with its example faint), with its Add button placed where it fits.
+   */
+  emptyLook?: ((add: AddButtonProps) => ReactNode) | null;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   // Whether the part has swapped between its empty box and its content since the page showed: only a swap fades in.
@@ -175,80 +243,186 @@ function EditFrame({
     const timer = setTimeout(() => setMounted(false), 480);
     return () => clearTimeout(timer);
   }, [show]);
+  // Where the part stood on the screen when it was clicked open, before anything moved.
+  const openedAt = useRef<number | null>(null);
+  const startEdit = () => {
+    openedAt.current = frame.current?.getBoundingClientRect().top ?? null;
+    onEdit();
+  };
+  // Before the open is first drawn, the page is put back so the part is where it was clicked: the goal's column lets
+  // go of the screen while the goal is open (so it never sticks taller than the screen), which would otherwise throw
+  // the goal back to the page's top when it's opened further down.
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!editing || !el || openedAt.current === null) return;
+    const off = el.getBoundingClientRect().top - openedAt.current;
+    if (Math.abs(off) >= 1) window.scrollBy({ top: off, behavior: "instant" });
+  }, [editing]);
   useEffect(() => {
     if (!editing) return;
-    const focus = setTimeout(() => frame.current?.querySelector<HTMLElement>("input:not([type=hidden]), textarea")?.focus({ preventScroll: true }), 60);
-    // Once open, the whole part (fields included) comes into view if it ran off the screen.
-    const reveal = setTimeout(() => frame.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 470);
+    const el = frame.current;
+    // The first thing to type in that shows, or the picked option (the goal's amount), never the goal's "Other" box.
+    const focus = setTimeout(() => {
+      const fields = el?.querySelectorAll<HTMLElement>('textarea, input:not([type=hidden]):not([inputmode=numeric]), [aria-pressed="true"]');
+      [...(fields ?? [])].find((field) => field.getClientRects().length && !field.hasAttribute("aria-hidden"))?.focus({ preventScroll: true });
+    }, 60);
+    const start = openedAt.current;
+    openedAt.current = null;
+    // Opened from a link (#goal), the page scrolls to the part on its own.
+    if (!el || start === null) return () => clearTimeout(focus);
+
+    // A part opens where it was clicked: it stays put on the screen while it grows, and moves (in the same movement)
+    // only as far as it takes for its end, Done, to clear the save bar.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    let t0 = 0;
+    let by = 0;
+    let pinned = false;
+    let asked = 0;
+    let last = start;
+    const step = (now: number) => {
+      if (!t0) {
+        t0 = now;
+        // Its full height once open, known from the start: the part's content, and its fields as they'll stand unfolded.
+        const content = el.firstElementChild?.firstElementChild as HTMLElement | null | undefined;
+        const panel = el.querySelector<HTMLElement>(":scope > .expand > div");
+        const height = (content?.offsetHeight ?? 0) + (panel?.scrollHeight ?? 0);
+        by = Math.max(0, Math.min(start + height - (window.innerHeight - 112), start - 96));
+      }
+      const top = el.getBoundingClientRect().top;
+      // A scroll down that didn't move it: the sticky column holds it, so it's only kept from being pushed away.
+      if (asked > 0 && top > last - asked / 2) pinned = true;
+      const p = reduce ? 1 : Math.min(1, (now - t0) / 450);
+      const want = start - (pinned ? 0 : by) * (1 - (1 - p) ** 3);
+      let off = top - want;
+      if (pinned && off > 0) off = 0;
+      asked = off >= 1 ? off : 0;
+      last = top;
+      if (Math.abs(off) >= 1) window.scrollBy({ top: off, behavior: "instant" });
+      if (now - t0 < 700) raf = requestAnimationFrame(step);
+    };
+    // From the second frame: in the first, the part's new height is read before it's set back to grow from the old one.
+    raf = requestAnimationFrame(() => (raf = requestAnimationFrame(step)));
+    // The reader's own scrolling or typing takes over.
+    const stop = () => cancelAnimationFrame(raf);
+    const events = ["wheel", "touchstart", "keydown"] as const;
+    for (const type of events) window.addEventListener(type, stop, { passive: true });
     return () => {
       clearTimeout(focus);
-      clearTimeout(reveal);
+      stop();
+      for (const type of events) window.removeEventListener(type, stop);
     };
   }, [editing]);
 
-  const outline = editing ? "outline outline-iris" : content ? "outline-dashed outline-iris/40 hover:outline-iris" : "outline-none";
+  // At rest a filled part is just the page; the outline comes with hover or focus, and holds while it's open.
+  const idle = Boolean(content) && !editing;
+  // Drawn as a line of its own around the part (12px out, 24px on wider screens) with the cards' own corner: an outline
+  // that far out would round its corners to 44px.
+  const outline = editing
+    ? "before:border-2 before:border-iris"
+    : idle
+      ? "cursor-pointer before:border-[1.5px] before:border-transparent hover:before:border-iris/30 has-[:focus-visible]:before:border-iris/40"
+      : "before:border-0";
+  const emptyBox = emptyLook ? (
+    // The part as it will stand, empty: a click anywhere on it adds it, like its Add.
+    <div
+      onClick={(e) => {
+        if (!(e.target as Element).closest("button")) startEdit();
+      }}
+      className={`relative isolate cursor-pointer before:pointer-events-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[16px] before:border-[1.5px] before:border-dashed before:border-iris/25 before:transition before:content-[''] hover:before:border-iris/60 has-[:focus-visible]:before:border-solid has-[:focus-visible]:before:border-iris ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-[20px]"}`}
+    >
+      {emptyLook({ id: `edit-${part}`, onClick: startEdit, "aria-expanded": editing, label: TITLES[part].toLowerCase() })}
+    </div>
+  ) : (
+    <button
+      type="button"
+      id={`edit-${part}`}
+      onClick={startEdit}
+      disabled={editing}
+      aria-expanded={editing}
+      // The dashed box is drawn where the part's outline will be (12px out, 24px on wider screens), so the
+      // title is already where the part's own heading goes: filling the part moves nothing.
+      className={`group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[16px] before:border-[1.5px] before:border-dashed before:border-iris/25 before:transition before:content-[''] hover:before:border-iris/60 hover:before:bg-lilac-soft/30 focus-visible:before:border-solid focus-visible:before:border-iris ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-[20px]"}`}
+    >
+      <span className="min-w-0 flex-1">
+        <span
+          className="block text-2xl font-semibold leading-tight tracking-tight text-ink/75 sm:text-[28px]"
+        >
+          {title.text}
+        </span>
+        <span className="mt-1.5 block text-sm leading-5 text-muted">{HINTS[part]}</span>
+      </span>
+      <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-iris/30 bg-white px-3.5 text-[13px] font-semibold text-iris transition group-hover:border-iris">
+        <SolidGlyph name="plus" className="size-3" />
+        Add
+      </span>
+    </button>
+  );
+  // The fields exist while the part is open, and while it's closed with changes still to save.
+  const live = editing || mounted;
   return (
     <div
       id={part}
       ref={frame}
-      className={`relative scroll-mt-28 scroll-mb-32 rounded-[20px] outline-2 outline-offset-[12px] transition-[outline-color] duration-300 sm:outline-offset-[24px] ${outline}`}
+      // A click anywhere on the part opens it, except on what's clickable in it (a link, a button).
+      onClick={(e) => {
+        if (idle && !(e.target as Element).closest("a, button, input, textarea, select, label")) startEdit();
+      }}
+      className={`group/part relative scroll-mt-28 scroll-mb-32 before:pointer-events-none before:absolute before:-inset-[12px] before:rounded-[16px] before:transition-colors before:duration-300 before:content-[''] ${inCard ? "" : "sm:before:-inset-[24px] sm:before:rounded-[20px]"} ${outline}`}
     >
       <Smooth>
-        {/* A part that appears (or goes back to its empty box) fades in where it stands: its title is already in place. */}
-        <div key={shown} className={swapped.current ? "fade-in" : ""}>
-          {content ?? (
-            <button
-              type="button"
-              id={`edit-${part}`}
-              onClick={onEdit}
-              disabled={editing}
-              aria-expanded={editing}
-              // The dashed box is drawn where the part's outline will be (12px out, 24px on wider screens), so the
-              // title is already where the part's own heading goes: filling the part moves nothing.
-              className="group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[14px] before:-z-10 before:rounded-[34px] before:border-2 before:border-dashed before:border-iris/35 before:bg-lilac-soft/40 before:transition before:content-[''] hover:before:border-iris hover:before:bg-lilac-soft/70 focus-visible:before:border-solid focus-visible:before:border-iris disabled:cursor-default disabled:hover:before:border-iris/35 disabled:hover:before:bg-lilac-soft/40 sm:before:-inset-[26px] sm:before:rounded-[46px]"
-            >
-              <span className="min-w-0 flex-1">
-                <span
-                  className={`block font-semibold tracking-tight text-ink ${title.real ? "text-2xl leading-tight sm:text-[28px]" : "text-lg leading-6"}`}
-                >
-                  {title.text}
-                </span>
-                <span className="mt-1.5 block text-sm leading-5 text-muted">{HINTS[part]}</span>
-              </span>
-              <span
-                className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-iris px-4 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(91,108,242,0.8)] transition duration-300 ${
-                  editing ? "scale-95 opacity-0" : "group-hover:brightness-110"
-                }`}
-              >
-                <SolidGlyph name="plus" className="size-3" />
-                Add
-              </span>
-            </button>
-          )}
-        </div>
+        {inline ? (
+          <>
+            {/* Written in place: the fields stand where the part shows; closed, the part shows again. The part stays put in
+                the page's tree, so closing never rebuilds it (or loses the focus on its button) when the fields go. */}
+            <div hidden={editing}>
+              <div key={shown} className={swapped.current && !emptyLook ? "fade-in" : ""}>
+                {content ?? emptyBox}
+              </div>
+            </div>
+            <div hidden={!editing}>{live && children}</div>
+          </>
+        ) : (
+          // A part that appears (or goes back to its empty box) fades in where it stands: its title is already in place.
+          <div key={shown} className={swapped.current && !emptyLook ? "fade-in" : ""}>
+            {content ??
+              (editing ? (
+                // Open but still empty: the part's heading where it will be, faint until something's typed under it.
+                title.real ? (
+                  <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink/35 sm:text-[28px]">{title.text}</h2>
+                ) : null
+              ) : (
+                emptyBox
+              ))}
+          </div>
+        )}
       </Smooth>
-      {content && !editing && (
-        // On the outline's corner: the corner is rounded, so the pencil sits where the curve is, not past it.
+      {idle && (
         <button
           type="button"
           id={`edit-${part}`}
-          onClick={onEdit}
+          onClick={startEdit}
           aria-label={`Edit ${TITLES[part].toLowerCase()}`}
-          title={`Edit ${TITLES[part].toLowerCase()}`}
-          className="absolute -right-5 -top-5 z-10 grid size-8 place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris sm:-right-[30px] sm:-top-[30px] sm:size-9"
+          // On the outline's straight top line, clear of its rounded corner; inside the corner for the thank-you note.
+          className={`absolute ${EDIT_CHIP} ${inCard ? "right-3 top-3" : "-top-[27px] right-5 sm:-top-[39px] sm:right-6"}`}
         >
-          <SolidGlyph name="pencil" className="size-3.5 sm:size-4" />
+          <SolidGlyph name="pencil" className="size-3" />
+          Edit
         </button>
       )}
-      <div className={`expand ${styles.panel}`} data-open={editing ? "" : undefined} inert={!editing}>
-        <div>
-          {mounted && (
-            <div className="pt-6 sm:pt-10">
-              <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_18px_40px_-30px_rgba(28,28,30,0.45)] sm:p-6">{children}</div>
-            </div>
-          )}
+      {!inline && (
+        <div className={`expand ${styles.panel}`} data-open={editing ? "" : undefined} inert={!editing}>
+          <div>
+            {live && (
+              // Under the part as it will look (or its faint heading), after a hairline.
+              <div className={content || title.real ? "mt-6 border-t border-iris/15 pt-6 sm:mt-8 sm:pt-8" : ""}>
+                {children}
+                {after && <div className="mt-6 border-t border-line pt-5">{after}</div>}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -265,6 +439,7 @@ function PartForm({
   onError,
   onDone,
   onUndo,
+  rises = false,
   children,
 }: {
   part: FieldPart;
@@ -274,9 +449,19 @@ function PartForm({
   onError: (message: string | null) => void;
   onDone: () => void;
   onUndo: () => void;
+  /** Written in place (About, the thank-you note): Done rises in under the text each time the part opens. */
+  rises?: boolean;
   children: ReactNode;
 }) {
   const form = useRef<HTMLFormElement>(null);
+  const footer = useRef<HTMLDivElement>(null);
+  // As the fields grow (a line added, a longer text), Done is kept above the save bar when it's near the screen's end.
+  const keepDoneInView = () =>
+    requestAnimationFrame(() => {
+      const box = footer.current?.getBoundingClientRect();
+      const limit = window.innerHeight - 112;
+      if (box && box.bottom > limit && box.top < window.innerHeight) window.scrollBy({ top: box.bottom - limit, behavior: "smooth" });
+    });
   // After the fields' own layout effects, so the form is read as it first shows.
   useLayoutEffect(() => {
     register(part, form.current);
@@ -286,7 +471,10 @@ function PartForm({
     <form
       ref={form}
       noValidate
-      onInput={() => error && onError(null)}
+      onInput={() => {
+        if (error) onError(null);
+        keepDoneInView();
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         const problem = problemIn(e.currentTarget);
@@ -303,7 +491,7 @@ function PartForm({
           </Message>
         )}
       </div>
-      <div className="flex items-center justify-end gap-2">
+      <div ref={footer} className={`flex items-center justify-end gap-2 ${rises ? "rise-in" : ""}`}>
         {changed && (
           <button
             type="button"
@@ -371,15 +559,13 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
             }
           }}
           title="Click to change your name"
-          className="group relative inline-block max-w-full rounded-[14px] text-left outline-2 outline-offset-[10px] outline-dashed outline-iris/40 transition-[outline-color] hover:outline-iris focus-visible:outline-iris"
+          className="group/part relative inline-block max-w-full cursor-pointer rounded-[2px] text-left outline outline-[1.5px] outline-offset-[10px] outline-transparent transition-[outline-color] duration-300 hover:outline-iris/30 focus-visible:outline-iris/40"
         >
           {content}
           <span className="sr-only">Change your display name</span>
-          <span
-            aria-hidden
-            className="absolute -right-6 -top-6 grid size-8 place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] transition group-hover:brightness-110"
-          >
-            <SolidGlyph name="pencil" className="size-3.5" />
+          <span aria-hidden className={`absolute -top-[25px] right-3.5 ${EDIT_CHIP.replace("group-has-[:focus-visible]/part", "group-focus-visible/part")}`}>
+            <SolidGlyph name="pencil" className="size-3" />
+            Edit
           </span>
         </div>
       </div>
@@ -387,7 +573,7 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
   }
   return (
     <div id="name" className="scroll-mt-28">
-      <h1 className="display inline-block max-w-full rounded-[14px] text-[clamp(2rem,3vw,3rem)] outline-2 outline-offset-[10px] outline outline-iris">
+      <h1 className="display inline-block max-w-full rounded-[2px] text-[clamp(2rem,3vw,3rem)] outline-2 outline-offset-[10px] outline outline-iris">
         {/* As wide as its text (size=1 drops the input's own default width), so the period stays right after it. */}
         <span className="inline-grid max-w-full align-baseline">
           <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-pre">
@@ -496,7 +682,17 @@ function AvatarEditor({
 }
 
 /** The goal's two values reported together, since the page shows both. */
-function GoalEditor({ saved, onDraft }: { saved: CreatorPageModel; onDraft: (draft: PageDraft) => void }) {
+function GoalEditor({
+  saved,
+  startAt,
+  onDraft,
+  onRemove,
+}: {
+  saved: CreatorPageModel;
+  startAt: number | null;
+  onDraft: (draft: PageDraft) => void;
+  onRemove: () => void;
+}) {
   const goal = useRef<{ units: number | null; period: GoalPeriod }>({
     units: saved.goal?.units ?? null,
     period: saved.goal?.period ?? "one-time",
@@ -509,6 +705,8 @@ function GoalEditor({ saved, onDraft }: { saved: CreatorPageModel; onDraft: (dra
     <GoalField
       defaultValue={saved.goal?.units ?? null}
       defaultPeriod={saved.goal?.period ?? "one-time"}
+      startAt={startAt}
+      onRemove={onRemove}
       onValueChange={(units) => change({ units })}
       onPeriodChange={(period) => change({ period })}
     />
@@ -519,12 +717,19 @@ function GoalEditor({ saved, onDraft }: { saved: CreatorPageModel; onDraft: (dra
 function PartFields({
   part,
   saved,
+  page,
+  goalStartAt,
+  onRemoveGoal,
   repos,
   aiDrafts,
   onDraft,
 }: {
   part: FieldPart;
   saved: CreatorPageModel;
+  /** The page as it shows now (unsaved name and photo included). */
+  page: CreatorPageModel;
+  goalStartAt: number | null;
+  onRemoveGoal: () => void;
   repos: RepoSuggestion[];
   aiDrafts: boolean;
   onDraft: (draft: PageDraft) => void;
@@ -550,9 +755,17 @@ function PartFields({
     case "token-use":
       return <TokenUseField defaultValue={saved.tokenUse} onValueChange={(tokenUse) => onDraft({ tokenUse })} />;
     case "thank-you":
-      return <ThankYouField defaultValue={saved.thankYou} onValueChange={(thankYou) => onDraft({ thankYou })} />;
+      return (
+        <ThankYouField
+          defaultValue={saved.thankYou}
+          onValueChange={(thankYou) => onDraft({ thankYou })}
+          name={page.name}
+          firstName={shortName(page.name) || page.name}
+          avatarUrl={page.avatarUrl}
+        />
+      );
     case "goal":
-      return <GoalEditor saved={saved} onDraft={onDraft} />;
+      return <GoalEditor saved={saved} startAt={goalStartAt} onDraft={onDraft} onRemove={onRemoveGoal} />;
     case "links":
       return (
         <>
@@ -649,7 +862,18 @@ function SaveBar({
  * where it sits and paying switched off. What's typed shows on the page at once; nothing is saved until Save in the
  * bar that rises once something changed. /dashboard/settings#about (and the other parts) opens that part.
  */
-export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel; repos: RepoSuggestion[]; aiDrafts: boolean }) {
+export function PageEditor({
+  saved,
+  repos,
+  aiDrafts,
+  readme = null,
+}: {
+  saved: CreatorPageModel;
+  repos: RepoSuggestion[];
+  aiDrafts: boolean;
+  /** The saved GitHub project, its badge and how the last "Add to README" went, for the quick add under the project. */
+  readme?: { repo: string; badgeSrc: string; notice: ReadmeBadgeNotice | null } | null;
+}) {
   const [open, setOpen] = useState<FieldPart[]>([]);
   const [draft, setDraft] = useState<PageDraft>({});
   // A photo placed in the cropper: the browser's copy shows until the saved one is on the page; `stored` once uploaded.
@@ -660,7 +884,8 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
   const [errors, setErrors] = useState<Partial<Record<FieldPart, string>>>({});
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [previewing, setPreviewing] = useState(false);
+  // Shared with the Page tab, which hides its settings while the page is previewed.
+  const [previewing, setPreviewing] = usePreviewing();
   const [done, setDone] = useState(false);
   const [saving, startSaving] = useTransition();
   // A save that went through, until the page from the server shows it.
@@ -780,6 +1005,17 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
   };
   const openPart = (part: FieldPart) => {
     setPreviewing(false);
+    if (part === "goal" && !open.includes("goal")) {
+      if (!saved.goal && !changedForms.includes("goal")) {
+        // A new goal shows at its starting amount from the moment it opens, so the part grows once, smoothly; its
+        // fields start over and pick that amount, which makes it a change to save.
+        setResets((current) => ({ ...current, goal: (current.goal ?? 0) + 1 }));
+        update({ goal: { units: GOAL_START_UNITS, period: "one-time" } });
+      } else if (saved.goal && draft.goal?.units === null) {
+        // A removed goal opened again comes back as saved.
+        undoPart("goal");
+      }
+    }
     setOpen((current) => (current.includes(part) ? current : [...current, part]));
   };
   const closePart = (part: FieldPart) => {
@@ -797,7 +1033,11 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
     setResets((current) => ({ ...current, [part]: (current[part] ?? 0) + 1 }));
     setError(part, null);
     update({ [KEY[part]]: undefined });
+    // A goal that wasn't there before has nothing to go back to but its empty part.
+    if (part === "goal" && !saved.goal) closePart("goal");
   };
+  // "Remove goal": a saved goal goes (to save), a new one is dropped; either way the part shows as it does without one.
+  const removeGoal = () => (saved.goal ? closePart("goal") : undoPart("goal"));
   const startOver = () => {
     setDraft({});
     setPhoto(null);
@@ -914,7 +1154,29 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
               : { text: TITLES[part], real: false };
         const isChanged = changedForms.includes(part);
         return (
-          <EditFrame part={part} title={title} content={content} editing={open.includes(part)} keep={isChanged} onEdit={() => openPart(part)}>
+          <EditFrame
+            part={part}
+            title={title}
+            content={content}
+            editing={open.includes(part)}
+            keep={isChanged}
+            onEdit={() => openPart(part)}
+            after={part === "project" && readme ? <ReadmeQuickAdd {...readme} unsaved={changed} /> : null}
+            inCard={part === "thank-you"}
+            inline={part === "about" || part === "thank-you"}
+            emptyLook={
+              part === "thank-you"
+                ? (add) => (
+                    <>
+                      <RestingThankYou name={page.name} firstName={firstName} avatarUrl={page.avatarUrl} />
+                      <AddUnder {...add} />
+                    </>
+                  )
+                : part === "goal"
+                  ? (add) => <RestingGoal action={<AddOnCard {...add} />} />
+                  : null
+            }
+          >
             <PartForm
               key={`${generation}-${resets[part] ?? 0}`}
               part={part}
@@ -927,8 +1189,18 @@ export function PageEditor({ saved, repos, aiDrafts }: { saved: CreatorPageModel
                 closePart(part);
               }}
               onUndo={() => undoPart(part)}
+              rises={part === "about" || part === "thank-you"}
             >
-              <PartFields part={part} saved={saved} repos={repos} aiDrafts={aiDrafts} onDraft={update} />
+              <PartFields
+                part={part}
+                saved={saved}
+                page={page}
+                goalStartAt={!saved.goal && open.includes("goal") ? GOAL_START_UNITS : null}
+                onRemoveGoal={removeGoal}
+                repos={repos}
+                aiDrafts={aiDrafts}
+                onDraft={update}
+              />
             </PartForm>
           </EditFrame>
         );
