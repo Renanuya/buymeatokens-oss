@@ -98,29 +98,11 @@ html {
 html[data-theme="light"], .preview-light { color-scheme: light; }
 html[data-theme="dark"], .preview-dark { color-scheme: dark; }
 
-/* The visible icon matches the first paint, even before the button hydrates. */
-.theme-toggle { --moon-visible: 0; }
-html[data-theme="dark"] .theme-toggle { --moon-visible: 1; }
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme]) .theme-toggle { --moon-visible: 1; }
-}
-
-.theme-toggle-sun {
-  opacity: calc(1 - var(--moon-visible));
-  rotate: calc(var(--moon-visible) * 14deg);
-  scale: calc(1 - var(--moon-visible) * 0.1);
-}
-.theme-toggle-moon {
-  opacity: var(--moon-visible);
-  rotate: calc((1 - var(--moon-visible)) * -14deg);
-  scale: calc(0.9 + var(--moon-visible) * 0.1);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .theme-toggle-sun, .theme-toggle-moon {
-    --icon-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    transition: opacity 240ms ease-in-out, rotate 320ms var(--icon-ease), scale 320ms var(--icon-ease);
-  }
-}
+/* Read the applied preference before the picker hydrates. */
+.theme-indicator { display: none; }
+html:not([data-theme]) [data-theme-choice="system"],
+html[data-theme="light"] [data-theme-choice="light"],
+html[data-theme="dark"] [data-theme-choice="dark"] { display: inline-flex; }
 
 /* The new palette is live under the outgoing frame, which fades without moving the page. */
 html.theme-crossfade::view-transition { pointer-events: none; }

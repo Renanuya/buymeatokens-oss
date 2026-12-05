@@ -322,6 +322,7 @@ export type GlyphName = keyof typeof LINE;
 const SOLID = {
   sun: <><circle cx="12" cy="12" r="5" /><path d="M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM3.5 4.9l1.4-1.4 2.8 2.8-1.4 1.4zM16.3 17.7l1.4-1.4 2.8 2.8-1.4 1.4zM3.5 19.1l2.8-2.8 1.4 1.4-2.8 2.8zM16.3 6.3l2.8-2.8 1.4 1.4-2.8 2.8z" /></>,
   moon: <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401Z" />,
+  monitor: <path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-6v2h3v2H7v-2h3v-2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm1 3v9h14V6H5Z" fillRule="evenodd" />,
   star: <path d="m12 2 3.1 6.2 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.1 2 9.2l6.9-1L12 2Z" />,
   info: <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 5h2v2h-2V7Zm0 4h2v6h-2v-6Z" fillRule="evenodd" />,
   alert: <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1 4.5h2v7h-2v-7Zm0 9h2v2h-2v-2Z" fillRule="evenodd" />,

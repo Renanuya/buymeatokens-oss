@@ -21,19 +21,18 @@ import { earningsHistory, getStats, goalReached as progressOf, listRecentPaid } 
 import { visitorsSince } from "@/lib/page-visits";
 import { formatTokens, formatUsd, shortName } from "@/lib/format";
 import { supportCents } from "@/lib/pricing";
+import { githubRepo } from "@/lib/profile";
+import { readmeBadgeNotice } from "@/lib/readme-badge";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { syncCreator } from "@/lib/reconcile";
 import { reportError } from "@/lib/ops";
 import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { getUserById, hasPaymentMethod } from "@/lib/users";
-import { repoIntegration } from "@/lib/readme-integration";
-import { ReadmeIntegrationStatus } from "@/components/readme-integration";
-import { ReadmeCheck } from "./readme-check";
 
 const DASHBOARD_SYNC_BUDGET_MS = 3_000;
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sessionUser = await requireCreator();
   // Pick up payments whose supporters closed the tab before returning to the thank-you page. Stripe gets a short
   // budget so a slow Stripe can't keep the dashboard from loading; what's left is checked on the next visit or by cron.
@@ -45,7 +44,7 @@ export default async function DashboardPage() {
 
   const mode = user.stripeMode ?? "live";
   const hasGoal = user.goalUnits !== null && user.goalStartedAt !== null;
-  const [stats, recent, goalReached, history, referrals, contributor, visitors, readmeIntegration] = await Promise.all([
+  const [stats, recent, goalReached, history, referrals, contributor, visitors] = await Promise.all([
     getStats(user.id, mode),
     listRecentPaid(user.id, null, 5),
     progressOf(user),
@@ -53,7 +52,6 @@ export default async function DashboardPage() {
     referralStats(user.id),
     isContributor(user.login),
     visitorsSince(user.id, Date.now() - 29 * 86_400_000).catch(() => null),
-    user.projectUrl ? repoIntegration(user.projectUrl) : Promise.resolve(null),
   ]);
   const setupDone = user.setupDoneAt !== null;
   const stepsDone = setupProgress(user);
@@ -296,11 +294,14 @@ export default async function DashboardPage() {
           <Reveal delay={270}>
             <div className="card flex h-full flex-col p-6 sm:p-7">
               <CardHead title="Get found" id="readme-badge" />
-              <ReadmeTools username={username} pageUrl={pageUrl} base={base} hasGoal={hasGoal} />
-              {readmeIntegration && <div className="mt-4 border-t border-line pt-3">
-                <ReadmeIntegrationStatus integration={readmeIntegration} />
-                <ReadmeCheck />
-              </div>}
+              <ReadmeTools
+                username={username}
+                pageUrl={pageUrl}
+                base={base}
+                hasGoal={hasGoal}
+                repo={githubRepo(user.projectUrl)}
+                notice={readmeBadgeNotice(await searchParams, githubRepo(user.projectUrl))}
+              />
             </div>
           </Reveal>
 

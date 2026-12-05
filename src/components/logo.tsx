@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ThemeToggle } from "./theme-toggle";
+import { ThemePicker } from "./theme-picker";
 
 export function LogoMark({ className = "size-6" }: { className?: string }) {
   return (
@@ -30,7 +30,7 @@ export function HeaderBrand() {
   return (
     <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
       <Logo />
-      <ThemeToggle />
+      <ThemePicker />
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import { runInNewContext } from "node:vm";
-import { describe, expect, it } from "vitest";
-import { THEME_KEY, THEME_SCRIPT } from "../src/lib/theme";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { readTheme, selectTheme, THEME_KEY, THEME_SCRIPT } from "../src/lib/theme";
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("theme before hydration", () => {
   it.each(["light", "dark"])("applies a saved %s preference", (theme) => {
@@ -25,5 +27,28 @@ describe("theme before hydration", () => {
       localStorage: { getItem: () => { throw new Error("Access denied"); } },
     });
     expect(dataset).toEqual({});
+  });
+});
+
+describe("theme selection", () => {
+  it("returns to the system preference after an explicit choice", () => {
+    const dataset: Record<string, string> = {};
+    const storage = new Map<string, string>();
+    vi.stubGlobal("document", { documentElement: { dataset } });
+    vi.stubGlobal("window", new EventTarget());
+    vi.stubGlobal("localStorage", {
+      setItem: (key: string, value: string) => storage.set(key, value),
+      removeItem: (key: string) => storage.delete(key),
+    });
+
+    expect(readTheme()).toBe("system");
+    selectTheme("dark");
+    expect(readTheme()).toBe("dark");
+    expect(storage.get(THEME_KEY)).toBe("dark");
+
+    selectTheme("system");
+    expect(readTheme()).toBe("system");
+    expect(dataset).not.toHaveProperty("theme");
+    expect(storage.has(THEME_KEY)).toBe(false);
   });
 });

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BadgeBuilder } from "@/components/badge-builder";
+import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
 import { WallBuilder } from "@/components/wall-builder";
 import { WebsiteBuilder } from "@/components/website-builder";
 
@@ -22,11 +23,16 @@ export function ReadmeTools({
   pageUrl,
   base,
   hasGoal,
+  repo = null,
+  notice = null,
 }: {
   username: string;
   pageUrl: string;
   base: string;
   hasGoal: boolean;
+  /** The creator's GitHub project, for "Add to README". */
+  repo?: string | null;
+  notice?: ReadmeBadgeNotice | null;
 }) {
   const [tab, setTab] = useState<Tab>("badge");
 
@@ -67,7 +73,9 @@ export function ReadmeTools({
         key={tab}
         className="rise-in mt-4 flex flex-1 flex-col"
       >
-        {tab === "badge" && <BadgeBuilder username={username} pageUrl={pageUrl} base={base} hasGoal={hasGoal} className="flex flex-1 flex-col" />}
+        {tab === "badge" && (
+          <BadgeBuilder username={username} base={base} hasGoal={hasGoal} repo={repo} back="/dashboard" notice={notice} className="flex flex-1 flex-col" />
+        )}
         {tab === "wall" && <WallBuilder username={username} pageUrl={pageUrl} base={base} />}
         {tab === "website" && <WebsiteBuilder username={username} pageUrl={pageUrl} base={base} />}
       </div>

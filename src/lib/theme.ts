@@ -1,5 +1,7 @@
 export const THEME_KEY = "bmt-theme";
-type Theme = "light" | "dark";
+export const THEME_OPTIONS = ["system", "light", "dark"] as const;
+type Appearance = "light" | "dark";
+export type Theme = (typeof THEME_OPTIONS)[number];
 const THEME_CHANGE = "bmt-theme-change";
 const SYSTEM_DARK = "(prefers-color-scheme: dark)";
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -13,7 +15,11 @@ export const THEME_SCRIPT = `try {
 
 export function readTheme(): Theme {
   const theme = document.documentElement.dataset.theme;
-  return theme === "light" || theme === "dark" ? theme : matchMedia(SYSTEM_DARK).matches ? "dark" : "light";
+  return theme === "light" || theme === "dark" ? theme : "system";
+}
+
+function appearance(theme: Theme): Appearance {
+  return theme === "system" ? (matchMedia(SYSTEM_DARK).matches ? "dark" : "light") : theme;
 }
 
 function applyTheme(theme: string | null) {
@@ -30,21 +36,28 @@ export function restoreTheme() {
   }
 }
 
-export function saveTheme(theme: Theme) {
+function saveTheme(theme: Theme) {
   applyTheme(theme);
   try {
-    localStorage.setItem(THEME_KEY, theme);
+    if (theme === "system") localStorage.removeItem(THEME_KEY);
+    else localStorage.setItem(THEME_KEY, theme);
   } catch {
     // The current document still uses the preference when storage is unavailable.
   }
   window.dispatchEvent(new Event(THEME_CHANGE));
 }
 
-export function toggleTheme() {
+export function selectTheme(theme: Theme) {
   const interrupted = interruptThemeTransition;
   interrupted?.();
-  const theme = readTheme() === "dark" ? "light" : "dark";
-  if (interrupted || !document.startViewTransition || matchMedia(REDUCED_MOTION).matches) {
+  const current = readTheme();
+  if (current === theme) return;
+  if (
+    interrupted ||
+    !document.startViewTransition ||
+    matchMedia(REDUCED_MOTION).matches ||
+    appearance(current) === appearance(theme)
+  ) {
     saveTheme(theme);
     return;
   }
@@ -73,7 +86,6 @@ export function toggleTheme() {
 }
 
 export function subscribeToTheme(notify: () => void) {
-  const systemTheme = matchMedia(SYSTEM_DARK);
   function sync(event: StorageEvent) {
     if (event.key !== THEME_KEY && event.key !== null) return;
     try {
@@ -87,10 +99,8 @@ export function subscribeToTheme(notify: () => void) {
 
   window.addEventListener("storage", sync);
   window.addEventListener(THEME_CHANGE, notify);
-  systemTheme.addEventListener("change", notify);
   return () => {
     window.removeEventListener("storage", sync);
     window.removeEventListener(THEME_CHANGE, notify);
-    systemTheme.removeEventListener("change", notify);
   };
 }

@@ -494,6 +494,18 @@ CREATE INDEX IF NOT EXISTS username_redirects_user ON username_redirects(user_id
 ALTER TABLE username_redirects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS username_changed_at BIGINT;
 
+-- Discord role verification (src/lib/discord-roles.ts): the token of each private reply to the role message, kept so
+-- the reply can be deleted 10 seconds after its link is opened. The token is encrypted. Discord expires interaction
+-- tokens after 15 minutes, and rows older than that are deleted.
+CREATE TABLE IF NOT EXISTS discord_replies (
+  id TEXT PRIMARY KEY,
+  application_id TEXT NOT NULL,
+  token TEXT NOT NULL,
+  created_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS discord_replies_created ON discord_replies(created_at);
+ALTER TABLE discord_replies ENABLE ROW LEVEL SECURITY;
+
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE donations ENABLE ROW LEVEL SECURITY;
 `;
