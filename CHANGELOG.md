@@ -264,6 +264,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **Fine-grained GitHub tokens are redacted.** Logs and operator alerts blank out `github_pat_` tokens too, not only
+  the classic `ghp_`-style ones, and the source check treats them as key-like literals.
 - **Add to README reaches GitHub again.** GitHub refused the separate return address it used, so it now comes back
   through the app's one registered callback, which hands "readme." states to the README step (as it does Discord's).
 - **The Page tab's Preview shows only the page.** The page address and directory settings and the Account line under
