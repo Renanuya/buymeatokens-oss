@@ -5,7 +5,16 @@ import { CreatorPageBody, EDITABLE_PARTS, type CreatorPageModel, type EditablePa
 import { Message } from "@/components/form-message";
 import { SolidGlyph, Spinner } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
-import { DescriptionField, GOAL_START_UNITS, GoalField, ProjectFields, SocialFields, ThankYouField, TokenUseField } from "@/components/profile-fields";
+import {
+  DescriptionField,
+  GOAL_START_UNITS,
+  GoalField,
+  ProjectFields,
+  RestingThankYou,
+  SocialFields,
+  ThankYouField,
+  TokenUseField,
+} from "@/components/profile-fields";
 import { ReadmeQuickAdd } from "@/components/readme-quick-add";
 import { shortName } from "@/lib/format";
 import type { RepoStats, RepoSuggestion } from "@/lib/github";
@@ -158,6 +167,7 @@ function EditFrame({
   after = null,
   inCard = false,
   inline = false,
+  emptyLook = null,
 }: {
   part: FieldPart;
   /** The heading the part has on the page, where it has one ("About"), shown at that size in the empty box. */
@@ -173,6 +183,8 @@ function EditFrame({
   inCard?: boolean;
   /** Written where it shows (About, the thank-you note): the fields take the part's place instead of opening under it. */
   inline?: boolean;
+  /** How the empty part looks instead of its title and hint (the thank-you note: the note itself, its example faint). */
+  emptyLook?: ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   // Whether the part has swapped between its empty box and its content since the page showed: only a swap fades in.
@@ -196,20 +208,22 @@ function EditFrame({
   }, [show]);
   useEffect(() => {
     if (!editing) return;
-    // The first thing to type in, or the picked option (the goal's amount), never the goal's "Other" box.
-    const focus = setTimeout(
-      () =>
-        frame.current
-          ?.querySelector<HTMLElement>('textarea, input:not([type=hidden]):not([inputmode=numeric]), [aria-pressed="true"]')
-          ?.focus({ preventScroll: true }),
-      60,
-    );
-    // Once open, the whole part (fields included) comes into view if it ran off the screen.
-    const reveal = setTimeout(() => frame.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 470);
-    return () => {
-      clearTimeout(focus);
-      clearTimeout(reveal);
-    };
+    const opened = setTimeout(() => {
+      const el = frame.current;
+      if (!el) return;
+      // The first thing to type in that shows, or the picked option (the goal's amount), never the goal's "Other" box.
+      const fields = el.querySelectorAll<HTMLElement>('textarea, input:not([type=hidden]):not([inputmode=numeric]), [aria-pressed="true"]');
+      [...fields].find((field) => field.getClientRects().length && !field.hasAttribute("aria-hidden"))?.focus({ preventScroll: true });
+      // If the opened part would run under the save bar, the page moves while it grows, in the same movement, rather
+      // than after: its full height is known now (the part's content, and its fields as they'll stand once unfolded).
+      const content = el.firstElementChild?.firstElementChild as HTMLElement | null | undefined;
+      const panel = el.querySelector<HTMLElement>(":scope > .expand > div");
+      const top = el.getBoundingClientRect().top;
+      const over = top + (content?.offsetHeight ?? 0) + (panel?.scrollHeight ?? 0) - (window.innerHeight - 112);
+      const by = Math.min(over, Math.max(0, top - 96));
+      if (by > 0) window.scrollBy({ top: by, behavior: "smooth" });
+    }, 60);
+    return () => clearTimeout(opened);
   }, [editing]);
 
   // At rest a filled part is just the page; the outline comes with hover or focus, and holds while it's open.
@@ -221,7 +235,29 @@ function EditFrame({
     : idle
       ? "cursor-pointer before:border-[1.5px] before:border-transparent hover:before:border-iris/30 has-[:focus-visible]:before:border-iris/40"
       : "before:border-0";
-  const emptyBox = (
+  const emptyBox = emptyLook ? (
+    // The part as it will stand, with Add under it, where Done comes in once it opens.
+    <div
+      onClick={(e) => {
+        if (!(e.target as Element).closest("button")) onEdit();
+      }}
+      className={`relative isolate cursor-pointer before:pointer-events-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[16px] before:border-[1.5px] before:border-dashed before:border-iris/25 before:transition before:content-[''] hover:before:border-iris/60 has-[:focus-visible]:before:border-solid has-[:focus-visible]:before:border-iris ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-[20px]"}`}
+    >
+      {emptyLook}
+      <div className="mt-3 flex justify-end">
+        <button
+          type="button"
+          id={`edit-${part}`}
+          onClick={onEdit}
+          aria-expanded={editing}
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-iris/30 bg-white px-3.5 text-[13px] font-semibold text-iris outline-none transition hover:border-iris focus-visible:border-iris"
+        >
+          <SolidGlyph name="plus" className="size-3" />
+          Add<span className="sr-only"> {TITLES[part].toLowerCase()}</span>
+        </button>
+      </div>
+    </div>
+  ) : (
     <button
       type="button"
       id={`edit-${part}`}
@@ -327,6 +363,7 @@ function PartForm({
   onError,
   onDone,
   onUndo,
+  rises = false,
   children,
 }: {
   part: FieldPart;
@@ -336,6 +373,8 @@ function PartForm({
   onError: (message: string | null) => void;
   onDone: () => void;
   onUndo: () => void;
+  /** Written in place (About, the thank-you note): Done rises in under the text each time the part opens. */
+  rises?: boolean;
   children: ReactNode;
 }) {
   const form = useRef<HTMLFormElement>(null);
@@ -376,7 +415,7 @@ function PartForm({
           </Message>
         )}
       </div>
-      <div ref={footer} className="flex items-center justify-end gap-2">
+      <div ref={footer} className={`flex items-center justify-end gap-2 ${rises ? "rise-in" : ""}`}>
         {changed && (
           <button
             type="button"
@@ -567,7 +606,17 @@ function AvatarEditor({
 }
 
 /** The goal's two values reported together, since the page shows both. */
-function GoalEditor({ saved, startAt, onDraft }: { saved: CreatorPageModel; startAt: number | null; onDraft: (draft: PageDraft) => void }) {
+function GoalEditor({
+  saved,
+  startAt,
+  onDraft,
+  onRemove,
+}: {
+  saved: CreatorPageModel;
+  startAt: number | null;
+  onDraft: (draft: PageDraft) => void;
+  onRemove: () => void;
+}) {
   const goal = useRef<{ units: number | null; period: GoalPeriod }>({
     units: saved.goal?.units ?? null,
     period: saved.goal?.period ?? "one-time",
@@ -581,6 +630,7 @@ function GoalEditor({ saved, startAt, onDraft }: { saved: CreatorPageModel; star
       defaultValue={saved.goal?.units ?? null}
       defaultPeriod={saved.goal?.period ?? "one-time"}
       startAt={startAt}
+      onRemove={onRemove}
       onValueChange={(units) => change({ units })}
       onPeriodChange={(period) => change({ period })}
     />
@@ -593,6 +643,7 @@ function PartFields({
   saved,
   page,
   goalStartAt,
+  onRemoveGoal,
   repos,
   aiDrafts,
   onDraft,
@@ -602,6 +653,7 @@ function PartFields({
   /** The page as it shows now (unsaved name and photo included). */
   page: CreatorPageModel;
   goalStartAt: number | null;
+  onRemoveGoal: () => void;
   repos: RepoSuggestion[];
   aiDrafts: boolean;
   onDraft: (draft: PageDraft) => void;
@@ -637,7 +689,7 @@ function PartFields({
         />
       );
     case "goal":
-      return <GoalEditor saved={saved} startAt={goalStartAt} onDraft={onDraft} />;
+      return <GoalEditor saved={saved} startAt={goalStartAt} onDraft={onDraft} onRemove={onRemoveGoal} />;
     case "links":
       return (
         <>
@@ -766,8 +818,6 @@ export function PageEditor({
   // Bumped to start every form again from what's saved (after Save or Discard); per part for Undo.
   const [generation, setGeneration] = useState(0);
   const [resets, setResets] = useState<Partial<Record<FieldPart, number>>>({});
-  // A new goal opens at an amount; after Undo it opens with none picked, until the part is closed again.
-  const [goalAutoStart, setGoalAutoStart] = useState(true);
   const [inputs, setInputs] = useState(0);
 
   const forms = useRef(new Map<FieldPart, { form: HTMLFormElement; first: string }>());
@@ -879,11 +929,21 @@ export function PageEditor({
   };
   const openPart = (part: FieldPart) => {
     setPreviewing(false);
+    if (part === "goal" && !open.includes("goal")) {
+      if (!saved.goal && !changedForms.includes("goal")) {
+        // A new goal shows at its starting amount from the moment it opens, so the part grows once, smoothly; its
+        // fields start over and pick that amount, which makes it a change to save.
+        setResets((current) => ({ ...current, goal: (current.goal ?? 0) + 1 }));
+        update({ goal: { units: GOAL_START_UNITS, period: "one-time" } });
+      } else if (saved.goal && draft.goal?.units === null) {
+        // A removed goal opened again comes back as saved.
+        undoPart("goal");
+      }
+    }
     setOpen((current) => (current.includes(part) ? current : [...current, part]));
   };
   const closePart = (part: FieldPart) => {
     setOpen((current) => current.filter((p) => p !== part));
-    if (part === "goal") setGoalAutoStart(true);
     requestAnimationFrame(() => document.getElementById(`edit-${part}`)?.focus({ preventScroll: true }));
   };
   const setError = (part: FieldPart, message: string | null) =>
@@ -894,11 +954,14 @@ export function PageEditor({
       return next;
     });
   const undoPart = (part: FieldPart) => {
-    if (part === "goal") setGoalAutoStart(false);
     setResets((current) => ({ ...current, [part]: (current[part] ?? 0) + 1 }));
     setError(part, null);
     update({ [KEY[part]]: undefined });
+    // A goal that wasn't there before has nothing to go back to but its empty part.
+    if (part === "goal" && !saved.goal) closePart("goal");
   };
+  // "Remove goal": a saved goal goes (to save), a new one is dropped; either way the part shows as it does without one.
+  const removeGoal = () => (saved.goal ? closePart("goal") : undoPart("goal"));
   const startOver = () => {
     setDraft({});
     setPhoto(null);
@@ -907,7 +970,6 @@ export function PageEditor({
     setPhotoError(null);
     setNote(null);
     setPreviewing(false);
-    setGoalAutoStart(true);
     setGeneration((n) => n + 1);
   };
 
@@ -1026,6 +1088,9 @@ export function PageEditor({
             after={part === "project" && readme ? <ReadmeQuickAdd {...readme} unsaved={changed} /> : null}
             inCard={part === "thank-you"}
             inline={part === "about" || part === "thank-you"}
+            emptyLook={
+              part === "thank-you" ? <RestingThankYou name={page.name} firstName={firstName} avatarUrl={page.avatarUrl} /> : null
+            }
           >
             <PartForm
               key={`${generation}-${resets[part] ?? 0}`}
@@ -1039,12 +1104,14 @@ export function PageEditor({
                 closePart(part);
               }}
               onUndo={() => undoPart(part)}
+              rises={part === "about" || part === "thank-you"}
             >
               <PartFields
                 part={part}
                 saved={saved}
                 page={page}
-                goalStartAt={!saved.goal && goalAutoStart ? GOAL_START_UNITS : null}
+                goalStartAt={!saved.goal && open.includes("goal") ? GOAL_START_UNITS : null}
+                onRemoveGoal={removeGoal}
                 repos={repos}
                 aiDrafts={aiDrafts}
                 onDraft={update}
