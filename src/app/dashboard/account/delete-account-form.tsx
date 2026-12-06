@@ -35,7 +35,7 @@ export function DeleteAccountForm({ confirmName }: { confirmName: string }) {
       <SubmitButton
         disabled={!ready}
         pendingText="Deleting…"
-        className="inline-flex items-center justify-center rounded-full bg-red-600 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex items-center justify-center rounded-full bg-danger-action px-6 py-3.5 text-sm font-semibold text-white transition enabled:hover:bg-danger-action-hover disabled:cursor-not-allowed disabled:bg-disabled-fill disabled:text-disabled-ink disabled:inset-ring-1 disabled:inset-ring-disabled-edge"
       >
         Delete my account
       </SubmitButton>

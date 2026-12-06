@@ -50,7 +50,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
           <p className="eyebrow">Analytics</p>
           <h1 className="display mt-2 text-[clamp(2.25rem,4vw,3.25rem)]">Who visits your page.</h1>
         </div>
-        <nav aria-label="Range" className="flex self-start rounded-full border border-line bg-white p-1 sm:self-auto">
+        <nav aria-label="Range" className="flex self-start rounded-full border border-line bg-surface p-1 sm:self-auto">
           {ANALYTICS_RANGES.map((r) => (
             <Link
               key={r.key}
@@ -58,7 +58,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
               aria-current={r.key === range ? "page" : undefined}
               scroll={false}
               className={`inline-flex h-9 items-center rounded-full px-4 text-[13px] font-semibold transition ${
-                r.key === range ? "bg-ink text-white" : "text-muted hover:text-ink"
+                r.key === range ? "bg-action text-on-action inset-ring-1 inset-ring-action-edge" : "text-muted hover:text-ink"
               }`}
             >
               {r.label}
@@ -95,7 +95,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
               <ul className="mt-4 space-y-3.5">
                 {COUNTING.map((item) => (
                   <li key={item.title} className="flex items-center gap-3">
-                    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-lilac-soft text-iris">
+                    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-lilac-soft text-accent-text">
                       <Glyph name={item.icon} className="size-4" strokeWidth={2} />
                     </span>
                     <div className="min-w-0">
@@ -130,7 +130,7 @@ function Bar({ share, delay = 0, className = "h-2 bg-paper" }: { share: number; 
   return (
     <span aria-hidden className={`block overflow-hidden rounded-full ${className}`}>
       <span
-        className="bar-grow-x block h-full rounded-full bg-iris"
+        className="bar-grow-x block h-full rounded-full bg-chart-fill"
         style={{ width: `${Math.min(100, Math.max(share > 0 ? 2 : 0, share * 100))}%`, animationDelay: `${delay}ms` } as CSSProperties}
       />
     </span>
@@ -152,7 +152,7 @@ function Funnel({ totals, previous }: { totals: FunnelTotals; previous: FunnelTo
         {rate !== null && before !== null && (rate > 0 || before > 0) && (
           <span
             className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
-              rate >= before ? "bg-lilac-soft text-iris" : "bg-paper text-muted"
+              rate >= before ? "bg-lilac-soft text-accent-text" : "bg-paper text-muted"
             }`}
           >
             {rate >= before ? "+" : ""}
@@ -170,7 +170,7 @@ function Funnel({ totals, previous }: { totals: FunnelTotals; previous: FunnelTo
         {steps.map((step, i) => (
           <li key={step.label}>
             <div className="flex items-center gap-3">
-              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-lilac-soft text-iris">
+              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-lilac-soft text-accent-text">
                 <Glyph name={step.icon} className="size-4" strokeWidth={2} />
               </span>
               <span className="min-w-0 flex-1 text-sm font-semibold">{step.label}</span>
@@ -221,7 +221,7 @@ function SourceIcon({ source }: { source: SourceKey }) {
       />
     );
   return (
-    <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg border border-line bg-white text-ink sm:size-8">
+    <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink sm:size-8">
       {icon}
     </span>
   );
@@ -250,7 +250,7 @@ function SourceRow({ row, max, index }: { row: SourceStats; max: number; index: 
       <span className="text-right text-sm font-semibold tabular-nums">{count(row.visitors)}</span>
       <span className="hidden text-right text-sm tabular-nums text-muted sm:block">{count(row.starts)}</span>
       <span className="text-right text-sm tabular-nums text-muted" title={row.cents > 0 ? formatUsd(row.cents) : undefined}>
-        {row.supported > 0 ? <span className="font-semibold text-iris">{count(row.supported)}</span> : 0}
+        {row.supported > 0 ? <span className="font-semibold text-accent-text">{count(row.supported)}</span> : 0}
       </span>
     </li>
   );

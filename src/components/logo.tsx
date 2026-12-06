@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { ThemePicker } from "./theme-picker";
 
 export function LogoMark({ className = "size-6" }: { className?: string }) {
   return (
-    <span aria-hidden className={`inline-grid shrink-0 place-items-center rounded-[28%] bg-ink text-white ${className}`}>
+    <span aria-hidden className={`inline-grid shrink-0 place-items-center rounded-[28%] bg-[#1c1c1e] text-white ${className}`}>
       <svg viewBox="0 0 16 16" fill="none" className="size-[64%]">
         <path
           d="M5.5 4.75 2.25 8l3.25 3.25M10.5 4.75 13.75 8l-3.25 3.25M9 3.25 7 12.75"
@@ -22,5 +23,14 @@ export function Logo({ href = "/" }: { href?: string }) {
       <LogoMark />
       <span>buymeatokens</span>
     </Link>
+  );
+}
+
+export function HeaderBrand() {
+  return (
+    <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+      <Logo />
+      <ThemePicker />
+    </div>
   );
 }

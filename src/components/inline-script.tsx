@@ -2,6 +2,7 @@
 
 import { useLayoutEffect } from "react";
 import { SIGNED_IN_PATTERN } from "@/lib/signed-in-hint";
+import { restoreTheme } from "@/lib/theme";
 
 /**
  * A script that runs while the HTML is parsed, before the first paint. `html` must be a constant from this codebase,
@@ -26,6 +27,7 @@ export function InlineScript({ html }: { html: string }) {
  */
 export function HtmlFlags() {
   useLayoutEffect(() => {
+    restoreTheme();
     const html = document.documentElement;
     html.classList.add("js");
     try {

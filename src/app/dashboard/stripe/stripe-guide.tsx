@@ -71,11 +71,11 @@ export function StripeGuide() {
             <li
               key={use.label}
               className={`flex flex-col gap-1 rounded-xl border px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 ${
-                use.pick ? "border-iris bg-lilac-soft text-ink" : "border-line text-muted/70 line-through decoration-line"
+                use.pick ? "border-focus bg-lilac-soft text-ink" : "border-line text-muted line-through decoration-line"
               }`}
             >
               <span className={use.pick ? "font-semibold" : ""}>{use.label}</span>
-              {use.pick && <span className="shrink-0 text-xs font-semibold text-iris">Choose this</span>}
+              {use.pick && <span className="shrink-0 text-xs font-semibold text-accent-text">Choose this</span>}
             </li>
           ))}
         </ul>

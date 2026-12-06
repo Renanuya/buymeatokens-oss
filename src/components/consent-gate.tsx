@@ -51,13 +51,13 @@ function ConsentDialog() {
   return (
     // Auto margins, not align-items: when the dialog is taller than the screen, it starts at the top and the whole
     // of it can be scrolled to (bottom-aligned flex items overflow upwards, out of reach).
-    <div className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto overscroll-contain bg-ink/45 p-3 backdrop-blur-[2px] sm:p-6">
+    <div className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto overscroll-contain bg-scrim/45 p-3 backdrop-blur-[2px] sm:p-6">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="consent-title"
         aria-describedby="consent-body"
-        className="rise-in mt-auto w-full max-w-[540px] shrink-0 sm:my-auto rounded-[20px] border border-line bg-white p-6 shadow-[0_40px_90px_-40px_rgba(28,28,30,0.6)] sm:p-8"
+        className="rise-in mt-auto w-full max-w-[540px] shrink-0 sm:my-auto rounded-[20px] border border-line bg-surface p-6 shadow-[0_40px_90px_-40px_rgba(28,28,30,0.6)] sm:p-8"
       >
         <p className="eyebrow">{copy.eyebrow}</p>
         <h2 id="consent-title" className="mt-3 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.035em]">

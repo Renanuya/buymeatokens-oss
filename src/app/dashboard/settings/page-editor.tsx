@@ -154,7 +154,7 @@ function AddUnder({ label, ...button }: AddButtonProps) {
       <button
         type="button"
         {...button}
-        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-iris/30 bg-white px-3.5 text-[13px] font-semibold text-iris outline-none transition hover:border-iris focus-visible:border-iris"
+        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-focus/30 bg-surface px-3.5 text-[13px] font-semibold text-accent-text outline-none transition hover:border-iris focus-visible:border-iris"
       >
         <SolidGlyph name="plus" className="size-3" />
         Add<span className="sr-only"> {label}</span>
@@ -169,7 +169,7 @@ function AddOnCard({ label, ...button }: AddButtonProps) {
     <button
       type="button"
       {...button}
-      className="relative inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-ink outline-none transition hover:bg-lilac focus-visible:ring-2 focus-visible:ring-fuel"
+      className="relative inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-ink outline-none transition hover:bg-lilac focus-visible:ring-2 focus-visible:ring-fuel"
     >
       <SolidGlyph name="plus" className="size-2.5" />
       Add<span className="sr-only"> {label}</span>
@@ -182,7 +182,7 @@ function AddOnCard({ label, ...button }: AddButtonProps) {
  * shows with the outline on hover or keyboard focus; on touch screens, which can't hover, it stays, quietly.
  */
 const EDIT_CHIP =
-  "z-10 inline-flex h-7 items-center gap-1.5 rounded-full border border-iris/25 bg-white px-2.5 text-[12px] font-semibold text-iris shadow-[0_4px_12px_-6px_rgba(28,28,30,0.25)] transition-[opacity,border-color] duration-200 hover:border-iris focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/part:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/part:opacity-100";
+  "z-10 inline-flex h-7 items-center gap-1.5 rounded-full border border-focus/25 bg-surface px-2.5 text-[12px] font-semibold text-accent-text shadow-[0_4px_12px_-6px_rgba(28,28,30,0.25)] transition-[opacity,border-color] duration-200 hover:border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/part:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/part:opacity-100";
 
 /**
  * A part of the page as the editor shows it, in the brand's iris. Filled: the part inside a dashed outline with room
@@ -319,9 +319,9 @@ function EditFrame({
   // Drawn as a line of its own around the part (12px out, 24px on wider screens) with the cards' own corner: an outline
   // that far out would round its corners to 44px.
   const outline = editing
-    ? "before:border-2 before:border-iris"
+    ? "before:border-2 before:border-focus"
     : idle
-      ? "cursor-pointer before:border-[1.5px] before:border-transparent hover:before:border-iris/30 has-[:focus-visible]:before:border-iris/40"
+      ? "cursor-pointer before:border-[1.5px] before:border-transparent hover:before:border-focus/30 has-[:focus-visible]:before:border-focus/40"
       : "before:border-0";
   const emptyBox = emptyLook ? (
     // The part as it will stand, empty: a click anywhere on it adds it, like its Add.
@@ -329,7 +329,7 @@ function EditFrame({
       onClick={(e) => {
         if (!(e.target as Element).closest("button")) startEdit();
       }}
-      className={`relative isolate cursor-pointer before:pointer-events-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[16px] before:border-[1.5px] before:border-dashed before:border-iris/25 before:transition before:content-[''] hover:before:border-iris/60 has-[:focus-visible]:before:border-solid has-[:focus-visible]:before:border-iris ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-[20px]"}`}
+      className={`relative isolate cursor-pointer before:pointer-events-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[16px] before:border-[1.5px] before:border-dashed before:border-focus/25 before:transition before:content-[''] hover:before:border-focus/60 has-[:focus-visible]:before:border-solid has-[:focus-visible]:before:border-focus ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-[20px]"}`}
     >
       {emptyLook({ id: `edit-${part}`, onClick: startEdit, "aria-expanded": editing, label: TITLES[part].toLowerCase() })}
     </div>
@@ -342,7 +342,7 @@ function EditFrame({
       aria-expanded={editing}
       // The dashed box is drawn where the part's outline will be (12px out, 24px on wider screens), so the
       // title is already where the part's own heading goes: filling the part moves nothing.
-      className={`group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[16px] before:border-[1.5px] before:border-dashed before:border-iris/25 before:transition before:content-[''] hover:before:border-iris/60 hover:before:bg-lilac-soft/30 focus-visible:before:border-solid focus-visible:before:border-iris ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-[20px]"}`}
+      className={`group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[16px] before:border-[1.5px] before:border-dashed before:border-focus/25 before:transition before:content-[''] hover:before:border-focus/60 hover:before:bg-lilac-soft/30 focus-visible:before:border-solid focus-visible:before:border-focus ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-[20px]"}`}
     >
       <span className="min-w-0 flex-1">
         <span
@@ -352,7 +352,7 @@ function EditFrame({
         </span>
         <span className="mt-1.5 block text-sm leading-5 text-muted">{HINTS[part]}</span>
       </span>
-      <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-iris/30 bg-white px-3.5 text-[13px] font-semibold text-iris transition group-hover:border-iris">
+      <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-focus/30 bg-surface px-3.5 text-[13px] font-semibold text-accent-text transition group-hover:border-iris">
         <SolidGlyph name="plus" className="size-3" />
         Add
       </span>
@@ -559,7 +559,7 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
             }
           }}
           title="Click to change your name"
-          className="group/part relative inline-block max-w-full cursor-pointer rounded-[2px] text-left outline outline-[1.5px] outline-offset-[10px] outline-transparent transition-[outline-color] duration-300 hover:outline-iris/30 focus-visible:outline-iris/40"
+          className="group/part relative inline-block max-w-full cursor-pointer rounded-[2px] text-left outline outline-[1.5px] outline-offset-[10px] outline-transparent transition-[outline-color] duration-300 hover:outline-focus/30 focus-visible:outline-focus/40"
         >
           {content}
           <span className="sr-only">Change your display name</span>
@@ -573,7 +573,7 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
   }
   return (
     <div id="name" className="scroll-mt-28">
-      <h1 className="display inline-block max-w-full rounded-[2px] text-[clamp(2rem,3vw,3rem)] outline-2 outline-offset-[10px] outline outline-iris">
+      <h1 className="display inline-block max-w-full rounded-[2px] text-[clamp(2rem,3vw,3rem)] outline-2 outline-offset-[10px] outline outline-focus">
         {/* As wide as its text (size=1 drops the input's own default width), so the period stays right after it. */}
         <span className="inline-grid max-w-full align-baseline">
           <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-pre">
@@ -642,7 +642,7 @@ function AvatarEditor({
         disabled={saving}
         aria-label="Change your photo"
         title="Change your photo"
-        className="absolute -bottom-2 -right-2 grid size-9 place-items-center rounded-full bg-iris text-white shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] ring-4 ring-paper transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris disabled:opacity-60"
+        className="absolute -bottom-2 -right-2 grid size-9 place-items-center rounded-full bg-primary text-on-primary shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] ring-4 ring-paper transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
       >
         <SolidGlyph name="camera" className="size-4" />
       </button>
@@ -810,7 +810,7 @@ function SaveBar({
       <div
         role="region"
         aria-label="Unsaved changes"
-        className="pointer-events-auto flex w-full max-w-[600px] flex-wrap items-center gap-x-3 gap-y-1 rounded-[22px] border border-line bg-white p-2 shadow-[0_24px_60px_-22px_rgba(28,28,30,0.45)] sm:flex-nowrap"
+        className="pointer-events-auto flex w-full max-w-[600px] flex-wrap items-center gap-x-3 gap-y-1 rounded-[22px] border border-raised-edge bg-raised p-2 shadow-[0_24px_60px_-22px_rgba(28,28,30,0.45)] sm:flex-nowrap"
       >
         {/* On a phone the plain label gives way to the buttons; a result or a problem gets a line of its own. */}
         <div aria-live="polite" className={`min-w-0 flex-1 px-3 ${said ? "max-sm:basis-full max-sm:pt-2" : "max-sm:hidden"} ${done ? "py-3" : ""}`}>
@@ -820,7 +820,7 @@ function SaveBar({
             <Message>{note}</Message>
           ) : (
             <p className="flex items-center gap-2.5 text-[13px] font-medium leading-5 text-ink">
-              <span className="size-2 shrink-0 rounded-full bg-iris" />
+              <span className="size-2 shrink-0 rounded-full bg-primary" />
               {previewing ? "Previewing your page" : "Unsaved changes"}
             </p>
           )}

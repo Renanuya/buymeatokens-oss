@@ -16,7 +16,7 @@ export const CHANGELOG_URL = `${SOURCE_URL}/blob/main/CHANGELOG.md`;
 const pad = (n: number) => String(n).padStart(2, "0");
 export const external = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
-function IconTile({ name, className = "size-11 rounded-xl bg-lilac-soft text-iris" }: { name: GlyphName; className?: string }) {
+function IconTile({ name, className = "size-11 rounded-xl bg-lilac-soft text-accent-text" }: { name: GlyphName; className?: string }) {
   return (
     <span aria-hidden className={`grid shrink-0 place-items-center ${className}`}>
       <Glyph name={name} className="size-5" />
@@ -28,15 +28,15 @@ export function Progress({ roadmap }: { roadmap: Roadmap }) {
   const { shipped, current, upcoming } = roadmap;
   // Oldest shipped first, then what's in progress, then the plan in order.
   const segments = [
-    ...shipped.slice().reverse().map((item) => ({ key: item.number, tone: "bg-iris" })),
-    ...(current ? [{ key: current.number, tone: "bg-fuel" }] : []),
-    ...upcoming.map((item) => ({ key: item.number, tone: "bg-line" })),
+    ...shipped.slice().reverse().map((item) => ({ key: item.number, tone: "bg-chart-fill" })),
+    ...(current ? [{ key: current.number, tone: "bg-chart-current" }] : []),
+    ...upcoming.map((item) => ({ key: item.number, tone: "bg-chart-planned" })),
   ];
   const total = segments.length;
   const legend = [
-    { label: "Shipped", count: shipped.length, dot: "bg-iris" },
-    { label: "Now", count: current ? 1 : 0, dot: "bg-fuel" },
-    { label: "Planned", count: upcoming.length, dot: "bg-line" },
+    { label: "Shipped", count: shipped.length, dot: "bg-chart-fill" },
+    { label: "Now", count: current ? 1 : 0, dot: "bg-chart-current" },
+    { label: "Planned", count: upcoming.length, dot: "bg-chart-planned" },
   ];
   return (
     <div className="card p-6 sm:p-8">
@@ -47,7 +47,7 @@ export function Progress({ roadmap }: { roadmap: Roadmap }) {
       <p className="mt-4 flex items-baseline gap-3">
         <span className="font-display text-5xl font-semibold tracking-[-0.05em] tabular-nums">
           {shipped.length}
-          <span className="text-ink/25">/{total}</span>
+          <span className="text-progress-total">/{total}</span>
         </span>
         <span className="font-medium text-muted">shipped</span>
       </p>
@@ -111,7 +111,7 @@ export function Shipped({ items, wide }: { items: RoadmapItem[]; wide: boolean }
     <section aria-labelledby="shipped-heading" className={`card flex flex-col px-6 pb-2 pt-6 sm:px-8 sm:pt-7 ${wide ? "lg:col-span-12" : "lg:col-span-5"}`}>
       <div className="flex items-center justify-between gap-4 pb-2">
         <h2 id="shipped-heading" className="eyebrow">Shipped</h2>
-        <span className="rounded-full bg-lilac-soft px-2.5 py-0.5 text-xs font-semibold tabular-nums text-iris">{items.length}</span>
+        <span className="rounded-full bg-lilac-soft px-2.5 py-0.5 text-xs font-semibold tabular-nums text-accent-text">{items.length}</span>
       </div>
       {shown.length === 0 ? (
         <p className="py-4 text-sm text-muted">Nothing shipped yet.</p>
@@ -142,8 +142,8 @@ export function Now({ item }: { item: RoadmapItem }) {
   return (
     <section aria-labelledby="now-heading" className="flex flex-col gap-8 rounded-[18px] bg-lilac p-6 sm:p-8 md:p-10 lg:col-span-7">
       <div className="flex items-center justify-between gap-4">
-        <IconTile name={item.icon} className="size-12 rounded-2xl bg-white text-iris" />
-        <span className="inline-flex items-center gap-2 rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-white">
+        <IconTile name={item.icon} className="size-12 rounded-2xl bg-surface text-accent-text" />
+        <span className="inline-flex items-center gap-2 rounded-full bg-action px-3 py-1.5 text-xs font-semibold text-on-action">
           <span aria-hidden className="relative flex size-2">
             <span className="absolute inset-0 rounded-full bg-fuel motion-safe:animate-ping" />
             <span className="relative size-2 rounded-full bg-fuel" />
@@ -154,10 +154,10 @@ export function Now({ item }: { item: RoadmapItem }) {
       {tasks.length > 0 && (
         <ul aria-label="What we're working through" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {tasks.map((task, index) => (
-            <li key={task.title} className="flex items-center gap-3.5 rounded-2xl bg-white/55 p-4">
+            <li key={task.title} className="flex items-center gap-3.5 rounded-2xl bg-surface/55 p-4">
               <span
                 aria-hidden
-                className={`grid size-10 shrink-0 place-items-center rounded-xl text-sm font-semibold ${task.done ? "bg-iris text-white" : "bg-white text-iris"}`}
+                className={`grid size-10 shrink-0 place-items-center rounded-xl text-sm font-semibold ${task.done ? "bg-iris text-white" : "bg-surface text-accent-text"}`}
               >
                 {task.done ? (
                   <Glyph name="check" className="size-[18px]" strokeWidth={2.5} />
@@ -172,14 +172,14 @@ export function Now({ item }: { item: RoadmapItem }) {
                   {task.title}
                   {task.done && <span className="sr-only"> (done)</span>}
                 </span>
-                {task.detail && <span className="block text-[13px] leading-snug text-ink/60">{task.detail}</span>}
+                {task.detail && <span className="block text-[13px] leading-snug text-section-label">{task.detail}</span>}
               </span>
             </li>
           ))}
         </ul>
       )}
       <div className="mt-auto">
-        <h2 id="now-heading" className="eyebrow text-ink/60">Now · {item.category}</h2>
+        <h2 id="now-heading" className="eyebrow text-section-label">Now · {item.category}</h2>
         <h3 className="mt-3 max-w-2xl font-display text-3xl font-semibold leading-[1.08] tracking-[-0.04em] sm:text-4xl">
           {item.title}
         </h3>
@@ -201,7 +201,7 @@ function CardHead({ item, number }: { item: RoadmapItem; number: number }) {
     <div className="flex items-center gap-3">
       <IconTile name={item.icon} />
       <p className="eyebrow min-w-0 flex-1">{item.category}</p>
-      <span aria-hidden className="font-display text-2xl font-semibold tabular-nums tracking-[-0.05em] text-iris/45">
+      <span aria-hidden className="font-display text-2xl font-semibold tabular-nums tracking-[-0.05em] text-accent-subdued">
         {pad(number)}
       </span>
     </div>
@@ -262,7 +262,7 @@ export function Upcoming({ item, number }: { item: RoadmapItem; number: number }
         <ul aria-label={`Planned parts of ${item.title}`} className="grid gap-3 sm:grid-cols-2 lg:col-span-7">
           {item.tasks.map((task) => (
             <li key={task.title} className="rounded-2xl bg-paper p-5">
-              <span aria-hidden className="grid size-9 place-items-center rounded-lg bg-white text-iris">
+              <span aria-hidden className="grid size-9 place-items-center rounded-lg bg-surface text-accent-text">
                 <Glyph name={task.done ? "check" : task.icon ?? item.icon} className="size-[18px]" />
               </span>
               <h4 className="mt-4 text-sm font-semibold">

@@ -34,12 +34,12 @@ export function AlertCard({ alert, options }: { alert: StreamAlert; options: Pic
   const dark = options.theme === "dark";
   return (
     <div
-      className={`rise-in max-w-[90vw] overflow-hidden rounded-2xl px-6 py-4 text-center shadow-lg ${dark ? "bg-ink text-white" : "bg-white text-ink"}`}
+      className={`rise-in max-w-[90vw] overflow-hidden rounded-2xl px-6 py-4 text-center shadow-lg ${dark ? "preview-light bg-action text-on-action" : "preview-light bg-surface text-ink"}`}
     >
       {alert.test && <p className="mb-1 text-sm font-medium opacity-70">Test payment</p>}
       <p className="font-display text-2xl font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]">
         {/* <bdi> and dir="auto": a supporter's text can't reorder the sentence around it. */}
-        <bdi>{alert.name}</bdi> supported you with <span className={dark ? "text-fuel" : "text-iris"}>{formatTokens(alert.units)} tokens</span>!
+        <bdi>{alert.name}</bdi> supported you with <span className={dark ? "text-fuel" : "text-accent-text"}>{formatTokens(alert.units)} tokens</span>!
       </p>
       {options.amount && <p className="mt-1 text-lg font-semibold tabular-nums">{formatUsd(alert.amountCents)}</p>}
       {options.message && alert.message && (

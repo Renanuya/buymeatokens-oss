@@ -35,12 +35,12 @@ export function GitHubIcon({ className = "size-4" }: IconProps) {
 /** The lilac "token" tile from the hero headline. Sized in em so it scales with the text. */
 export function TokenTile({ className = "" }: IconProps) {
   return (
-    <span aria-hidden className={`inline-grid place-items-center rounded-[0.16em] bg-lilac align-middle ${className}`}>
+    <span aria-hidden className={`inline-grid place-items-center rounded-[0.16em] bg-lilac align-middle text-ink ${className}`}>
       <svg viewBox="0 0 64 64" fill="none" className="size-[70%]">
-        <rect x="11" y="15" width="42" height="34" rx="7" transform="rotate(-14 32 32)" stroke="#1c1c1e" strokeWidth="4" />
-        <circle cx="22.5" cy="38.5" r="3.6" fill="#1c1c1e" />
-        <circle cx="32" cy="32" r="3.6" fill="#1c1c1e" />
-        <circle cx="41.5" cy="25.5" r="3.6" fill="#1c1c1e" />
+        <rect x="11" y="15" width="42" height="34" rx="7" transform="rotate(-14 32 32)" stroke="currentColor" strokeWidth="4" />
+        <circle cx="22.5" cy="38.5" r="3.6" fill="currentColor" />
+        <circle cx="32" cy="32" r="3.6" fill="currentColor" />
+        <circle cx="41.5" cy="25.5" r="3.6" fill="currentColor" />
       </svg>
     </span>
   );
@@ -83,12 +83,12 @@ export function CheckDot({ on, className = "size-4" }: { on: boolean; className?
 export function TokenCoin({ className = "size-6" }: IconProps) {
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={`inline-block shrink-0 ${className}`}>
-      <circle cx="32" cy="35" r="26" className="fill-iris" />
+      <circle cx="32" cy="35" r="26" className="fill-coin-rim" />
       <circle cx="32" cy="30.5" r="26" className="fill-lilac" />
-      <circle cx="32" cy="30.5" r="20.5" className="fill-[#dfe3fd]" />
+      <circle cx="32" cy="30.5" r="20.5" className="fill-coin-face" />
       <path
         d="M32 17.5C32.8 24.7 37.8 29.7 45 30.5C37.8 31.3 32.8 36.3 32 43.5C31.2 36.3 26.2 31.3 19 30.5C26.2 29.7 31.2 24.7 32 17.5Z"
-        className="fill-ink"
+        className="fill-on-fuel"
       />
     </svg>
   );

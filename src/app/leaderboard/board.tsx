@@ -45,7 +45,7 @@ export async function Board({ period }: { period: Period }) {
               href={t.href}
               aria-current={t.period === period ? "page" : undefined}
               className={`rounded-full border px-4 py-2 text-[13px] font-semibold transition ${
-                t.period === period ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-ink/40"
+                t.period === period ? "border-ink bg-action text-on-action" : "border-line bg-surface hover:border-ink/40"
               }`}
             >
               {t.label}
@@ -59,7 +59,7 @@ export async function Board({ period }: { period: Period }) {
               {period === "lifetime" ? "No support on the board yet." : `No support in ${tab.window} yet.`} Some projects to
               discover:
             </p>
-            <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-white">
+            <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface">
               {picks.map((p) => (
                 <li key={p.username}>
                   <Link href={`/${p.username}`} className="group flex items-center gap-4 p-4 transition hover:bg-lilac-soft sm:px-5">
@@ -95,7 +95,7 @@ export async function Board({ period }: { period: Period }) {
             </p>
           </>
         ) : entries.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-line bg-white p-6">
+          <div className="mt-8 rounded-2xl border border-line bg-surface p-6">
             <p className="font-semibold text-ink">Nobody is on the board yet.</p>
             <p className="mt-1 text-sm text-muted">Creators appear once they receive support, and can leave it from their Account page.</p>
             <div className="mt-4">
@@ -106,7 +106,7 @@ export async function Board({ period }: { period: Period }) {
             </div>
           </div>
         ) : (
-          <ol className="mt-8 divide-y divide-line rounded-2xl border border-line bg-white">
+          <ol className="mt-8 divide-y divide-line rounded-2xl border border-line bg-surface">
             {entries.map((e) => (
               <li key={e.username}>
                 <Link href={`/${e.username}`} className="flex items-center gap-4 p-4 transition hover:bg-lilac-soft sm:px-5">

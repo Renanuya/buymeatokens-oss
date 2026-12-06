@@ -6,6 +6,16 @@ export type BadgeStyle = (typeof BADGE_STYLES)[number];
 export const BADGE_THEMES = ["dark", "light", "iris", "lilac", "paper", "slate", "mist"] as const;
 export type BadgeTheme = (typeof BADGE_THEMES)[number];
 
+export const BADGE_BACKGROUNDS = {
+  dark: "#1c1c1e",
+  light: "#ffffff",
+  iris: "#5b6cf2",
+  lilac: "#cdd2fb",
+  paper: "#f5f5f7",
+  slate: "#66666b",
+  mist: "#eef0fe",
+} as const satisfies Record<BadgeTheme, string>;
+
 export function parseBadgeStyle(value: string | null): BadgeStyle {
   return (BADGE_STYLES as readonly string[]).includes(value ?? "") ? (value as BadgeStyle) : "button";
 }
