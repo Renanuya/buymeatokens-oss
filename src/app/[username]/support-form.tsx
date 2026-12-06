@@ -19,7 +19,7 @@ const LABELS: Record<Method, string> = { card: "Card", paypal: "PayPal", usdc: "
 
 /** A bundle, or the custom amount: lilac-soft with an iris edge when picked, like the setup's option tiles. */
 const tile = (active: boolean) =>
-  `flex h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
+  `support-card-tile ${active ? "support-card-tile-selected" : ""} flex h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
     active ? "border-focus bg-lilac-soft ring-4 ring-iris/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
   }`;
 
@@ -77,11 +77,11 @@ export function SupportForm({
     (fields.namedItem("visit_referrer") as HTMLInputElement).value = visit.referrer;
     reportVisit(username, "start");
   };
-  const payClass = "btn-iris group mt-5 w-full py-4 text-[15px]";
+  const payClass = "support-card-pay btn-iris group mt-5 w-full py-4 text-[15px]";
   const arrow = <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />;
 
   return (
-    <div className="rounded-[18px] border border-line bg-surface p-6 shadow-[0_30px_70px_-40px_rgba(28,28,30,0.45)] sm:p-7">
+    <div className="support-card-surface rounded-[18px] border border-line bg-surface p-6 shadow-[0_30px_70px_-40px_rgba(28,28,30,0.45)] sm:p-7">
       <div className="flex items-center gap-3.5">
         <Avatar name={displayName} url={avatarUrl} className="size-11 text-sm" />
         <div className="min-w-0">
@@ -138,7 +138,7 @@ export function SupportForm({
           maxLength={60}
           placeholder="Your name"
           aria-label="Your name"
-          className="field"
+              className="support-card-field field"
         />
         <div className="relative">
           <textarea
@@ -148,7 +148,7 @@ export function SupportForm({
             rows={3}
             placeholder={`Say something nice to ${firstName}`}
             aria-label="Message"
-            className="field resize-none pb-6"
+            className="support-card-field field resize-none pb-6"
           />
           {message && (
             <span className="pointer-events-none absolute bottom-2 right-3 text-[11px] tabular-nums text-muted">
@@ -162,7 +162,7 @@ export function SupportForm({
         <div
           role="tablist"
           aria-label="Payment method"
-          className="mt-5 grid gap-1 rounded-full bg-paper p-1"
+          className="support-card-methods mt-5 grid gap-1 rounded-full bg-paper p-1"
           style={{ gridTemplateColumns: `repeat(${methods.length}, minmax(0, 1fr))` }}
         >
           {methods.map((m) => (
@@ -173,7 +173,9 @@ export function SupportForm({
               aria-selected={method === m}
               onClick={() => setPicked(m)}
               className={`inline-flex items-center justify-center gap-2 rounded-full py-2 text-sm font-semibold transition ${
-                method === m ? "bg-raised text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)] inset-ring-1 inset-ring-active-tab-edge" : "text-muted hover:text-ink"
+                method === m
+                  ? "support-card-method support-card-method-selected bg-raised text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)] inset-ring-1 inset-ring-active-tab-edge"
+                  : "support-card-method text-muted hover:text-ink"
               }`}
             >
               {m === "card" ? <Glyph name="card" className="size-4" /> : <PaymentMark method={m} className="size-3.5" />}

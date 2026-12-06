@@ -957,7 +957,7 @@ export const GOAL_START_UNITS = 10;
 
 /** A goal amount as the support card shows one: the tokens, and under them what they come to in dollars. */
 const amountTile = (active: boolean) =>
-  `flex h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
+  `support-card-tile ${active ? "support-card-tile-selected" : ""} flex h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
     active ? "border-focus bg-lilac-soft ring-4 ring-focus/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
   }`;
 

@@ -17,7 +17,7 @@ const [FIRST, SECOND, THIRD] = SUPPORT_BUNDLES;
 
 /** The real support card's amount tile: lilac-soft with an iris edge when picked. */
 const tile = (active: boolean) =>
-  `flex h-[50px] min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
+  `support-card-tile ${active ? "support-card-tile-selected" : ""} flex h-[50px] min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
     active ? "border-focus bg-lilac-soft ring-4 ring-iris/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
   }`;
 const START_COUNT = 128;
@@ -266,7 +266,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
         ref={cardRef}
         onPointerDown={takeOver}
         onFocusCapture={takeOver}
-        className="relative rounded-[18px] border border-line bg-surface p-5 text-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] max-[360px]:p-4"
+        className="support-card-surface relative rounded-[18px] border border-line bg-surface p-5 text-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] max-[360px]:p-4"
       >
         <div className="flex items-center gap-3">
           <Image
@@ -314,7 +314,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
         {custom && (
           <label className="mt-3 block text-sm font-medium">
             Millions of AI tokens
-            <input type="number" min={1} max={1000} step={1} value={units || ""} disabled={busy} onChange={(event) => { setUnits(Number(event.target.value)); setStatus("idle"); }} className="field mt-2 w-full" />
+            <input type="number" min={1} max={1000} step={1} value={units || ""} disabled={busy} onChange={(event) => { setUnits(Number(event.target.value)); setStatus("idle"); }} className="support-card-field field mt-2 w-full" />
           </label>
         )}
         <div className="mt-3 space-y-2">
@@ -324,7 +324,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             placeholder="Your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className={`field w-full py-2 ${typing === "name" ? "border-focus ring-4 ring-focus/15" : ""}`}
+            className={`support-card-field field w-full py-2 ${typing === "name" ? "border-focus ring-4 ring-focus/15" : ""}`}
             maxLength={80}
           />
           <input
@@ -333,14 +333,14 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             placeholder="Say something nice"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className={`field w-full py-2 ${typing === "message" ? "border-focus ring-4 ring-focus/15" : ""}`}
+            className={`support-card-field field w-full py-2 ${typing === "message" ? "border-focus ring-4 ring-focus/15" : ""}`}
             maxLength={500}
           />
         </div>
 
-        <div role="group" aria-label="Demo payment method" className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
+        <div role="group" aria-label="Demo payment method" className="support-card-methods mt-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
           {(["paypal", "usdc"] as const).map((option) => (
-            <button key={option} type="button" aria-pressed={method === option} disabled={busy} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`inline-flex items-center justify-center gap-2 rounded-full py-1.5 text-sm font-semibold ${method === option ? "bg-raised text-ink shadow-sm inset-ring-1 inset-ring-active-tab-edge" : "text-muted"}`}>
+            <button key={option} type="button" aria-pressed={method === option} disabled={busy} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`support-card-method inline-flex items-center justify-center gap-2 rounded-full py-1.5 text-sm font-semibold ${method === option ? "support-card-method-selected bg-raised text-ink shadow-sm inset-ring-1 inset-ring-active-tab-edge" : "text-muted"}`}>
               <PaymentMark method={option} className="size-3.5" />
               {option === "paypal" ? "PayPal" : "USDC"}
             </button>
