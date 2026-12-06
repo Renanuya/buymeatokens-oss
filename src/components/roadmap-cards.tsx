@@ -143,7 +143,7 @@ export function Now({ item }: { item: RoadmapItem }) {
     <section aria-labelledby="now-heading" className="flex flex-col gap-8 rounded-[18px] bg-lilac p-6 sm:p-8 md:p-10 lg:col-span-7">
       <div className="flex items-center justify-between gap-4">
         <IconTile name={item.icon} className="size-12 rounded-2xl bg-surface text-accent-text" />
-        <span className="inline-flex items-center gap-2 rounded-full bg-action px-3 py-1.5 text-xs font-semibold text-white">
+        <span className="inline-flex items-center gap-2 rounded-full bg-action px-3 py-1.5 text-xs font-semibold text-on-action">
           <span aria-hidden className="relative flex size-2">
             <span className="absolute inset-0 rounded-full bg-fuel motion-safe:animate-ping" />
             <span className="relative size-2 rounded-full bg-fuel" />

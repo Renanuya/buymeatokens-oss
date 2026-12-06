@@ -40,6 +40,7 @@
   --color-primary-hover: light-dark(#4858cf, #4858cf);
   --color-on-primary: light-dark(#fff, #050505);
   --color-action: light-dark(#1c1c1e, #fff);
+  --color-on-action: light-dark(#fff, #050505);
   --color-action-hover: light-dark(#000, #e9e9ed);
   --color-action-edge: light-dark(transparent, #777);
   --color-on-action-muted: light-dark(rgb(255 255 255 / 60%), #bcbcbc);

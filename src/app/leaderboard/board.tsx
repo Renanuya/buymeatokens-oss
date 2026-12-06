@@ -45,7 +45,7 @@ export async function Board({ period }: { period: Period }) {
               href={t.href}
               aria-current={t.period === period ? "page" : undefined}
               className={`rounded-full border px-4 py-2 text-[13px] font-semibold transition ${
-                t.period === period ? "border-ink bg-action text-white" : "border-line bg-surface hover:border-ink/40"
+                t.period === period ? "border-ink bg-action text-on-action" : "border-line bg-surface hover:border-ink/40"
               }`}
             >
               {t.label}

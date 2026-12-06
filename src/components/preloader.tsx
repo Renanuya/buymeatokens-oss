@@ -55,7 +55,7 @@ export function Preloader() {
   return (
     <div aria-hidden className={`preloader ${phase === "out" ? "preloader-out" : ""}`}>
       <div className="flex flex-col items-center">
-        <span className="preloader-mark grid size-16 place-items-center rounded-[28%] bg-action text-white">
+        <span className="preloader-mark grid size-16 place-items-center rounded-[28%] bg-[#1c1c1e] text-white">
           <svg viewBox="0 0 16 16" fill="none" className="size-[64%]">
             <path
               className="preloader-path"

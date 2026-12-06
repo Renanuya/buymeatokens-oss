@@ -385,7 +385,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
               }
             }}
             className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition duration-200 ${
-              done ? "bg-action text-white" : "bg-iris-ink text-on-primary hover:brightness-110"
+              done ? "bg-action text-on-action" : "bg-iris-ink text-on-primary hover:brightness-110"
             } ${status === "pressing" ? "scale-[0.97]" : ""} disabled:opacity-100`}
           >
             {done ? (

@@ -69,7 +69,7 @@ export default async function EmailPreview({ searchParams }: {
         <nav className="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-3" aria-label="Email templates">
           {TEMPLATES.map(([value, label, when], i) => (
             <Link key={value} href={`/admin/emails?user=${encodeURIComponent(recipient.id)}&kind=${value}`} aria-current={kind === value ? "page" : undefined}
-              className={`rounded-2xl border px-4 py-3 transition ${kind === value ? "border-ink bg-action text-white" : "border-line bg-surface hover:border-ink/40"}`}>
+              className={`rounded-2xl border px-4 py-3 transition ${kind === value ? "border-ink bg-action text-on-action" : "border-line bg-surface hover:border-ink/40"}`}>
               <span className={`block text-sm font-medium ${kind === value ? "text-on-action-muted" : "text-muted"}`}>
                 {i === 0 ? "Email 1" : "Email 2"} · {when}
               </span>

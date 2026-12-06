@@ -34,7 +34,7 @@ export function AlertCard({ alert, options }: { alert: StreamAlert; options: Pic
   const dark = options.theme === "dark";
   return (
     <div
-      className={`rise-in max-w-[90vw] overflow-hidden rounded-2xl px-6 py-4 text-center shadow-lg ${dark ? "preview-light bg-action text-white" : "preview-light bg-surface text-ink"}`}
+      className={`rise-in max-w-[90vw] overflow-hidden rounded-2xl px-6 py-4 text-center shadow-lg ${dark ? "preview-light bg-action text-on-action" : "preview-light bg-surface text-ink"}`}
     >
       {alert.test && <p className="mb-1 text-sm font-medium opacity-70">Test payment</p>}
       <p className="font-display text-2xl font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]">

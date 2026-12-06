@@ -25,7 +25,7 @@ export function SocialLinks({ socials, className = "", appear = false }: { socia
             rel="me noopener noreferrer nofollow"
             className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-2.5 pr-3.5 transition duration-200 hover:border-ink/25 hover:shadow-[0_12px_24px_-18px_rgba(28,28,30,0.5)]"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-paper text-ink transition duration-200 group-hover:bg-action group-hover:text-white">
+            <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-paper text-ink transition duration-200 group-hover:bg-action group-hover:text-on-action">
               <SocialIcon network={s.key} className="size-[18px]" />
             </span>
             <span className="min-w-0 flex-1">
@@ -73,7 +73,7 @@ export function ProjectCard({
       className={`group block rounded-[18px] border border-line bg-surface p-5 transition duration-300 hover:border-ink/20 hover:shadow-[0_24px_50px_-34px_rgba(28,28,30,0.45)] sm:p-6 ${className}`}
     >
       <div className="flex items-center gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-action text-white">
+        <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-action text-on-action">
           {isGithub ? <GitHubIcon className="size-[22px]" /> : <LinkIcon className="size-[22px]" />}
         </span>
         <span className="min-w-0 flex-1">
@@ -82,7 +82,7 @@ export function ProjectCard({
             {name || displayUrl(url)}
           </span>
         </span>
-        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink/60 transition duration-300 group-hover:border-ink group-hover:bg-action group-hover:text-white">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink/60 transition duration-300 group-hover:border-ink group-hover:bg-action group-hover:text-on-action">
           <ArrowUpRight className="size-3.5" />
         </span>
       </div>
@@ -216,7 +216,7 @@ export function RestingGoal({ action }: { action: ReactNode }) {
 }
 
 // Initials tiles in the site's colors, picked by name so the same supporter always gets the same one.
-const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-on-fuel", "bg-action text-white", "bg-iris text-white", "bg-lilac-soft text-accent-text"];
+const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-on-fuel", "bg-action text-on-action", "bg-iris text-white", "bg-lilac-soft text-accent-text"];
 
 export function SupporterAvatar({ name, className = "size-10 text-[13px]" }: { name: string; className?: string }) {
   let hash = 0;

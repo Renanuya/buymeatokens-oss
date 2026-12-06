@@ -58,7 +58,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
               aria-current={r.key === range ? "page" : undefined}
               scroll={false}
               className={`inline-flex h-9 items-center rounded-full px-4 text-[13px] font-semibold transition ${
-                r.key === range ? "bg-action text-white inset-ring-1 inset-ring-action-edge" : "text-muted hover:text-ink"
+                r.key === range ? "bg-action text-on-action inset-ring-1 inset-ring-action-edge" : "text-muted hover:text-ink"
               }`}
             >
               {r.label}

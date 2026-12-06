@@ -11,7 +11,7 @@ function Toggle<T extends string>({ label, value, options, onChange }: {
     <div className="flex gap-1 rounded-full bg-paper p-1" role="group" aria-label={label}>
       {options.map(([option, text]) => (
         <button key={option} type="button" aria-pressed={value === option} onClick={() => onChange(option)}
-          className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${value === option ? "bg-action text-white inset-ring-1 inset-ring-action-edge" : "text-muted hover:text-ink"}`}>
+          className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${value === option ? "bg-action text-on-action inset-ring-1 inset-ring-action-edge" : "text-muted hover:text-ink"}`}>
           {text}
         </button>
       ))}

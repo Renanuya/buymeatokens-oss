@@ -84,7 +84,7 @@ body {
     @apply mb-1.5 block text-sm font-medium text-ink;
   }
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-3 rounded-full bg-action px-6 py-3.5 text-sm font-semibold text-white inset-ring-1 inset-ring-action-edge transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-3 rounded-full bg-action px-6 py-3.5 text-sm font-semibold text-on-action inset-ring-1 inset-ring-action-edge transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-iris {
     @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40;
