@@ -264,6 +264,7 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **Page editor:** The Done button uses the filled style in every section so it is easier to spot ([#235](https://github.com/Renanuya/buymeatokens-oss/pull/235)).
 - **Fine-grained GitHub tokens are redacted.** Logs and operator alerts blank out `github_pat_` tokens too, not only
   the classic `ghp_`-style ones, and the source check treats them as key-like literals.
 - **Add to README reaches GitHub again.** GitHub refused the separate return address it used, so it now comes back
