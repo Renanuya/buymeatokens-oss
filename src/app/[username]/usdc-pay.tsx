@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { CopyButton } from "@/components/copy-button";
 import { Message } from "@/components/form-message";
@@ -10,12 +10,9 @@ import { legalCopy } from "@/lib/legal/copy";
 import { BASE, MICRO_PER_CENT, txUrl } from "@/lib/usdc";
 import { reportVisit, visitContext } from "@/lib/visit-client";
 import { confirmUsdcPayment, type UsdcResult } from "./actions";
-import { payOrCheck } from "./usdc-flow";
+import { forgetPending, getPending, IDLE, payOrCheck, subscribePending } from "./usdc-flow";
 
 type Eip1193 = { request(args: { method: string; params?: unknown[] }): Promise<unknown> };
-
-/** Transfers sent from this browser tab and not confirmed yet, by creator, so a remount of the form doesn't forget them. */
-const sentHashes = new Map<string, string>();
 
 function getWallet(): Eip1193 | null {
   if (typeof window === "undefined") return null;
@@ -68,8 +65,12 @@ export function UsdcPay({
 }) {
   const router = useRouter();
   const [hash, setHash] = useState("");
-  // A transfer the wallet sent and the chain hasn't confirmed yet. Survives switching payment tabs, not a reload.
-  const [sent, setSent] = useState(() => sentHashes.get(username) ?? "");
+  // A transfer being sent, or sent and not confirmed yet. Survives switching payment tabs, not a reload.
+  const { sending, hash: sent } = useSyncExternalStore(
+    subscribePending,
+    () => getPending(username),
+    () => IDLE,
+  );
   const [result, setResult] = useState<(UsdcResult & { hash?: string }) | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const amount = usdcAmount(amountCents);
@@ -104,7 +105,7 @@ export function UsdcPay({
 
   async function payWithWallet() {
     const wallet = getWallet();
-    if (!sent) {
+    if (!sent && !sending) {
       reportVisit(username, "start");
       if (!wallet) {
         setResult({
@@ -115,32 +116,23 @@ export function UsdcPay({
       }
     }
     setResult(null);
-    const res = await payOrCheck(sent, {
-      send: () => sendTransfer(wallet as Eip1193),
-      check: confirm,
-      remember(txHash) {
-        setSent(txHash);
-        if (txHash) sentHashes.set(username, txHash);
-        else sentHashes.delete(username);
-      },
-    });
+    const res = await payOrCheck(username, { send: () => sendTransfer(wallet as Eip1193), check: confirm });
     setStatus(null);
     setResult(res);
   }
 
   // The only way back to paying while a transfer is pending, and never the main button: a failed transfer has no other exit.
   function forgetSent() {
-    setSent("");
-    sentHashes.delete(username);
+    forgetPending(username);
     setResult(null);
   }
 
-  const busy = status !== null;
+  const busy = status !== null || !!sending;
 
   return (
     <div className="mt-5 space-y-4">
       <button type="button" onClick={payWithWallet} disabled={busy} className="btn-iris w-full py-4 text-[15px]">
-        {status ?? (sent ? "Check status" : `Pay ${amount} USDC with wallet`)} {!busy && !sent && <ArrowUpRight />}
+        {status ?? (sending ? "Confirm in your wallet…" : sent ? "Check status" : `Pay ${amount} USDC with wallet`)} {!busy && !sent && <ArrowUpRight />}
       </button>
       {sent && (
         <p className="text-[13px] text-muted">

@@ -1,16 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
-import { payOrCheck } from "../src/app/[username]/usdc-flow";
+import { forgetPending, getPending, payOrCheck, subscribePending } from "../src/app/[username]/usdc-flow";
 
 const HASH = `0x${"ab".repeat(32)}`;
 const PENDING = { ok: false, message: "We can't find this transaction on Base yet. Wait a minute and try again." };
 const DONE = { ok: true, message: "Thank you!" };
 
-/** A wallet that counts how many transfers it was asked to send. */
+let creators = 0;
+
+/** One creator's wallet button. `mount()` is a fresh form for the same creator, as after switching payment tabs. */
 function setup(check = vi.fn().mockResolvedValue(PENDING), send = vi.fn().mockResolvedValue(HASH)) {
-  let hash = "";
-  const remember = vi.fn((h: string) => (hash = h));
-  const press = () => payOrCheck(hash, { send, check, remember });
-  return { send, check, remember, press, hash: () => hash };
+  const key = `creator-${++creators}`;
+  const press = () => payOrCheck(key, { send, check });
+  const mount = () => {
+    const view = { state: getPending(key) };
+    subscribePending(() => (view.state = getPending(key)));
+    return { view, press };
+  };
+  return { send, check, press, mount, hash: () => getPending(key).hash, forget: () => forgetPending(key) };
 }
 
 describe("USDC wallet flow", () => {
@@ -47,7 +53,7 @@ describe("USDC wallet flow", () => {
     const t = setup(undefined, send);
     const res = await t.press();
     expect(res).toEqual({ ok: false, message: "You cancelled the payment in your wallet." });
-    expect(t.remember).not.toHaveBeenCalled();
+    expect(t.hash()).toBe("");
     expect(t.check).not.toHaveBeenCalled();
     await t.press();
     expect(send).toHaveBeenCalledTimes(2);
@@ -56,6 +62,76 @@ describe("USDC wallet flow", () => {
   it("reports other wallet errors without keeping a hash", async () => {
     const t = setup(undefined, vi.fn().mockRejectedValue(new Error("chain not supported")));
     expect((await t.press()).message).toBe("Your wallet couldn't send it: chain not supported");
+    expect(t.hash()).toBe("");
+  });
+
+  it("keeps one pending send when the form is remounted before the wallet answers", async () => {
+    let answer!: (hash: string) => void;
+    const send = vi.fn(() => new Promise<string>((resolve) => (answer = resolve)));
+    const t = setup(undefined, send);
+    const first = t.mount();
+    const firstPress = first.press();
+    expect(first.view.state.sending).not.toBeNull();
+
+    // The payment tab is switched away and back: a second form, the same creator, before the wallet returned a hash.
+    const second = t.mount();
+    expect(second.view.state.sending).not.toBeNull();
+    const secondPress = second.press();
+    expect(send).toHaveBeenCalledTimes(1);
+
+    answer(HASH);
+    await Promise.all([firstPress, secondPress]);
+
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(t.check.mock.calls).toEqual([[HASH], [HASH]]);
+    for (const { view } of [first, second]) expect(view.state).toEqual({ sending: null, hash: HASH });
+  });
+
+  it("still checks the transfer when only the remounted form is left to see the hash", async () => {
+    let answer!: (hash: string) => void;
+    const t = setup(undefined, vi.fn(() => new Promise<string>((resolve) => (answer = resolve))));
+    const starter = t.press();
+    const remounted = t.mount();
+    answer(HASH);
+    await starter;
+    expect(t.check).toHaveBeenCalledWith(HASH);
+    expect(remounted.view.state).toEqual({ sending: null, hash: HASH });
+    await remounted.press();
+    expect(t.send).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears the pending send for every form when the wallet rejects it", async () => {
+    let refuse!: (error: unknown) => void;
+    const send = vi
+      .fn<() => Promise<string>>()
+      .mockImplementationOnce(() => new Promise((_, reject) => (refuse = reject)))
+      .mockResolvedValue(HASH);
+    const t = setup(undefined, send);
+    const first = t.mount();
+    const firstPress = first.press();
+    const second = t.mount();
+    const secondPress = second.press();
+
+    refuse({ code: 4001, message: "User rejected" });
+    expect((await firstPress).message).toBe("You cancelled the payment in your wallet.");
+    expect((await secondPress).ok).toBe(false);
+    expect(t.check).not.toHaveBeenCalled();
+    for (const { view } of [first, second]) expect(view.state).toEqual({ sending: null, hash: "" });
+
+    await second.press();
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(t.check).toHaveBeenCalledWith(HASH);
+  });
+
+  it("only lets a payment be started over once nothing is being sent", async () => {
+    let answer!: (hash: string) => void;
+    const t = setup(undefined, vi.fn(() => new Promise<string>((resolve) => (answer = resolve))));
+    const pressed = t.press();
+    t.forget();
+    expect(getPending(`creator-${creators}`).sending).not.toBeNull();
+    answer(HASH);
+    await pressed;
+    t.forget();
     expect(t.hash()).toBe("");
   });
 });
