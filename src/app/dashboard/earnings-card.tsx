@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Bucket, EarningsHistory } from "@/lib/donations";
 import { formatTokens, formatUsd } from "@/lib/format";
+import { moveBarFocus } from "./chart-keys";
 
 type Range = "30d" | "12m";
 const RANGES: { key: Range; label: string; size: number }[] = [
@@ -51,7 +52,8 @@ function Figure({ value, label }: { value: string; label: string }) {
 
 /**
  * Night card like the landing page's: money received over the last 30 days or 12 months as bars, compared with
- * the range before. Hovering a bar shows that day or month. The bottom row answers "this month, last month,
+ * the range before. Hovering or focusing a bar shows that day or month; the bars are one Tab stop and the arrow
+ * keys, Home and End move between them. The bottom row answers "this month, last month,
  * this year, all time" at a glance.
  */
 export function EarningsCard({
@@ -65,6 +67,8 @@ export function EarningsCard({
 }) {
   const [range, setRange] = useState<Range>("12m");
   const [hover, setHover] = useState<number | null>(null);
+  const [active, setActive] = useState(0);
+  const emptyId = useId();
   const size = RANGES.find((r) => r.key === range)!.size;
   const source = range === "30d" ? history.days : history.months;
   const buckets = source.slice(-size);
@@ -74,6 +78,8 @@ export function EarningsCard({
   const max = Math.max(1, ...buckets.map((b) => b.cents));
   const label = (b: Bucket) => (range === "30d" ? dayLabel(b.start) : monthLabel(b.start));
   const shown = hover === null ? current : buckets[hover];
+  const name = (b: Bucket) =>
+    `${label(b)}: ${formatUsd(b.cents)}, ${formatTokens(b.units)} AI tokens, ${b.count} ${b.count === 1 ? "supporter" : "supporters"}`;
 
   const months = history.months;
   const year = new Date(now).getUTCFullYear();
@@ -104,6 +110,7 @@ export function EarningsCard({
               onClick={() => {
                 setRange(r.key);
                 setHover(null);
+                setActive(0);
               }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 range === r.key ? "bg-white text-ink" : "text-white/60 hover:text-white"
@@ -139,19 +146,26 @@ export function EarningsCard({
         <div
           key={range}
           className="flex h-28 items-end gap-1 max-[360px]:gap-0.5"
-          role="img"
+          role="group"
           aria-label={`Money received per ${range === "30d" ? "day" : "month"}`}
+          aria-describedby={current.cents === 0 ? emptyId : undefined}
           onMouseLeave={() => setHover(null)}
+          onKeyDown={moveBarFocus}
         >
           {buckets.map((b, i) => (
             <button
               key={b.start}
               type="button"
-              tabIndex={-1}
+              tabIndex={i === active ? 0 : -1}
               onMouseEnter={() => setHover(i)}
-              onFocus={() => setHover(i)}
-              title={`${label(b)}: ${formatUsd(b.cents)}`}
-              className="group flex h-full flex-1 cursor-default items-end"
+              onFocus={() => {
+                setHover(i);
+                setActive(i);
+              }}
+              onBlur={() => setHover(null)}
+              aria-label={name(b)}
+              title={name(b)}
+              className="group flex h-full flex-1 cursor-default items-end rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuel"
             >
               <span
                 className={`bar-grow block w-full rounded-[4px] transition-colors ${
@@ -171,7 +185,7 @@ export function EarningsCard({
             </button>
           ))}
         </div>
-        <div className="mt-2 flex gap-1 text-[10px] font-medium text-white/40 max-[360px]:gap-0.5 max-[360px]:text-[9px]">
+        <div aria-hidden className="mt-2 flex gap-1 text-[10px] font-medium text-white/55 max-[360px]:gap-0.5 max-[360px]:text-[9px]">
           {range === "12m"
             ? buckets.map((b) => (
                 <span key={b.start} className="flex-1 whitespace-nowrap text-center">
@@ -185,7 +199,7 @@ export function EarningsCard({
               ))}
         </div>
         {current.cents === 0 && (
-          <p className="absolute inset-x-0 top-9 text-center text-sm text-white/45">No support in this range yet</p>
+          <p id={emptyId} className="absolute inset-x-0 top-9 text-center text-sm text-white/55">No support in this range yet</p>
         )}
       </div>
 
