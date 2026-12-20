@@ -45,11 +45,11 @@ const NOW = Date.UTC(2026, 10, 28, 12);
 const HOUR = 3_600_000;
 let seq = 0;
 
-async function creator(id: string, extra: { optIn?: boolean; auth?: string; payout?: boolean; mode?: string | null} = {}) {
+async function creator(id: string, extra: { optIn?: boolean; auth?: string; payout?: boolean; mode?: string | null; project?: string | null } = {}) {
   await query(
-    `INSERT INTO users (id, auth_id, username, display_name, paypal_email, stripe_mode, leaderboard_opt_in, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ${extra.optIn ?? true}, 0)`,
-    [id, extra.auth ?? `github:${id}`, id, id.toUpperCase(), extra.payout === false ? null : `${id}@example.com`, extra.mode ?? null],
+    `INSERT INTO users (id, auth_id, username, display_name, paypal_email, stripe_mode, leaderboard_opt_in, project_name, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ${extra.optIn ?? true}, ?, 0)`,
+    [id, extra.auth ?? `github:${id}`, id, id.toUpperCase(), extra.payout === false ? null : `${id}@example.com`, extra.mode ?? null, extra.project ?? null],
   );
 }
 
@@ -220,6 +220,35 @@ describe("with nothing to rank", () => {
     expect(daily).not.toContain("tokens</span>");
     expect(daily).not.toContain("Nobody is on the board yet.");
     expect(renderToStaticMarkup(await Board({ period: "lifetime" }))).toContain("No support on the board yet.");
+  });
+
+  it("shows each pick's project name before the username, and just the username without one", async () => {
+    await creator("named", { project: " Tokenizer " });
+    await creator("blank", { project: "  " });
+    await creator("none");
+    expect((await discoverCreators(10)).map((e) => e.projectName).sort()).toEqual(["", "", "Tokenizer"]);
+
+    const board = renderToStaticMarkup(await Board({ period: "daily" }));
+    expect(board).toContain("Tokenizer · @named");
+    expect(board).toContain(">@blank<");
+    expect(board).toContain(">@none<");
+    const home = renderToStaticMarkup((await MostSupported())!);
+    expect(home).toContain("Tokenizer · @named");
+    expect(home).toContain(">@none<");
+  });
+
+  it("styles the ranked and the unranked list with the same wrapper and row classes", async () => {
+    await creator("one");
+    await paid("one", 1, HOUR); // far outside the daily window: lifetime ranks it, daily falls back to picks
+    const classes = async (period: Parameters<typeof topCreators>[0], tag: "ol" | "ul") => {
+      const html = renderToStaticMarkup(await Board({ period }));
+      const list = html.match(new RegExp(`<${tag} class="([^"]*)"`))?.[1];
+      const row = html.match(/<a [^>]*href="\/one"[^>]*>/)?.[0].match(/class="([^"]*)"/)?.[1];
+      expect(list).toBeTruthy();
+      expect(row).toBeTruthy();
+      return [list!.replace(/mt-\d+ /, ""), row!.replace(/^group /, "")];
+    };
+    expect(await classes("daily", "ul")).toEqual(await classes("lifetime", "ol"));
   });
 
   it("gives the home page the top of the board, or makers to discover, or nothing", async () => {
