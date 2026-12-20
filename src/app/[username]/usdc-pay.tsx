@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CopyButton } from "@/components/copy-button";
 import { Message } from "@/components/form-message";
@@ -10,8 +10,12 @@ import { legalCopy } from "@/lib/legal/copy";
 import { BASE, MICRO_PER_CENT, txUrl } from "@/lib/usdc";
 import { reportVisit, visitContext } from "@/lib/visit-client";
 import { confirmUsdcPayment, type UsdcResult } from "./actions";
+import { payOrCheck } from "./usdc-flow";
 
 type Eip1193 = { request(args: { method: string; params?: unknown[] }): Promise<unknown> };
+
+/** Transfers sent from this browser tab and not confirmed yet, by creator, so a remount of the form doesn't forget them. */
+const sentHashes = new Map<string, string>();
 
 function getWallet(): Eip1193 | null {
   if (typeof window === "undefined") return null;
@@ -64,66 +68,94 @@ export function UsdcPay({
 }) {
   const router = useRouter();
   const [hash, setHash] = useState("");
+  // A transfer the wallet sent and the chain hasn't confirmed yet. Survives switching payment tabs, not a reload.
+  const [sent, setSent] = useState(() => sentHashes.get(username) ?? "");
   const [result, setResult] = useState<(UsdcResult & { hash?: string }) | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
   const amount = usdcAmount(amountCents);
   const copy = legalCopy();
 
-  function confirm(txHash: string) {
+  async function confirm(txHash: string): Promise<UsdcResult> {
     setResult(null);
     setStatus("Checking the payment on Base…");
-    startTransition(async () => {
-      const res = await confirmUsdcPayment({ username, txHash, name, message, visit: visitContext() });
-      setStatus(null);
-      setResult({ ...res, hash: txHash });
-      if (res.ok) {
-        setHash("");
-        router.refresh();
-      }
-    });
+    let res: UsdcResult;
+    try {
+      res = await confirmUsdcPayment({ username, txHash, name, message, visit: visitContext() });
+    } catch {
+      res = { ok: false, message: "We couldn't check the payment. Please try again." };
+    }
+    setStatus(null);
+    if (res.ok) {
+      setHash("");
+      router.refresh();
+    }
+    return res;
+  }
+
+  async function sendTransfer(wallet: Eip1193) {
+    setStatus("Confirm in your wallet…");
+    const [from] = (await wallet.request({ method: "eth_requestAccounts" })) as string[];
+    await switchToBase(wallet);
+    return (await wallet.request({
+      method: "eth_sendTransaction",
+      params: [{ from, to: BASE.usdc, data: transferData(address, BigInt(amountCents) * MICRO_PER_CENT) }],
+    })) as string;
   }
 
   async function payWithWallet() {
-    reportVisit(username, "start");
     const wallet = getWallet();
-    if (!wallet) {
-      setResult({
-        ok: false,
-        message: "No browser wallet found. Send USDC from any wallet or exchange, then paste the transaction hash below.",
-      });
-      return;
+    if (!sent) {
+      reportVisit(username, "start");
+      if (!wallet) {
+        setResult({
+          ok: false,
+          message: "No browser wallet found. Send USDC from any wallet or exchange, then paste the transaction hash below.",
+        });
+        return;
+      }
     }
     setResult(null);
-    try {
-      setStatus("Confirm in your wallet…");
-      const [from] = (await wallet.request({ method: "eth_requestAccounts" })) as string[];
-      await switchToBase(wallet);
-      const txHash = (await wallet.request({
-        method: "eth_sendTransaction",
-        params: [{ from, to: BASE.usdc, data: transferData(address, BigInt(amountCents) * MICRO_PER_CENT) }],
-      })) as string;
-      confirm(txHash);
-    } catch (error) {
-      setStatus(null);
-      const code = (error as { code?: number }).code;
-      setResult({
-        ok: false,
-        message:
-          code === 4001
-            ? "You cancelled the payment in your wallet."
-            : `Your wallet couldn't send it: ${(error as { message?: string }).message ?? "unknown error"}`,
-      });
-    }
+    const res = await payOrCheck(sent, {
+      send: () => sendTransfer(wallet as Eip1193),
+      check: confirm,
+      remember(txHash) {
+        setSent(txHash);
+        if (txHash) sentHashes.set(username, txHash);
+        else sentHashes.delete(username);
+      },
+    });
+    setStatus(null);
+    setResult(res);
   }
 
-  const busy = pending || status !== null;
+  // The only way back to paying while a transfer is pending, and never the main button: a failed transfer has no other exit.
+  function forgetSent() {
+    setSent("");
+    sentHashes.delete(username);
+    setResult(null);
+  }
+
+  const busy = status !== null;
 
   return (
     <div className="mt-5 space-y-4">
       <button type="button" onClick={payWithWallet} disabled={busy} className="btn-iris w-full py-4 text-[15px]">
-        {status ?? `Pay ${amount} USDC with wallet`} {!busy && <ArrowUpRight />}
+        {status ?? (sent ? "Check status" : `Pay ${amount} USDC with wallet`)} {!busy && !sent && <ArrowUpRight />}
       </button>
+      {sent && (
+        <p className="text-[13px] text-muted">
+          Your transfer was sent and is waiting for confirmation. Check status looks at it again; it won&apos;t open your
+          wallet.{" "}
+          <a href={txUrl(sent)} target="_blank" rel="noreferrer" className="font-semibold text-ink underline underline-offset-2">
+            View on Basescan
+          </a>
+          . If it shows the transfer failed, you can{" "}
+          <button type="button" onClick={forgetSent} disabled={busy} className="font-semibold text-ink underline underline-offset-2">
+            start a new payment
+          </button>
+          .
+        </p>
+      )}
 
       <div className="rounded-xl border border-line bg-paper p-4 text-sm">
         <p className="text-muted">
@@ -155,7 +187,7 @@ export function UsdcPay({
           onSubmit={(e) => {
             e.preventDefault();
             reportVisit(username, "start");
-            confirm(hash);
+            void confirm(hash).then((res) => setResult({ ...res, hash }));
           }}
           className="space-y-2"
         >
