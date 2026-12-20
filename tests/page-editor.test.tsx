@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CreatorPageBody, EDITABLE_PARTS, type CreatorPageModel } from "../src/components/creator-page";
 import type { RepoStats } from "../src/lib/github";
-import { draftPage } from "../src/lib/page-draft";
+import { draftPage, settleSave, type FormRevision } from "../src/lib/page-draft";
 import type { Socials } from "../src/lib/socials";
 
 const EMPTY: CreatorPageModel = {
@@ -107,3 +107,30 @@ describe("the page with unsaved changes", () => {
     expect(draftPage(EMPTY, { goal: { units: 10, period: "monthly" } }).goal).toEqual({ units: 10, reached: 0, period: "monthly" });
   });
 });
+
+describe("a save that lands after more typing", () => {
+  const about = (revision: Partial<FormRevision<"about">>): FormRevision<"about"> => ({ part: "about", key: "bio", first: "Docs from code.", now: "A", ...revision });
+
+  it("keeps what was typed while the response was on its way, and still counts it as unsaved", () => {
+    // A was sent, B was typed while waiting, then the response for A arrives.
+    const result = settleSave({ bio: "B" }, [about({ sent: "A", now: "B" })], { sent: "Maker", typed: undefined });
+    expect(result).toMatchObject({ draft: { bio: "B" }, cleared: [], rebased: ["about"], unsaved: true });
+  });
+
+  it("ends clean when nothing changed after Save", () => {
+    const result = settleSave({ bio: "A", name: "New name" }, [about({ sent: "A", now: "A" })], { sent: "New name", typed: "New name" });
+    expect(result).toEqual({ draft: {}, cleared: ["about"], rebased: [], unsaved: false });
+  });
+
+  it("puts away what was sent and keeps only the part edited since", () => {
+    const thanks: FormRevision<"thank-you"> = { part: "thank-you", key: "thankYou", first: "Thanks!", now: "Hi", sent: "Hi" };
+    const result = settleSave({ bio: "B", thankYou: "Hi" }, [about({ sent: "A", now: "B" }), thanks], { sent: "Maker", typed: undefined });
+    expect(result).toMatchObject({ draft: { bio: "B" }, cleared: ["thank-you"], rebased: ["about"], unsaved: true });
+  });
+
+  it("counts a name typed after Save, or a part nobody sent, as unsaved", () => {
+    expect(settleSave({ name: "Later" }, [], { sent: "Maker", typed: "Later" }).unsaved).toBe(true);
+    expect(settleSave({ tokenUse: "x" }, [about({ part: "about", key: "tokenUse", now: "x" })], { sent: "Maker", typed: undefined }).unsaved).toBe(true);
+  });
+});
+

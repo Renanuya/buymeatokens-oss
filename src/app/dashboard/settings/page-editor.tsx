@@ -19,7 +19,7 @@ import {
 import { ReadmeQuickAdd } from "@/components/readme-quick-add";
 import { shortName } from "@/lib/format";
 import type { RepoStats, RepoSuggestion } from "@/lib/github";
-import { draftPage, pageShowsSave, type PageDraft, type SavedChanges } from "@/lib/page-draft";
+import { draftPage, pageShowsSave, settleSave, type PageDraft, type SavedChanges } from "@/lib/page-draft";
 import { githubRepo, hasProjectNameText, normalizeProjectUrl, type GoalPeriod } from "@/lib/profile";
 import { DISPLAY_NAME_MAX_LENGTH, parseProfileForm } from "@/lib/profile-form";
 import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
@@ -889,7 +889,8 @@ export function PageEditor({
   const [done, setDone] = useState(false);
   const [saving, startSaving] = useTransition();
   // A save that went through, until the page from the server shows it.
-  const [landing, setLanding] = useState<SavedChanges | null>(null);
+  // `sent` is what the save took of each changed part's form, and `name` the name it left saved.
+  const [landing, setLanding] = useState<(SavedChanges & { sent: Partial<Record<FieldPart, string>>; name: string }) | null>(null);
   const busy = saving || landing !== null;
   // Bumped to start every form again from what's saved (after Save or Discard); per part for Undo.
   const [generation, setGeneration] = useState(0);
@@ -1054,9 +1055,21 @@ export function PageEditor({
   useEffect(() => {
     if (!landing) return;
     const settle = () => {
+      const revisions = [...forms.current].map(([part, f]) => ({ part, key: KEY[part], first: f.first, now: formValues(f.form), sent: landing.sent[part] }));
+      const result = settleSave(draft, revisions, { sent: landing.name, typed: draft.name });
       setLanding(null);
-      startOver();
-      setDone(true);
+      if (!result.unsaved) {
+        startOver();
+        setDone(true);
+        return;
+      }
+      // Something was typed while saving: only what was sent is put away; the rest stays, unsaved.
+      setDraft(result.draft);
+      setPhoto(null);
+      setOpen((current) => current.filter((part) => !result.cleared.includes(part)));
+      setResets((current) => ({ ...current, ...Object.fromEntries(result.cleared.map((part) => [part, (current[part] ?? 0) + 1])) }));
+      for (const part of result.rebased) forms.current.get(part)!.first = landing.sent[part]!;
+      setInputs((n) => n + 1);
     };
     if (pageShowsSave(saved, landing)) {
       settle();
@@ -1064,7 +1077,8 @@ export function PageEditor({
     }
     const timer = setTimeout(settle, 5000);
     return () => clearTimeout(timer);
-  }, [saved, landing]);
+    // `draft` too, so a late settle merges with what was typed while waiting, not with an older draft.
+  }, [saved, landing, draft]);
 
   const save = () => {
     if (busy) return;
@@ -1085,7 +1099,12 @@ export function PageEditor({
       return;
     }
     const profile = new FormData();
-    for (const part of changedForms) for (const [name, value] of new FormData(forms.current.get(part)!.form)) profile.append(name, value);
+    const sent: Partial<Record<FieldPart, string>> = {};
+    for (const part of changedForms) {
+      sent[part] = formValues(forms.current.get(part)!.form);
+      for (const [name, value] of new FormData(forms.current.get(part)!.form)) profile.append(name, value);
+    }
+    const sentName = nameChanged ? draft.name!.trim() : saved.name;
     if (nameChanged) profile.set("displayName", draft.name!.trim());
     const parsed = parseProfileForm(profile);
     const update = "update" in parsed ? parsed.update : {};
@@ -1117,7 +1136,7 @@ export function PageEditor({
             return;
           }
         }
-        setLanding({ update, avatarUrl: stored });
+        setLanding({ update, avatarUrl: stored, sent, name: sentName });
       } catch {
         setNote("We couldn't save just now. Try again.");
       }

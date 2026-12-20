@@ -74,3 +74,36 @@ export function pageShowsSave(page: CreatorPageModel, changes: SavedChanges): bo
     (u.socials === undefined || sortedSocials(page.socials) === sortedSocials(u.socials))
   );
 }
+
+/** One part's form as the editor holds it: as it opened, as it reads now, and as the save sent it (a part the save didn't send has no `sent`). */
+export type FormRevision<P extends string = string> = { part: P; key: keyof PageDraft; first: string; now: string; sent?: string };
+
+/**
+ * Merges a save's response with what is on the page by now. A part whose fields still read as they were sent is saved
+ * and goes back to the saved page; one edited since stays as typed, unsaved, measured from what was sent. `name` is the
+ * name the save sent and the name draft as it is now.
+ */
+export function settleSave<P extends string>(
+  draft: PageDraft,
+  forms: FormRevision<P>[],
+  name: { sent: string; typed: string | undefined },
+): { draft: PageDraft; cleared: P[]; rebased: P[]; unsaved: boolean } {
+  const next = { ...draft };
+  const cleared: P[] = [];
+  const rebased: P[] = [];
+  let unsaved = false;
+  for (const { part, key, first, now, sent } of forms) {
+    if (sent === undefined) unsaved ||= now !== first;
+    else if (now === sent) {
+      delete next[key];
+      cleared.push(part);
+    } else {
+      rebased.push(part);
+      unsaved = true;
+    }
+  }
+  const typed = name.typed?.trim();
+  if (typed === name.sent) delete next.name;
+  else if (typed) unsaved = true;
+  return { draft: next, cleared, rebased, unsaved };
+}
