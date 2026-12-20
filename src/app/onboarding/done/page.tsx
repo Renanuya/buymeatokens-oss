@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
-import { Glyph } from "@/components/glyph";
+import { Glyph, SolidGlyph } from "@/components/glyph";
 import { TokenTile } from "@/components/icons";
 import { BadgeBuilder } from "@/components/badge-builder";
 import { LinkField } from "@/components/copy-field";
@@ -12,7 +12,7 @@ import { githubRepo } from "@/lib/profile";
 import { readmeBadgeNotice } from "@/lib/readme-badge";
 import { SETUP_STEPS, resumePath, setupProgress, stepPath } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
-import { hasPaymentMethod } from "@/lib/users";
+import { hasLivePaymentMethod, hasPaymentMethod } from "@/lib/users";
 import { StepBody } from "../step-head";
 
 export const metadata: Metadata = { title: "Your page is ready", robots: { index: false, follow: false } };
@@ -36,6 +36,33 @@ export default async function SetupDonePage({ searchParams }: Props) {
   const host = new URL(base).host;
   const pageUrl = `${base}/${user.username}`;
   const canBePaid = hasPaymentMethod(user);
+
+  if (canBePaid && !hasLivePaymentMethod(user)) {
+    return (
+      <StepBody>
+        <div className="flex flex-col items-center text-center">
+          <span className="setup-pop grid size-12 place-items-center rounded-[14px] bg-lilac text-ink">
+            <SolidGlyph name="info" className="size-6" />
+          </span>
+          <h1 className="mt-6 font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[32px]">
+            Your page is a preview.
+          </h1>
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-[15px]">
+            Payments are in test mode, so no real money comes in yet.
+          </p>
+        </div>
+        <div className="mt-8 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <Link href={`/${user.username}`} className="btn-line h-12 py-0">
+            Preview page
+          </Link>
+          <Link href="/dashboard/stripe" className="btn-dark">
+            Set up payments
+          </Link>
+        </div>
+      </StepBody>
+    );
+  }
+
   const repo = githubRepo(user.projectUrl);
   // Back from "Add to README": how it went.
   const notice = readmeBadgeNotice(await searchParams, repo);

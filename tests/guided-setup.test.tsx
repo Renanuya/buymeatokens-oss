@@ -296,6 +296,39 @@ describe("guided setup", () => {
     expect(live).toMatch(/href="\/maker"[^>]*>Open page/);
   });
 
+  it("shows a preview instead of the share actions while Stripe test mode is the only way to get paid", async () => {
+    await signup();
+    await run(() => claimUsernameAction({}, form({ username: "maker", displayName: "Maker", ...AGREED })));
+    await run(() => advanceStepAction(form({ step: "project" })));
+    await run(() => advanceStepAction(form({ step: "payments" })));
+    const summary = async (columns: string) => {
+      await query(`UPDATE users SET stripe_key_enc = NULL, stripe_mode = NULL, paypal_email = NULL, usdc_address = NULL WHERE id = 'maker'`);
+      await query(`UPDATE users SET ${columns} WHERE id = 'maker'`);
+      const page = await run(() => SetupDonePage({ searchParams: Promise.resolve({}) }));
+      if (!("state" in page)) throw new Error(`summary redirected to ${page.redirect}`);
+      return renderToStaticMarkup(page.state);
+    };
+
+    const preview = await summary("stripe_key_enc = 'enc', stripe_mode = 'test'");
+    expect(preview).toContain("Your page is a preview");
+    expect(preview).toContain("no real money comes in yet");
+    expect(preview).toMatch(/href="\/dashboard\/stripe"[^>]*>Set up payments</);
+    expect(preview).toMatch(/href="\/maker"[^>]*>Preview page</);
+    expect(preview).not.toContain("Your link");
+    expect(preview).not.toContain("README badge");
+
+    for (const columns of [
+      "stripe_key_enc = 'enc', stripe_mode = 'live'",
+      "stripe_key_enc = 'enc', stripe_mode = 'test', paypal_email = 'maker@example.com'",
+      "stripe_key_enc = 'enc', stripe_mode = 'test', usdc_address = '0x00000000000000000000000000000000000d3e00'",
+    ]) {
+      const live = await summary(columns);
+      expect(live, columns).toContain("live.");
+      expect(live, columns).toContain("Your link");
+      expect(live, columns).not.toContain("a preview");
+    }
+  });
+
   it("shows errors and results one way: an icon and the text, with no box", () => {
     const error = renderToStaticMarkup(<FormMessage state={{ error: "Enter your PayPal email address." }} />);
     const saved = renderToStaticMarkup(<FormMessage state={{ message: "Saved." }} />);
