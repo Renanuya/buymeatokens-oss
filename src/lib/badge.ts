@@ -127,9 +127,9 @@ function buttonBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], title
  * Shields-height badge for badge rows: [ </> buy me AI tokens | 12M tokens ]. It always shows a count, starting at
  * "0M tokens" before the first support.
  */
-function flatBadge(count: string | null, t: (typeof THEMES)[BadgeTheme]): string {
+function flatBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], test: boolean): string {
   const h = 20;
-  const shown = count ?? `${formatTokens(0)} tokens`;
+  const shown = count ?? `${test ? TEST_MARK : ""}${formatTokens(0)} tokens`;
   const label = run(INTER_TIGHT_600, "buy me AI tokens", 11, 0.005);
   const value = run(INTER_TIGHT_700, shown, 11, 0.005);
   const labelX = 4 + 12 + 5;
@@ -178,10 +178,10 @@ function pillBadge(count: string | null, t: (typeof THEMES)[BadgeTheme]): string
   );
 }
 
-/** `count` is e.g. "12M tokens", or null when the creator hasn't received support yet. */
-export function renderBadge(count: string | null, style: BadgeStyle = "button", theme: BadgeTheme = "dark"): string {
+/** `count` is e.g. "12M tokens", or null when the creator hasn't received support yet. `test` marks the flat badge's zero label. */
+export function renderBadge(count: string | null, style: BadgeStyle = "button", theme: BadgeTheme = "dark", test = false): string {
   const t = THEMES[theme];
-  return style === "flat" ? flatBadge(count, t) : style === "pill" ? pillBadge(count, t) : buttonBadge(count, t);
+  return style === "flat" ? flatBadge(count, t, test) : style === "pill" ? pillBadge(count, t) : buttonBadge(count, t);
 }
 
 /**

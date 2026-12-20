@@ -32,7 +32,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ username
   } else if (style === "supporters") {
     svg = supportersBadge(stats?.supporters ?? 0, theme, test);
   } else {
-    svg = renderBadge(count, style, theme);
+    svg = renderBadge(count, style, theme, test);
   }
 
   return new Response(svg, {
