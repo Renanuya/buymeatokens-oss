@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { CopyButton } from "@/components/copy-field";
 import { Glyph } from "@/components/glyph";
 import type { BadgeCopyKind } from "@/lib/creator-activity";
@@ -96,15 +96,34 @@ export function Segmented<T extends string>({
   options: { key: T; label: string }[];
   onChange: (value: T) => void;
 }) {
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Arrow keys move and select, wrapping at the ends; only the selected option is a tab stop.
+  const move = (from: number, step: number) => {
+    const next = (from + step + options.length) % options.length;
+    onChange(options[next].key);
+    buttons.current[next]?.focus();
+  };
+
   return (
     <div role="radiogroup" aria-label={label} className="grid max-w-full grid-cols-3 gap-1 rounded-2xl bg-paper p-1 sm:flex sm:flex-nowrap sm:gap-0 sm:rounded-full">
-      {options.map((o) => (
+      {options.map((o, i) => (
         <button
           key={o.key}
+          ref={(el) => {
+            buttons.current[i] = el;
+          }}
           type="button"
           role="radio"
           aria-checked={value === o.key}
+          tabIndex={value === o.key ? 0 : -1}
           onClick={() => onChange(o.key)}
+          onKeyDown={(e) => {
+            const step: number | undefined = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key];
+            if (!step) return;
+            e.preventDefault();
+            move(i, step);
+          }}
           className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
             value === o.key ? "bg-white text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
           }`}
