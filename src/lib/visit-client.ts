@@ -1,5 +1,7 @@
 // Browser side of the page analytics (src/lib/page-visits.ts). Nothing is stored in the browser: no cookies,
 // no localStorage. The page reports one view, and a press of the support button, to /api/creators/<username>/visit.
+// The whole payload is { kind: "view" | "start", ref: <?ref= tag>, referrer: <referring host only> }.
+import { referrerHost } from "@/lib/visit-source";
 
 export type VisitContext = { ref: string; referrer: string };
 
@@ -22,7 +24,8 @@ export function visitContext(): VisitContext {
   current = {
     path,
     ref: url.searchParams.get("ref") ?? "",
-    referrer: landedHere ? document.referrer : window.location.origin + "/",
+    // Only the host leaves the browser, never the referring page's path or query.
+    referrer: (landedHere ? referrerHost(document.referrer) : window.location.hostname) ?? "",
   };
   if (url.searchParams.has("ref")) {
     url.searchParams.delete("ref");
