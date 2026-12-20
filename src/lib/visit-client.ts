@@ -5,7 +5,8 @@ import { referrerHost } from "@/lib/visit-source";
 
 export type VisitContext = { ref: string; referrer: string };
 
-let current: (VisitContext & { path: string }) | null = null;
+// The path only tells whether the cached context is still for this page; it is never part of what is returned.
+let current: { path: string; context: VisitContext } | null = null;
 
 /**
  * Where this page view came from: its `?ref=` tag and the referring page. Read once per page; the tag is then
@@ -14,24 +15,24 @@ let current: (VisitContext & { path: string }) | null = null;
 export function visitContext(): VisitContext {
   if (typeof window === "undefined") return { ref: "", referrer: "" };
   const path = window.location.pathname;
-  if (current?.path === path) return current;
+  if (current?.path === path) return current.context;
 
   const url = new URL(window.location.href);
   // The browser's referrer belongs to the page the visit landed on. A page reached by moving around inside the
   // site came from the site.
   const landing = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
   const landedHere = !landing || new URL(landing.name).pathname === path;
-  current = {
-    path,
+  const context = {
     ref: url.searchParams.get("ref") ?? "",
     // Only the host leaves the browser, never the referring page's path or query.
     referrer: (landedHere ? referrerHost(document.referrer) : window.location.hostname) ?? "",
   };
+  current = { path, context };
   if (url.searchParams.has("ref")) {
     url.searchParams.delete("ref");
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
   }
-  return current;
+  return context;
 }
 
 /** Sends one count. Fire and forget: it never throws and never holds up the page or a payment. */
