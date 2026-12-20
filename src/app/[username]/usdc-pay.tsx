@@ -58,7 +58,8 @@ export function UsdcPay({
   username: string;
   firstName: string;
   address: string;
-  amountCents: number;
+  /** null while the amount is invalid: new transfers are blocked, but a transfer already sent can still be confirmed. */
+  amountCents: number | null;
   name: string;
   message: string;
 }) {
@@ -67,7 +68,7 @@ export function UsdcPay({
   const [result, setResult] = useState<(UsdcResult & { hash?: string }) | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const amount = usdcAmount(amountCents);
+  const amount = amountCents === null ? null : usdcAmount(amountCents);
   const copy = legalCopy();
 
   function confirm(txHash: string) {
@@ -85,6 +86,7 @@ export function UsdcPay({
   }
 
   async function payWithWallet() {
+    if (amountCents === null) return;
     reportVisit(username, "start");
     const wallet = getWallet();
     if (!wallet) {
@@ -121,10 +123,11 @@ export function UsdcPay({
 
   return (
     <div className="mt-5 space-y-4">
-      <button type="button" onClick={payWithWallet} disabled={busy} className="btn-iris w-full py-4 text-[15px]">
-        {status ?? `Pay ${amount} USDC with wallet`} {!busy && <ArrowUpRight />}
+      <button type="button" onClick={payWithWallet} disabled={busy || amount === null} className="btn-iris w-full py-4 text-[15px]">
+        {status ?? (amount === null ? "Pay with wallet" : `Pay ${amount} USDC with wallet`)} {!busy && <ArrowUpRight />}
       </button>
 
+      {amount !== null && (
       <div className="rounded-xl border border-line bg-paper p-4 text-sm">
         <p className="text-muted">
           Or send exactly <span className="font-semibold text-ink">{amount} USDC</span> on{" "}
@@ -149,6 +152,7 @@ export function UsdcPay({
         </dl>
         <UsdcNetworkWarning className="mt-3" />
       </div>
+      )}
 
       <div>
         <form

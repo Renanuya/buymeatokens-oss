@@ -212,16 +212,13 @@ export function SupportForm({
           </button>
           <p className="mt-3 text-center text-[13px] font-medium text-ink/70">{disabledReason}</p>
         </>
-      ) : method === "usdc" && usdcAddress && units === null ? (
-        <button type="button" disabled className={payClass}>
-          {supportLabel} {arrow}
-        </button>
       ) : method === "usdc" && usdcAddress ? (
+        // Stays mounted at an invalid amount so a pasted hash and any result survive edits to the amount.
         <UsdcPay
           username={username}
           firstName={firstName}
           address={usdcAddress}
-          amountCents={amountCents}
+          amountCents={units === null ? null : amountCents}
           name={name}
           message={message}
         />
