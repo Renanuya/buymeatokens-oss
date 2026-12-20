@@ -74,6 +74,7 @@ export default async function LoginPage({
 
           {github ? (
             <div className="space-y-3">
+              <GithubSignInNote />
               <a href="/api/auth/github" className="btn-dark w-full justify-between py-4 pl-6 pr-5">
                 <span className="inline-flex items-center gap-3">
                   <GitHubIcon />
@@ -81,7 +82,6 @@ export default async function LoginPage({
                 </span>
                 <ArrowUpRight />
               </a>
-              <GithubSignInNote />
             </div>
           ) : (
             <p className="card px-4 py-3.5 text-sm text-muted">

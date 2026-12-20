@@ -124,6 +124,7 @@ function StartPage({ referrer }: { referrer: User | null }) {
               </li>
             ))}
           </ol>
+          <GithubSignInNote />
           <a
             href={githubConfigured() ? "/api/auth/github" : "/login"}
             className="btn-dark w-full justify-between py-4 pl-6 pr-5 max-[360px]:gap-2 max-[360px]:px-4"
@@ -134,7 +135,6 @@ function StartPage({ referrer }: { referrer: User | null }) {
             </span>
             <ArrowUpRight />
           </a>
-          <GithubSignInNote className="-mt-2" />
         </div>
       </main>
       <LegalFooter />
@@ -181,8 +181,9 @@ function StatusView({
                     guest && login ? ` Then you just log in with GitHub as @${login}.` : ""
                   }`}
           </p>
+          {guest && status === "approved" && <GithubSignInNote className="mt-8 max-w-md" />}
           {guest && status === "approved" && (
-            <a href={signInHref} className="btn-dark mt-8 inline-flex gap-8 py-4 pl-6 pr-5">
+            <a href={signInHref} className="btn-dark mt-3 inline-flex gap-8 py-4 pl-6 pr-5">
               <span className="inline-flex items-center gap-3">
                 <GitHubIcon />
                 Log in with GitHub
@@ -190,7 +191,6 @@ function StatusView({
               <ArrowUpRight />
             </a>
           )}
-          {guest && status === "approved" && <GithubSignInNote className="mt-3 max-w-md" />}
         </div>
         <div className="card space-y-5 p-6 sm:p-8">
           <p className="eyebrow">Your application</p>
