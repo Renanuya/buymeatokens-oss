@@ -42,7 +42,7 @@ import { SiteFooter } from "../src/components/site-footer";
 import { metadata as searchMetadata } from "../src/app/directory/search/page";
 import sitemap from "../src/app/sitemap";
 import { SCHEMA, query } from "../src/lib/db";
-import { CATEGORIES, LANGUAGES, MAX_PAGE, PAGE_SIZE, languageFromGitHub, listDirectory, parseFilters, searchQuery } from "../src/lib/directory";
+import { CATEGORIES, LANGUAGES, MAX_PAGE, PAGE_SIZE, QUERY_MIN, languageFromGitHub, listDirectory, parseFilters, searchQuery } from "../src/lib/directory";
 
 type Seed = Partial<{
   username: string; displayName: string; project: string | null; bio: string; listedAt: number | null; category: string | null;
@@ -159,11 +159,31 @@ describe("search", () => {
     expect(await names({})).not.toContain("tester");
   });
 
-  it("ignores queries under two characters and caps long ones", async () => {
-    expect(parseFilters({ q: "a" }).q).toBe("");
-    expect(parseFilters({ q: " a " }).q).toBe("");
-    expect(await names({ q: "z" })).toHaveLength(2);
+  it("does not search for queries under two characters, keeps what was typed, and caps long ones", async () => {
+    expect(parseFilters({ q: "a" })).toMatchObject({ q: "", typed: "a", tooShort: true });
+    expect(parseFilters({ q: " a " })).toMatchObject({ q: "", typed: "a", tooShort: true });
+    expect(parseFilters({ q: "ab" })).toMatchObject({ q: "ab", typed: "ab", tooShort: false });
     expect(parseFilters({ q: "x".repeat(500) }).q).toHaveLength(60);
+    // Nothing typed (or only spaces) is no query at all, not a too-short one.
+    for (const q of [undefined, "", "   "]) expect(parseFilters({ q })).toMatchObject({ q: "", typed: "", tooShort: false });
+    // No word in it but long enough: still a search, which finds nothing.
+    expect(parseFilters({ q: "%%" })).toMatchObject({ q: "%%", typed: "%%", tooShort: false });
+  });
+
+  it("lists the unsearched results for a one-character query, with the filters applied", async () => {
+    await creator({ username: "web", category: "Web", language: "Go" });
+    await creator({ username: "ml", category: "AI & ML", language: "Python" });
+    expect(await names({ q: "z" })).toHaveLength(4);
+    const one = await listDirectory({ q: "w", category: "Web", language: "Go" });
+    expect(one.entries.map((e) => e.username)).toEqual(["web"]);
+    expect(one.filters).toMatchObject({ q: "", typed: "w", tooShort: true, category: "Web", language: "Go" });
+    expect((await listDirectory({ q: "w", language: "Python" })).entries.map((e) => e.username)).toEqual(["ml"]);
+    // Two characters search as before.
+    expect(await names({ q: "ml" })).toEqual(["ml"]);
+    expect((await listDirectory({ q: "ml" })).filters.tooShort).toBe(false);
+    // Whitespace only is no search; punctuation only (two or more) is a search that finds nothing.
+    expect(await names({ q: "   " })).toHaveLength(4);
+    expect(await names({ q: "%%" })).toEqual([]);
   });
 });
 
@@ -281,6 +301,36 @@ describe("the page", () => {
     expect(renderToStaticMarkup(<DirectoryView result={await listDirectory({})} />)).toContain("No projects listed yet.");
     await creator();
     expect(renderToStaticMarkup(<DirectoryView result={await listDirectory({ q: "nothing-like-this" })} />)).toContain("No projects match.");
+  });
+
+  it("keeps a too-short search in the field with its message, and the filtered list", async () => {
+    await creator({ username: "web", category: "Web", language: "Go" });
+    await creator({ username: "ml", category: "AI & ML", language: "Python" });
+    const html = renderToStaticMarkup(<DirectoryView result={await listDirectory({ q: "w", category: "Web" })} />);
+    const input = html.match(/<input[^>]*name="q"[^>]*>/)?.[0] ?? "";
+    expect(input).toContain('value="w"');
+    expect(input).toContain('aria-invalid="true"');
+    expect(input).toContain('aria-describedby="directory-q-error"');
+    expect(html).toMatch(new RegExp(`id="directory-q-error"[^>]*>.*Type at least ${QUERY_MIN} characters to search\.`));
+    expect(html).toContain('<option selected="">Web</option>');
+    expect(html).toContain('href="/web"');
+    expect(html).not.toContain('href="/ml"');
+    expect(html).not.toContain("No projects match");
+    // Previous and Next carry the applied search only, so a too-short text is not repeated on the next page.
+    await creator({ username: "web2", category: "Web", listedAt: 5_000 });
+    for (let i = 0; i < PAGE_SIZE; i++) await creator({ username: `w${i}`, category: "Web", listedAt: 6_000 + i });
+    const next = renderToStaticMarkup(<DirectoryView result={await listDirectory({ q: "w", category: "Web" })} />);
+    expect(next).toContain('href="/directory/search?category=Web&amp;page=2"');
+  });
+
+  it("shows no message on a plain load, an empty field, spaces, or a search that is long enough", async () => {
+    await creator({ username: "web", category: "Web" });
+    for (const input of [{}, { q: "" }, { q: "   " }, { q: "we" }, { q: "%%" }]) {
+      const html = renderToStaticMarkup(<DirectoryView result={await listDirectory(input)} />);
+      expect(html).not.toContain("directory-q-error");
+      expect(html).not.toContain("aria-invalid");
+      expect(html).not.toContain(`at least ${QUERY_MIN} characters`);
+    }
   });
 
   it("keeps searches out of search engines and the directory in the sitemap", async () => {
