@@ -7,6 +7,7 @@ import { AppHeader } from "@/components/app-header";
 import { LegalFooter } from "@/components/legal-footer";
 import { accessCopy } from "@/lib/access-copy";
 import { Avatar } from "@/components/avatar";
+import { GithubSignInNote } from "@/components/github-sign-in-note";
 import { ArrowUpRight, GitHubIcon } from "@/components/icons";
 import { homePathFor, hasAccess, signupsGated } from "@/lib/access";
 import {
@@ -86,7 +87,7 @@ function defaultsFrom(application: Application | null, fallbackEmail = "") {
 function StartPage({ referrer }: { referrer: User | null }) {
   const copy = accessCopy();
   const steps = [
-    "Continue with GitHub (we only read your public profile).",
+    "Continue with GitHub.",
     "Pick your page name and the project people will support.",
     "Choose how you get paid. The rest of your page can wait.",
   ];
@@ -133,6 +134,7 @@ function StartPage({ referrer }: { referrer: User | null }) {
             </span>
             <ArrowUpRight />
           </a>
+          <GithubSignInNote className="-mt-2" />
         </div>
       </main>
       <LegalFooter />
@@ -188,6 +190,7 @@ function StatusView({
               <ArrowUpRight />
             </a>
           )}
+          {guest && status === "approved" && <GithubSignInNote className="mt-3 max-w-md" />}
         </div>
         <div className="card space-y-5 p-6 sm:p-8">
           <p className="eyebrow">Your application</p>
