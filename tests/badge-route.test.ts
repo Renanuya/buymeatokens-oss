@@ -31,11 +31,11 @@ async function creator(username = "maker") {
   );
 }
 
-async function paidDonation(creatorId: string, units: number) {
+async function paidDonation(creatorId: string, units: number, mode = "live") {
   await query(
     `INSERT INTO donations (id, creator_id, stripe_mode, units, amount_cents, supporter_name, message, status, method, created_at)
-     VALUES (?, ?, 'live', ?, ?, 'Ada', 'Thanks!', 'paid', 'stripe', ?)`,
-    [`don-${units}`, creatorId, units, units * 500, NOW],
+     VALUES (?, ?, ?, ?, ?, 'Ada', 'Thanks!', 'paid', 'stripe', ?)`,
+    [`don-${units}`, creatorId, mode, units, units * 500, NOW],
   );
 }
 
@@ -141,6 +141,31 @@ describe("GET /api/badge/[username]", () => {
     const svg = await (await getBadge("maker", "?style=supporters")).text();
 
     expect(svg).toContain("<title>Buy me AI tokens: 1 supporter</title>");
+  });
+
+  it("marks every style as test support when the creator is in Stripe test mode", async () => {
+    await query(`UPDATE users SET stripe_mode = 'test' WHERE id = 'maker'`);
+    await query(`UPDATE donations SET stripe_mode = 'test'`);
+    await paidDonation("maker", 9, "live");
+    await setGoal("maker", 50, NOW - 60_000);
+
+    for (const [search, text] of [
+      ["", "Buy me AI tokens: Test 12M tokens"],
+      ["?style=flat", "buy me AI tokens: Test 12M tokens"],
+      ["?style=pill", "Buy me AI tokens: Test 12M tokens"],
+      ["?style=goal", "Test 12M / 50M"],
+      ["?style=supporters", "Test 1 supporter"],
+    ]) {
+      expect(await (await getBadge("maker", search)).text()).toContain(text);
+    }
+  });
+
+  it("never mixes the other mode's support into the badge", async () => {
+    await paidDonation("maker", 9, "test");
+
+    const svg = await (await getBadge("maker")).text();
+    expect(svg).toContain("<title>Buy me AI tokens: 12M tokens</title>");
+    expect(svg).not.toContain("Test");
   });
 
   it("keeps every badge style at its declared height", async () => {
