@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cardLines } from "@/lib/creator-card";
-import { CATEGORIES, LANGUAGES, QUERY_MAX, type DirectoryEntry, type DirectoryResult } from "@/lib/directory";
+import { CATEGORIES, LANGUAGES, QUERY_MAX, type DirectoryEntry, type DirectoryResult, type DirectoryUnavailable } from "@/lib/directory";
 import { Avatar } from "./avatar";
 import { PageTitle } from "./page-title";
 
@@ -43,16 +43,17 @@ function Card({ entry }: { entry: DirectoryEntry }) {
   );
 }
 
-function pageHref(filters: DirectoryResult["filters"], page: number) {
-  const params = new URLSearchParams();
+function pageHref(filters: DirectoryResult["filters"], page: number) {  const params = new URLSearchParams();
   for (const key of ["q", "category", "language"] as const) if (filters[key]) params.set(key, filters[key]);
   if (page > 1) params.set("page", String(page));
   return `/directory/search?${params}`;
 }
 
 /** The directory's search form and results; the plain GET form needs no client script. */
-export function DirectoryView({ result }: { result: DirectoryResult }) {
-  const { filters, entries, hasNext } = result;
+export function DirectoryView({ result }: { result: DirectoryResult | DirectoryUnavailable }) {
+  const { filters } = result;
+  const unavailable = "unavailable" in result;
+  const { entries, hasNext } = unavailable ? { entries: [], hasNext: false } : result;
   const filtered = Boolean(filters.q || filters.category || filters.language);
   return (
     <main className="wrap py-16 md:py-24">
@@ -81,7 +82,17 @@ export function DirectoryView({ result }: { result: DirectoryResult }) {
         <button type="submit" className="btn-dark h-11 py-0">Search</button>
       </form>
 
-      {entries.length > 0 ? (
+      {unavailable ? (
+        <div className="card mt-8 p-8 text-center sm:p-12">
+          {/* Not an empty directory, so keep it out of the index (the page may be a cached build). */}
+          <meta name="robots" content="noindex" />
+          <p className="font-display text-xl font-semibold tracking-[-0.03em]">The directory is unavailable.</p>
+          <p className="mt-2 text-sm text-muted">We couldn't load projects. Try again in a moment.</p>
+          <Link href={filtered || filters.page > 1 ? pageHref(filters, filters.page) : "/directory"} className="link-arrow mt-5">
+            Try again
+          </Link>
+        </div>
+      ) : entries.length > 0 ? (
         <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {entries.map((entry) => (
             <li key={entry.username} className="flex">
