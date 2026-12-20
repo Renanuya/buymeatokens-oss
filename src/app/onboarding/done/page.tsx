@@ -10,7 +10,7 @@ import { ShareButtons } from "@/components/share-buttons";
 import { appUrl } from "@/lib/config";
 import { githubRepo } from "@/lib/profile";
 import { readmeBadgeNotice } from "@/lib/readme-badge";
-import { SETUP_STEPS, resumePath, setupProgress, stepPath } from "@/lib/setup";
+import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { hasLivePaymentMethod, hasPaymentMethod } from "@/lib/users";
 import { StepBody } from "../step-head";
@@ -35,9 +35,8 @@ export default async function SetupDonePage({ searchParams }: Props) {
   const base = appUrl();
   const host = new URL(base).host;
   const pageUrl = `${base}/${user.username}`;
-  const canBePaid = hasPaymentMethod(user);
 
-  if (canBePaid && !hasLivePaymentMethod(user)) {
+  if (!hasLivePaymentMethod(user)) {
     return (
       <StepBody>
         <div className="flex flex-col items-center text-center">
@@ -48,7 +47,9 @@ export default async function SetupDonePage({ searchParams }: Props) {
             Your page is a preview.
           </h1>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-[15px]">
-            Payments are in test mode, so no real money comes in yet.
+            {hasPaymentMethod(user)
+              ? "Payments are in test mode, so no real money comes in yet."
+              : "Connect a payment method to start receiving support."}
           </p>
         </div>
         <div className="mt-8 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
@@ -86,23 +87,10 @@ export default async function SetupDonePage({ searchParams }: Props) {
           </span>
         </div>
         <h1 className="mt-6 font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[32px]">
-          Your page is <span className="text-iris">{canBePaid ? "live." : "ready."}</span>
+          Your page is <span className="text-iris">live.</span>
         </h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-[15px]">
-          {canBePaid ? (
-            "Share your link and add a badge to your README."
-          ) : (
-            // Payments was skipped: the one prompt left on the page, next to the headline.
-            <>
-              <Link
-                href={stepPath("payments")}
-                className="font-semibold text-iris underline decoration-iris/30 underline-offset-4 transition hover:decoration-iris"
-              >
-                Connect a payment method
-              </Link>{" "}
-              to start receiving support.
-            </>
-          )}
+          Share your link and add a badge to your README.
         </p>
       </div>
 

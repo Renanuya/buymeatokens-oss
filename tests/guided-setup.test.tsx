@@ -271,7 +271,7 @@ describe("guided setup", () => {
     await expect(open("constructor")).rejects.toThrow("NOT_FOUND");
   });
 
-  it("ends on the summary with Customize page and Open page, plus a payment link while nobody can pay", async () => {
+  it("ends on the summary with Customize page and Open page once somebody can pay", async () => {
     await signup();
     await run(() => claimUsernameAction({}, form({ username: "maker", displayName: "Maker", ...AGREED })));
     await run(() => advanceStepAction(form({ step: "project" })));
@@ -282,21 +282,17 @@ describe("guided setup", () => {
       return renderToStaticMarkup(page.state);
     };
 
-    const unpaid = await summary();
-    expect(unpaid).toMatch(/href="\/dashboard\/settings"[^>]*>Customize page</);
-    expect(unpaid).toMatch(/href="\/maker"[^>]*>Open page/);
-    expect(unpaid).toMatch(/href="\/onboarding\/payments"[^>]*>Connect a payment method</);
-    expect(unpaid).not.toContain("Add to your page");
-    expect(unpaid).not.toContain("Go to dashboard");
-
     await query("UPDATE users SET paypal_email = ? WHERE id = 'maker'", ["maker@example.com"]);
     const live = await summary();
+    expect(live).toMatch(/href="\/dashboard\/settings"[^>]*>Customize page</);
     expect(live).toContain("live.");
+    expect(live).not.toContain("Add to your page");
+    expect(live).not.toContain("Go to dashboard");
     expect(live).not.toContain("/onboarding/payments");
     expect(live).toMatch(/href="\/maker"[^>]*>Open page/);
   });
 
-  it("shows a preview instead of the share actions while Stripe test mode is the only way to get paid", async () => {
+  it("shows a preview instead of the share actions while nobody can pay for real", async () => {
     await signup();
     await run(() => claimUsernameAction({}, form({ username: "maker", displayName: "Maker", ...AGREED })));
     await run(() => advanceStepAction(form({ step: "project" })));
@@ -309,9 +305,19 @@ describe("guided setup", () => {
       return renderToStaticMarkup(page.state);
     };
 
+    const noProvider = await summary("paypal_email = NULL");
+    expect(noProvider).toContain("Your page is a preview");
+    expect(noProvider).toContain("Connect a payment method to start receiving support");
+    expect(noProvider).not.toContain("test mode");
+    expect(noProvider).toMatch(/href="\/dashboard\/stripe"[^>]*>Set up payments</);
+    expect(noProvider).toMatch(/href="\/maker"[^>]*>Preview page</);
+    expect(noProvider).not.toContain("Your link");
+    expect(noProvider).not.toContain("README badge");
+
     const preview = await summary("stripe_key_enc = 'enc', stripe_mode = 'test'");
     expect(preview).toContain("Your page is a preview");
     expect(preview).toContain("no real money comes in yet");
+    expect(preview).not.toContain("Connect a payment method");
     expect(preview).toMatch(/href="\/dashboard\/stripe"[^>]*>Set up payments</);
     expect(preview).toMatch(/href="\/maker"[^>]*>Preview page</);
     expect(preview).not.toContain("Your link");
