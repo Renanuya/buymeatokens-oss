@@ -61,6 +61,8 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     el.showModal();
+    // The part that scrolls would take the dialog's first focus on a short screen; it belongs on the photo frame.
+    frame.current?.focus();
     return () => {
       el.close();
       document.body.style.overflow = previousOverflow;
@@ -140,9 +142,10 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
         e.preventDefault();
         onCancel();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-[400px] overflow-hidden rounded-[24px] border border-line bg-white p-0 text-ink shadow-xl backdrop:bg-ink/45 backdrop:backdrop-blur-[2px]"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[400px] overflow-hidden rounded-[24px] border border-line bg-white p-0 text-ink shadow-xl backdrop:bg-ink/45 backdrop:backdrop-blur-[2px] open:flex open:flex-col"
     >
-      <div className="rise-in p-5 sm:p-6">
+      {/* On a short screen this part scrolls; Cancel and Use photo stay pinned below it. */}
+      <div className="rise-in min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 pb-0 sm:p-6 sm:pb-0">
         <h2 id={`${id}-title`} className="font-display text-xl font-semibold tracking-tight">
           Adjust your photo
         </h2>
@@ -253,23 +256,23 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
             We couldn&apos;t read that photo. Try another one.
           </Message>
         )}
-        <div className="mt-6 flex items-center justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink"
-          >
-            Cancel
-          </button>
-          <button type="button" onClick={use} disabled={!image || busy || failed} className="btn-iris h-11 min-w-[8rem] py-0">
-            {busy ? <Spinner className="size-4" /> : (
-              <>
-                <SolidGlyph name="check" className="size-3.5" />
-                Use photo
-              </>
-            )}
-          </button>
-        </div>
+      </div>
+      <div className="rise-in flex shrink-0 items-center justify-end gap-2 px-5 pb-5 pt-6 sm:px-6 sm:pb-6">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink"
+        >
+          Cancel
+        </button>
+        <button type="button" onClick={use} disabled={!image || busy || failed} className="btn-iris h-11 min-w-[8rem] py-0">
+          {busy ? <Spinner className="size-4" /> : (
+            <>
+              <SolidGlyph name="check" className="size-3.5" />
+              Use photo
+            </>
+          )}
+        </button>
       </div>
     </dialog>,
     document.body,
