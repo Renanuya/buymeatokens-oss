@@ -127,6 +127,8 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.key)}
           onKeyDown={(e) => {
             // Arrow keys move and select, wrapping at the ends; only the selected option is a tab stop.
+            // Modified arrows (Alt, Ctrl, Meta, Shift) keep their browser or OS meaning and are left alone.
+            if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
             const next = nextSegmentedIndex(i, e.key, options.length);
             if (next === undefined) return;
             e.preventDefault();
