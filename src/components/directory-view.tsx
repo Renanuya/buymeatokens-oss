@@ -44,7 +44,8 @@ function Card({ entry }: { entry: DirectoryEntry }) {
   );
 }
 
-function pageHref(filters: DirectoryResult["filters"], page: number) {  const params = new URLSearchParams();
+function pageHref(filters: DirectoryResult["filters"], page: number) {
+  const params = new URLSearchParams();
   for (const key of ["q", "category", "language"] as const) if (filters[key]) params.set(key, filters[key]);
   if (page > 1) params.set("page", String(page));
   return `/directory/search?${params}`;
