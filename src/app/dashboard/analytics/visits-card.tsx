@@ -57,13 +57,16 @@ export function VisitsCard({
   previous: FunnelTotals;
 }) {
   const [hover, setHover] = useState<number | null>(null);
+  const [focused, setFocused] = useState<number | null>(null);
   const [active, setActive] = useState(0);
   const emptyId = useId();
   const monthly = range === "12m";
   const label = (b: VisitBucket) => (monthly ? monthLabel(b.start) : dayLabel(b.start));
   // The range can change under a focused bar (browser Back), leaving an index past the end.
-  const hovered = hover === null ? undefined : buckets[hover];
-  const shown = hovered ?? totals;
+  // The pointer wins while it is over a bar; when it leaves, the keyboard's bar comes back.
+  const at = hover ?? focused;
+  const picked = at === null ? undefined : buckets[at];
+  const shown = picked ?? totals;
   const name = (b: VisitBucket) =>
     `${label(b)}: ${count(b.visitors)} ${b.visitors === 1 ? "visitor" : "visitors"}, ${count(b.views)} ${b.views === 1 ? "page view" : "page views"}, ${count(b.starts)} started support`;
   const max = Math.max(1, ...buckets.map((b) => b.visitors));
@@ -87,8 +90,8 @@ export function VisitsCard({
         <div className="min-w-0">
           <p className="display text-[clamp(2.75rem,5vw,4rem)] tabular-nums">{count(shown.visitors)}</p>
           <p className="mt-2 flex items-center gap-2 text-sm text-white/55">
-            {hovered ? (
-              <span className="font-semibold text-white">{label(hovered)}</span>
+            {picked ? (
+              <span className="font-semibold text-white">{label(picked)}</span>
             ) : (
               <>
                 {RANGE_TEXT[range]}
@@ -119,11 +122,14 @@ export function VisitsCard({
               type="button"
               tabIndex={i === Math.min(active, buckets.length - 1) ? 0 : -1}
               onMouseEnter={() => setHover(i)}
-              onFocus={() => {
-                setHover(i);
+              onFocus={(e) => {
                 setActive(i);
+                // Keyboard focus only: a click also focuses, and must keep behaving like hover.
+                if (!e.currentTarget.matches(":focus-visible")) return setFocused(null);
+                setFocused(i);
+                setHover(null);
               }}
-              onBlur={() => setHover(null)}
+              onBlur={() => setFocused(null)}
               aria-label={name(b)}
               title={name(b)}
               className="group flex h-full flex-1 cursor-default items-end rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuel"
@@ -131,10 +137,10 @@ export function VisitsCard({
               <span
                 className={`bar-grow block w-full rounded-[4px] transition-colors ${
                   b.visitors > 0
-                    ? hover === i
+                    ? at === i
                       ? "bg-white"
                       : "bg-fuel group-hover:bg-white"
-                    : hover === i
+                    : at === i
                       ? "bg-white/30"
                       : "bg-white/10"
                 }`}

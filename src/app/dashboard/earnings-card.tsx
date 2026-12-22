@@ -67,6 +67,7 @@ export function EarningsCard({
 }) {
   const [range, setRange] = useState<Range>("12m");
   const [hover, setHover] = useState<number | null>(null);
+  const [focused, setFocused] = useState<number | null>(null);
   const [active, setActive] = useState(0);
   const emptyId = useId();
   const size = RANGES.find((r) => r.key === range)!.size;
@@ -77,9 +78,11 @@ export function EarningsCard({
   const before = total(previous);
   const max = Math.max(1, ...buckets.map((b) => b.cents));
   const label = (b: Bucket) => (range === "30d" ? dayLabel(b.start) : monthLabel(b.start));
-  const shown = hover === null ? current : buckets[hover];
+  // The pointer wins while it is over a bar; when it leaves, the keyboard's bar comes back.
+  const at = hover ?? focused;
+  const shown = at === null ? current : buckets[at];
   const name = (b: Bucket) =>
-    `${label(b)}: ${formatUsd(b.cents)}, ${formatTokens(b.units)} AI tokens, ${b.count} ${b.count === 1 ? "supporter" : "supporters"}`;
+    `${label(b)}: ${formatUsd(b.cents)}, ${formatTokens(b.units)} AI tokens, ${b.count} support ${b.count === 1 ? "payment" : "payments"}`;
 
   const months = history.months;
   const year = new Date(now).getUTCFullYear();
@@ -110,6 +113,7 @@ export function EarningsCard({
               onClick={() => {
                 setRange(r.key);
                 setHover(null);
+                setFocused(null);
                 setActive(0);
               }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
@@ -126,13 +130,13 @@ export function EarningsCard({
         <div className="min-w-0">
           <p className="display text-[clamp(2.75rem,5vw,4rem)] tabular-nums">{formatUsd(shown.cents)}</p>
           <p className="mt-2 flex items-center gap-2 text-sm text-white/55">
-            {hover === null ? (
+            {at === null ? (
               <>
                 Last {RANGES.find((r) => r.key === range)!.label}
                 <Change current={current.cents} previous={before.cents} />
               </>
             ) : (
-              <span className="font-semibold text-white">{label(buckets[hover])}</span>
+              <span className="font-semibold text-white">{label(buckets[at])}</span>
             )}
           </p>
         </div>
@@ -158,11 +162,14 @@ export function EarningsCard({
               type="button"
               tabIndex={i === active ? 0 : -1}
               onMouseEnter={() => setHover(i)}
-              onFocus={() => {
-                setHover(i);
+              onFocus={(e) => {
                 setActive(i);
+                // Keyboard focus only: a click also focuses, and must keep behaving like hover.
+                if (!e.currentTarget.matches(":focus-visible")) return setFocused(null);
+                setFocused(i);
+                setHover(null);
               }}
-              onBlur={() => setHover(null)}
+              onBlur={() => setFocused(null)}
               aria-label={name(b)}
               title={name(b)}
               className="group flex h-full flex-1 cursor-default items-end rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuel"
@@ -170,10 +177,10 @@ export function EarningsCard({
               <span
                 className={`bar-grow block w-full rounded-[4px] transition-colors ${
                   b.cents > 0
-                    ? hover === i
+                    ? at === i
                       ? "bg-white"
                       : "bg-fuel group-hover:bg-white"
-                    : hover === i
+                    : at === i
                       ? "bg-white/30"
                       : "bg-white/10"
                 }`}

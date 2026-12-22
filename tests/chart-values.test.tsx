@@ -112,11 +112,11 @@ describe("the earnings chart without a pointer", () => {
       const period = new Date(b.start).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
       expect(bars[i].name).toContain(`${period}: `);
       expect(bars[i].name).toContain(b.cents === 0 ? "$0," : `$${(b.cents / 100).toLocaleString("en-US")}`);
-      expect(bars[i].name).toMatch(/\d+ supporters?$/);
+      expect(bars[i].name).toMatch(/\d+ support payments?$/);
     });
     expect(shown.some((b) => b.cents === 0)).toBe(true);
-    expect(bars[0].name).toBe("Jan 2026: $65, 13M AI tokens, 1 supporter");
-    expect(bars[11].name).toBe("Dec 2026: $120, 24M AI tokens, 3 supporters");
+    expect(bars[0].name).toBe("Jan 2026: $65, 13M AI tokens, 1 support payment");
+    expect(bars[11].name).toBe("Dec 2026: $120, 24M AI tokens, 3 support payments");
   });
 
   it("is one Tab stop: a single bar is tabindex 0 and the rest are -1", () => {
@@ -131,7 +131,7 @@ describe("the earnings chart without a pointer", () => {
   it("says so when there is nothing to show, and the bars are still all reachable", () => {
     const empty = earnings({ months: months(Array(24).fill(0)), days: days(Array(60).fill(0)) });
     expect(bar(empty)).toHaveLength(12);
-    expect(bar(empty).every((b) => b.name.includes("$0, 0M AI tokens, 0 supporters"))).toBe(true);
+    expect(bar(empty).every((b) => b.name.includes("$0, 0M AI tokens, 0 support payments"))).toBe(true);
     expect(tabStops(empty)).toBe(1);
     const message = empty.match(/<p id="([^"]+)"[^>]*text-white\/(\d+)[^>]*>No support in this range yet/)!;
     expect(message).not.toBeNull();
