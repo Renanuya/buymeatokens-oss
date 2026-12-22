@@ -15,14 +15,15 @@ buymeatokens.com is operated by Ali Renan Uyanık, an individual based in Turkey
 | Creators | Payment provider connection data you give us, such as a restricted API key | To show and check your payment options |
 | Everyone | Technical data: IP address, browser, device, pages visited, error logs | To run, secure and fix the site |
 | Visitors to creator pages | A count of the visit, the domain of the site you came from or the link's `?ref=` tag, and whether you pressed a support button. No cookies are used and no IP address is stored: your IP address and browser only make a one-way code that changes every day and is deleted within 48 hours, so a visit counts once a day | To show the creator totals: how many people visited their page, where they came from and how many supported them |
-| Supporters | Whatever you choose to type on a creator's page, if the page has a message field | To pass your note to the creator, on their page and in the email that tells them about your support |
+| Supporters | The name and message you choose to type on a creator's page. Both are optional | To pass your note to the creator: on their page, on their dashboard and in the email that tells them about your support. Your name can also appear on the supporter wall in their README |
 
 We do not see card numbers. Payments are made on the payment provider's own page or in your wallet.
 
 ## 3. Who else gets the data
 
 - Payment providers (PayPal, Stripe, the Base network and your wallet or exchange) receive the payment details you give them. They are independent controllers under their own privacy policies.
-- Creators see the payments and messages sent to them through their own payment provider, not through us. How a creator treats supporter data is up to that creator and their local law.
+- Creators see payment details in their own payment provider, and your name and message on buymeatokens. How a creator treats supporter data is up to that creator and their local law.
+- Your name and message are public on the creator's page. If the creator turns these on, they are also shown by their stream overlay and sent to their Discord channel and to web addresses (webhooks) they choose. If you leave the name empty, these show you as "Someone" or send no name. Your payment provider may still show the creator who paid.
 - Hosting, database and email providers process data for us under their own terms: [HOSTING_PROVIDERS_TEXT].
 - If a creator uses "Write with AI", the public details of the GitHub repository they link (its name, description, topics, main language, website and README) are sent to [AI_PROVIDERS_TEXT] to draft their project description. Without a GitHub repository, the project name, link and token use they saved for their public page are sent instead. No account data is sent with it.
 - We do not use third-party analytics or advertising tools. Creators see only the totals described in section 2, never who visited.

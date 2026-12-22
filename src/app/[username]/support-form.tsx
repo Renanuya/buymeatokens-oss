@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { Glyph, PaymentMark } from "@/components/glyph";
 import { ArrowUpRight } from "@/components/icons";
@@ -56,6 +56,7 @@ export function SupportForm({
   const customUnits = Number.parseInt(custom, 10);
   const units = custom ? Math.min(MAX_SUPPORT_UNITS, Math.max(1, Number.isFinite(customUnits) ? customUnits : 1)) : preset;
   const amountCents = supportCents(units);
+  const audienceId = useId();
   const firstName = shortName(displayName) || displayName;
   const showTabs = methods.length > 1 && !disabledReason;
 
@@ -138,6 +139,7 @@ export function SupportForm({
           maxLength={60}
           placeholder="Your name"
           aria-label="Your name"
+          aria-describedby={audienceId}
           className="field"
         />
         <div>
@@ -145,6 +147,7 @@ export function SupportForm({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             maxLength={MESSAGE_MAX}
+            aria-describedby={audienceId}
             rows={3}
             placeholder={`Say something nice to ${firstName}`}
             aria-label="Message"
@@ -154,6 +157,10 @@ export function SupportForm({
             {message.length}/{MESSAGE_MAX}
           </span>
         </div>
+        <p id={audienceId} className="text-[13px] leading-relaxed text-muted">
+          Your name and message are public: on this page and, if {firstName} turns them on, on stream and in community
+          notifications. Your name can also appear in their README. Leave the name empty to show as “Someone”.
+        </p>
       </div>
 
       {showTabs && (
