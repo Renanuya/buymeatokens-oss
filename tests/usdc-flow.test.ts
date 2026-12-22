@@ -134,4 +134,42 @@ describe("USDC wallet flow", () => {
     t.forget();
     expect(t.hash()).toBe("");
   });
+
+  it.each(["sent", "still being sent"])("keeps a newer transfer that is %s when an older check succeeds late", async (state) => {
+    const NEXT = `0x${"cd".repeat(32)}`;
+    const answers: ((result: typeof DONE) => void)[] = [];
+    const check = vi.fn(() => new Promise<typeof DONE>((resolve) => answers.push(resolve)));
+    let answerNext!: (hash: string) => void;
+    const send = vi
+      .fn<() => Promise<string>>()
+      .mockResolvedValueOnce(HASH)
+      .mockImplementationOnce(() => new Promise((resolve) => (answerNext = resolve)));
+    const t = setup(check, send);
+    const first = t.press();
+    await vi.waitFor(() => expect(answers).toHaveLength(1));
+    const late = t.press();
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+
+    answers[0](DONE);
+    await first;
+    const next = t.press();
+    if (state === "sent") {
+      answerNext(NEXT);
+      await vi.waitFor(() => expect(answers).toHaveLength(3));
+    }
+
+    answers[1](DONE);
+    await late;
+    if (state === "sent") expect(t.hash()).toBe(NEXT);
+    else {
+      expect(getPending(`creator-${creators}`).sending).not.toBeNull();
+      answerNext(NEXT);
+      await vi.waitFor(() => expect(answers).toHaveLength(3));
+      expect(t.hash()).toBe(NEXT);
+    }
+
+    answers[2](DONE);
+    await next;
+    expect(t.hash()).toBe("");
+  });
 });

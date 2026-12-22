@@ -63,6 +63,7 @@ export async function payOrCheck(
     }
   }
   const res = await io.check(txHash);
-  if (res.ok) setPending(key, IDLE);
+  // A late answer about an older transfer must not clear a newer one that has since taken its place.
+  if (res.ok && getPending(key).hash === txHash) setPending(key, IDLE);
   return { ...res, hash: txHash };
 }
