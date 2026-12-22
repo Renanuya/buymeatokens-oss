@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { Glyph, PaymentMark } from "@/components/glyph";
 import { ArrowUpRight } from "@/components/icons";
@@ -56,6 +56,7 @@ export function SupportForm({
   const customUnits = Number.parseInt(custom, 10);
   const units = custom ? Math.min(MAX_SUPPORT_UNITS, Math.max(1, Number.isFinite(customUnits) ? customUnits : 1)) : preset;
   const amountCents = supportCents(units);
+  const methodName = useId();
   const firstName = shortName(displayName) || displayName;
   const showTabs = methods.length > 1 && !disabledReason;
 
@@ -158,25 +159,32 @@ export function SupportForm({
 
       {showTabs && (
         <div
-          role="tablist"
+          role="radiogroup"
           aria-label="Payment method"
           className="mt-5 grid gap-1 rounded-full bg-paper p-1"
           style={{ gridTemplateColumns: `repeat(${methods.length}, minmax(0, 1fr))` }}
         >
           {methods.map((m) => (
-            <button
+            <label
               key={m}
-              type="button"
-              role="tab"
-              aria-selected={method === m}
-              onClick={() => setPicked(m)}
-              className={`inline-flex items-center justify-center gap-2 rounded-full py-2 text-sm font-semibold transition ${
+              className={`relative inline-flex cursor-pointer items-center justify-center gap-2 rounded-full py-2 text-sm font-semibold transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-iris ${
                 method === m ? "bg-white text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
               }`}
             >
+              {/* Native radios: one Tab stop, arrows move and pick. `form` points at no form, so picking a method
+                  in the page editor's preview never counts as a changed setting. */}
+              <input
+                type="radio"
+                name={methodName}
+                form="payment-method-unsubmitted"
+                value={m}
+                checked={method === m}
+                onChange={() => setPicked(m)}
+                className="sr-only"
+              />
               {m === "card" ? <Glyph name="card" className="size-4" /> : <PaymentMark method={m} className="size-3.5" />}
               {LABELS[m]}
-            </button>
+            </label>
           ))}
         </div>
       )}
