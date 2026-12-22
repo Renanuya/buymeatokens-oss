@@ -1,7 +1,7 @@
 import { avatarType, readAvatar } from "@/lib/avatars";
 
 // A photo can be deleted with its account, so no cache keeps it without asking again for long: a browser after a
-// minute, the CDN after five (so at most one database read per photo in that time). The ETag makes asking cheap. A new
+// minute, the CDN after five (so most views never reach the database). The ETag makes asking cheap. A new
 // photo shows at once either way, because its address carries a new version.
 const CACHE = "public, max-age=60, s-maxage=300";
 
