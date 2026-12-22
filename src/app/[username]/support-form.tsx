@@ -112,7 +112,7 @@ export function SupportForm({
               className={tile(active)}
             >
               <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{n}M</span>
-              <span className={`mt-1 text-[11px] font-medium ${active ? "text-iris" : "text-muted"}`}>
+              <span className={`mt-1 text-[11px] font-medium ${active ? "text-iris-ink" : "text-muted"}`}>
                 {formatUsd(supportCents(n))}
               </span>
             </button>
@@ -134,7 +134,7 @@ export function SupportForm({
             {custom && "M"}
           </span>
           {custom && !amountError && (
-            <span className="mt-1 text-[11px] font-medium text-iris">{formatUsd(amountCents)}</span>
+            <span className="mt-1 text-[11px] font-medium text-iris-ink">{formatUsd(amountCents)}</span>
           )}
         </label>
       </div>
@@ -198,7 +198,7 @@ export function SupportForm({
 
       {preview && !disabledReason ? (
         <>
-          <button type="button" title="Payments are off in the preview" className={`${payClass} cursor-default`}>
+          <button type="button" disabled title="Payments are off in the preview" className={payClass}>
             {method === "paypal" && units !== null ? `Pay ${formatUsd(amountCents)} with PayPal` : supportLabel} {arrow}
           </button>
           <SecureNote>
