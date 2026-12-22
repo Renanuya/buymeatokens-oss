@@ -36,4 +36,11 @@ describe("shared card insets", () => {
       ["src/app/onboarding/step-forms.tsx", '"space-y-4 border-t border-line px-4 pb-5 pt-4"'],
     ]);
   });
+
+  it("draws the directory's and the leaderboard's empty panels with one layout", () => {
+    uses([
+      ["src/components/directory-view.tsx", "<EmptyState"],
+      ["src/app/leaderboard/board.tsx", '<EmptyState title="Nobody is on the board yet."'],
+    ]);
+  });
 });

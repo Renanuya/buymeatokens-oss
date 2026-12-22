@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cardLines } from "@/lib/creator-card";
 import { CATEGORIES, LANGUAGES, QUERY_MAX, type DirectoryEntry, type DirectoryResult } from "@/lib/directory";
 import { Avatar } from "./avatar";
+import { EmptyState } from "./empty-state";
 import { PageTitle } from "./page-title";
 
 const SELECT = "field h-11 py-0";
@@ -90,17 +91,14 @@ export function DirectoryView({ result }: { result: DirectoryResult }) {
           ))}
         </ul>
       ) : (
-        <div className="card mt-8 p-8 text-center sm:p-12">
-          <p className="font-display text-xl font-semibold tracking-[-0.03em]">
-            {filtered ? "No projects match." : "No projects listed yet."}
-          </p>
-          <p className="mt-2 text-sm text-muted">
-            {filtered ? "Try a different word, or clear the filters." : "Creators can list theirs from their page settings."}
-          </p>
-          <Link href={filtered ? "/directory" : "/apply"} className="link-arrow mt-5">
+        <EmptyState
+          title={filtered ? "No projects match." : "No projects listed yet."}
+          hint={filtered ? "Try a different word, or clear the filters." : "Creators can list theirs from their page settings."}
+        >
+          <Link href={filtered ? "/directory" : "/apply"} className="link-arrow">
             {filtered ? "Clear search" : "Create your page"}
           </Link>
-        </div>
+        </EmptyState>
       )}
 
       {(filters.page > 1 || hasNext) && (
