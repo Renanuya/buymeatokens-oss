@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { retryList } from "@/app/actions/retry-list";
 import { cardLines } from "@/lib/creator-card";
 import { CATEGORIES, LANGUAGES, QUERY_MAX, type DirectoryEntry, type DirectoryResult, type DirectoryUnavailable } from "@/lib/directory";
 import { Avatar } from "./avatar";
@@ -88,9 +89,18 @@ export function DirectoryView({ result }: { result: DirectoryResult | DirectoryU
           <meta name="robots" content="noindex" />
           <p className="font-display text-xl font-semibold tracking-[-0.03em]">The directory is unavailable.</p>
           <p className="mt-2 text-sm text-muted">We couldn't load projects. Try again in a moment.</p>
-          <Link href={filtered || filters.page > 1 ? pageHref(filters, filters.page) : "/directory"} className="link-arrow mt-5">
-            Try again
-          </Link>
+          {filtered || filters.page > 1 ? (
+            <Link href={pageHref(filters, filters.page)} className="link-arrow mt-5">
+              Try again
+            </Link>
+          ) : (
+            // The unfiltered page is cached, so a link back to it could show this same card again.
+            <form action={retryList.bind(null, "/directory")}>
+              <button type="submit" className="link-arrow mt-5 cursor-pointer">
+                Try again
+              </button>
+            </form>
+          )}
         </div>
       ) : entries.length > 0 ? (
         <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { retryList } from "@/app/actions/retry-list";
 import { Avatar } from "@/components/avatar";
 import { ArrowUpRight } from "@/components/icons";
 import { SignedInSwitch } from "@/components/signed-in-switch";
@@ -21,7 +22,7 @@ async function load<T>(tag: string, period: Period, rows: Promise<T>): Promise<T
   });
 }
 
-/** The empty-state card for something that couldn't be loaded, with a retry link to the same page. */
+/** The empty-state card for something that couldn't be loaded. "Try again" reads fresh: the page itself is cached. */
 function Unavailable({ title, hint, href }: { title: string; hint: string; href: string }) {
   return (
     <div className="mt-8 rounded-2xl border border-line bg-white p-6">
@@ -30,11 +31,19 @@ function Unavailable({ title, hint, href }: { title: string; hint: string; href:
       <p className="font-semibold text-ink">{title}</p>
       <p className="mt-1 text-sm text-muted">{hint}</p>
       <div className="mt-4">
-        <Link href={href} className="btn-dark inline-flex px-5 py-2.5 text-[13px]">Try again</Link>
+        <form action={retryList.bind(null, href)}>
+          <button type="submit" className="btn-dark inline-flex cursor-pointer px-5 py-2.5 text-[13px]">Try again</button>
+        </form>
       </div>
     </div>
   );
 }
+
+// Shared by the ranked and the unranked list. The wrapper's 1px border leaves its inner corners 1px tighter than
+// rounded-2xl, so the first and last row fills round to that radius. The focus ring is drawn inside the row (negative
+// offset), so it follows those corners and is never cut off by the border.
+const LIST = "divide-y divide-line rounded-2xl border border-line bg-white [&>li:first-child>a]:rounded-t-[calc(var(--radius-2xl)-1px)] [&>li:last-child>a]:rounded-b-[calc(var(--radius-2xl)-1px)]";
+const ROW = "flex items-center gap-4 p-4 transition hover:bg-lilac-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-iris sm:px-5";
 
 /** One leaderboard view. Pages render it statically and revalidate every few minutes (see their `revalidate`). */
 export async function Board({ period }: { period: Period }) {
@@ -76,10 +85,10 @@ export async function Board({ period }: { period: Period }) {
               {noSupport} Some projects to
               discover:
             </p>
-            <ul className="mt-4 divide-y divide-line rounded-2xl border border-line bg-white">
+            <ul className={`mt-4 ${LIST}`}>
               {picks.map((p) => (
                 <li key={p.username}>
-                  <Link href={`/${p.username}`} className="group flex items-center gap-4 p-4 transition hover:bg-lilac-soft sm:px-5">
+                  <Link href={`/${p.username}`} className={`group ${ROW}`}>
                     <Avatar name={p.displayName || p.username} url={p.avatarUrl} className="size-11 text-sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold text-ink">{p.displayName || p.username}</span>
@@ -126,10 +135,10 @@ export async function Board({ period }: { period: Period }) {
             </div>
           </div>
         ) : (
-          <ol className="mt-8 divide-y divide-line rounded-2xl border border-line bg-white">
+          <ol className={`mt-8 ${LIST}`}>
             {entries.map((e) => (
               <li key={e.username}>
-                <Link href={`/${e.username}`} className="flex items-center gap-4 p-4 transition hover:bg-lilac-soft sm:px-5">
+                <Link href={`/${e.username}`} className={ROW}>
                   <span className="w-7 shrink-0 text-right font-mono text-sm tabular-nums text-muted">{e.rank}</span>
                   <Avatar name={e.displayName || e.username} url={e.avatarUrl} className="size-11 text-sm" />
                   <span className="min-w-0 flex-1">

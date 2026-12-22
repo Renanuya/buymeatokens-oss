@@ -255,10 +255,10 @@ describe("with nothing to rank", () => {
     it("says the board is unavailable, with a retry to the same period, not that nobody is on it", async () => {
       await creator("maker");
       mocks.fail = RANKED;
-      for (const [period, href] of [["daily", "/leaderboard/daily"], ["weekly", "/leaderboard/weekly"], ["lifetime", "/leaderboard"]] as const) {
+      for (const [period] of [["daily"], ["weekly"], ["lifetime"]] as const) {
         const html = renderToStaticMarkup(await Board({ period }));
         expect(html).toContain(UNAVAILABLE);
-        expect(html).toContain(`class="btn-dark inline-flex px-5 py-2.5 text-[13px]" href="${href}">Try again`);
+        expect(html).toMatch(/<form[^>]*>.*<button type="submit" class="btn-dark[^"]*">Try again<\/button><\/form>/);
         expect(html).toContain('content="noindex"');
         // Nothing ranked is not claimed, and the fallback list isn't shown as if nothing were ranked.
         expect(html).not.toContain(EMPTY);
@@ -280,7 +280,7 @@ describe("with nothing to rank", () => {
       const daily = renderToStaticMarkup(await Board({ period: "daily" }));
       expect(daily).toContain("No support in the last 24 hours yet.");
       expect(daily).toContain("Projects to discover are unavailable right now.");
-      expect(daily).toContain('class="btn-dark inline-flex px-5 py-2.5 text-[13px]" href="/leaderboard/daily">Try again');
+      expect(daily).toContain(">Try again</button>");
       expect(daily).not.toContain(UNAVAILABLE);
       expect(daily).not.toContain(EMPTY);
       expect(daily).not.toContain('href="/maker"');
@@ -295,6 +295,20 @@ describe("with nothing to rank", () => {
       expect(html).toContain("3M tokens");
       expect(html).not.toContain("unavailable");
     });
+  });
+
+  it("styles the ranked and the unranked list with the same wrapper and row classes", async () => {
+    await creator("one");
+    await paid("one", 1, HOUR); // far outside the daily window: lifetime ranks it, daily falls back to picks
+    const classes = async (period: Parameters<typeof topCreators>[0], tag: "ol" | "ul") => {
+      const html = renderToStaticMarkup(await Board({ period }));
+      const list = html.match(new RegExp(`<${tag} class="([^"]*)"`))?.[1];
+      const row = html.match(/<a [^>]*href="\/one"[^>]*>/)?.[0].match(/class="([^"]*)"/)?.[1];
+      expect(list).toBeTruthy();
+      expect(row).toBeTruthy();
+      return [list!.replace(/mt-\d+ /, ""), row!.replace(/^group /, "")];
+    };
+    expect(await classes("daily", "ul")).toEqual(await classes("lifetime", "ol"));
   });
 
   it("gives the home page the top of the board, or makers to discover, or nothing", async () => {
