@@ -158,8 +158,8 @@ export function SupportForm({
           </span>
         </div>
         <p id={audienceId} className="text-[13px] leading-relaxed text-muted">
-          Your name and message are public: on this page and, if {firstName} turns them on, on stream and in community
-          notifications. Your name can also appear in their README. Leave the name empty to show as “Someone”.
+          Your name and message are public on this page. {firstName} can also share them on stream, in community
+          notifications or in a README. Leave the name empty to appear as “Someone”.
         </p>
       </div>
 
