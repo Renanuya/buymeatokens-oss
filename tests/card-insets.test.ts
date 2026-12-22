@@ -43,4 +43,19 @@ describe("shared card insets", () => {
       ["src/app/leaderboard/board.tsx", '<EmptyState title="Nobody is on the board yet."'],
     ]);
   });
+
+  it("gives the dashboard's panels the standard or compact inset, none their own", () => {
+    for (const file of [
+      "src/app/dashboard/page.tsx",
+      "src/app/dashboard/analytics/page.tsx",
+      "src/app/dashboard/analytics/visits-card.tsx",
+      "src/app/dashboard/earnings-card.tsx",
+      "src/app/dashboard/account/page.tsx",
+      "src/app/dashboard/account/webhooks-card.tsx",
+    ]) {
+      expect(read(file), file).toMatch(/\bcard-(inset|compact)\b/);
+      // No panel (a bordered card or a filled banner) keeps a hand-written inset beside its corners.
+      expect(read(file), file).not.toMatch(/"(card|[^"]*rounded-(2xl|\[18px\]))( [^"]*)? (sm:)?p-[4-8]( [^"]*)?"/);
+    }
+  });
 });
