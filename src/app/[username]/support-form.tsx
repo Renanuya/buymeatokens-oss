@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { Glyph, PaymentMark } from "@/components/glyph";
 import { ArrowUpRight } from "@/components/icons";
@@ -56,6 +56,7 @@ export function SupportForm({
   const customUnits = Number.parseInt(custom, 10);
   const units = custom ? Math.min(MAX_SUPPORT_UNITS, Math.max(1, Number.isFinite(customUnits) ? customUnits : 1)) : preset;
   const amountCents = supportCents(units);
+  const fieldId = useId();
   const firstName = shortName(displayName) || displayName;
   const showTabs = methods.length > 1 && !disabledReason;
 
@@ -132,23 +133,30 @@ export function SupportForm({
       </div>
 
       <div className="mt-5 space-y-2.5">
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={60}
-          placeholder="Your name"
-          aria-label="Your name"
-          className="field"
-        />
         <div>
+          <label htmlFor={`${fieldId}name`} className="label">
+            Your name
+          </label>
+          <input
+            id={`${fieldId}name`}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={60}
+            className="field"
+          />
+        </div>
+        <div>
+          <label htmlFor={`${fieldId}message`} className="label">
+            Message
+          </label>
           <textarea
+            id={`${fieldId}message`}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             maxLength={MESSAGE_MAX}
             rows={3}
             placeholder={`Say something nice to ${firstName}`}
-            aria-label="Message"
-            className="field resize-none" 
+            className="field resize-none placeholder:text-muted"
           />
           <span className="mt-1 block text-right text-[11px] tabular-nums text-muted">
             {message.length}/{MESSAGE_MAX}
