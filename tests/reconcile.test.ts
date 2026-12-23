@@ -155,6 +155,24 @@ describe("Stripe reconciliation", () => {
     expect(await alerts()).toEqual(["[reconcile]"]);
   });
 
+  it("says so when Stripe answers with something unreadable, and picks the donation up on the next pass", async () => {
+    const user = await creator();
+    await stripeDonation("d1", 5);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    fetchMock.mockImplementationOnce(async () => new Response("<html>Bad gateway</html>", { status: 200 }));
+
+    await syncCreator(user, AbortSignal.timeout(5_000));
+
+    expect(await statuses()).toEqual({ d1: "pending" });
+    const { rows } = await query("SELECT tag, detail FROM ops_events");
+    expect(rows).toHaveLength(1);
+    expect(String(rows[0].tag)).toBe("[reconcile]");
+    expect(String(rows[0].detail)).toContain("Stripe sent a response we couldn't read");
+
+    await syncCreator(user, AbortSignal.timeout(5_000));
+    expect(await statuses()).toEqual({ d1: "paid" });
+  });
+
   it("confirms a paid session once when two dashboard loads reconcile it at the same time", async () => {
     const user = await creator();
     await stripeDonation("d1", 5);

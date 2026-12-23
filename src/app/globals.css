@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Too short to stack a dialog, wide enough to put its parts side by side: a phone on its side, a zoomed laptop. */
+@custom-variant wide-short (@media (max-height: 37.5rem) and (min-width: 35rem));
+
 @theme {
   --color-paper: #f5f5f7;
   --color-ink: #1c1c1e;
@@ -16,6 +19,10 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-inter-tight), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-jb), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Corners of code in Markdown prose (.profile-markdown, .blog-prose): inline `code` and fenced blocks. */
+  --radius-code-inline: 5px;
+  --radius-code-block: 12px;
 
   /* Landing collage: cards drift up and down a little. */
   @keyframes float {
@@ -213,14 +220,14 @@ body {
 .profile-markdown :is(h2, h3, h4, h5, h6) { margin: 1em 0 0.4em; font-weight: 600; color: var(--color-ink); }
 .profile-markdown h2 { font-size: 1.3em; }
 .profile-markdown h3 { font-size: 1.15em; }
-.profile-markdown a { color: var(--color-iris); text-decoration: underline; text-underline-offset: 3px; }
+.profile-markdown a { color: var(--color-iris-ink); text-decoration: underline; text-underline-offset: 3px; }
 .profile-markdown :is(ul, ol) { margin: 0.75em 0; padding-left: 1.4em; }
 .profile-markdown ul { list-style-type: disc; }
 .profile-markdown ol { list-style-type: decimal; }
 .profile-markdown li + li { margin-top: 0.25em; }
 .profile-markdown blockquote { margin: 0.75em 0; border-left: 3px solid var(--color-lilac); padding-left: 1em; }
-.profile-markdown code { border-radius: 4px; background: var(--color-lilac-soft); padding: 0.1em 0.3em; font-size: 0.85em; }
-.profile-markdown pre { margin: 0.75em 0; overflow-x: auto; border-radius: 8px; background: var(--color-paper); padding: 1em; }
+.profile-markdown code { border-radius: var(--radius-code-inline); background: var(--color-lilac-soft); padding: 0.1em 0.3em; font-size: 0.85em; }
+.profile-markdown pre { margin: 0.75em 0; overflow-x: auto; border-radius: var(--radius-code-block); background: var(--color-paper); padding: 1em; }
 .profile-markdown pre code { background: none; padding: 0; }
 .profile-markdown hr { margin: 1em 0; border-color: var(--color-line); }
 
@@ -407,7 +414,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 .blog-prose blockquote > :first-child { margin-top: 0; }
 .blog-prose blockquote > :last-child { margin-bottom: 0; }
 .blog-prose code {
-  border-radius: 5px;
+  border-radius: var(--radius-code-inline);
   background: var(--color-lilac-soft);
   padding: 0.12em 0.35em;
   font-family: var(--font-mono);
@@ -417,7 +424,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 .blog-prose pre {
   margin: 1.5em 0;
   overflow-x: auto;
-  border-radius: 14px;
+  border-radius: var(--radius-code-block);
   background: var(--color-coal);
   padding: 1.1em 1.25em;
   font-size: 14px;
@@ -440,7 +447,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 @media (max-width: 640px) {
   .blog-prose { font-size: 16px; }
   .blog-prose h2 { font-size: 1.45em; }
-  .blog-prose pre { margin-left: -0.25rem; margin-right: -0.25rem; border-radius: 12px; font-size: 13px; }
+  .blog-prose pre { margin-left: -0.25rem; margin-right: -0.25rem; font-size: 13px; }
 }
 
 /* Guided setup (src/app/onboarding). A step's blocks rise in one after another; the step icon pops and draws in. */
@@ -593,6 +600,16 @@ html[data-auth="in"] .auth-in { display: contents; }
   }
 }
 
+/* A scrolling box that shows a shadow on the edge with more behind it; the white covers slide over it at the ends. */
+.scroll-shadow {
+  --shade: color-mix(in srgb, var(--color-ink) 22%, transparent);
+  background:
+    linear-gradient(#fff 30%, transparent) top / 100% 2.5rem no-repeat local,
+    linear-gradient(transparent, #fff 70%) bottom / 100% 2.5rem no-repeat local,
+    radial-gradient(farthest-side at 50% 0, var(--shade), transparent) top / 100% 0.875rem no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, var(--shade), transparent) bottom / 100% 0.875rem no-repeat scroll;
+}
+
 /* A block that slides up into place once, e.g. a reply that was just posted. */
 .rise-in {
   animation: setup-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -666,7 +683,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 .legal-prose h2 { margin: 2.2em 0 0.6em; font-size: 1.4em; line-height: 1.2; letter-spacing: -0.03em; }
 .legal-prose h3 { margin: 1.6em 0 0.5em; font-size: 1.12em; line-height: 1.3; letter-spacing: -0.02em; }
 .legal-prose strong { font-weight: 600; color: var(--color-ink); }
-.legal-prose a { color: var(--color-iris); text-decoration: underline; text-underline-offset: 3px; }
+.legal-prose a { color: var(--color-iris-ink); text-decoration: underline; text-underline-offset: 3px; }
 .legal-prose :is(ul, ol) { margin: 1em 0; padding-left: 1.35em; }
 .legal-prose ul { list-style-type: disc; }
 .legal-prose ol { list-style-type: decimal; }

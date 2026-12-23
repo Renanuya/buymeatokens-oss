@@ -108,7 +108,7 @@ export function SupportForm({
               className={tile(active)}
             >
               <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{n}M</span>
-              <span className={`mt-1 text-[11px] font-medium ${active ? "text-iris" : "text-muted"}`}>
+              <span className={`mt-1 text-[11px] font-medium ${active ? "text-iris-ink" : "text-muted"}`}>
                 {formatUsd(supportCents(n))}
               </span>
             </button>
@@ -127,7 +127,7 @@ export function SupportForm({
             />
             {custom && "M"}
           </span>
-          {custom && <span className="mt-1 text-[11px] font-medium text-iris">{formatUsd(amountCents)}</span>}
+          {custom && <span className="mt-1 text-[11px] font-medium text-iris-ink">{formatUsd(amountCents)}</span>}
         </label>
       </div>
 
@@ -140,7 +140,7 @@ export function SupportForm({
           aria-label="Your name"
           className="field"
         />
-        <div className="relative">
+        <div>
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
@@ -148,13 +148,11 @@ export function SupportForm({
             rows={3}
             placeholder={`Say something nice to ${firstName}`}
             aria-label="Message"
-            className="field resize-none pb-6"
+            className="field resize-none" 
           />
-          {message && (
-            <span className="pointer-events-none absolute bottom-2 right-3 text-[11px] tabular-nums text-muted">
-              {message.length}/{MESSAGE_MAX}
-            </span>
-          )}
+          <span className="mt-1 block text-right text-[11px] tabular-nums text-muted">
+            {message.length}/{MESSAGE_MAX}
+          </span>
         </div>
       </div>
 
@@ -185,7 +183,7 @@ export function SupportForm({
 
       {preview && !disabledReason ? (
         <>
-          <button type="button" title="Payments are off in the preview" className={`${payClass} cursor-default`}>
+          <button type="button" disabled title="Payments are off in the preview" className={payClass}>
             {method === "paypal" ? `Pay ${formatUsd(amountCents)} with PayPal` : `Support with ${formatUsd(amountCents)}`} {arrow}
           </button>
           <SecureNote>
