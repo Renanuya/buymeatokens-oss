@@ -18,7 +18,9 @@ export function token(name: string, scheme: Scheme): string {
 
 /** The background a payment card part gets in the dark theme, such as `.support-card-field`. */
 export function darkCardBackground(className: string): string {
-  const found = css.match(new RegExp(`\\n\\.${className.replace(/[.():]/g, "\\$&")} \\{\\s*@variant dark-theme \\{[^}]*background-color: (${HEX});`, "i"));
+  const start = css.indexOf(`\n.${className} {`);
+  const rule = start < 0 ? "" : css.slice(start, css.indexOf("\n}", start));
+  const found = rule.match(new RegExp(`@variant dark-theme \\{[^}]*background-color: (${HEX});`, "i"));
   if (!found) throw new Error(`No dark background for .${className}`);
   return sixDigits(found[1]);
 }
