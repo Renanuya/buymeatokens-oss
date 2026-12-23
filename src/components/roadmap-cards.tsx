@@ -261,7 +261,7 @@ export function Upcoming({ item, number }: { item: RoadmapItem; number: number }
         </div>
         <ul aria-label={`Planned parts of ${item.title}`} className="grid gap-3 sm:grid-cols-2 lg:col-span-7">
           {item.tasks.map((task) => (
-            <li key={task.title} className="rounded-2xl bg-paper p-5">
+            <li key={task.title} className="rounded-2xl bg-tile p-5">
               <span aria-hidden className="grid size-9 place-items-center rounded-lg bg-surface text-accent-text">
                 <Glyph name={task.done ? "check" : task.icon ?? item.icon} className="size-[18px]" />
               </span>

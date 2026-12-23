@@ -77,7 +77,7 @@ export function CheckDot({ on, className = "size-4" }: { on: boolean; className?
 }
 
 /**
- * One AI token: a lilac coin with an iris edge and the AI spark on its face. It is square, so give it one size; in a
+ * One AI token: a lilac coin with an iris edge (white and graphite in the dark theme) and the AI spark on its face. It is square, so give it one size; in a
  * headline size it in em (`size-[0.86em]`) and it scales with the text.
  */
 export function TokenCoin({ className = "size-6" }: IconProps) {

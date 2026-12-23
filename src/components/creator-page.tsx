@@ -189,7 +189,7 @@ export function CreatorPageBody({
                 ) : null,
               )}
               {page.supporters.length === 0 ? (
-                <div className={`flex items-center gap-4 rounded-2xl bg-paper p-5 ${page.thankYou || edit ? "mt-5" : ""}`}>
+                <div className={`flex items-center gap-4 rounded-2xl bg-tile p-5 ${page.thankYou || edit ? "mt-5" : ""}`}>
                   <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-lilac text-ink">
                     <Glyph name="heart" strokeWidth={2} className="size-5" />
                   </span>

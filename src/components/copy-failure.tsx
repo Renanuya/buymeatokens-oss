@@ -46,7 +46,7 @@ export function CopyFailure({ onRetry, onDismiss, triggerRef }: {
       </Message>
       <button type="button" aria-label="Dismiss copy error"
         onClick={() => { triggerRef.current?.focus(); onDismiss(); }}
-        className="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        className="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-tile hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
         <SolidGlyph name="x" className="size-3" />
       </button>
     </div>, document.body,

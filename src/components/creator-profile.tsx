@@ -25,7 +25,7 @@ export function SocialLinks({ socials, className = "", appear = false }: { socia
             rel="me noopener noreferrer nofollow"
             className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-2.5 pr-3.5 transition duration-200 hover:border-ink/25 hover:shadow-[0_12px_24px_-18px_rgba(28,28,30,0.5)]"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-paper text-ink transition duration-200 group-hover:bg-action group-hover:text-on-action">
+            <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-tile text-ink transition duration-200 group-hover:bg-action group-hover:text-on-action">
               <SocialIcon network={s.key} className="size-[18px]" />
             </span>
             <span className="min-w-0 flex-1">
@@ -178,7 +178,7 @@ export function GoalProgress({
         className="relative mt-4 h-2 overflow-hidden rounded-full bg-white/10"
       >
         <div
-          className="h-full rounded-full bg-fuel shadow-[0_0_16px_rgba(174,184,250,0.7)] transition-[width] duration-700"
+          className="h-full rounded-full bg-fuel shadow-[0_0_16px_color-mix(in_srgb,var(--color-fuel)_70%,transparent)] transition-[width] duration-700"
           style={{ width: `${reached > 0 ? Math.max(3, percent) : 0}%` }}
         />
       </div>
@@ -216,12 +216,12 @@ export function RestingGoal({ action }: { action: ReactNode }) {
 }
 
 // Initials tiles in the site's colors, picked by name so the same supporter always gets the same one.
-const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-on-fuel", "bg-action text-on-action", "bg-iris text-white", "bg-lilac-soft text-accent-text"];
+const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-on-fuel dark-theme:text-white", "bg-action text-on-action", "bg-iris text-white", "bg-lilac-soft text-accent-text"];
 
 export function SupporterAvatar({ name, className = "size-10 text-[13px]" }: { name: string; className?: string }) {
   let hash = 0;
   for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  const color = name ? TILE_COLORS[hash % TILE_COLORS.length] : "bg-paper text-muted";
+  const color = name ? TILE_COLORS[hash % TILE_COLORS.length] : "bg-tile text-muted";
   return (
     <span aria-hidden className={`grid shrink-0 place-items-center rounded-xl font-bold tracking-[-0.02em] ${color} ${className}`}>
       {name ? initials(name) : <Glyph name="heart" strokeWidth={2} className="size-4" />}
@@ -288,7 +288,7 @@ export function SupportItem({
         </div>
         {message && (
           <p
-            className={`support-message mt-2 w-fit max-w-full break-words rounded-2xl rounded-tl-md bg-paper leading-relaxed text-ink/85 [overflow-wrap:anywhere] ${
+            className={`support-message mt-2 w-fit max-w-full break-words rounded-2xl rounded-tl-md bg-tile leading-relaxed text-ink/85 [overflow-wrap:anywhere] ${
               compact ? "px-3 py-2 text-sm" : "px-3.5 py-2.5 text-[15px]"
             }`}
           >

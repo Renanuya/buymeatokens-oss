@@ -497,7 +497,7 @@ function PartForm({
           <button
             type="button"
             onClick={onUndo}
-            className="inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink"
+            className="inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-tile hover:text-ink"
           >
             Undo changes
           </button>
@@ -833,7 +833,7 @@ function SaveBar({
                 type="button"
                 onClick={onDiscard}
                 disabled={saving}
-                className="inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink disabled:opacity-40"
+                className="inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-tile hover:text-ink disabled:opacity-40"
               >
                 Discard
               </button>

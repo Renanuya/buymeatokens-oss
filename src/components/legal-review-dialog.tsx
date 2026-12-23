@@ -57,7 +57,7 @@ export function LegalReviewDialog({ title, children, onAccept, onClose }: {
     >
       <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-7">
         <h2 id={`${id}-title`} className="font-display text-xl font-semibold">{title}</h2>
-        <button type="button" onClick={onClose} aria-label={`Close ${title}`} className="grid size-10 shrink-0 place-items-center rounded-full text-muted transition hover:bg-paper hover:text-ink">
+        <button type="button" onClick={onClose} aria-label={`Close ${title}`} className="grid size-10 shrink-0 place-items-center rounded-full text-muted transition hover:bg-tile hover:text-ink">
           <SolidGlyph name="x" />
         </button>
       </div>

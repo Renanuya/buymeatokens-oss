@@ -71,7 +71,7 @@ export function CopyButton({
   );
 }
 
-const fieldIcon = "size-9 rounded-lg text-ink/60 hover:bg-surface hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]";
+const fieldIcon = "size-9 rounded-lg text-ink/60 hover:bg-tile-active hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]";
 
 /** A link shown as a field, with "open" and "copy" icon buttons inside its right edge. */
 export function LinkField({ href, children }: { href: string; children: ReactNode }) {

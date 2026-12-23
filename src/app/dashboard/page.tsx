@@ -174,7 +174,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       {formatUsd(supportCents(user.goalUnits!))} of support
                       {user.goalPeriod === "monthly" && ", this month"}
                     </p>
-                    <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-ink/75">
+                    <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-tile px-2.5 py-1 text-xs font-semibold text-ink/75">
                       <Glyph name="trending" className="size-3.5 text-accent-text" />
                       {goalReached >= user.goalUnits! ? "Goal reached" : `${formatTokens(user.goalUnits! - goalReached)} to go`}
                     </p>
@@ -188,7 +188,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     <p className="mt-1 text-sm text-muted">A goal adds a progress bar to your page.</p>
                     <Link
                       href="/dashboard/settings#goal"
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-ink transition hover:text-accent-text"
+                      className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-ink transition hover:text-link-hover"
                     >
                       Set a goal
                       <Glyph name="arrow-right" strokeWidth={2} className="size-3.5" />

@@ -113,7 +113,7 @@ export function Segmented<T extends string>({
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   return (
-    <div role="radiogroup" aria-label={label} className="grid max-w-full grid-cols-3 gap-1 rounded-2xl bg-paper p-1 sm:flex sm:flex-nowrap sm:gap-0 sm:rounded-full">
+    <div role="radiogroup" aria-label={label} className="grid max-w-full grid-cols-3 gap-1 rounded-2xl bg-tile p-1 sm:flex sm:flex-nowrap sm:gap-0 sm:rounded-full">
       {options.map((o, i) => (
         <button
           key={o.key}
@@ -136,7 +136,7 @@ export function Segmented<T extends string>({
             buttons.current[next]?.focus();
           }}
           className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-            value === o.key ? "bg-surface text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
+            value === o.key ? "bg-tile-active text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
           }`}
         >
           {o.label}

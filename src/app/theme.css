@@ -5,14 +5,21 @@
   --color-surface: light-dark(#fff, #080808);
   --color-raised: light-dark(#fff, #161616);
   --color-raised-edge: light-dark(rgb(0 0 0 / 6%), #383838);
+  /* Inside a card: a quiet box (an icon, a message, a track), and the piece on it that is picked or under the pointer. */
+  --color-tile: light-dark(#f5f5f7, #1e1e1e);
+  --color-tile-active: light-dark(#fff, #383838);
   --color-night: light-dark(#242427, #0e0e0e);
   --color-coal: light-dark(#1d1e21, #080808);
+  --color-code: light-dark(#1d1e21, #161616);
   --color-line: light-dark(#e3e3e8, #363636);
   --color-ink: light-dark(#1c1c1e, #f8f8f8);
   --color-muted: light-dark(#66666b, #bcbcbc);
   --color-placeholder: light-dark(var(--color-zinc-400), #ababab);
   --color-section-label: light-dark(rgb(28 28 30 / 60%), #bcbcbc);
   --color-list-marker: light-dark(color-mix(in srgb, #5b6cf2 70%, transparent), #5b6cf2);
+  /* Ink text under the pointer. The dark theme's accent text is as white as its ink, so there it dims instead. */
+  --color-link-hover: light-dark(#5b6cf2, #bcbcbc);
+  --color-selection: light-dark(#cdd2fb, #3c4691);
 
   /* Brand and accents */
   --color-lilac: light-dark(#cdd2fb, #292929);
@@ -26,7 +33,7 @@
   /* Small text on cards that are dark in both themes, where the dark theme's fuel is too dim to read. */
   --color-fuel-text: #aeb8fa;
   --color-hero-avatar-ring: light-dark(#fff, var(--color-surface));
-  --color-coin-rim: var(--color-iris);
+  --color-coin-rim: light-dark(#5b6cf2, #5e5e5e);
   --color-coin-face: light-dark(#dfe3fd, #eee);
   --color-hero-goal-track: light-dark(var(--color-lilac-soft), #777);
   --color-hero-goal-fill: var(--color-focus);
@@ -98,16 +105,20 @@ html {
 html[data-theme="light"], .preview-light { color-scheme: light; }
 html[data-theme="dark"], .preview-dark { color-scheme: dark; }
 
-/* A light piece inside either theme: a README preview, a stream alert. For older browsers the build turns light-dark()
+/* A light piece inside either theme: a README preview, a stream alert, a white button on a dark card. For older browsers the build turns light-dark()
    into variables that are settled on <html>, so color-scheme alone can't bring the light values back down here.
    The piece repeats the light value of every token it uses. */
 .preview-light {
   --color-paper: #f5f5f7;
   --color-surface: #fff;
+  --color-tile: #f5f5f7;
+  --color-tile-active: #fff;
   --color-line: #e3e3e8;
   --color-ink: #1c1c1e;
   --color-muted: #66666b;
   --color-accent-text: #5b6cf2;
+  --color-fuel: #aeb8fa;
+  --color-selection: #cdd2fb;
   --color-action: #1c1c1e;
   --color-on-action: #fff;
 }

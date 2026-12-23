@@ -14,7 +14,7 @@ function Item({ href, icon, children, onPick }: { href: string; icon: GlyphName;
     <Link
       href={href}
       onClick={onPick}
-      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-paper"
+      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-tile"
     >
       <Glyph name={icon} className="size-4 text-ink/60" />
       {children}
@@ -73,7 +73,7 @@ export function AccountMenu({ name, username, avatarUrl }: { name: string; usern
       <div
         id={panelId}
         inert={!open}
-        className={`absolute right-0 top-[calc(100%+8px)] z-30 w-64 origin-top-right rounded-2xl border border-line bg-surface p-1.5 shadow-[0_24px_50px_-20px_rgba(28,28,30,0.35)] transition duration-150 ${
+        className={`absolute right-0 top-[calc(100%+8px)] z-30 w-64 origin-top-right rounded-2xl border border-line bg-raised p-1.5 shadow-[0_24px_50px_-20px_rgba(28,28,30,0.35)] transition duration-150 ${
           open ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"
         }`}
       >
@@ -100,7 +100,7 @@ export function AccountMenu({ name, username, avatarUrl }: { name: string; usern
             target="_blank"
             rel="noopener noreferrer"
             onClick={close}
-            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-paper"
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-tile"
           >
             <SocialIcon network="discord" className="size-4 text-ink/60" />
             Community on Discord
@@ -110,7 +110,7 @@ export function AccountMenu({ name, username, avatarUrl }: { name: string; usern
         <form action={logout} onSubmit={forgetSignedIn} className="pt-1">
           <button
             type="submit"
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-paper"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-tile"
           >
             <Glyph name="log-out" className="size-4 text-ink/60" />
             Log out

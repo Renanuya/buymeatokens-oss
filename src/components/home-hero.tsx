@@ -67,7 +67,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
             <Piece className="mb-5 max-lg:hidden" depth={0.8} rotate={4} delay={200} decorative={false}>
               <div className="flex items-center gap-1 text-[14px]">
                 <a href="/ataturk" className="group inline-flex min-h-10 items-center gap-2.5 rounded-lg pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                  <span className="grid size-8 place-items-center rounded-lg bg-paper text-ink">
+                  <span className="grid size-8 place-items-center rounded-lg bg-tile text-ink">
                     <SolidGlyph name="link" className="size-3.5" />
                   </span>
                   <span>
@@ -79,7 +79,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
                   value="https://buymeatokens.com/ataturk"
                   label="Copy Atatürk page link"
                   filled
-                  className="size-10 rounded-lg text-muted hover:bg-paper hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="size-10 rounded-lg text-muted hover:bg-tile hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 />
               </div>
             </Piece>

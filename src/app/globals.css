@@ -61,7 +61,7 @@ body {
 }
 
 ::selection {
-  background: var(--color-lilac);
+  background: var(--color-selection);
   color: var(--color-ink);
 }
 
@@ -241,7 +241,7 @@ body {
 .profile-markdown li + li { margin-top: 0.25em; }
 .profile-markdown blockquote { margin: 0.75em 0; border-left: 3px solid var(--color-lilac); padding-left: 1em; }
 .profile-markdown code { border-radius: var(--radius-code-inline); background: var(--color-lilac-soft); padding: 0.1em 0.3em; font-size: 0.85em; }
-.profile-markdown pre { margin: 0.75em 0; overflow-x: auto; border-radius: var(--radius-code-block); background: var(--color-paper); padding: 1em; }
+.profile-markdown pre { margin: 0.75em 0; overflow-x: auto; border-radius: var(--radius-code-block); background: var(--color-tile); padding: 1em; }
 .profile-markdown pre code { background: none; padding: 0; }
 .profile-markdown hr { margin: 1em 0; border-color: var(--color-line); }
 
@@ -439,7 +439,7 @@ html[data-auth="in"] .auth-in { display: contents; }
   margin: 1.5em 0;
   overflow-x: auto;
   border-radius: var(--radius-code-block);
-  background: var(--color-coal);
+  background: var(--color-code);
   padding: 1.1em 1.25em;
   font-size: 14px;
   line-height: 1.65;
@@ -456,7 +456,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 }
 .blog-table table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
 .blog-table :is(th, td) { padding: 0.7em 1em; text-align: left; vertical-align: top; }
-.blog-table th { background: var(--color-paper); font-weight: 600; color: var(--color-ink); white-space: nowrap; }
+.blog-table th { background: var(--color-tile); font-weight: 600; color: var(--color-ink); white-space: nowrap; }
 .blog-table tr + tr td, .blog-table thead + tbody tr:first-child td { border-top: 1px solid var(--color-line); }
 @media (max-width: 640px) {
   .blog-prose { font-size: 16px; }
@@ -707,7 +707,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 .legal-table { margin: 1.4em 0; overflow-x: auto; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-surface); }
 .legal-table table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
 .legal-table :is(th, td) { padding: 0.65em 0.9em; text-align: left; vertical-align: top; }
-.legal-table th { background: var(--color-paper); font-weight: 600; color: var(--color-ink); white-space: nowrap; }
+.legal-table th { background: var(--color-tile); font-weight: 600; color: var(--color-ink); white-space: nowrap; }
 .legal-table tr + tr td, .legal-table thead + tbody tr:first-child td { border-top: 1px solid var(--color-line); }
 @media (max-width: 640px) {
   .legal-prose { font-size: 15.5px; }

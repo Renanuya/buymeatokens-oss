@@ -12,7 +12,7 @@ import { appUrl } from "@/lib/config";
 import { faqJsonLd, jsonLdScript } from "@/lib/seo";
 
 const WHITE_BUTTON =
-  "inline-flex items-center gap-3 rounded-full bg-surface px-6 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper";
+  "preview-light inline-flex items-center gap-3 rounded-full bg-surface px-6 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -133,7 +133,7 @@ export default async function BlogPostPage({ params }: Props) {
               )}
               <BlogMarkdown>{post.body}</BlogMarkdown>
 
-              <aside className="mt-16 rounded-[18px] bg-coal p-7 text-white sm:p-10">
+              <aside className="mt-16 rounded-[18px] bg-coal p-7 text-white dark-theme:bg-night sm:p-10">
                 <p className="eyebrow text-white/50">buymeatokens</p>
                 <p className="mt-4 font-display text-3xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-4xl">
                   Built something people use?<br />Let them buy you tokens.

@@ -13,7 +13,7 @@ export function CreatorPaymentNotice({ className = "" }: { className?: string })
       <Glyph name="info" className="mt-0.5 size-4 shrink-0 text-accent-text" />
       <p className="min-w-0 text-ink/80">
         {copy.creatorPaymentNotice}{" "}
-        <Link href="/faq/taxes" className="whitespace-nowrap font-semibold text-ink underline underline-offset-2 hover:text-accent-text">
+        <Link href="/faq/taxes" className="whitespace-nowrap font-semibold text-ink underline underline-offset-2 hover:text-link-hover">
           {copy.taxesFaqLink}
         </Link>
       </p>

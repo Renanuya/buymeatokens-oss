@@ -78,7 +78,7 @@ function StepFooter({
             formNoValidate
             disabled={pending}
             onClick={() => setSkipping(true)}
-            className="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink disabled:opacity-50 max-[360px]:px-2.5 sm:px-5"
+            className="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-tile hover:text-ink disabled:opacity-50 max-[360px]:px-2.5 sm:px-5"
           >
             {pending && skipping && <Spinner className="size-3.5" />}
             {skip}
@@ -398,7 +398,7 @@ export function PaymentsStep({
                 {on ? (
                   <CheckDot on className="setup-pop size-5" />
                 ) : (
-                  <span className="hidden rounded-full bg-paper px-2.5 py-1 text-[11px] font-semibold text-muted sm:inline">
+                  <span className="hidden rounded-full bg-tile px-2.5 py-1 text-[11px] font-semibold text-muted sm:inline">
                     {info.time}
                   </span>
                 )}

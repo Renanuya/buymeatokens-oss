@@ -64,14 +64,14 @@ function Row({
   }, [open]);
 
   return (
-    <div id={id} className={`scroll-mt-24 transition-colors duration-300 ${open ? "bg-paper/60" : ""}`}>
+    <div id={id} className={`scroll-mt-24 transition-colors duration-300 ${open ? "bg-tile/60" : ""}`}>
       <button
         type="button"
         id={`${id}-toggle`}
         aria-expanded={open}
         aria-controls={`${id}-panel`}
         onClick={onToggle}
-        className="group flex w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-paper/60 sm:gap-4 sm:px-5"
+        className="group flex w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-tile/60 sm:gap-4 sm:px-5"
       >
         <Tile icon={icon} />
         <span className="min-w-0 flex-1">

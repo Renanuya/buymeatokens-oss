@@ -367,7 +367,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
                     } as CSSProperties
                   }
                 >
-                  <TokenCoin className="size-8 drop-shadow-[0_6px_8px_rgba(91,108,242,0.35)]" />
+                  <TokenCoin className="size-8 drop-shadow-[0_6px_8px_rgba(91,108,242,0.35)] dark-theme:drop-shadow-[0_6px_8px_rgba(0,0,0,0.5)]" />
                 </span>
               ))}
             </div>
@@ -419,7 +419,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
       {/* The README badge on the creator's repo, ticking up with every payment. */}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <span
-          className={`inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full bg-surface py-1.5 pl-1.5 pr-4 text-ink shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          className={`inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full bg-raised py-1.5 pl-1.5 pr-4 text-ink inset-ring-1 inset-ring-active-tab-edge shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
             pop ? "scale-[1.06]" : ""
           }`}
         >

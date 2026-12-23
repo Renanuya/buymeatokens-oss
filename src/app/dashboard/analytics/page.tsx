@@ -126,7 +126,7 @@ function CardHead({ title, children }: { title: string; children?: ReactNode }) 
 }
 
 /** A thin track with an iris fill that grows in from the left. */
-function Bar({ share, delay = 0, className = "h-2 bg-paper" }: { share: number; delay?: number; className?: string }) {
+function Bar({ share, delay = 0, className = "h-2 bg-tile" }: { share: number; delay?: number; className?: string }) {
   return (
     <span aria-hidden className={`block overflow-hidden rounded-full ${className}`}>
       <span
@@ -152,7 +152,7 @@ function Funnel({ totals, previous }: { totals: FunnelTotals; previous: FunnelTo
         {rate !== null && before !== null && (rate > 0 || before > 0) && (
           <span
             className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
-              rate >= before ? "bg-lilac-soft text-accent-text" : "bg-paper text-muted"
+              rate >= before ? "bg-lilac-soft text-accent-text" : "bg-tile text-muted"
             }`}
           >
             {rate >= before ? "+" : ""}
@@ -182,7 +182,7 @@ function Funnel({ totals, previous }: { totals: FunnelTotals; previous: FunnelTo
                 {count(step.value)}
               </span>
             </div>
-            <Bar share={totals.visitors > 0 ? step.value / totals.visitors : 0} delay={200 + i * 120} className="ml-12 mt-2 h-1.5 bg-paper" />
+            <Bar share={totals.visitors > 0 ? step.value / totals.visitors : 0} delay={200 + i * 120} className="ml-12 mt-2 h-1.5 bg-tile" />
           </li>
         ))}
       </ol>

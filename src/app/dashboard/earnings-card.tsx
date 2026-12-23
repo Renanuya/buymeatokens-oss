@@ -117,7 +117,7 @@ export function EarningsCard({
                 setActive(0);
               }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                range === r.key ? "bg-surface text-ink" : "text-white/60 hover:text-white"
+                range === r.key ? "bg-tile-active text-ink" : "text-white/60 hover:text-white"
               }`}
             >
               {r.label}

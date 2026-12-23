@@ -555,7 +555,7 @@ export function DescriptionField({
                   aria-label={tool.name}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => format(tool)}
-                  className="grid size-8 place-items-center rounded-lg text-ink/55 transition hover:bg-surface hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
+                  className="grid size-8 place-items-center rounded-lg text-ink/55 transition hover:bg-tile-active hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
                 >
                   <Glyph name={tool.icon} strokeWidth={2} className="size-4" />
                 </button>
@@ -896,7 +896,7 @@ export function TokenUseField({
                       onClick={() => remove(i)}
                       aria-label={`Remove line ${i + 1}`}
                       title="Remove"
-                      className="mr-1.5 grid size-8 shrink-0 place-items-center rounded-lg text-ink/40 transition hover:bg-paper hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
+                      className="mr-1.5 grid size-8 shrink-0 place-items-center rounded-lg text-ink/40 transition hover:bg-tile hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
                     >
                       <SolidGlyph name="x" className="size-3" />
                     </button>
@@ -945,7 +945,7 @@ export function TokenUseField({
                     : "border-line bg-surface text-ink/70 hover:border-ink/30 hover:text-ink disabled:cursor-default disabled:opacity-45 disabled:hover:border-line disabled:hover:text-ink/70"
                 }`}
               >
-                <span className={`grid size-4 place-items-center rounded-full ${added ? "bg-primary text-on-primary" : "bg-paper text-ink"}`}>
+                <span className={`grid size-4 place-items-center rounded-full ${added ? "bg-primary text-on-primary" : "bg-tile text-ink"}`}>
                   <Glyph name={added ? "check" : "plus"} strokeWidth={3} className="size-2.5" />
                 </span>
                 {idea}
