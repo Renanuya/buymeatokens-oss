@@ -66,7 +66,7 @@
   --color-chart-fill: #5b6cf2;
   --color-chart-current: #aeb8fa;
   --color-chart-planned: light-dark(var(--color-line), #777);
-  --color-chart-label: light-dark(rgb(255 255 255 / 55%), #bcbcbc);
+  --color-chart-label: light-dark(#9c9c9e, #bcbcbc);
   --color-goal-total: light-dark(rgb(255 255 255 / 40%), #bcbcbc);
   --color-secondary-icon: light-dark(rgb(28 28 30 / 30%), #aaa);
   --color-progress-total: light-dark(rgb(28 28 30 / 25%), #aaa);
