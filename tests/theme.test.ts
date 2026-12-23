@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { compile } from "tailwindcss";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readTheme, selectTheme, THEME_KEY, THEME_SCRIPT } from "../src/lib/theme";
+import { readTheme, selectTheme, THEME_KEY, THEME_SCRIPT, toggleTheme } from "../src/lib/theme";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -51,6 +51,28 @@ describe("theme selection", () => {
     selectTheme("system");
     expect(readTheme()).toBe("system");
     expect(dataset).not.toHaveProperty("theme");
+    expect(storage.has(THEME_KEY)).toBe(false);
+  });
+});
+
+describe("the theme button", () => {
+  it.each([[true, "light"], [false, "dark"]] as const)("flips the look and then follows the device again (dark device: %s)", (darkDevice, other) => {
+    const dataset: Record<string, string> = {};
+    const storage = new Map<string, string>();
+    vi.stubGlobal("document", { documentElement: { dataset } });
+    vi.stubGlobal("window", new EventTarget());
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("color-scheme") && darkDevice }));
+    vi.stubGlobal("localStorage", {
+      setItem: (key: string, value: string) => storage.set(key, value),
+      removeItem: (key: string) => storage.delete(key),
+    });
+
+    toggleTheme();
+    expect(readTheme()).toBe(other);
+    expect(storage.get(THEME_KEY)).toBe(other);
+
+    toggleTheme();
+    expect(readTheme()).toBe("system");
     expect(storage.has(THEME_KEY)).toBe(false);
   });
 });

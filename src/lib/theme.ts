@@ -1,7 +1,6 @@
 export const THEME_KEY = "bmt-theme";
-export const THEME_OPTIONS = ["system", "light", "dark"] as const;
 type Appearance = "light" | "dark";
-export type Theme = (typeof THEME_OPTIONS)[number];
+export type Theme = "system" | Appearance;
 const THEME_CHANGE = "bmt-theme-change";
 const SYSTEM_DARK = "(prefers-color-scheme: dark)";
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -83,6 +82,13 @@ export function selectTheme(theme: Theme) {
     interruptThemeTransition = undefined;
   };
   void transition.finished.then(finish, finish);
+}
+
+/** Flips the look. Going back to the device's own look clears the choice, so the site follows the device again. */
+export function toggleTheme() {
+  interruptThemeTransition?.();
+  const next = appearance(readTheme()) === "dark" ? "light" : "dark";
+  selectTheme(next === appearance("system") ? "system" : next);
 }
 
 export function subscribeToTheme(notify: () => void) {

@@ -123,7 +123,7 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
   --color-on-action: #fff;
 }
 
-/* The dark theme, whether it was picked in the menu or follows the computer's own setting. */
+/* The dark theme, whether it was picked with the button or follows the computer's own setting. */
 @custom-variant dark-theme {
   html[data-theme="dark"] & {
     @slot;
@@ -200,12 +200,6 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
     background-color: #e9e9ed;
   }
 }
-
-/* Read the applied preference before the picker hydrates. */
-.theme-indicator { display: none; }
-html:not([data-theme]) [data-theme-choice="system"],
-html[data-theme="light"] [data-theme-choice="light"],
-html[data-theme="dark"] [data-theme-choice="dark"] { display: inline-flex; }
 
 /* The new palette is live under the outgoing frame, which fades without moving the page. */
 html.theme-crossfade::view-transition { pointer-events: none; }
