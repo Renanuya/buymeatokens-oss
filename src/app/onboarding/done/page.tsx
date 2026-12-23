@@ -52,7 +52,7 @@ export default async function SetupDonePage({ searchParams }: Props) {
               : "Connect a payment method to start receiving support."}
           </p>
         </div>
-        <div className="mt-8 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
           <Link href={`/${user.username}`} className="btn-line h-12 py-0">
             Preview page
           </Link>
