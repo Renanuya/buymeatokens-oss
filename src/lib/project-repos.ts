@@ -1,6 +1,5 @@
 import { isSeededDemoCreator, sampleDemoEnabled } from "./demo-seed";
 import { searchProjectRepos, type RepoSuggestion } from "./github";
-import { githubRepo } from "./profile";
 import type { RepoSearchResult } from "./repo-search";
 import type { User } from "./users";
 
@@ -42,10 +41,4 @@ export async function projectReposFor(user: RepoOwner, query = ""): Promise<Repo
   }
   if (user.login && user.authId.startsWith("github:")) return searchProjectRepos(user.login, query);
   return { repos: [] };
-}
-
-/** undefined means the creator may use the GitHub description lookup. */
-export function sampleRepoDescription(user: RepoOwner, repo: string): string | undefined {
-  if (!usesSampleRepos(user)) return undefined;
-  return SAMPLE_REPOS.find(({ url }) => githubRepo(url) === repo.toLowerCase())?.description ?? "";
 }

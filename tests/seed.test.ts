@@ -191,9 +191,9 @@ describe("development sample login", () => {
   });
 
   it("starts guided setup and resumes the next step after saving progress", async () => {
-    expect((await login({ sample: "demo-new" })).headers.get("location")).toBe(appUrl + "/onboarding/payments");
-    await query("UPDATE users SET setup_progress = 3 WHERE id = 'seed-demo-new'");
     expect((await login({ sample: "demo-new" })).headers.get("location")).toBe(appUrl + "/onboarding/project");
+    await query("UPDATE users SET setup_progress = 2 WHERE id = 'seed-demo-new'");
+    expect((await login({ sample: "demo-new" })).headers.get("location")).toBe(appUrl + "/onboarding/payments");
   });
 
   it("keeps an existing account with the sample name and issues no session for it", async () => {

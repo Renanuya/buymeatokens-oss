@@ -30,7 +30,7 @@ function Strip({
         </span>
         <div className="min-w-0 leading-relaxed">{children}</div>
       </div>
-      {action && <div className="shrink-0 sm:pl-2">{action}</div>}
+      {action && <div className="shrink-0 self-center sm:self-auto sm:pl-2">{action}</div>}
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { CopyButton } from "@/components/copy-field";
 import { Glyph } from "@/components/glyph";
-import type { BadgeStyle } from "@/lib/creator-activity";
+import type { BadgeCopyKind } from "@/lib/creator-activity";
 
 export type ReadmeMode = "light" | "dark";
 
@@ -27,7 +27,7 @@ export function ReadmePreview({
   copyValue: string;
   copyLabel: string;
   /** Counts the copy in the admin's badge stats. */
-  badgeStyle?: BadgeStyle;
+  badgeStyle?: BadgeCopyKind;
   surface?: string;
   bleed?: boolean;
   children: ReactNode;

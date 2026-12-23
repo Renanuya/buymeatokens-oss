@@ -126,7 +126,7 @@ describe("new creator registration", () => {
     await signup();
     expect(
       await run(() => claimUsernameAction({}, form({ username: "maker", displayName: "Maker", acceptTerms: "on", acceptPrivacy: "on", confirmAge: "on" }))),
-    ).toEqual({ redirect: "/onboarding/payments" });
+    ).toEqual({ redirect: "/onboarding/project" });
 
     const { rows } = await mocks.db.query<{ terms_accepted_at: string; terms_version: string; age_confirmed_at: string; at: string }>(
       `SELECT terms_accepted_at, terms_version, age_confirmed_at,

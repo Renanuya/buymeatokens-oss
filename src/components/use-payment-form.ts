@@ -17,6 +17,7 @@ export function usePaymentForm(action: (previous: ActionState, data: FormData) =
   const feedbackId = useId();
 
   useEffect(() => {
+    setEdited(false);
     if (result.message && !result.error) {
       if (callbacks.current.clearOnSuccess) setValue("");
       callbacks.current.onSaved?.();
@@ -24,7 +25,7 @@ export function usePaymentForm(action: (previous: ActionState, data: FormData) =
     if (result.error) form.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
   }, [result]);
 
-  const state: ActionState = validationError ? { error: validationError } : edited || pending ? {} : result;
+  const state: ActionState = validationError ? { error: validationError } : edited ? {} : result;
   return {
     action: submit,
     state,
@@ -43,7 +44,6 @@ export function usePaymentForm(action: (previous: ActionState, data: FormData) =
       onSubmit: (event: FormEvent<HTMLFormElement>) => {
         callbacks.current.onActivity?.();
         setValidationError(null);
-        setEdited(false);
         if (!event.currentTarget.checkValidity()) event.preventDefault();
       },
       onInvalid: (event: FormEvent<HTMLFormElement>) => {

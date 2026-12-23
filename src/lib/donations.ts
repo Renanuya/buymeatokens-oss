@@ -102,10 +102,14 @@ export async function createPendingDonation(input: {
   return id;
 }
 
-export async function getPaypalDonation(id: string): Promise<{ id: string; creatorId: string; status: string } | null> {
-  const rs = await query("SELECT id, creator_id, status FROM donations WHERE id = ? AND method = 'paypal'", [id]);
+export async function getPaypalDonation(
+  id: string,
+): Promise<{ id: string; creatorId: string; status: string; units: number; amountCents: number } | null> {
+  const rs = await query("SELECT id, creator_id, status, units, amount_cents FROM donations WHERE id = ? AND method = 'paypal'", [id]);
   const row = rs.rows[0];
-  return row ? { id: String(row.id), creatorId: String(row.creator_id), status: String(row.status) } : null;
+  return row
+    ? { id: String(row.id), creatorId: String(row.creator_id), status: String(row.status), units: Number(row.units), amountCents: Number(row.amount_cents) }
+    : null;
 }
 
 /** Marks a PayPal donation paid with the amount PayPal reports. Returns false if already paid or the txn is taken. */

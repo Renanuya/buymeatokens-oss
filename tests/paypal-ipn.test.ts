@@ -48,11 +48,11 @@ async function creator() {
   );
 }
 
-async function paypalDonation(id = DONATION_ID, creatorId = CREATOR_ID) {
+async function paypalDonation(id = DONATION_ID, creatorId = CREATOR_ID, asked = { units: 1, amountCents: 500 }) {
   await query(
     `INSERT INTO donations (id, creator_id, stripe_mode, units, amount_cents, supporter_name, message, status, method, created_at)
-     VALUES (?, ?, 'live', 1, 500, 'Ada', 'Thanks!', 'pending', 'paypal', ?)`,
-    [id, creatorId, NOW],
+     VALUES (?, ?, 'live', ?, ?, 'Ada', 'Thanks!', 'pending', 'paypal', ?)`,
+    [id, creatorId, asked.units, asked.amountCents, NOW],
   );
 }
 
@@ -156,16 +156,17 @@ describe("POST /api/paypal/ipn", () => {
     expect(await donationRow()).toMatchObject({ status: "pending", tx_hash: null });
   });
 
-  it("counts a completed payment once", async () => {
+  it("counts a completed payment once, at 1M AI tokens per dollar paid", async () => {
     const res = await postIpn(ipnBody());
 
     expect(res.status).toBe(200);
     expect(await res.text()).toBe("OK");
+    // The checkout asked for $5 and $15 arrived: the tokens follow the money, at 1M per dollar.
     expect(await donationRow()).toMatchObject({
       status: "paid",
       tx_hash: TXN_ID,
       amount_cents: 1500,
-      units: 3,
+      units: 15,
     });
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/maker");
   });
@@ -178,9 +179,34 @@ describe("POST /api/paypal/ipn", () => {
       status: "paid",
       tx_hash: TXN_ID,
       amount_cents: 1500,
-      units: 3,
+      units: 15,
     });
     expect(mocks.revalidatePath).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts the same IPN once when both copies arrive at the same time", async () => {
+    await query(
+      `INSERT INTO webhook_endpoints (id, creator_id, slot, url, secret_enc, created_at)
+       VALUES ('ep1', ?, 1, 'https://example.com/hook', 'unused', ?)`,
+      [CREATOR_ID, NOW],
+    );
+
+    const results = await Promise.all([postIpn(ipnBody()), postIpn(ipnBody())]);
+
+    expect(results.map((r) => r.status)).toEqual([200, 200]);
+    expect(await donationRow()).toMatchObject({ status: "paid", tx_hash: TXN_ID, amount_cents: 1500, units: 15 });
+    expect(mocks.revalidatePath).toHaveBeenCalledTimes(1);
+    const { rows } = await query("SELECT event_type FROM webhook_deliveries");
+    expect(rows).toEqual([{ event_type: "support.confirmed" }]);
+    expect(await alerts()).toEqual([]);
+  });
+
+  it("keeps the amount the supporter picked when the payment is exactly what the checkout asked", async () => {
+    // Opened when this creator still charged $5 per 1M: 3M for $15.
+    await query("DELETE FROM donations WHERE id = ?", [DONATION_ID]);
+    await paypalDonation(DONATION_ID, CREATOR_ID, { units: 3, amountCents: 1500 });
+    expect((await postIpn(ipnBody())).status).toBe(200);
+    expect(await donationRow()).toMatchObject({ status: "paid", amount_cents: 1500, units: 3 });
   });
 
   it("stops counting a paid donation on a Refunded message", async () => {

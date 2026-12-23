@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { isUniqueViolation } from "@/lib/db";
 import { getPaypalDonation, markPaypalPaid, markPaypalReversed } from "@/lib/donations";
 import { toCents, verifyIpn } from "@/lib/paypal";
+import { creditedUnits } from "@/lib/pricing";
 import { reportError } from "@/lib/ops";
 import { getUserById } from "@/lib/users";
 
@@ -68,7 +69,7 @@ export async function POST(req: Request) {
     return ok();
   }
 
-  const units = Math.max(1, Math.round(cents / creator.unitPriceCents));
+  const units = creditedUnits(cents, donation);
   try {
     if (await markPaypalPaid(donation.id, txnId, cents, units)) revalidatePath(`/${creator.username}`);
   } catch (error) {

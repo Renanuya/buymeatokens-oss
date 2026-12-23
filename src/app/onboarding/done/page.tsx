@@ -8,7 +8,9 @@ import { BadgeBuilder } from "@/components/badge-builder";
 import { LinkField } from "@/components/copy-field";
 import { ShareButtons } from "@/components/share-buttons";
 import { appUrl } from "@/lib/config";
-import { SETUP_STEPS, filledSteps, resumePath, setupProgress, stepPath } from "@/lib/setup";
+import { githubRepo } from "@/lib/profile";
+import { readmeBadgeNotice } from "@/lib/readme-badge";
+import { SETUP_STEPS, resumePath, setupProgress, stepPath } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { hasPaymentMethod } from "@/lib/users";
 import { StepBody } from "../step-head";
@@ -24,7 +26,9 @@ const BURST = [
   { jx: "96px", jy: "-64px", rot: "-12deg", delay: 310 },
 ];
 
-export default async function SetupDonePage() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function SetupDonePage({ searchParams }: Props) {
   const user = await requireCreator();
   if (setupProgress(user) < SETUP_STEPS.length) redirect(resumePath(user));
 
@@ -32,9 +36,9 @@ export default async function SetupDonePage() {
   const host = new URL(base).host;
   const pageUrl = `${base}/${user.username}`;
   const canBePaid = hasPaymentMethod(user);
-  const filled = filledSteps(user);
-  // Payments has its own button below when it's missing.
-  const skipped = SETUP_STEPS.filter((s) => s.slug !== "name" && s.slug !== "payments" && !filled[s.slug]);
+  const repo = githubRepo(user.projectUrl);
+  // Back from "Add to README": how it went.
+  const notice = readmeBadgeNotice(await searchParams, repo);
 
   return (
     <StepBody>
@@ -58,9 +62,20 @@ export default async function SetupDonePage() {
           Your page is <span className="text-iris">{canBePaid ? "live." : "ready."}</span>
         </h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-[15px]">
-          {canBePaid
-            ? "Share your link and add a badge to your README."
-            : "Connect a payment method so supporters can buy you tokens."}
+          {canBePaid ? (
+            "Share your link and add a badge to your README."
+          ) : (
+            // Payments was skipped: the one prompt left on the page, next to the headline.
+            <>
+              <Link
+                href={stepPath("payments")}
+                className="font-semibold text-iris underline decoration-iris/30 underline-offset-4 transition hover:decoration-iris"
+              >
+                Connect a payment method
+              </Link>{" "}
+              to start receiving support.
+            </>
+          )}
         </p>
       </div>
 
@@ -73,49 +88,26 @@ export default async function SetupDonePage() {
         <ShareButtons url={pageUrl} className="mt-2.5" />
       </div>
 
-      <div className="mt-6">
+      <div id="readme-badge" className="mt-6 scroll-mt-24">
         <p className="label">README badge</p>
         <BadgeBuilder
           username={user.username!}
-          pageUrl={pageUrl}
           base={base}
           hasGoal={user.goalUnits !== null && user.goalStartedAt !== null}
+          repo={repo}
+          back="/onboarding/done"
+          notice={notice}
         />
       </div>
 
-      {skipped.length > 0 && (
-        <div className="mt-6 flex flex-wrap items-center gap-2">
-          <span className="mr-1 text-xs text-muted">Skipped for now:</span>
-          {skipped.map((s) => (
-            <Link
-              key={s.slug}
-              href={stepPath(s.slug)}
-              className="inline-flex items-center gap-1 rounded-full border border-line bg-white py-1 pl-1.5 pr-2.5 text-xs font-semibold text-ink transition hover:border-ink/30"
-            >
-              <span className="grid size-4 place-items-center rounded-full bg-paper">
-                <Glyph name="plus" strokeWidth={3} className="size-2.5" />
-              </span>
-              {s.label}
-            </Link>
-          ))}
-        </div>
-      )}
-
       <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <Link href="/dashboard" className="btn-line h-12 py-0">
-          Go to dashboard
+        <Link href="/dashboard/settings" className="btn-line h-12 py-0">
+          Customize page
         </Link>
-        {canBePaid ? (
-          <Link href={`/${user.username}`} className="btn-dark group">
-            Open my page
-            <Glyph name="arrow-up-right" strokeWidth={2} className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </Link>
-        ) : (
-          <Link href={stepPath("payments")} className="btn-dark group">
-            Connect payments
-            <Glyph name="arrow-right" strokeWidth={2} className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-          </Link>
-        )}
+        <Link href={`/${user.username}`} className="btn-dark group">
+          Open page
+          <Glyph name="arrow-up-right" strokeWidth={2} className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </Link>
       </div>
     </StepBody>
   );

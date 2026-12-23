@@ -23,10 +23,10 @@ export function StripeKeyForm({ connected, submitLabel, onSaved, onActivity }: {
           autoComplete="off"
           spellCheck={false}
           placeholder="rk_test_… or rk_live_…"
-          className="field font-mono aria-invalid:border-red-300 aria-invalid:focus:border-red-500 aria-invalid:focus:ring-red-100"
+          className="field font-mono"
         />
+        <FormMessage state={state} id={feedbackId} className="mt-2" />
       </div>
-      <FormMessage state={state} variant="payment" id={feedbackId} />
       <SubmitButton pendingText="Checking with Stripe…">{submitLabel ?? "Verify & save"}</SubmitButton>
     </form>
   );

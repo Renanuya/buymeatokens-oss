@@ -21,26 +21,31 @@ import { isSeededDemoCreator } from "@/lib/demo-seed";
 import { earningsHistory, getStats, goalReached as progressOf, listRecentPaid } from "@/lib/donations";
 import { visitorsSince } from "@/lib/page-visits";
 import { formatTokens, formatUsd, shortName } from "@/lib/format";
+import { supportCents } from "@/lib/pricing";
+import { githubRepo } from "@/lib/profile";
+import { readmeBadgeNotice } from "@/lib/readme-badge";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { syncCreator } from "@/lib/reconcile";
 import { reportError } from "@/lib/ops";
 import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { getUserById, hasPaymentMethod } from "@/lib/users";
-import { repoIntegration } from "@/lib/readme-integration";
-import { ReadmeIntegrationStatus } from "@/components/readme-integration";
-import { ReadmeCheck } from "./readme-check";
 
-export default async function DashboardPage() {
+const DASHBOARD_SYNC_BUDGET_MS = 3_000;
+
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sessionUser = await requireCreator();
-  // Pick up payments whose supporters closed the tab before returning to the thank-you page.
-  await syncCreator(sessionUser).catch((error) => reportError("[dashboard sync]", error));
+  // Pick up payments whose supporters closed the tab before returning to the thank-you page. Stripe gets a short
+  // budget so a slow Stripe can't keep the dashboard from loading; what's left is checked on the next visit or by cron.
+  await syncCreator(sessionUser, AbortSignal.timeout(DASHBOARD_SYNC_BUDGET_MS)).catch((error) =>
+    reportError("[dashboard sync]", error),
+  );
   const user = (await getUserById(sessionUser.id)) ?? sessionUser;
   const username = sessionUser.username!;
 
   const mode = user.stripeMode ?? "live";
   const hasGoal = user.goalUnits !== null && user.goalStartedAt !== null;
-  const [stats, recent, goalReached, history, referrals, contributor, visitors, readmeIntegration] = await Promise.all([
+  const [stats, recent, goalReached, history, referrals, contributor, visitors] = await Promise.all([
     getStats(user.id, mode),
     listRecentPaid(user.id, null, 5),
     progressOf(user),
@@ -48,7 +53,6 @@ export default async function DashboardPage() {
     referralStats(user.id),
     isContributor(isSeededDemoCreator(user) ? null : user.login),
     visitorsSince(user.id, Date.now() - 29 * 86_400_000).catch(() => null),
-    user.projectUrl ? repoIntegration(user.projectUrl) : Promise.resolve(null),
   ]);
   const setupDone = user.setupDoneAt !== null;
   const stepsDone = setupProgress(user);
@@ -100,7 +104,7 @@ export default async function DashboardPage() {
             <p className="mt-2 max-w-md text-sm text-ink/70">
               {nextStep ? `Next up: ${nextStep.label.toLowerCase()}. ` : ""}Your progress is saved.
             </p>
-            <div className="mt-5 grid max-w-sm grid-cols-8 gap-1.5" aria-hidden>
+            <div className="mt-5 grid max-w-sm gap-1.5" style={{ gridTemplateColumns: `repeat(${SETUP_STEPS.length}, minmax(0, 1fr))` }} aria-hidden>
               {SETUP_STEPS.map((step, i) => (
                 <span key={step.slug} className={`h-1 rounded-full ${i < stepsDone ? "bg-ink" : "bg-ink/15"}`} />
               ))}
@@ -152,7 +156,7 @@ export default async function DashboardPage() {
             <div className="card p-6 sm:p-7">
               <CardHead title="Token goal">
                 {hasGoal && (
-                  <Link href="/dashboard/settings" className="text-[13px] font-semibold text-muted transition hover:text-ink">
+                  <Link href="/dashboard/settings#goal" className="text-[13px] font-semibold text-muted transition hover:text-ink">
                     Edit
                   </Link>
                 )}
@@ -167,7 +171,7 @@ export default async function DashboardPage() {
                       {formatTokens(goalReached)} <span className="text-muted">/ {formatTokens(user.goalUnits!)}</span>
                     </p>
                     <p className="mt-1 text-sm text-muted">
-                      {formatUsd(user.goalUnits! * user.unitPriceCents)} at {formatUsd(user.unitPriceCents)} per 1M
+                      {formatUsd(supportCents(user.goalUnits!))} of support
                       {user.goalPeriod === "monthly" && ", this month"}
                     </p>
                     <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-paper px-2.5 py-1 text-xs font-semibold text-ink/75">
@@ -183,7 +187,7 @@ export default async function DashboardPage() {
                     <p className="font-display text-2xl font-semibold tracking-[-0.03em] max-[360px]:text-xl">No goal yet</p>
                     <p className="mt-1 text-sm text-muted">A goal adds a progress bar to your page.</p>
                     <Link
-                      href="/dashboard/settings"
+                      href="/dashboard/settings#goal"
                       className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-ink transition hover:text-iris"
                     >
                       Set a goal
@@ -291,11 +295,14 @@ export default async function DashboardPage() {
           <Reveal delay={270}>
             <div className="card flex h-full flex-col p-6 sm:p-7">
               <CardHead title="Get found" id="readme-badge" />
-              <ReadmeTools username={username} pageUrl={pageUrl} base={base} hasGoal={hasGoal} />
-              {readmeIntegration && <div className="mt-4 border-t border-line pt-3">
-                <ReadmeIntegrationStatus integration={readmeIntegration} />
-                <ReadmeCheck />
-              </div>}
+              <ReadmeTools
+                username={username}
+                pageUrl={pageUrl}
+                base={base}
+                hasGoal={hasGoal}
+                repo={githubRepo(user.projectUrl)}
+                notice={readmeBadgeNotice(await searchParams, githubRepo(user.projectUrl))}
+              />
             </div>
           </Reveal>
 

@@ -22,10 +22,10 @@ export function PaypalEmailForm({ current, submitLabel, onSaved, onActivity }: {
           required
           autoComplete="email"
           placeholder="you@example.com"
-          className="field aria-invalid:border-red-300 aria-invalid:focus:border-red-500 aria-invalid:focus:ring-red-100"
+          className="field"
         />
+        <FormMessage state={state} id={feedbackId} className="mt-2" />
       </div>
-      <FormMessage state={state} variant="payment" id={feedbackId} />
       <SubmitButton pendingText="Saving…">{submitLabel ?? (current ? "Update email" : "Save & go live")}</SubmitButton>
     </form>
   );

@@ -4,7 +4,7 @@ import type { User } from "../src/lib/users";
 const mocks = vi.hoisted(() => ({ user: null as User | null }));
 vi.mock("../src/lib/session", () => ({ getCurrentUser: async () => mocks.user }));
 import { searchProjectRepos } from "../src/lib/github";
-import { projectReposFor, sampleRepoDescription } from "../src/lib/project-repos";
+import { projectReposFor } from "../src/lib/project-repos";
 import { PROJECT_REPOS_ERROR } from "../src/lib/repo-search";
 import { GET } from "../src/app/api/github/repos/route";
 
@@ -97,7 +97,7 @@ describe("repository search endpoint", () => {
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ repos: [], error: PROJECT_REPOS_ERROR });
   });
-  it("lists, filters and describes deterministic sample repos without contacting GitHub", async () => {
+  it("lists and filters deterministic sample repos without contacting GitHub", async () => {
     vi.stubEnv("NODE_ENV", "development");
     vi.stubEnv("DEV_LOGIN", "true");
     vi.stubEnv("POSTGRES_URL", "postgres://u:p@localhost/demo");
@@ -112,7 +112,6 @@ describe("repository search endpoint", () => {
       ["docsmith", 128], ["tiny-lint", 42], ["token-counter", 7],
     ]);
     expect(repos.every(({ description }) => description.length > 0)).toBe(true);
-    expect(sampleRepoDescription(user, "bmt-local-demo/docsmith")).toBe(repos[0].description);
 
     const response = await GET(new Request("https://example.com/api/github/repos?q=TOKEN"));
     expect(await response.json()).toEqual({ repos: [repos[2]] });

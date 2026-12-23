@@ -1,6 +1,10 @@
+/* Height and opacity on one duration and curve (the site's .expand motion), so a closing panel fades as it shrinks
+   instead of turning into an empty box first. */
 .panel:global(.expand) {
   opacity: 0;
-  transition: grid-template-rows 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+  transition:
+    grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .panel[data-open] { opacity: 1; }
 .feedback { animation: appear 180ms ease-out both; }
