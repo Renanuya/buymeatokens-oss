@@ -17,6 +17,7 @@ import { referralStats } from "@/lib/applications";
 import { planState } from "@/lib/billing";
 import { appUrl } from "@/lib/config";
 import { isContributor } from "@/lib/contributors";
+import { isSeededDemoCreator } from "@/lib/demo-seed";
 import { earningsHistory, getStats, goalReached as progressOf, listRecentPaid } from "@/lib/donations";
 import { visitorsSince } from "@/lib/page-visits";
 import { formatTokens, formatUsd, shortName } from "@/lib/format";
@@ -50,7 +51,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     progressOf(user),
     earningsHistory(user.id, mode),
     referralStats(user.id),
-    isContributor(user.login),
+    isContributor(isSeededDemoCreator(user) ? null : user.login),
     visitorsSince(user.id, Date.now() - 29 * 86_400_000).catch(() => null),
   ]);
   const setupDone = user.setupDoneAt !== null;
@@ -93,7 +94,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </Reveal>
 
       {!setupDone && (
-        <Reveal className="flex flex-col gap-6 rounded-[18px] bg-lilac p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+        <Reveal className="flex flex-col gap-6 card-inset rounded-[18px] bg-lilac md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
             <p className="eyebrow flex items-center gap-2 text-ink/60">
               <span className="size-1.5 rounded-full bg-iris" />
@@ -117,7 +118,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       )}
 
       {setupDone && !hasPaymentMethod(user) && (
-        <Reveal className="flex flex-col gap-6 rounded-[18px] bg-night p-6 text-white sm:p-8 md:flex-row md:items-center md:justify-between">
+        <Reveal className="flex flex-col gap-6 card-inset rounded-[18px] bg-night text-white md:flex-row md:items-center md:justify-between">
           <div>
             <p className="eyebrow flex items-center gap-2 text-white/60">
               <span className="size-1.5 rounded-full bg-fuel" />
@@ -152,7 +153,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Reveal>
         <div className="flex flex-col gap-4 lg:col-span-5 [&>:last-child]:flex-1">
           <Reveal delay={90}>
-            <div className="card p-6 sm:p-7">
+            <div className="card card-inset">
               <CardHead title="Token goal">
                 {hasGoal && (
                   <Link href="/dashboard/settings#goal" className="text-[13px] font-semibold text-muted transition hover:text-ink">
@@ -198,7 +199,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </div>
           </Reveal>
           <Reveal delay={150}>
-            <div className="card h-full p-6 sm:p-7">
+            <div className="card card-inset h-full">
               <CardHead title="Your page">
                 {visitors !== null && (
                   <Link href="/dashboard/analytics" className="text-[13px] font-semibold text-muted transition hover:text-ink">
@@ -218,7 +219,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
 
         <Reveal delay={120} className="lg:col-span-7">
-          <div className="card h-full p-6 sm:p-7">
+          <div className="card card-inset h-full">
             <CardHead title="Recent support" id="recent-support">
               <Link href={`/${username}#supporters`} className="link-arrow text-[13px]">
                 See on your page <ArrowUpRight className="size-3" />
@@ -263,7 +264,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Reveal>
         <div className="flex flex-col gap-4 lg:col-span-5 [&>:last-child]:flex-1">
           <Reveal delay={210}>
-            <div className="card p-6 sm:p-7">
+            <div className="card card-inset">
               <CardHead title="Payments">
                 <Link href="/dashboard/stripe" className="text-[13px] font-semibold text-muted transition hover:text-ink">
                   Manage
@@ -292,7 +293,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </div>
           </Reveal>
           <Reveal delay={270}>
-            <div className="card flex h-full flex-col p-6 sm:p-7">
+            <div className="card card-inset flex h-full flex-col">
               <CardHead title="Get found" id="readme-badge" />
               <ReadmeTools
                 username={username}
@@ -306,7 +307,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </Reveal>
 
           <Reveal delay={285}>
-            <div className="card h-full p-6 sm:p-7">
+            <div className="card card-inset h-full">
               <CardHead title="Stream alerts" />
               <AlertsCard enabled={user.alertsEnabled} />
             </div>
@@ -314,7 +315,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
           {signupsGated() && (
             <Reveal delay={300}>
-              <div className="card h-full p-6 sm:p-7">
+              <div className="card card-inset h-full">
                 <CardHead title="Invite builders">
                   <span className="text-xs text-muted">
                     <span className="font-semibold text-ink">{referrals.applied}</span> applied
