@@ -206,7 +206,7 @@ export function EarningsCard({
               ))}
         </div>
         {current.cents === 0 && (
-          <p id={emptyId} className="absolute inset-x-0 top-9 text-center text-sm text-chart-empty">No support in this range yet</p>
+          <p id={emptyId} className="absolute inset-x-0 top-9 text-center text-sm text-chart-label">No support in this range yet</p>
         )}
       </div>
 

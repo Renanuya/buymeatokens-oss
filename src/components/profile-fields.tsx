@@ -593,7 +593,7 @@ export function DescriptionField({
           }}
           aria-describedby="bio-help bio-count"
           placeholder={placeholder}
-          className={`block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-lg leading-relaxed text-ink/85 outline-none placeholder:text-placeholder ${
+          className={`block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-lg leading-relaxed text-ink/85 outline-none placeholder:text-ink/35 dark-theme:placeholder:text-placeholder ${
             ai.status === "reading" ? "ai-sheen" : ""
           }`}
         />
@@ -638,7 +638,7 @@ const TOKEN_IDEAS = [
 
 const THANK_YOU_PLACEHOLDER = "Thank you for fueling this. Every token goes straight into the project.";
 const THANK_YOU_TEXT =
-  "mt-2 block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-sm leading-relaxed text-ink/85 outline-none placeholder:text-placeholder [overflow-wrap:anywhere]";
+  "mt-2 block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-sm leading-relaxed text-ink/85 outline-none placeholder:text-ink/35 dark-theme:placeholder:text-placeholder [overflow-wrap:anywhere]";
 
 /** The pinned note as supporters see it: the creator's photo and name on it, then its text. */
 function ThankYouCard({ name, firstName, avatarUrl, children }: { name: string; firstName: string; avatarUrl: string | null; children: ReactNode }) {
@@ -829,7 +829,7 @@ export function TokenUseField({
                   <span
                     aria-hidden
                     className={`grid w-10 shrink-0 place-items-center self-stretch border-r text-xs font-semibold tabular-nums transition ${
-                      r.text.trim() && !problem ? "border-focus/30 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-ink/45"
+                      r.text.trim() && !problem ? "border-iris/25 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-ink/45"
                     }`}
                   >
                     {i + 1}
@@ -885,7 +885,7 @@ export function TokenUseField({
                   {length >= TOKEN_USE_ITEM_MAX_LENGTH - 20 && (
                     <span
                       aria-hidden
-                      className={`shrink-0 pr-1 text-xs tabular-nums ${length > TOKEN_USE_ITEM_MAX_LENGTH ? "font-semibold text-danger-text" : "text-muted"}`}
+                      className={`shrink-0 pr-1 text-xs tabular-nums ${length > TOKEN_USE_ITEM_MAX_LENGTH ? "font-semibold text-danger-icon" : "text-muted"}`}
                     >
                       {length}/{TOKEN_USE_ITEM_MAX_LENGTH}
                     </span>
@@ -915,7 +915,7 @@ export function TokenUseField({
           <button
             type="button"
             onClick={() => insertAfter(rows.length - 1, [""])}
-            className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-focus/45 text-sm font-semibold text-ink/70 transition hover:border-focus hover:bg-lilac-soft/50 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-iris/30 dark-theme:border-focus/45 text-sm font-semibold text-ink/70 transition hover:border-focus hover:bg-lilac-soft/50 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <SolidGlyph name="plus" className="size-3 text-accent-text" />
             Add a line
@@ -1147,7 +1147,7 @@ export function SocialFields({
             <div title={n.label} className={`${group(Boolean(error))} overflow-hidden`}>
               <span
                 className={`grid w-11 shrink-0 place-items-center self-stretch border-r transition max-[360px]:w-9 ${
-                  filled ? "border-focus/30 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-ink/55"
+                  filled ? "border-iris/25 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-ink/55"
                 }`}
               >
                 <SocialIcon network={n.key} className="size-4" />

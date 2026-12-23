@@ -106,7 +106,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </p>
             <div className="mt-5 grid max-w-sm gap-1.5" style={{ gridTemplateColumns: `repeat(${SETUP_STEPS.length}, minmax(0, 1fr))` }} aria-hidden>
               {SETUP_STEPS.map((step, i) => (
-                <span key={step.slug} className={`h-1 rounded-full ${i < stepsDone ? "bg-primary" : "bg-ink/15"}`} />
+                <span key={step.slug} className={`h-1 rounded-full ${i < stepsDone ? "bg-ink dark-theme:bg-primary" : "bg-ink/15"}`} />
               ))}
             </div>
           </div>

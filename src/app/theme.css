@@ -10,8 +10,8 @@
   --color-line: light-dark(#e3e3e8, #363636);
   --color-ink: light-dark(#1c1c1e, #f8f8f8);
   --color-muted: light-dark(#66666b, #bcbcbc);
-  --color-placeholder: light-dark(#6e7080, #ababab);
-  --color-section-label: light-dark(#535568, #bcbcbc);
+  --color-placeholder: light-dark(var(--color-zinc-400), #ababab);
+  --color-section-label: light-dark(rgb(28 28 30 / 60%), #bcbcbc);
   --color-list-marker: light-dark(color-mix(in srgb, #5b6cf2 70%, transparent), #5b6cf2);
 
   /* Brand and accents */
@@ -20,7 +20,7 @@
   --color-iris: #5b6cf2;
   --color-iris-ink: light-dark(#4858cf, #f8f8f8);
   --color-accent-text: light-dark(#5b6cf2, #f8f8f8);
-  --color-accent-subdued: light-dark(#5968c4, #bcbcbc);
+  --color-accent-subdued: light-dark(rgb(91 108 242 / 45%), #bcbcbc);
   --color-fuel: light-dark(#aeb8fa, #5b6cf2);
   --color-on-fuel: light-dark(#1c1c1e, #050505);
   /* Small text on cards that are dark in both themes, where the dark theme's fuel is too dim to read. */
@@ -32,14 +32,14 @@
   --color-hero-goal-fill: var(--color-focus);
 
   /* Controls */
-  --color-field-edge: light-dark(#83869a, #777);
-  --color-field-hover-edge: light-dark(#686d82, #a0a0a0);
-  --color-button-edge: light-dark(#83869a, #777);
-  --color-button-hover-edge: light-dark(#6e7287, #a0a0a0);
+  --color-field-edge: light-dark(#e3e3e8, #777);
+  --color-field-hover-edge: light-dark(rgb(28 28 30 / 30%), #a0a0a0);
+  --color-button-edge: light-dark(rgb(28 28 30 / 15%), #777);
+  --color-button-hover-edge: light-dark(rgb(28 28 30 / 40%), #a0a0a0);
   --color-active-tab-edge: light-dark(transparent, #383838);
   --color-focus: #5b6cf2;
   --color-primary: #5b6cf2;
-  --color-primary-hover: light-dark(#4858cf, #4858cf);
+  --color-primary-hover: light-dark(#6477ff, #4858cf);
   --color-on-primary: light-dark(#fff, #050505);
   --color-action: light-dark(#1c1c1e, #fff);
   --color-on-action: light-dark(#fff, #050505);
@@ -51,21 +51,18 @@
   --color-night-control-edge: light-dark(rgb(255 255 255 / 20%), #777);
   --color-switch-on: #5b6cf2;
   --color-switch-on-thumb: light-dark(#fff, #050505);
-  --color-switch-off: light-dark(#818799, #686868);
+  --color-switch-off: light-dark(#e3e3e8, #686868);
   --color-switch-thumb: light-dark(#fff, #f8f8f8);
-  --color-disabled-fill: light-dark(#a4a4a5, #303030);
-  --color-disabled-ink: light-dark(#303033, #ababab);
-  --color-disabled-edge: light-dark(#8c8c91, #555);
   --color-scrim: light-dark(#1c1c1e, #000);
 
   /* Data and payment marks */
   --color-chart-fill: #5b6cf2;
-  --color-chart-current: #5b6cf2;
+  --color-chart-current: #aeb8fa;
   --color-chart-planned: light-dark(var(--color-line), #777);
-  --color-chart-label: light-dark(#b9bac4, #bcbcbc);
-  --color-chart-empty: light-dark(#c6c7d0, #bcbcbc);
+  --color-chart-label: light-dark(rgb(255 255 255 / 55%), #bcbcbc);
+  --color-goal-total: light-dark(rgb(255 255 255 / 40%), #bcbcbc);
   --color-secondary-icon: light-dark(rgb(28 28 30 / 30%), #aaa);
-  --color-progress-total: light-dark(#6c7080, #aaa);
+  --color-progress-total: light-dark(rgb(28 28 30 / 25%), #aaa);
   --color-paypal-mark: light-dark(#003087, #9fc9ff);
   --color-usdc-mark: light-dark(#2775ca, #93c5fd);
   --color-stripe-mark: light-dark(#635bff, #bdb5ff);
@@ -86,7 +83,7 @@
   --color-success-border: light-dark(var(--color-emerald-200), #517467);
   --color-success-text: light-dark(var(--color-emerald-900), #baf0d6);
   --color-success-strong: light-dark(var(--color-emerald-800), #bce6d3);
-  --color-success-icon: light-dark(var(--color-emerald-700), #8cdbb6);
+  --color-success-icon: light-dark(var(--color-emerald-600), #8cdbb6);
   --color-warning-surface: light-dark(var(--color-amber-50), #251f16);
   --color-warning-border: light-dark(var(--color-amber-200), #806845);
   --color-warning-text: light-dark(var(--color-amber-900), #f1d39f);

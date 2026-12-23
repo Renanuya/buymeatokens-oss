@@ -166,7 +166,7 @@ export function GoalProgress({
         <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-fuel-text">{percent}%</span>
       </div>
       <p className="relative mt-4 font-display text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums">
-        {formatTokens(reached)} <span className="text-chart-label">/ {formatTokens(goal)}</span>
+        {formatTokens(reached)} <span className="text-goal-total">/ {formatTokens(goal)}</span>
       </p>
       <div
         role="progressbar"

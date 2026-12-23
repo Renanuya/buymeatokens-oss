@@ -165,7 +165,7 @@ export function VisitsCard({
           ))}
         </div>
         {totals.visitors === 0 && (
-          <p id={emptyId} className="absolute inset-x-0 top-10 text-center text-sm text-chart-empty">No visits in this range yet</p>
+          <p id={emptyId} className="absolute inset-x-0 top-10 text-center text-sm text-chart-label">No visits in this range yet</p>
         )}
       </div>
     </div>

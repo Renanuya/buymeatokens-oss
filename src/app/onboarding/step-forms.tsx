@@ -362,9 +362,9 @@ export function PaymentsStep({
               key={key}
               className={`rounded-2xl border bg-surface transition duration-300 ${
                 isOpen
-                  ? "border-button-edge shadow-[0_18px_40px_-28px_rgba(28,28,30,0.45)]"
+                  ? "border-ink/20 dark-theme:border-button-edge shadow-[0_18px_40px_-28px_rgba(28,28,30,0.45)]"
                   : on
-                    ? "border-focus"
+                    ? "border-iris/45 dark-theme:border-focus"
                     : "border-field-edge hover:border-field-hover-edge"
               }`}
             >

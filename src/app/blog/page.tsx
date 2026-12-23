@@ -32,9 +32,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/twitter-image"] },
 };
 
-function PostMeta({ post, featured = false }: { post: Post; featured?: boolean }) {
+function PostMeta({ post }: { post: Post }) {
   return (
-    <p className={`text-xs font-medium ${featured ? "text-section-label" : "text-muted"}`}>
+    <p className="text-xs font-medium text-muted">
       <time dateTime={post.date}>{formatPostDate(post.date)}</time> · {post.readingMinutes} min read
     </p>
   );
@@ -96,7 +96,7 @@ export default async function BlogIndexPage() {
                 {featured.title}
               </h2>
               <p className="mt-5 max-w-2xl leading-relaxed text-ink/70">{featured.description}</p>
-              <div className="mt-6"><PostMeta post={featured} featured /></div>
+              <div className="mt-6"><PostMeta post={featured} /></div>
             </div>
             <span className="btn-dark self-start justify-self-start md:self-end">
               Read the guide <ArrowUpRight className="size-3 transition group-hover:translate-x-0.5" />
