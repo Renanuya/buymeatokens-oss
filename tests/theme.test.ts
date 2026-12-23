@@ -55,6 +55,25 @@ describe("theme selection", () => {
   });
 });
 
+describe("light pieces inside the dark theme", () => {
+  const css = readFileSync("src/app/theme.css", "utf8");
+  const piece = css.match(/\n\.preview-light \{([^}]*)\}/)?.[1] ?? "";
+  const repeated = [...piece.matchAll(/--color-([a-z-]+): (#[0-9a-f]+);/g)].map(([, name, value]) => ({ name, value }));
+
+  it("repeat the light theme's own values", () => {
+    expect(repeated.length).toBeGreaterThan(0);
+    for (const { name, value } of repeated) expect(css, name).toContain(`--color-${name}: light-dark(${value}, `);
+  });
+
+  // The preview's copy button comes from copy-field.
+  it.each(["readme-preview", "copy-field", "stream-alert"])("repeat every token that %s uses", (file) => {
+    const classes = readFileSync(`src/components/${file}.tsx`, "utf8").matchAll(/\b(?:bg|border|text)-([a-z]+(?:-[a-z]+)*)/g);
+    const used = new Set([...classes].map((m) => m[1]).filter((name) => css.includes(`--color-${name}: light-dark(`)));
+    expect(used.size).toBeGreaterThan(0);
+    expect(repeated.map((r) => r.name)).toEqual(expect.arrayContaining([...used]));
+  });
+});
+
 describe("payment card in the dark theme", () => {
   it("gets the same styles from a dark system setting as from picking Dark", async () => {
     const css = (await compile(readFileSync("src/app/theme.css", "utf8"))).build([]).replace(/\s+/g, " ");

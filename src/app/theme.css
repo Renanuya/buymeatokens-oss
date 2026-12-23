@@ -101,6 +101,20 @@ html {
 html[data-theme="light"], .preview-light { color-scheme: light; }
 html[data-theme="dark"], .preview-dark { color-scheme: dark; }
 
+/* A light piece inside either theme: a README preview, a stream alert. For older browsers the build turns light-dark()
+   into variables that are settled on <html>, so color-scheme alone can't bring the light values back down here.
+   The piece repeats the light value of every token it uses. */
+.preview-light {
+  --color-paper: #f5f5f7;
+  --color-surface: #fff;
+  --color-line: #e3e3e8;
+  --color-ink: #1c1c1e;
+  --color-muted: #66666b;
+  --color-accent-text: #5b6cf2;
+  --color-action: #1c1c1e;
+  --color-on-action: #fff;
+}
+
 /* The dark theme, whether it was picked in the menu or follows the computer's own setting. */
 @custom-variant dark-theme {
   html[data-theme="dark"] & {
