@@ -99,48 +99,82 @@ html {
 html[data-theme="light"], .preview-light { color-scheme: light; }
 html[data-theme="dark"], .preview-dark { color-scheme: dark; }
 
+/* The dark theme, whether it was picked in the menu or follows the computer's own setting. */
+@custom-variant dark-theme {
+  html[data-theme="dark"] & {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme]) & {
+      @slot;
+    }
+  }
+}
+
 /* Quiet, compact surfaces for payment cards and the amount controls inside them. */
-html[data-theme="dark"] .support-card-surface {
-  border-color: #25262a;
-  background-color: #0d0e10;
+.support-card-surface {
+  @variant dark-theme {
+    border-color: #25262a;
+    background-color: #0d0e10;
+  }
 }
-html[data-theme="dark"] .support-card-tile:not(.support-card-tile-selected) {
-  border-color: transparent;
-  background-color: #1a1b1e;
+.support-card-tile:not(.support-card-tile-selected) {
+  @variant dark-theme {
+    border-color: transparent;
+    background-color: #1a1b1e;
+  }
 }
-html[data-theme="dark"] .support-card-tile:not(.support-card-tile-selected):hover {
-  background-color: #202125;
+.support-card-tile:not(.support-card-tile-selected):hover {
+  @variant dark-theme {
+    background-color: #202125;
+  }
 }
-html[data-theme="dark"] .support-card-tile-selected {
-  border-color: #5b6cf2;
-  background-color: #25283b;
-  box-shadow: inset 0 0 0 1px #5b6cf2;
+.support-card-tile-selected {
+  @variant dark-theme {
+    border-color: #5b6cf2;
+    background-color: #25283b;
+    box-shadow: inset 0 0 0 1px #5b6cf2;
+  }
 }
-html[data-theme="dark"] .support-card-field {
-  border-color: transparent;
-  background-color: #1b1c1f;
+.support-card-field {
+  @variant dark-theme {
+    border-color: transparent;
+    background-color: #1b1c1f;
+  }
 }
-html[data-theme="dark"] .support-card-field:focus {
-  border-color: var(--color-focus);
+.support-card-field:focus {
+  @variant dark-theme {
+    border-color: var(--color-focus);
+  }
 }
-html[data-theme="dark"] .support-card-methods {
-  background: transparent;
+.support-card-methods {
+  @variant dark-theme {
+    background: transparent;
+  }
 }
-html[data-theme="dark"] .support-card-method {
-  background-color: #1a1b1e;
-  color: var(--color-muted);
+.support-card-method {
+  @variant dark-theme {
+    background-color: #1a1b1e;
+    color: var(--color-muted);
+  }
 }
-html[data-theme="dark"] .support-card-method-selected {
-  background-color: #25272b;
-  box-shadow: inset 0 0 0 1px #42444a;
-  color: var(--color-ink);
+.support-card-method-selected {
+  @variant dark-theme {
+    background-color: #25272b;
+    box-shadow: inset 0 0 0 1px #42444a;
+    color: var(--color-ink);
+  }
 }
-html[data-theme="dark"] .support-card-pay {
-  background-color: #fff;
-  color: #050505;
+.support-card-pay {
+  @variant dark-theme {
+    background-color: #fff;
+    color: #050505;
+  }
 }
-html[data-theme="dark"] .support-card-pay:hover {
-  background-color: #e9e9ed;
+.support-card-pay:hover {
+  @variant dark-theme {
+    background-color: #e9e9ed;
+  }
 }
 
 /* Read the applied preference before the picker hydrates. */

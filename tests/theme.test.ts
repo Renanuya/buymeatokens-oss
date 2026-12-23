@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
+import { compile } from "tailwindcss";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readTheme, selectTheme, THEME_KEY, THEME_SCRIPT } from "../src/lib/theme";
 
@@ -50,5 +52,17 @@ describe("theme selection", () => {
     expect(readTheme()).toBe("system");
     expect(dataset).not.toHaveProperty("theme");
     expect(storage.has(THEME_KEY)).toBe(false);
+  });
+});
+
+describe("payment card in the dark theme", () => {
+  it("gets the same styles from a dark system setting as from picking Dark", async () => {
+    const css = (await compile(readFileSync("src/app/theme.css", "utf8"))).build([]).replace(/\s+/g, " ");
+    const cardRules = (start: string) =>
+      css.split(start).filter((rule) => rule.startsWith(" .support-card-")).map((rule) => rule.slice(0, rule.indexOf("}")));
+
+    const picked = cardRules('html[data-theme="dark"]');
+    expect(picked.length).toBeGreaterThan(0);
+    expect(cardRules("@media (prefers-color-scheme: dark) { html:not([data-theme])")).toEqual(picked);
   });
 });
