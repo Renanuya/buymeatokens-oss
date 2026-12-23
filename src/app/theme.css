@@ -23,6 +23,8 @@
   --color-accent-subdued: light-dark(#5968c4, #bcbcbc);
   --color-fuel: light-dark(#aeb8fa, #5b6cf2);
   --color-on-fuel: light-dark(#1c1c1e, #050505);
+  /* Small text on cards that are dark in both themes, where the dark theme's fuel is too dim to read. */
+  --color-fuel-text: #aeb8fa;
   --color-hero-avatar-ring: light-dark(#fff, var(--color-surface));
   --color-coin-rim: var(--color-iris);
   --color-coin-face: light-dark(#dfe3fd, #eee);

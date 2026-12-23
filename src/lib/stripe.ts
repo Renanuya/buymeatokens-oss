@@ -60,6 +60,8 @@ async function stripeFetch<T>(
   if (!res.ok) {
     throw new StripeApiError(data?.error?.message ?? `Stripe request failed (${res.status})`, res.status, data?.error?.code);
   }
+  // Not a StripeApiError: Stripe didn't reject anything, so callers treat it as Stripe being unreachable.
+  if (!data) throw new Error(`Stripe sent a response we couldn't read (${res.status})`);
   return data as T;
 }
 

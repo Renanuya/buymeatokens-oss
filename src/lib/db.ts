@@ -506,8 +506,43 @@ CREATE TABLE IF NOT EXISTS discord_replies (
 CREATE INDEX IF NOT EXISTS discord_replies_created ON discord_replies(created_at);
 ALTER TABLE discord_replies ENABLE ROW LEVEL SECURITY;
 
+CREATE TABLE IF NOT EXISTS blog_posts (
+  slug TEXT PRIMARY KEY CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  title TEXT NOT NULL CHECK (length(btrim(title)) > 0),
+  description TEXT NOT NULL CHECK (length(btrim(description)) > 0),
+  answer TEXT NOT NULL DEFAULT '',
+  published_on DATE NOT NULL DEFAULT ((now() AT TIME ZONE 'UTC')::date),
+  updated_on DATE CHECK (updated_on >= published_on),
+  category TEXT NOT NULL CHECK (category IN ('coding-agents', 'api-costs', 'prompting', 'token-basics', 'open-source')),
+  keywords TEXT NOT NULL DEFAULT '',
+  featured BOOLEAN NOT NULL DEFAULT false,
+  draft BOOLEAN NOT NULL DEFAULT true,
+  body TEXT NOT NULL CHECK (length(btrim(body)) > 0)
+);
+CREATE INDEX IF NOT EXISTS blog_posts_published ON blog_posts(published_on DESC, featured DESC, title) WHERE NOT draft;
+ALTER TABLE blog_posts ENABLE ROW LEVEL SECURITY;
+
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE donations ENABLE ROW LEVEL SECURITY;
+
+-- PayPal partial refunds. amount_cents and units are what still counts; the refunded_* columns are what was taken off
+-- them, so what was paid is always amount_cents + refunded_cents. One row per refund notification: its txn_id makes a
+-- redelivery count once, and a refund that arrives before its payment waits here (applied_at IS NULL).
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS refunded_cents INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS refunded_units INTEGER NOT NULL DEFAULT 0;
+CREATE TABLE IF NOT EXISTS paypal_refunds (
+  refund_txn_id TEXT PRIMARY KEY,
+  parent_txn_id TEXT NOT NULL,
+  cents INTEGER NOT NULL,
+  created_at BIGINT NOT NULL,
+  applied_at BIGINT
+);
+CREATE INDEX IF NOT EXISTS paypal_refunds_parent ON paypal_refunds(parent_txn_id);
+ALTER TABLE paypal_refunds ENABLE ROW LEVEL SECURITY;
+
+-- Re-checking expired Stripe checkouts: when one was last asked about, and when Stripe itself said it expired.
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_checked_at BIGINT;
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_closed_at BIGINT;
 `;
 
 export type Row = Record<string, unknown>;

@@ -163,7 +163,7 @@ export function GoalProgress({
           <span className="size-1.5 rounded-full bg-fuel" />
           Token goal{period === "monthly" && " · this month"}
         </p>
-        <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-fuel">{percent}%</span>
+        <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-fuel-text">{percent}%</span>
       </div>
       <p className="relative mt-4 font-display text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums">
         {formatTokens(reached)} <span className="text-chart-label">/ {formatTokens(goal)}</span>
@@ -184,7 +184,7 @@ export function GoalProgress({
       </div>
       <p className="relative mt-3 text-xs text-white/55">
         {done ? (
-          <span className="font-semibold text-fuel">Goal reached. Thank you, everyone!</span>
+          <span className="font-semibold text-fuel-text">Goal reached. Thank you, everyone!</span>
         ) : (
           `${formatTokens(Math.max(0, goal - reached))} AI tokens to go${period === "monthly" ? " this month" : ""}`
         )}
