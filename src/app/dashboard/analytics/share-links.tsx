@@ -16,8 +16,8 @@ const PLACES: { tag: string; label: string; icon: ReactNode }[] = [
 ];
 
 const row = "flex h-[60px] items-center gap-3 rounded-xl border border-line px-3";
-const tile = "grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-white text-ink";
-const copy = "size-9 rounded-lg border border-line bg-white hover:border-ink/30";
+const tile = "grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-surface text-ink";
+const copy = "size-9 rounded-lg border border-line bg-surface hover:border-ink/30";
 
 /** A ready link for each place the creator posts their page. Visits through it show up under that place's name. */
 export function ShareLinks({ pageUrl, display }: { pageUrl: string; display: string }) {

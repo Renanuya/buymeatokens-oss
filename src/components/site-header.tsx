@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "./icons";
-import { Logo } from "./logo";
+import { HeaderBrand } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { SignedInHint } from "./signed-in";
 import { SignedInSwitch } from "./signed-in-switch";
@@ -18,9 +18,9 @@ const CTA =
 /** The marketing header. Signed-in visitors get a single Dashboard action. On the homepage it sits on the white hero. */
 export function SiteHeader({ surface = "paper" }: { surface?: "paper" | "white" }) {
   return (
-    <header className={`border-b border-line print:hidden ${surface === "white" ? "bg-white" : ""}`}>
+    <header className={`border-b border-line print:hidden ${surface === "white" ? "bg-surface" : ""}`}>
       <div className="wrap flex h-[68px] items-center md:h-[84px] justify-between gap-3 md:gap-6">
-        <Logo />
+        <HeaderBrand />
         <div className="flex items-center gap-3 md:gap-10">
           <nav className="hidden items-center gap-6 whitespace-nowrap text-[13px] font-medium lg:flex xl:gap-10">
             {LINKS.map((link) => (

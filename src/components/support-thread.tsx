@@ -87,7 +87,7 @@ export function SupportThread({
               onClick={toggleLike}
               aria-pressed={liked}
               disabled={pending}
-              className={`${action} ${liked ? "text-iris hover:bg-lilac-soft" : "text-muted hover:bg-paper hover:text-ink"}`}
+              className={`${action} ${liked ? "text-accent-text hover:bg-lilac-soft" : "text-muted hover:bg-tile hover:text-ink"}`}
             >
               <span key={String(liked)} className={liked ? "setup-pop" : ""}>
                 <SolidGlyph name="heart" className="size-4" />
@@ -101,7 +101,7 @@ export function SupportThread({
                   setDraft("");
                   setEditing(true);
                 }}
-                className={`${action} text-muted hover:bg-paper hover:text-ink`}
+                className={`${action} text-muted hover:bg-tile hover:text-ink`}
               >
                 <SolidGlyph name="reply" className="size-4" />
                 Reply
@@ -139,7 +139,7 @@ export function SupportThread({
               </span>
               {/* Kept together, so on a narrow screen Cancel and Reply move to the next line as a pair. */}
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => setEditing(false)} className={`${action} text-muted hover:bg-paper hover:text-ink`}>
+                <button type="button" onClick={() => setEditing(false)} className={`${action} text-muted hover:bg-tile hover:text-ink`}>
                   Cancel
                 </button>
                 <button type="submit" disabled={pending || !draft.trim()} className="btn-dark min-h-8 gap-2 px-4 py-1.5 text-sm">
@@ -169,7 +169,7 @@ export function SupportThread({
                   setDraft(reply);
                   setEditing(true);
                 }}
-                className={`${action} text-muted hover:bg-paper hover:text-ink`}
+                className={`${action} text-muted hover:bg-tile hover:text-ink`}
               >
                 Edit
               </button>
@@ -177,7 +177,7 @@ export function SupportThread({
                 type="button"
                 disabled={pending}
                 onClick={() => save("")}
-                className={`${action} text-muted hover:bg-red-50 hover:text-red-700`}
+                className={`${action} text-muted hover:bg-danger-surface hover:text-danger-text`}
               >
                 Delete
               </button>

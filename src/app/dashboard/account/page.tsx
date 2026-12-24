@@ -160,7 +160,7 @@ export default async function AccountPage() {
           )}
           .
         </p>
-        <div className="card card-inset border-red-200">
+        <div className="card card-inset border-danger-border">
           <DeleteAccountForm confirmName={deletionConfirmationName(user)} />
         </div>
       </Section>

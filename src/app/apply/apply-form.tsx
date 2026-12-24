@@ -82,7 +82,7 @@ export function ApplyForm({
                   if (!projectName) setProjectName(r.name);
                 }}
                 className={`max-w-full rounded-full border px-3 py-1.5 text-left text-xs font-medium transition [overflow-wrap:anywhere] ${
-                  projectUrl === r.url ? "border-iris bg-lilac-soft text-ink" : "border-line bg-white text-muted hover:text-ink"
+                  projectUrl === r.url ? "border-iris bg-lilac-soft text-ink" : "border-line bg-surface text-muted hover:text-ink"
                 }`}
               >
                 {r.name}
@@ -160,7 +160,7 @@ export function ApplyForm({
                 defaultChecked={v.payout.includes(p.value)}
                 className="peer sr-only"
               />
-              <span className="inline-flex rounded-full border border-line bg-white px-3.5 py-2 text-sm text-muted transition peer-checked:border-iris peer-checked:bg-lilac-soft peer-checked:text-ink peer-focus-visible:ring-4 peer-focus-visible:ring-iris/15">
+              <span className="inline-flex rounded-full border border-line bg-surface px-3.5 py-2 text-sm text-muted transition peer-checked:border-iris peer-checked:bg-lilac-soft peer-checked:text-ink peer-focus-visible:ring-4 peer-focus-visible:ring-iris/15">
                 {p.label}
               </span>
             </label>

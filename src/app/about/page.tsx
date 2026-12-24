@@ -52,7 +52,7 @@ export default function AboutPage() {
             {payments.map((payment) => (
               <article key={payment.name} className="card p-6 sm:p-8">
                 <h3 className="text-xl font-semibold">{payment.name}</h3>
-                <p className="mt-2 text-sm font-semibold text-iris">{payment.destination ? `Direct to ${payment.destination.charAt(0).toLowerCase()}${payment.destination.slice(1)}` : "Inactive for now"}</p>
+                <p className="mt-2 text-sm font-semibold text-accent-text">{payment.destination ? `Direct to ${payment.destination.charAt(0).toLowerCase()}${payment.destination.slice(1)}` : "Inactive for now"}</p>
                 <p className="mt-5 text-sm leading-relaxed text-muted">{payment.detail}</p>
               </article>
             ))}

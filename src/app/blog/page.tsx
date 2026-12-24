@@ -77,7 +77,7 @@ export default async function BlogIndexPage() {
               <a
                 key={category.slug}
                 href={`#${category.slug}`}
-                className="rounded-full border border-line bg-white px-4 py-2 text-[13px] font-semibold transition hover:border-ink/40"
+                className="rounded-full border border-line bg-surface px-4 py-2 text-[13px] font-semibold transition hover:border-ink/40"
               >
                 {category.name}
               </a>
@@ -91,7 +91,7 @@ export default async function BlogIndexPage() {
             className="group mt-14 grid grid-cols-1 gap-6 rounded-[18px] bg-lilac p-6 transition hover:brightness-[1.02] sm:p-10 md:mt-20 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-10 md:p-12"
           >
             <div className="min-w-0">
-              <p className="eyebrow text-ink/60">Start here · {categoryOf(featured).name}</p>
+              <p className="eyebrow text-section-label">Start here · {categoryOf(featured).name}</p>
               <h2 className="mt-4 max-w-3xl font-display text-3xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-5xl">
                 {featured.title}
               </h2>

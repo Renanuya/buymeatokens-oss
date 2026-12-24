@@ -1,5 +1,5 @@
 import { INTER_TIGHT_600, INTER_TIGHT_700, type BadgeFont } from "./badge-font";
-import type { BadgeStyle, BadgeTheme } from "./badge-options";
+import { BADGE_BACKGROUNDS, type BadgeStyle, type BadgeTheme } from "./badge-options";
 import { formatTokens } from "./format";
 
 export type { BadgeStyle, BadgeTheme };
@@ -7,14 +7,14 @@ export type { BadgeStyle, BadgeTheme };
 // README badges. Text is drawn as Inter Tight outlines, so the badge looks the same on GitHub, npm and
 // everywhere else (SVGs shown as images can't load web fonts).
 
-export const INK = "#1c1c1e";
-export const LILAC = "#cdd2fb";
-export const LILAC_SOFT = "#eef0fe";
-export const IRIS = "#5b6cf2";
+export const INK = BADGE_BACKGROUNDS.dark;
+export const LILAC = BADGE_BACKGROUNDS.lilac;
+export const LILAC_SOFT = BADGE_BACKGROUNDS.mist;
+export const IRIS = BADGE_BACKGROUNDS.iris;
 export const IRIS_INK = "#4858cf";
-export const PAPER = "#f5f5f7";
-export const SLATE = "#66666b";
-export const WHITE = "#ffffff";
+export const PAPER = BADGE_BACKGROUNDS.paper;
+export const SLATE = BADGE_BACKGROUNDS.slate;
+export const WHITE = BADGE_BACKGROUNDS.light;
 
 // The </> mark and the ↗ arrow from the site, drawn on a 16×16 grid.
 export const LOGO_PATH = "M5.5 4.75 2.25 8l3.25 3.25M10.5 4.75 13.75 8l-3.25 3.25M9 3.25 7 12.75";

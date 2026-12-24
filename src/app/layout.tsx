@@ -5,6 +5,7 @@ import { HtmlFlags, InlineScript } from "@/components/inline-script";
 import { SoundEffects } from "@/components/sound-effects";
 import { INTRO_SCRIPT } from "@/lib/intro";
 import { SIGNED_IN_SCRIPT } from "@/lib/signed-in-hint";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 // Inter for running text and UI, Inter Tight only for big display headlines.
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <head>
+        <InlineScript html={THEME_SCRIPT} />
         {/* Lets animations hide content before it reveals, only when JavaScript is running. */}
         <InlineScript html="document.documentElement.classList.add('js')" />
         {/* Shows "Dashboard" instead of "Create your page" to signed-in visitors on static pages; see signed-in-hint.ts. */}

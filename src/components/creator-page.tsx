@@ -170,7 +170,7 @@ export function CreatorPageBody({
             <h2 className="text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]">
               Supporters <span className="text-muted">{page.stats.supporters}</span>
             </h2>
-            <div className="card-inset mt-4 rounded-[18px] border border-line bg-white">
+            <div className="card-inset mt-4 rounded-[18px] border border-line bg-surface">
               {/* No reveal of its own on the page: it shows with the supporters card around it. */}
               {(edit ?? ((_part: EditablePart, content: ReactNode | null) => content))(
                 "thank-you",
@@ -189,7 +189,7 @@ export function CreatorPageBody({
                 ) : null,
               )}
               {page.supporters.length === 0 ? (
-                <div className={`flex items-center gap-4 rounded-2xl bg-paper p-5 ${page.thankYou || edit ? "mt-5" : ""}`}>
+                <div className={`flex items-center gap-4 rounded-2xl bg-tile p-5 ${page.thankYou || edit ? "mt-5" : ""}`}>
                   <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-lilac text-ink">
                     <Glyph name="heart" strokeWidth={2} className="size-5" />
                   </span>

@@ -64,21 +64,21 @@ function Row({
   }, [open]);
 
   return (
-    <div id={id} className={`scroll-mt-24 transition-colors duration-300 ${open ? "bg-paper/60" : ""}`}>
+    <div id={id} className={`scroll-mt-24 transition-colors duration-300 ${open ? "bg-tile/60" : ""}`}>
       <button
         type="button"
         id={`${id}-toggle`}
         aria-expanded={open}
         aria-controls={`${id}-panel`}
         onClick={onToggle}
-        className="group flex w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-paper/60 sm:gap-4 sm:px-5"
+        className="group flex w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-tile/60 sm:gap-4 sm:px-5"
       >
         <Tile icon={icon} />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold leading-5 text-ink">{title}</span>
           <span className="mt-0.5 block truncate text-[13px] leading-5 text-ink/70">{summary}</span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-iris transition group-hover:brightness-90">
+        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-accent-text transition group-hover:brightness-90 dark-theme:group-hover:underline dark-theme:group-hover:brightness-100">
           {open ? "Close" : "Edit"}
           <Glyph name="chevron-down" className={`size-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
         </span>

@@ -85,11 +85,11 @@ export function SupportForm({
     (fields.namedItem("visit_referrer") as HTMLInputElement).value = visit.referrer;
     reportVisit(username, "start");
   };
-  const payClass = "btn-iris group mt-5 w-full py-4 text-[15px]";
+  const payClass = "support-card-pay btn-iris group mt-5 w-full py-4 text-[15px]";
   const arrow = <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />;
 
   return (
-    <div className="card-inset rounded-[18px] border border-line bg-white shadow-[0_30px_70px_-40px_rgba(28,28,30,0.45)]">
+    <div className="support-card-surface card-inset rounded-[18px] border border-line bg-surface shadow-[0_30px_70px_-40px_rgba(28,28,30,0.45)]">
       <div className="flex items-center gap-3.5">
         <Avatar name={displayName} url={avatarUrl} className="size-11 text-sm" />
         <div className="min-w-0">
@@ -161,7 +161,7 @@ export function SupportForm({
             onChange={(e) => setName(e.target.value)}
             maxLength={60}
             aria-describedby={audienceId}
-            className="field"
+            className="support-card-field field"
           />
         </div>
         <div>
@@ -176,7 +176,7 @@ export function SupportForm({
             aria-describedby={audienceId}
             rows={3}
             placeholder={`Say something nice to ${firstName}`}
-            className="field resize-none placeholder:text-muted"
+            className="support-card-field field resize-none placeholder:text-muted"
           />
           <span className="mt-1 block text-right text-[11px] tabular-nums text-muted">
             {message.length}/{MESSAGE_MAX}
@@ -196,16 +196,18 @@ export function SupportForm({
         <div
           role="radiogroup"
           aria-label="Payment method"
-          className="mt-5 grid gap-1 rounded-full bg-paper p-1"
+          className="support-card-methods mt-5 grid gap-1 rounded-full bg-paper p-1"
           style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}
         >
           {shown.map((m) => (
             <label
               key={m}
-              className={`relative ${METHOD_CHOICE} transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-iris ${
+              className={`relative ${METHOD_CHOICE} transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus ${
                 m === "usdc" && usdcPaused
-                  ? "cursor-not-allowed text-muted line-through decoration-muted/60"
-                  : method === m ? "cursor-pointer bg-white text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "cursor-pointer text-muted hover:text-ink"
+                  ? "support-card-method cursor-not-allowed text-muted line-through decoration-muted/60"
+                  : method === m
+                    ? "support-card-method support-card-method-selected cursor-pointer bg-raised text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)] inset-ring-1 inset-ring-active-tab-edge"
+                    : "support-card-method cursor-pointer text-muted hover:text-ink"
               }`}
             >
               {/* Native radios: one Tab stop, arrows move and pick. `form` points at no form, so picking a method

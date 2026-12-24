@@ -137,7 +137,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
         e.preventDefault();
         onCancel();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[400px] overflow-hidden wide-short:max-w-[40rem] rounded-[24px] border border-line bg-white p-0 text-ink shadow-xl backdrop:bg-ink/45 backdrop:backdrop-blur-[2px] open:flex open:flex-col"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[400px] overflow-hidden wide-short:max-w-[40rem] rounded-[24px] border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-scrim/45 backdrop:backdrop-blur-[2px] open:flex open:flex-col"
     >
       {/*
         Short and wide (a phone on its side, a zoomed laptop): the photo sits beside its title and zoom, so all of it
@@ -202,7 +202,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
                 zoomTo(now.zoom - 0.2);
               }
             }}
-            className="relative aspect-square w-[min(18rem,calc(100vw-5rem),max(10rem,calc(100dvh-19rem)))] wide-short:w-[min(18rem,45vw,max(8rem,calc(100dvh-9rem)))] cursor-grab touch-none select-none overflow-hidden rounded-[20%] bg-paper ring-1 ring-line active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-iris"
+            className="relative aspect-square w-[min(18rem,calc(100vw-5rem),max(10rem,calc(100dvh-19rem)))] wide-short:w-[min(18rem,45vw,max(8rem,calc(100dvh-9rem)))] cursor-grab touch-none select-none overflow-hidden rounded-[20%] bg-paper ring-1 ring-line active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
           >
             {image ? (
               // eslint-disable-next-line @next/next/no-img-element -- a local photo being placed, not a page image
@@ -229,7 +229,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
             onClick={() => zoomTo(place.zoom - 0.25)}
             disabled={!image || place.zoom <= 1}
             aria-label="Zoom out"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-ink/60 transition hover:bg-paper hover:text-ink disabled:opacity-35"
+            className="grid size-9 shrink-0 place-items-center rounded-full text-ink/60 transition hover:bg-tile hover:text-ink disabled:opacity-35"
           >
             <ZoomIcon />
           </button>
@@ -242,14 +242,14 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
             disabled={!image}
             aria-label="Zoom"
             onChange={(e) => zoomTo(Number(e.target.value))}
-            className="h-1.5 w-full cursor-pointer accent-iris"
+            className="h-1.5 w-full cursor-pointer accent-primary dark-theme:accent-ink"
           />
           <button
             type="button"
             onClick={() => zoomTo(place.zoom + 0.25)}
             disabled={!image || place.zoom >= MAX_PHOTO_ZOOM}
             aria-label="Zoom in"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-ink/60 transition hover:bg-paper hover:text-ink disabled:opacity-35"
+            className="grid size-9 shrink-0 place-items-center rounded-full text-ink/60 transition hover:bg-tile hover:text-ink disabled:opacity-35"
           >
             <ZoomIcon plus />
           </button>
@@ -264,7 +264,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink"
+          className="inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold text-muted transition hover:bg-tile hover:text-ink"
         >
           Cancel
         </button>

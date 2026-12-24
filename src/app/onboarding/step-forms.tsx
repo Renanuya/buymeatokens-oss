@@ -59,7 +59,7 @@ function StepFooter({
           href={nav.back}
           aria-label="Back"
           title="Back"
-          className="group grid size-12 shrink-0 place-items-center rounded-full border border-ink/15 bg-white text-ink transition hover:border-ink/40"
+          className="group grid size-12 shrink-0 place-items-center rounded-full border border-ink/15 bg-surface text-ink transition hover:border-ink/40"
         >
           <Glyph name="arrow-left" className="size-[18px] transition-transform duration-300 group-hover:-translate-x-0.5" />
         </Link>
@@ -79,7 +79,7 @@ function StepFooter({
             formNoValidate
             disabled={pending}
             onClick={() => setSkipping(true)}
-            className="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-paper hover:text-ink disabled:opacity-50 max-[360px]:px-2.5 sm:px-5"
+            className="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-tile hover:text-ink disabled:opacity-50 max-[360px]:px-2.5 sm:px-5"
           >
             {pending && skipping && <Spinner className="size-3.5" />}
             {skip}
@@ -162,7 +162,7 @@ export function NameStep({
                     setUsername(suggestion);
                     usernameInput.current?.focus();
                   }}
-                  className="-my-0.5 inline-flex h-6 items-center rounded-full border border-line bg-paper px-2 text-[13px] font-medium text-ink transition hover:border-iris hover:bg-lilac-soft"
+                  className="-my-0.5 inline-flex h-6 items-center rounded-full border border-line bg-paper px-2 text-[13px] font-medium text-ink transition hover:border-focus hover:bg-lilac-soft"
                 >
                   {suggestion}
                 </button>
@@ -184,8 +184,8 @@ export function NameStep({
         ) : (
           <>
             <div
-              className={`flex items-center gap-2 rounded-xl border bg-white px-3.5 py-2.5 text-sm transition focus-within:ring-4 max-[360px]:flex-wrap max-[360px]:gap-y-0 ${
-                taken ? "border-red-300 focus-within:border-red-500 focus-within:ring-red-100" : "border-line focus-within:border-iris focus-within:ring-iris/15"
+              className={`flex items-center gap-2 rounded-xl border bg-surface px-3.5 py-2.5 text-sm transition focus-within:ring-4 max-[360px]:flex-wrap max-[360px]:gap-y-0 ${
+                taken ? "border-danger-edge focus-within:border-danger-focus focus-within:ring-danger-ring" : "border-field-edge focus-within:border-focus focus-within:ring-focus/15"
               }`}
             >
               <span className="select-none whitespace-nowrap text-muted max-[360px]:basis-full max-[360px]:text-xs">{host}/</span>
@@ -204,7 +204,7 @@ export function NameStep({
                 spellCheck={false}
                 aria-describedby="username-status"
                 aria-invalid={taken || undefined}
-                className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none placeholder:font-normal placeholder:text-zinc-400 max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
+                className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none placeholder:font-normal placeholder:text-placeholder max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
               />
               {/* The line under the field says how the check went; the field only shows that it's checking. */}
               <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
@@ -275,9 +275,9 @@ export function ProjectStep({
 type Method = "paypal" | "usdc" | "stripe";
 
 const METHOD_INFO: Record<Method, { title: string; meta: string; time: string; color: string }> = {
-  paypal: { title: "PayPal", meta: "PayPal balance and cards", time: "30 sec", color: "text-[#003087]" },
-  usdc: { title: "USDC on Base", meta: "Straight to your crypto wallet", time: "30 sec", color: "text-[#2775ca]" },
-  stripe: { title: "Stripe", meta: "Cards, Apple Pay and Google Pay", time: "2 min", color: "text-[#635bff]" },
+  paypal: { title: "PayPal", meta: "PayPal balance and cards", time: "30 sec", color: "text-paypal-mark" },
+  usdc: { title: "USDC on Base", meta: "Straight to your crypto wallet", time: "30 sec", color: "text-usdc-mark" },
+  stripe: { title: "Stripe", meta: "Cards, Apple Pay and Google Pay", time: "2 min", color: "text-stripe-mark" },
 };
 
 export function PaymentsStep({
@@ -364,12 +364,12 @@ export function PaymentsStep({
           return (
             <div
               key={key}
-              className={`rounded-2xl border bg-white transition duration-300 ${
+              className={`rounded-2xl border bg-surface transition duration-300 ${
                 isOpen
-                  ? "border-ink/20 shadow-[0_18px_40px_-28px_rgba(28,28,30,0.45)]"
+                  ? "border-ink/20 dark-theme:border-button-edge shadow-[0_18px_40px_-28px_rgba(28,28,30,0.45)]"
                   : on
-                    ? "border-iris/45"
-                    : "border-line hover:border-ink/25"
+                    ? "border-iris/45 dark-theme:border-focus"
+                    : "border-field-edge hover:border-ink/25 dark-theme:hover:border-field-hover-edge"
               }`}
             >
               <button
@@ -384,7 +384,7 @@ export function PaymentsStep({
                 }}
                 className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface">
                   <PaymentMark method={key} className={`size-5 ${inactive ? "text-muted" : info.color}`} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -392,7 +392,7 @@ export function PaymentsStep({
                   <span className="mt-0.5 block truncate text-xs text-muted">
                     {on ? (
                       <>
-                        <span className="font-semibold text-iris">Connected</span> · {on}
+                        <span className="font-semibold text-accent-text">Connected</span> · {on}
                       </>
                     ) : (
                       inactive ? "Not available right now" : info.meta
@@ -402,7 +402,7 @@ export function PaymentsStep({
                 {on ? (
                   <CheckDot on className="setup-pop size-5" />
                 ) : (
-                  <span className="hidden rounded-full bg-paper px-2.5 py-1 text-[11px] font-semibold text-muted sm:inline">
+                  <span className="hidden rounded-full bg-tile px-2.5 py-1 text-[11px] font-semibold text-muted sm:inline">
                     {inactive ? "Inactive" : info.time}
                   </span>
                 )}

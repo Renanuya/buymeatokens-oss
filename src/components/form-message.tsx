@@ -5,13 +5,13 @@ import styles from "./payment-feedback.module.css";
 export type ActionState = { error?: string; message?: string };
 
 const TONES = {
-  error: { icon: "alert", iconClass: "text-red-600", textClass: "text-red-700" },
-  success: { icon: "check", iconClass: "text-iris", textClass: "text-ink" },
+  error: { icon: "alert", iconClass: "text-danger-icon", textClass: "text-danger-text" },
+  success: { icon: "check", iconClass: "text-accent-text", textClass: "text-ink" },
 } as const satisfies Record<string, { icon: SolidGlyphName; iconClass: string; textClass: string }>;
 
 /** An action inside a message, such as "Try again". */
 export const MESSAGE_ACTION =
-  "rounded-sm font-semibold text-ink underline decoration-ink/30 underline-offset-2 transition hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris";
+  "rounded-sm font-semibold text-ink underline decoration-ink/30 underline-offset-2 transition hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 /**
  * The site's one way to show an error or a result: a small filled icon and the text, with no box around it. Errors are

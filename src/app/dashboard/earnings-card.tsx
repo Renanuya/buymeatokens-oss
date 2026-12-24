@@ -27,13 +27,13 @@ function total(buckets: Bucket[]) {
 function Change({ current, previous }: { current: number; previous: number }) {
   if (current === 0 && previous === 0) return null;
   if (previous === 0) {
-    return <span className="rounded-full bg-fuel/20 px-2 py-0.5 text-[11px] font-semibold text-fuel">New</span>;
+    return <span className="rounded-full bg-fuel/20 px-2 py-0.5 text-[11px] font-semibold text-fuel-text">New</span>;
   }
   const pct = Math.round(((current - previous) / previous) * 100);
   const up = pct >= 0;
   return (
     <span
-      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${up ? "bg-fuel/20 text-fuel" : "bg-white/10 text-white/70"}`}
+      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${up ? "bg-fuel/20 text-fuel-text" : "bg-white/10 text-white/70"}`}
     >
       {up ? "+" : ""}
       {pct}%
@@ -117,7 +117,7 @@ export function EarningsCard({
                 setActive(0);
               }}
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                range === r.key ? "bg-white text-ink" : "text-white/60 hover:text-white"
+                range === r.key ? "bg-tile-active text-ink" : "text-white/60 hover:text-white"
               }`}
             >
               {r.label}
@@ -192,7 +192,7 @@ export function EarningsCard({
             </button>
           ))}
         </div>
-        <div aria-hidden className="mt-2 flex gap-1 text-[10px] font-medium text-white/55 max-[360px]:gap-0.5 max-[360px]:text-[9px]">
+        <div aria-hidden className="mt-2 flex gap-1 text-[10px] font-medium text-chart-label max-[360px]:gap-0.5 max-[360px]:text-[9px]">
           {range === "12m"
             ? buckets.map((b) => (
                 <span key={b.start} className="flex-1 whitespace-nowrap text-center">
@@ -206,7 +206,7 @@ export function EarningsCard({
               ))}
         </div>
         {current.cents === 0 && (
-          <p id={emptyId} className="absolute inset-x-0 top-9 text-center text-sm text-white/55">No support in this range yet</p>
+          <p id={emptyId} className="absolute inset-x-0 top-9 text-center text-sm text-chart-label">No support in this range yet</p>
         )}
       </div>
 

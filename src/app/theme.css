@@ -1,0 +1,219 @@
+/* Resolve colors against the local scheme so embedded previews can choose their own appearance. */
+@theme {
+  /* Surfaces and text */
+  --color-paper: light-dark(#f5f5f7, #050505);
+  --color-surface: light-dark(#fff, #080808);
+  --color-raised: light-dark(#fff, #161616);
+  --color-raised-edge: light-dark(rgb(0 0 0 / 6%), #383838);
+  /* Inside a card: a quiet box (an icon, a message, a track), and the piece on it that is picked or under the pointer. */
+  --color-tile: light-dark(#f5f5f7, #1e1e1e);
+  --color-tile-active: light-dark(#fff, #383838);
+  --color-night: light-dark(#242427, #0e0e0e);
+  --color-coal: light-dark(#1d1e21, #080808);
+  --color-code: light-dark(#1d1e21, #161616);
+  --color-line: light-dark(#e3e3e8, #363636);
+  --color-ink: light-dark(#1c1c1e, #f8f8f8);
+  --color-muted: light-dark(#66666b, #bcbcbc);
+  --color-placeholder: light-dark(var(--color-zinc-400), #ababab);
+  --color-section-label: light-dark(rgb(28 28 30 / 60%), #bcbcbc);
+  --color-list-marker: light-dark(color-mix(in srgb, #5b6cf2 70%, transparent), #5b6cf2);
+  /* Ink text under the pointer. The dark theme's accent text is as white as its ink, so there it dims instead. */
+  --color-link-hover: light-dark(#5b6cf2, #bcbcbc);
+  --color-selection: light-dark(#cdd2fb, #3c4691);
+
+  /* Brand and accents */
+  --color-lilac: light-dark(#cdd2fb, #292929);
+  --color-lilac-soft: light-dark(#eef0fe, #242424);
+  --color-iris: #5b6cf2;
+  --color-iris-ink: light-dark(#4858cf, #f8f8f8);
+  --color-accent-text: light-dark(#5b6cf2, #f8f8f8);
+  --color-accent-subdued: light-dark(rgb(91 108 242 / 45%), #bcbcbc);
+  --color-fuel: light-dark(#aeb8fa, #5b6cf2);
+  --color-on-fuel: light-dark(#1c1c1e, #050505);
+  /* Small text on cards that are dark in both themes, where the dark theme's fuel is too dim to read. */
+  --color-fuel-text: #aeb8fa;
+  --color-hero-avatar-ring: light-dark(#fff, var(--color-surface));
+  --color-coin-rim: light-dark(#5b6cf2, #5e5e5e);
+  --color-coin-face: light-dark(#dfe3fd, #eee);
+  --color-hero-goal-track: light-dark(var(--color-lilac-soft), #777);
+  --color-hero-goal-fill: var(--color-focus);
+
+  /* Controls */
+  --color-field-edge: light-dark(#e3e3e8, #777);
+  --color-field-hover-edge: light-dark(rgb(28 28 30 / 30%), #a0a0a0);
+  --color-button-edge: light-dark(rgb(28 28 30 / 15%), #777);
+  --color-button-hover-edge: light-dark(rgb(28 28 30 / 40%), #a0a0a0);
+  --color-active-tab-edge: light-dark(transparent, #383838);
+  --color-focus: #5b6cf2;
+  --color-primary: #5b6cf2;
+  --color-primary-hover: #6477ff;
+  --color-on-primary: light-dark(#fff, #050505);
+  --color-action: light-dark(#1c1c1e, #fff);
+  --color-on-action: light-dark(#fff, #050505);
+  --color-action-hover: light-dark(#000, #e9e9ed);
+  --color-action-edge: light-dark(transparent, #777);
+  --color-on-action-muted: light-dark(rgb(255 255 255 / 60%), #bcbcbc);
+  --color-on-action-subtle: light-dark(rgb(255 255 255 / 55%), #bcbcbc);
+  --color-on-action-success: light-dark(var(--color-emerald-400), #9de7c0);
+  --color-night-control-edge: light-dark(rgb(255 255 255 / 20%), #777);
+  --color-switch-on: #5b6cf2;
+  --color-switch-on-thumb: light-dark(#fff, #050505);
+  --color-switch-off: light-dark(#e3e3e8, #686868);
+  --color-switch-thumb: light-dark(#fff, #f8f8f8);
+  --color-scrim: light-dark(#1c1c1e, #000);
+
+  /* Data and payment marks */
+  --color-chart-fill: #5b6cf2;
+  --color-chart-current: #aeb8fa;
+  --color-chart-planned: light-dark(var(--color-line), #777);
+  --color-chart-label: light-dark(#9c9c9e, #bcbcbc);
+  --color-goal-total: light-dark(rgb(255 255 255 / 40%), #bcbcbc);
+  --color-secondary-icon: light-dark(rgb(28 28 30 / 30%), #aaa);
+  --color-progress-total: light-dark(rgb(28 28 30 / 25%), #aaa);
+  --color-paypal-mark: light-dark(#003087, #9fc9ff);
+  --color-usdc-mark: light-dark(#2775ca, #93c5fd);
+  --color-stripe-mark: light-dark(#635bff, #bdb5ff);
+
+  /* Feedback */
+  --color-danger-surface: light-dark(var(--color-red-50), #2a1c1e);
+  --color-danger-border: light-dark(var(--color-red-200), #795358);
+  --color-danger-edge: light-dark(var(--color-red-300), #cc8a9d);
+  --color-danger-focus: light-dark(var(--color-red-500), #ffa7b9);
+  --color-danger-ring: light-dark(var(--color-red-100), #654147);
+  --color-danger-text: light-dark(var(--color-red-700), #f8b7c5);
+  --color-danger-strong: light-dark(var(--color-red-800), #ffd0d6);
+  --color-danger-deep: light-dark(var(--color-red-900), #ffe1e8);
+  --color-danger-icon: light-dark(var(--color-red-600), #ffacb8);
+  --color-danger-action: light-dark(var(--color-red-600), #a33c4d);
+  --color-danger-action-hover: light-dark(var(--color-red-700), #b7485a);
+  --color-success-surface: light-dark(var(--color-emerald-50), #172821);
+  --color-success-border: light-dark(var(--color-emerald-200), #517467);
+  --color-success-text: light-dark(var(--color-emerald-900), #baf0d6);
+  --color-success-strong: light-dark(var(--color-emerald-800), #bce6d3);
+  --color-success-icon: light-dark(var(--color-emerald-600), #8cdbb6);
+  --color-warning-surface: light-dark(var(--color-amber-50), #251f16);
+  --color-warning-border: light-dark(var(--color-amber-200), #806845);
+  --color-warning-text: light-dark(var(--color-amber-900), #f1d39f);
+  --color-warning-strong: light-dark(var(--color-amber-950), #f8dfb4);
+  --color-warning-icon: light-dark(var(--color-amber-700), #ffce88);
+}
+
+html {
+  color-scheme: light dark;
+}
+
+html[data-theme="light"], .preview-light { color-scheme: light; }
+html[data-theme="dark"], .preview-dark { color-scheme: dark; }
+
+/* A light piece inside either theme: a README preview, a stream alert, a white button on a dark card. For older browsers the build turns light-dark()
+   into variables that are settled on <html>, so color-scheme alone can't bring the light values back down here.
+   The piece repeats the light value of every token it uses. */
+.preview-light {
+  --color-paper: #f5f5f7;
+  --color-surface: #fff;
+  --color-tile: #f5f5f7;
+  --color-tile-active: #fff;
+  --color-line: #e3e3e8;
+  --color-ink: #1c1c1e;
+  --color-muted: #66666b;
+  --color-accent-text: #5b6cf2;
+  --color-fuel: #aeb8fa;
+  --color-selection: #cdd2fb;
+  --color-action: #1c1c1e;
+  --color-on-action: #fff;
+}
+
+/* The dark theme, whether it was picked with the button or follows the computer's own setting. */
+@custom-variant dark-theme {
+  html[data-theme="dark"] & {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme]) & {
+      @slot;
+    }
+  }
+}
+
+/* Quiet, compact surfaces for payment cards and the amount controls inside them. */
+.support-card-surface {
+  @variant dark-theme {
+    border-color: #25262a;
+    background-color: #0d0e10;
+  }
+}
+.support-card-tile:not(.support-card-tile-selected) {
+  @variant dark-theme {
+    border-color: transparent;
+    background-color: #1a1b1e;
+  }
+}
+.support-card-tile:not(.support-card-tile-selected):hover {
+  @variant dark-theme {
+    background-color: #202125;
+  }
+}
+.support-card-tile-selected {
+  @variant dark-theme {
+    border-color: #5b6cf2;
+    background-color: #25283b;
+    box-shadow: inset 0 0 0 1px #5b6cf2;
+  }
+}
+.support-card-field {
+  @variant dark-theme {
+    border-color: transparent;
+    background-color: #1b1c1f;
+  }
+}
+.support-card-field:focus {
+  @variant dark-theme {
+    border-color: var(--color-focus);
+  }
+}
+.support-card-methods {
+  @variant dark-theme {
+    background: transparent;
+  }
+}
+.support-card-method {
+  @variant dark-theme {
+    background-color: #1a1b1e;
+    color: var(--color-muted);
+  }
+}
+.support-card-method-selected {
+  @variant dark-theme {
+    background-color: #25272b;
+    box-shadow: inset 0 0 0 1px #42444a;
+    color: var(--color-ink);
+  }
+}
+.support-card-pay {
+  @variant dark-theme {
+    background-color: #fff;
+    color: #050505;
+  }
+}
+.support-card-pay:hover {
+  @variant dark-theme {
+    background-color: #e9e9ed;
+  }
+}
+
+/* The new palette is live under the outgoing frame, which fades without moving the page. */
+html.theme-crossfade::view-transition { pointer-events: none; }
+html.theme-crossfade::view-transition-group(root) { animation-duration: 300ms; }
+html.theme-crossfade::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-crossfade::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: theme-fade-out 300ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes theme-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

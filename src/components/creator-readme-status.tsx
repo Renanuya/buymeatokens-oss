@@ -12,7 +12,7 @@ export function CreatorReadmeStatus({ check, setupDoneAt }: { check: CreatorRead
   return (
     <div className="mt-3 space-y-1 text-sm">
       <p className="font-semibold">README: {label}</p>
-      {check?.matchedRepo && <a href={`https://github.com/${check.matchedRepo}`} target="_blank" rel="noreferrer" className="block break-all text-iris hover:underline">{check.matchedRepo}</a>}
+      {check?.matchedRepo && <a href={`https://github.com/${check.matchedRepo}`} target="_blank" rel="noreferrer" className="block break-all text-accent-text hover:underline">{check.matchedRepo}</a>}
       {check?.completedAt !== null && check?.completedAt !== undefined && <p className="text-muted">Checked {timeAgo(check.completedAt)}</p>}
     </div>
   );

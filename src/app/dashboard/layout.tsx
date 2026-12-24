@@ -5,7 +5,7 @@ import { ConsentGate } from "@/components/consent-gate";
 import { SignedInHint } from "@/components/signed-in";
 import { ArrowUpRight } from "@/components/icons";
 import { LegalFooter } from "@/components/legal-footer";
-import { Logo } from "@/components/logo";
+import { HeaderBrand } from "@/components/logo";
 import { isAdmin } from "@/lib/access";
 import { needsConsent } from "@/lib/consent";
 import { requireCreator } from "@/lib/session";
@@ -22,8 +22,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
     <ConsentGate required={needsConsent(user)} className="flex min-h-dvh flex-col">
       {/* One row on wide screens: logo, tabs, then the page link and the account menu. */}
       <header className="border-b border-line">
-        <div className="wrap flex h-[68px] items-center gap-10">
-          <Logo />
+        <div className="wrap flex h-[68px] items-center gap-2 sm:gap-6 lg:gap-10">
+          <HeaderBrand />
           <DashboardNav showAdmin={admin} inline />
           <div className="ml-auto flex items-center gap-2.5">
             <Link

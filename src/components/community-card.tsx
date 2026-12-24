@@ -44,7 +44,7 @@ export function CommunityCard({
           <a
             href={primary.href}
             {...external(primary.href)}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-ink transition hover:bg-lilac"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-raised px-6 text-sm font-semibold text-ink inset-ring-1 inset-ring-action-edge transition hover:bg-lilac"
           >
             {primary.label} <ArrowUpRight className="size-3" />
           </a>

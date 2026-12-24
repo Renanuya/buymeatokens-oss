@@ -49,7 +49,7 @@ export default async function ReadmeAdminPage({ searchParams }: {
           {rows.slice(0, 50).map((r) => (
             <li key={r.repo} className="flex flex-col justify-between gap-4 py-5 sm:flex-row">
               <div className="min-w-0 space-y-2 text-sm">
-                <a href={`https://github.com/${r.repo}`} className="break-all font-semibold text-iris hover:underline" target="_blank" rel="noreferrer">{r.repo}</a>
+                <a href={`https://github.com/${r.repo}`} className="break-all font-semibold text-accent-text hover:underline" target="_blank" rel="noreferrer">{r.repo}</a>
                 <p className="font-semibold">{README_LABELS[r.status]}</p>
                 {r.usernames.length > 0 && <p className="break-words text-muted">Last detected creators: {r.usernames.join(", ")}</p>}
                 <p className="text-muted">{r.checkedAt === null ? "Not checked yet" : `Last checked: ${new Date(r.checkedAt).toISOString()}`}</p>

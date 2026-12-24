@@ -135,7 +135,7 @@ export function UsdcPay({
 
   return (
     <div className="mt-5 space-y-4">
-      <button type="button" onClick={payWithWallet} disabled={busy || (amount === null && !sent)} className="btn-iris w-full py-4 text-[15px]">
+      <button type="button" onClick={payWithWallet} disabled={busy || (amount === null && !sent)} className="support-card-pay btn-iris w-full py-4 text-[15px]">
         {status ??
           (sending
             ? "Confirm in your wallet…"
@@ -170,7 +170,7 @@ export function UsdcPay({
         <dl className="mt-3 space-y-2.5">
           <div className="flex items-center justify-between gap-3">
             <dt className="text-xs text-muted">{copy.usdcNetworkLabel}</dt>
-            <dd className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-semibold text-ink">
+            <dd className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink">
               <span aria-hidden className="size-1.5 rounded-full bg-[#0052ff]" />
               {BASE.name}
             </dd>
@@ -208,7 +208,7 @@ export function UsdcPay({
               placeholder="0x…"
               spellCheck={false}
               autoComplete="off"
-              className="field min-w-0 flex-1 font-mono text-[13px]"
+              className="support-card-field field min-w-0 flex-1 font-mono text-[13px]"
             />
             <button type="submit" disabled={busy || !hash} className="btn-line shrink-0 px-4 py-2.5 text-xs">
               Confirm

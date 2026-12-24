@@ -36,7 +36,7 @@ export function DashboardNav({ showAdmin = false, inline = false }: { showAdmin?
       className={
         inline
           ? "hidden gap-7 self-stretch lg:flex"
-          : "wrap flex gap-7 overflow-x-auto overflow-y-hidden border-t border-line lg:hidden"
+          : "wrap flex gap-4 overflow-x-auto overflow-y-hidden border-t border-line sm:gap-7 lg:hidden"
       }
     >
       {items.map((item) => {

@@ -8,10 +8,10 @@ function Toggle<T extends string>({ label, value, options, onChange }: {
   label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (value: T) => void;
 }) {
   return (
-    <div className="flex gap-1 rounded-full bg-paper p-1" role="group" aria-label={label}>
+    <div className="flex gap-1 rounded-full bg-tile p-1" role="group" aria-label={label}>
       {options.map(([option, text]) => (
         <button key={option} type="button" aria-pressed={value === option} onClick={() => onChange(option)}
-          className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${value === option ? "bg-ink text-white" : "text-muted hover:text-ink"}`}>
+          className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${value === option ? "bg-action text-on-action inset-ring-1 inset-ring-action-edge" : "text-muted hover:text-ink"}`}>
           {text}
         </button>
       ))}
@@ -49,7 +49,7 @@ export function EmailDesignPreview({ html, from, subject, preheader }: {
   }, [srcDoc]);
 
   return (
-    <section aria-label="Email design preview" className="overflow-hidden rounded-2xl border border-line bg-white">
+    <section aria-label="Email design preview" className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
         <p className="text-sm font-semibold">Preview</p>
         <div className="flex flex-wrap gap-2">
@@ -68,7 +68,7 @@ export function EmailDesignPreview({ html, from, subject, preheader }: {
           <p className="truncate text-sm text-muted">{preheader}</p>
         </div>
       </div>
-      <div className={theme === "dark" ? "bg-[#1a1b1e]" : "bg-paper"}>
+      <div className={theme === "dark" ? "bg-[#1a1b1e]" : "bg-[#f5f5f7]"}>
         <iframe
           title={`${subject} (email preview)`}
           ref={preview}

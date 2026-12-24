@@ -82,12 +82,12 @@ export default async function SetupDonePage({ searchParams }: Props) {
               <TokenTile className="h-6 w-7 shadow-[0_8px_20px_-8px_rgba(91,108,242,0.7)]" />
             </span>
           ))}
-          <span className="setup-pop relative grid size-16 place-items-center rounded-full bg-iris text-white shadow-[0_18px_40px_-16px_rgba(91,108,242,0.9)]">
+          <span className="setup-pop relative grid size-16 place-items-center rounded-full bg-primary text-on-primary shadow-[0_18px_40px_-16px_rgba(91,108,242,0.9)]">
             <Glyph name="check" draw strokeWidth={2.6} className="size-7" />
           </span>
         </div>
         <h1 className="mt-6 font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[32px]">
-          Your page is <span className="text-iris">live.</span>
+          Your page is <span className="text-accent-text">live.</span>
         </h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-[15px]">
           Share your link and add a badge to your README.

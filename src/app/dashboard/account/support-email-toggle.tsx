@@ -26,14 +26,14 @@ export function SupportEmailToggle({ on }: { on: boolean }) {
             if (!result.ok) setFailed(true);
           })
         }
-        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-iris disabled:cursor-wait ${
-          shown ? "bg-iris" : "bg-line"
+        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-wait ${
+          shown ? "bg-switch-on" : "bg-switch-off"
         }`}
       >
         <span
           aria-hidden
-          className={`inline-block size-5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out ${
-            shown ? "translate-x-6" : "translate-x-1"
+          className={`inline-block size-5 rounded-full shadow-sm transition-transform duration-200 ease-out ${
+            shown ? "translate-x-6 bg-switch-on-thumb" : "translate-x-1 bg-switch-thumb"
           }`}
         />
       </button>

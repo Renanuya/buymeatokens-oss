@@ -13,6 +13,10 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **Color theme:** switch between light and dark with one button in the site header. Until you do, the site follows your
+  device. The choice is remembered across visits.
+- **A note about names and messages:** the support form says they are public, where else a creator can share them and
+  that an empty name shows as “Someone”. The Privacy Policy names the same places and how to have a note removed.
 - **Discord roles on buymeatokens.com:** the community server's role button is answered by the site itself
   (`/api/discord/interactions`), so it works at any hour. One GitHub sign-in through the site's GitHub app checks
   both roles and grants every one that applies (Creator for a page, Contributor for a merged pull request). The

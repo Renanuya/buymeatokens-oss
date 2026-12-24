@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { nextBarIndex } from "../src/app/dashboard/chart-keys";
@@ -7,6 +5,7 @@ import { EarningsCard } from "../src/app/dashboard/earnings-card";
 import { VisitsCard } from "../src/app/dashboard/analytics/visits-card";
 import type { AnalyticsRange, FunnelTotals, VisitBucket } from "../src/lib/page-visits";
 import type { Bucket } from "../src/lib/donations";
+import { contrast, SCHEMES, token } from "./fixtures/theme-colors";
 
 // The dashboard charts without a pointer: every bar is a named button, the chart is one Tab stop, and the small
 // labels are readable on the night card. Static markup cannot press keys; nextBarIndex carries that decision.
@@ -14,25 +13,13 @@ import type { Bucket } from "../src/lib/donations";
 const DAY = 86_400_000;
 const TODAY = Date.UTC(2026, 11, 20);
 
-const css = readFileSync(fileURLToPath(new URL("../src/app/globals.css", import.meta.url)), "utf8");
-const night = css.match(/--color-night:\s*(#[0-9a-f]{6})/i)![1];
-
-function luminance([r, g, b]: number[]) {
-  const [R, G, B] = [r, g, b].map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * R + 0.7152 * G + 0.0722 * B;
-}
-/** WCAG contrast of white text at `alpha` over the night card. */
-function whiteOnNight(alpha: number) {
-  const bg = [1, 3, 5].map((i) => parseInt(night.slice(i, i + 2), 16));
-  const fg = bg.map((v) => 255 * alpha + v * (1 - alpha));
-  const [a, b] = [luminance(fg), luminance(bg)];
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-}
-/** The alpha of the white text colour on the row of axis labels under the bars. */
-function axisAlpha(html: string) {
-  const match = html.match(/<div[^>]*class="mt-2 flex[^"]*text-white\/(\d+)/);
-  expect(match, "an axis row with a text-white/NN class").not.toBeNull();
-  return Number(match![1]) / 100;
+/** The lowest WCAG contrast a text color has on the night card, over both themes. */
+const onNight = (color: string) => Math.min(...SCHEMES.map((scheme) => contrast(token(color, scheme), token("night", scheme))));
+/** The color token of the row of axis labels under the bars. */
+function axisColor(html: string) {
+  const match = html.match(/<div[^>]*class="mt-2 flex[^"]*text-(chart-[a-z]+)/);
+  expect(match, "an axis row with a text-chart-* class").not.toBeNull();
+  return match![1];
 }
 
 const bar = (html: string) => [...html.matchAll(/<button[^>]*aria-label="([^"]*)"[^>]*>/g)].map((m) => ({ tag: m[0], name: m[1] }));
@@ -125,7 +112,7 @@ describe("the earnings chart without a pointer", () => {
   });
 
   it("keeps the small labels at 4.5:1 or better on the night card", () => {
-    expect(whiteOnNight(axisAlpha(html))).toBeGreaterThanOrEqual(4.5);
+    expect(onNight(axisColor(html))).toBeGreaterThanOrEqual(4.5);
   });
 
   it("says so when there is nothing to show, and the bars are still all reachable", () => {
@@ -133,10 +120,10 @@ describe("the earnings chart without a pointer", () => {
     expect(bar(empty)).toHaveLength(12);
     expect(bar(empty).every((b) => b.name.includes("$0, 0M AI tokens, 0 support payments"))).toBe(true);
     expect(tabStops(empty)).toBe(1);
-    const message = empty.match(/<p id="([^"]+)"[^>]*text-white\/(\d+)[^>]*>No support in this range yet/)!;
+    const message = empty.match(/<p id="([^"]+)"[^>]*text-(chart-[a-z]+)[^>]*>No support in this range yet/)!;
     expect(message).not.toBeNull();
     expect(empty).toContain(`aria-describedby="${message[1]}"`);
-    expect(whiteOnNight(Number(message[2]) / 100)).toBeGreaterThanOrEqual(4.5);
+    expect(onNight(message[2])).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -170,7 +157,7 @@ describe.each(["7d", "30d", "12m"] as const)("the visitors chart without a point
   });
 
   it("keeps the small labels at 4.5:1 or better on the night card", () => {
-    expect(whiteOnNight(axisAlpha(html))).toBeGreaterThanOrEqual(4.5);
+    expect(onNight(axisColor(html))).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -180,9 +167,9 @@ describe("the visitors chart with nothing to show", () => {
   it("keeps every zero bar reachable and points the group at the empty message", () => {
     expect(bar(html)).toHaveLength(buckets.length);
     expect(tabStops(html)).toBe(1);
-    const message = html.match(/<p id="([^"]+)"[^>]*text-white\/(\d+)[^>]*>No visits in this range yet/)!;
+    const message = html.match(/<p id="([^"]+)"[^>]*text-(chart-[a-z]+)[^>]*>No visits in this range yet/)!;
     expect(message).not.toBeNull();
     expect(html).toContain(`aria-describedby="${message[1]}"`);
-    expect(whiteOnNight(Number(message[2]) / 100)).toBeGreaterThanOrEqual(4.5);
+    expect(onNight(message[2])).toBeGreaterThanOrEqual(4.5);
   });
 });

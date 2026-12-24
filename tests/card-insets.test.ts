@@ -21,8 +21,8 @@ describe("shared card insets", () => {
 
   it("gives the profile's payment and supporter cards the same inset", () => {
     uses([
-      ["src/app/[username]/support-form.tsx", '"card-inset rounded-[18px] border border-line bg-white shadow-'],
-      ["src/components/creator-page.tsx", '"card-inset mt-4 rounded-[18px] border border-line bg-white"'],
+      ["src/app/[username]/support-form.tsx", '"support-card-surface card-inset rounded-[18px] border border-line bg-surface shadow-'],
+      ["src/components/creator-page.tsx", '"card-inset mt-4 rounded-[18px] border border-line bg-surface"'],
     ]);
   });
 

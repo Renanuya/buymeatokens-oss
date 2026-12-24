@@ -85,7 +85,7 @@ export function SetupCard({ children }: { children: ReactNode }) {
         className="absolute inset-x-0 top-0 z-10 h-[3px] bg-ink/[0.06]"
       >
         <div
-          className="h-full rounded-r-full bg-iris transition-[width] duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)]"
+          className="h-full rounded-r-full bg-chart-fill transition-[width] duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)]"
           style={{ width: `${progress * 100}%` }}
         />
       </div>

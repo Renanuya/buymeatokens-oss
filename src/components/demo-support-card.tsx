@@ -269,7 +269,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
         ref={cardRef}
         onPointerDown={takeOver}
         onFocusCapture={takeOver}
-        className="relative rounded-[18px] border border-line bg-white p-[clamp(1rem,calc(1rem+(100vw-360px)/6),1.25rem)] text-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)]"
+        className="support-card-surface relative rounded-[18px] border border-line bg-surface p-[clamp(1rem,calc(1rem+(100vw-360px)/6),1.25rem)] text-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)]"
       >
         <div className="flex items-center gap-3">
           <Image
@@ -317,7 +317,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
         {custom && (
           <label className="mt-3 block text-sm font-medium">
             Millions of AI tokens
-            <input type="number" min={1} max={1000} step={1} value={units || ""} disabled={busy} onChange={(event) => { setUnits(Number(event.target.value)); setStatus("idle"); }} className="field mt-2 w-full" />
+            <input type="number" min={1} max={1000} step={1} value={units || ""} disabled={busy} onChange={(event) => { setUnits(Number(event.target.value)); setStatus("idle"); }} className="support-card-field field mt-2 w-full" />
           </label>
         )}
         <div className="mt-3 space-y-2">
@@ -327,7 +327,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             placeholder="Your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className={`field w-full ${typing === "name" ? "border-iris ring-4 ring-iris/15" : ""}`}
+            className={`support-card-field field w-full ${typing === "name" ? "border-focus ring-4 ring-focus/15" : ""}`}
             maxLength={80}
           />
           <input
@@ -336,14 +336,14 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             placeholder="Say something nice"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className={`field w-full ${typing === "message" ? "border-iris ring-4 ring-iris/15" : ""}`}
+            className={`support-card-field field w-full ${typing === "message" ? "border-focus ring-4 ring-focus/15" : ""}`}
             maxLength={500}
           />
         </div>
 
-        <div role="group" aria-label="Demo payment method" className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
+        <div role="group" aria-label="Demo payment method" className="support-card-methods mt-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
           {(["paypal", "usdc"] as const).map((option) => (
-            <button key={option} type="button" aria-pressed={method === option} disabled={busy || (USDC_PAUSED && option === "usdc")} title={USDC_PAUSED && option === "usdc" ? USDC_PAUSED_REASON : undefined} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`${METHOD_CHOICE} ${method === option ? "bg-white text-ink shadow-sm" : "text-muted"} ${USDC_PAUSED && option === "usdc" ? "cursor-not-allowed line-through decoration-muted/60" : ""}`}>
+            <button key={option} type="button" aria-pressed={method === option} disabled={busy || (USDC_PAUSED && option === "usdc")} title={USDC_PAUSED && option === "usdc" ? USDC_PAUSED_REASON : undefined} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`support-card-method ${METHOD_CHOICE} ${method === option ? "support-card-method-selected bg-raised text-ink shadow-sm inset-ring-1 inset-ring-active-tab-edge" : "text-muted"} ${USDC_PAUSED && option === "usdc" ? "cursor-not-allowed line-through decoration-muted/60" : ""}`}>
               <PaymentMark method={option} className="size-3.5" />
               {option === "paypal" ? "PayPal" : "USDC"}
             </button>
@@ -368,7 +368,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
                     } as CSSProperties
                   }
                 >
-                  <TokenCoin className="size-8 drop-shadow-[0_6px_8px_rgba(91,108,242,0.35)]" />
+                  <TokenCoin className="size-8 drop-shadow-[0_6px_8px_rgba(91,108,242,0.35)] dark-theme:drop-shadow-[0_6px_8px_rgba(0,0,0,0.5)]" />
                 </span>
               ))}
             </div>
@@ -387,8 +387,8 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
                 pay(units, manualTimers.current);
               }
             }}
-            className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold text-white transition duration-200 ${
-              done ? "bg-ink" : "bg-iris-ink hover:brightness-110"
+            className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition duration-200 ${
+              done ? "bg-action text-on-action" : "bg-iris-ink text-on-primary hover:brightness-110"
             } ${status === "pressing" ? "scale-[0.97]" : ""} disabled:opacity-100`}
           >
             {done ? (
@@ -420,7 +420,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
       {/* The README badge on the creator's repo, ticking up with every payment. */}
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <span
-          className={`inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full bg-white py-1.5 pl-1.5 pr-4 text-ink shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          className={`inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full bg-raised py-1.5 pl-1.5 pr-4 text-ink inset-ring-1 inset-ring-active-tab-edge shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
             pop ? "scale-[1.06]" : ""
           }`}
         >

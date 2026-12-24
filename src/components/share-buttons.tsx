@@ -40,7 +40,7 @@ export function ShareButtons({ url, className = "" }: { url: string; className?:
           target="_blank"
           rel="noopener noreferrer"
           title={`Share on ${s.label}`}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-line bg-white text-[13px] font-semibold text-ink max-[360px]:gap-1.5 max-[360px]:text-xs transition duration-200 hover:-translate-y-0.5 hover:border-ink/30 hover:shadow-[0_8px_18px_-12px_rgba(28,28,30,0.45)]"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-[13px] font-semibold text-ink max-[360px]:gap-1.5 max-[360px]:text-xs transition duration-200 hover:-translate-y-0.5 hover:border-ink/30 hover:shadow-[0_8px_18px_-12px_rgba(28,28,30,0.45)]"
         >
           {s.key === "threads" ? (
             <ThreadsIcon className="size-3.5 shrink-0" />

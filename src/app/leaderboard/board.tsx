@@ -39,8 +39,8 @@ function Unavailable({ title, hint, href }: { title: string; hint: string; href:
 // Shared by the ranked and the unranked list. The wrapper's 1px border leaves its inner corners 1px tighter than
 // rounded-2xl, so the first and last row fills round to that radius. The focus ring is drawn inside the row (negative
 // offset), so it follows those corners and is never cut off by the border.
-const LIST = "divide-y divide-line rounded-2xl border border-line bg-white [&>li:first-child>a]:rounded-t-[calc(var(--radius-2xl)-1px)] [&>li:last-child>a]:rounded-b-[calc(var(--radius-2xl)-1px)]";
-const ROW = "flex items-center gap-4 p-4 transition hover:bg-lilac-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-iris sm:px-5";
+const LIST = "divide-y divide-line rounded-2xl border border-line bg-surface [&>li:first-child>a]:rounded-t-[calc(var(--radius-2xl)-1px)] [&>li:last-child>a]:rounded-b-[calc(var(--radius-2xl)-1px)]";
+const ROW = "flex items-center gap-4 p-4 transition hover:bg-lilac-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-5";
 
 /** One leaderboard view. Pages render it statically and revalidate every few minutes (see their `revalidate`). */
 export async function Board({ period }: { period: Period }) {
@@ -66,7 +66,7 @@ export async function Board({ period }: { period: Period }) {
               href={t.href}
               aria-current={t.period === period ? "page" : undefined}
               className={`rounded-full border px-4 py-2 text-[13px] font-semibold transition ${
-                t.period === period ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-ink/40"
+                t.period === period ? "border-ink bg-action text-on-action" : "border-line bg-surface hover:border-ink/40"
               }`}
             >
               {t.label}
