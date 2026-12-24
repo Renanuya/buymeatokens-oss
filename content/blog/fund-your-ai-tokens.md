@@ -46,7 +46,7 @@ Things that help:
 With [buymeatokens](/), setup takes a few minutes:
 
 1. **Sign in with GitHub** and pick your page name, so your page lives at `buymeatokens.com/yourname`.
-2. **Connect how you get paid.** Stripe (with a restricted key that can only create checkout sessions), PayPal, or a USDC wallet on Base. Money goes **directly** to your account or wallet; buymeatokens doesn't hold funds.
+2. **Connect how you get paid.** Stripe (with a restricted key that can only create checkout sessions) or PayPal. Money goes **directly** to your account; buymeatokens doesn't hold funds.
 3. **Link the project people will support.** Supporters pick 5M, 10M or 25M AI tokens, or any amount; every page uses 1M tokens = $1.
 4. **Add the badge** to your README. It shows a live count of tokens your community has bought you:
 
@@ -74,13 +74,13 @@ Some maintainers share a short monthly note ("this month your tokens went into 1
 
 **Is it worth it for a small project?** Small projects often have the most grateful users per capita. Even a few supporters a month can cover a meaningful part of a typical AI subscription.
 
-**Can companies support me this way?** Yes. Anyone can pay with a card through Stripe, PayPal or USDC, depending on what you enable. For larger, recurring company support, combine it with a sponsorship program.
+**Can companies support me this way?** Yes. Anyone can pay with a card through Stripe or with PayPal, depending on what you enable. For larger, recurring company support, combine it with a sponsorship program.
 
 ## Frequently asked questions
 
 ### Does buymeatokens take a cut of payments?
 
-No. buymeatokens takes 0% platform commission, and payments go directly to your Stripe, PayPal or USDC wallet. Payment provider and network fees still apply.
+No. buymeatokens takes 0% platform commission, and payments go directly to your Stripe or PayPal account. Payment provider fees still apply.
 
 ### What do supporters actually buy?
 

@@ -3,6 +3,7 @@ import { isContributor } from "./contributors";
 import { getStats, goalReached, listRecentPaid } from "./donations";
 import { repoStats } from "./github";
 import { githubRepo } from "./profile";
+import { USDC_PAUSED_REASON } from "./usdc-status";
 import { hasPaymentMethod, type User } from "./users";
 
 /** Everything the public page shows for `creator`, read from the database and GitHub. */
@@ -19,9 +20,11 @@ export async function loadCreatorPage(creator: User): Promise<CreatorPageModel> 
   ]);
 
   const name = creator.displayName || creator.username || "";
-  const disabledReason = !hasPaymentMethod(creator)
-    ? `${name} hasn't connected payments yet. Check back soon!`
-    : null;
+  const disabledReason = hasPaymentMethod(creator)
+    ? null
+    : creator.usdcAddress
+      ? USDC_PAUSED_REASON
+      : `${name} hasn't connected payments yet. Check back soon!`;
 
   return {
     username: creator.username ?? "",

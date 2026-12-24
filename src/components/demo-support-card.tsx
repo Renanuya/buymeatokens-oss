@@ -8,6 +8,7 @@ import { SoundToggle } from "./sound-toggle";
 import { TokenCoin } from "./icons";
 import { METHOD_CHOICE, bundleTile } from "./support-controls";
 import { SUPPORT_BUNDLES, TOKEN_PRICE_CENTS } from "@/lib/pricing";
+import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 
 type Status = "idle" | "pressing" | "processing" | "done";
 type Point = { x: number; y: number };
@@ -342,7 +343,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
 
         <div role="group" aria-label="Demo payment method" className="mt-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
           {(["paypal", "usdc"] as const).map((option) => (
-            <button key={option} type="button" aria-pressed={method === option} disabled={busy} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`${METHOD_CHOICE} ${method === option ? "bg-white text-ink shadow-sm" : "text-muted"}`}>
+            <button key={option} type="button" aria-pressed={method === option} disabled={busy || (USDC_PAUSED && option === "usdc")} title={USDC_PAUSED && option === "usdc" ? USDC_PAUSED_REASON : undefined} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`${METHOD_CHOICE} ${method === option ? "bg-white text-ink shadow-sm" : "text-muted"} ${USDC_PAUSED && option === "usdc" ? "cursor-not-allowed line-through decoration-muted/60" : ""}`}>
               <PaymentMark method={option} className="size-3.5" />
               {option === "paypal" ? "PayPal" : "USDC"}
             </button>

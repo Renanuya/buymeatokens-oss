@@ -165,6 +165,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **USDC is inactive for now** because of legal uncertainty, with no confirmed date for turning it back on. It stays
+  visible with that reason, but can't be used or connected. Saved addresses and past support are kept, and creators
+  who connected a wallet get one email about it.
 - **The guided setup is three steps instead of eight:** claim your page, pick the project, then choose how you get
   paid, last, so the setup ends on the step that lets the page take support. The description, token use and
   thank-you note, goal and links are set in Settings, and old step links lead there too; the summary ends on

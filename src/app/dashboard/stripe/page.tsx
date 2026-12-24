@@ -1,16 +1,18 @@
 import { PageTitle } from "@/components/page-title";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
+import { SolidGlyph } from "@/components/glyph";
 import { SubmitButton } from "@/components/submit-button";
 import { first } from "@/lib/format";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { requireCreator } from "@/lib/session";
+import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { disconnectStripeAction, removePaypalEmailAction, removeUsdcAddressAction } from "../actions";
 import { PaypalEmailForm } from "./paypal-form";
 import { StripeGuide, Strong } from "./stripe-guide";
 import { StripeKeyForm } from "./stripe-key-form";
 import { UsdcAddressForm } from "./usdc-form";
 
-function MethodHeader({ eyebrow, title, on, onText }: { eyebrow: string; title: string; on: boolean; onText: string }) {
+function MethodHeader({ eyebrow, title, on, onText, offText = "Not set up" }: { eyebrow: string; title: string; on: boolean; onText: string; offText?: string }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
@@ -19,7 +21,7 @@ function MethodHeader({ eyebrow, title, on, onText }: { eyebrow: string; title: 
       </div>
       <div className="flex items-center gap-3 text-sm">
         <span className={`size-2.5 rounded-full ${on ? "bg-emerald-500" : "bg-zinc-300"}`} />
-        <span className={on ? "" : "text-muted"}>{on ? onText : "Not set up"}</span>
+        <span className={on ? "" : "text-muted"}>{on ? onText : offText}</span>
       </div>
     </div>
   );
@@ -45,7 +47,7 @@ export default async function StripePage({
       )}
 
       <PageTitle eyebrow="Payments" title="Get paid.">
-        Choose PayPal, USDC, Stripe or a combination. Money goes straight to you with 0% platform commission.
+        {USDC_PAUSED ? "Choose PayPal, Stripe or both." : "Choose PayPal, USDC, Stripe or a combination."} Money goes straight to you with 0% platform commission.
         Payment provider and network fees may apply. We do not hold funds or manage payouts.
       </PageTitle>
 
@@ -58,7 +60,7 @@ export default async function StripePage({
             Supporters pay with their PayPal balance or a card, straight into your PayPal account. Payments show up on
             your page once PayPal confirms them. Good to know: in PayPal, under <Strong>Website payments</Strong>, turn on{" "}
             <Strong>PayPal account optional</Strong> so people without PayPal can pay by card too. PayPal isn&apos;t
-            available in every country; USDC on Base is another option where available.
+            available in every country{USDC_PAUSED ? "." : "; USDC on Base is another option where available."}
           </p>
           <PaypalEmailForm current={user.paypalEmail} />
           {user.paypalEmail && (
@@ -72,8 +74,29 @@ export default async function StripePage({
       </section>
 
       <section className="space-y-5 pt-4">
-        <MethodHeader eyebrow="Your wallet · 30 seconds" title="USDC on Base" on={Boolean(user.usdcAddress)} onText="Accepting USDC" />
+        <MethodHeader
+          eyebrow={USDC_PAUSED ? "Your wallet" : "Your wallet · 30 seconds"}
+          title="USDC on Base"
+          on={!USDC_PAUSED && Boolean(user.usdcAddress)}
+          onText="Accepting USDC"
+          offText={USDC_PAUSED ? "Inactive" : undefined}
+        />
         <div className="card space-y-6 p-5 sm:p-10">
+          {USDC_PAUSED ? (
+            <div className="space-y-3 text-sm leading-relaxed text-muted">
+              <p className="flex items-start gap-2.5 font-medium text-ink">
+                <SolidGlyph name="info" className="mt-0.5 size-4 shrink-0" />
+                <span>{USDC_PAUSED_REASON}</span>
+              </p>
+              {user.usdcAddress && (
+                <p>
+                  Your saved address <span className="break-all font-mono text-ink">{user.usdcAddress}</span> isn&apos;t used
+                  while USDC is inactive. USDC you already received went straight to your wallet and isn&apos;t affected.
+                </p>
+              )}
+            </div>
+          ) : (
+          <>
           <p className="text-sm leading-relaxed text-muted">
             Supporters pay with their crypto wallet and the USDC lands in yours. Wallet, network and country
             restrictions may apply. Use a wallet you control, like <Strong>MetaMask</Strong>, <Strong>Coinbase Wallet</Strong>,{" "}
@@ -81,10 +104,12 @@ export default async function StripePage({
             accepts USDC on the Base network.
           </p>
           <UsdcAddressForm current={user.usdcAddress} />
+          </>
+          )}
           {user.usdcAddress && (
             <form action={removeUsdcAddressAction}>
               <SubmitButton className="btn-line px-4 py-2 text-xs" pendingText="Removing…">
-                Stop accepting USDC
+                {USDC_PAUSED ? "Remove saved address" : "Stop accepting USDC"}
               </SubmitButton>
             </form>
           )}
