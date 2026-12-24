@@ -128,11 +128,20 @@ describe("the dark theme", () => {
 describe("the light theme", () => {
   it("has no pure white surface, and still tells a card from the page", () => {
     for (const name of ["paper", "surface", "raised", "tile", "tile-active", "track"]) expect(token(name, "light"), name).not.toBe("#ffffff");
-    expect(contrast(token("surface", "light"), token("paper", "light"))).toBeGreaterThan(1.06);
+    expect(contrast(token("surface", "light"), token("paper", "light"))).toBeGreaterThan(1.1);
+  });
+
+  // The page is most of the screen, so its own glare is what people notice (the owner asked for this twice).
+  it("keeps the page and the cards clearly off white, on the home page too", () => {
+    expect(contrast("#ffffff", token("paper", "light"))).toBeGreaterThan(1.2);
+    expect(contrast("#ffffff", token("surface", "light"))).toBeGreaterThan(1.08);
+    for (const file of ["app/page.tsx", "components/home-hero.tsx"]) {
+      expect(readFileSync(new URL(`../src/${file}`, import.meta.url), "utf8")).not.toMatch(/<(main|section) className="[^"]*bg-surface/);
+    }
   });
 
   it("leaves no edge around overlapping pictures in the hero", () => {
-    expect(token("hero-avatar-ring", "light")).toBe(token("surface", "light"));
+    expect(token("hero-avatar-ring", "light")).toBe(token("paper", "light"));
   });
 });
 

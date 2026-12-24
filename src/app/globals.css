@@ -357,7 +357,7 @@ html[data-auth="in"] .auth-in { display: contents; }
   z-index: 100;
   display: grid;
   place-items: center;
-  background: var(--color-surface);
+  background: var(--color-paper);
   transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
   /* Without JavaScript nothing would lift it, so it hides itself after a few seconds. */
   animation: preloader-fallback 0s linear 4s forwards;

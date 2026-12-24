@@ -34,7 +34,7 @@ export function StartButton() {
 }
 
 /**
- * The hero's call to action, centred under the headline on the white hero: the button, then the real creators who
+ * The hero's call to action, centred under the headline in the hero: the button, then the real creators who
  * already have a page with an open spot beside them that starts sign-up too.
  */
 export function HeroCta({ creators }: { creators: CreatorChip[] }) {
