@@ -29,6 +29,7 @@ vi.mock("react", async (importOriginal) => {
       return [hooks.slots[i], (value: unknown) => { hooks.slots[i] = value; }];
     },
     useRef: (initial: unknown) => (hooks.on ? hooks.slots[slot({ current: initial })] : actual.useRef(initial)),
+    useEffect: (effect: () => void, deps?: unknown[]) => (hooks.on ? undefined : actual.useEffect(effect, deps)),
   };
 });
 vi.mock("@/app/dashboard/badge-actions", () => ({ trackBadgeCopy: vi.fn().mockResolvedValue(undefined) }));
@@ -126,6 +127,16 @@ describe.each([
     expect(renderToStaticMarkup(render())).not.toContain("Copy link");
     vi.advanceTimersByTime(resetAfter - 1);
     expect(renderToStaticMarkup(render())).not.toContain("Copy link");
+    vi.advanceTimersByTime(1);
+    expect(renderToStaticMarkup(render())).toContain("Copy link");
+  });
+
+  it(`keeps "Copied" for the full ${resetAfter} ms when copied twice`, async () => {
+    await click();
+    vi.advanceTimersByTime(resetAfter - 200);
+    await click();
+    vi.advanceTimersByTime(resetAfter - 1);
+    expect(renderToStaticMarkup(render())).toContain('<span role="status" class="sr-only">Copied to clipboard.</span>');
     vi.advanceTimersByTime(1);
     expect(renderToStaticMarkup(render())).toContain("Copy link");
   });

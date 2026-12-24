@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { trackBadgeCopy } from "@/app/dashboard/badge-actions";
 import { CopyFailure } from "@/components/copy-failure";
 import { SolidGlyph } from "@/components/glyph";
@@ -26,9 +26,18 @@ export function useCopy({ value, badgeStyle, resetAfter }: CopyOptions & { reset
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timer.current !== null) clearTimeout(timer.current);
+  }, []);
 
   async function copy() {
     if (pending) return;
+    if (timer.current !== null) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
     setPending(true);
     setCopied(false);
     setFailed(false);
@@ -36,7 +45,10 @@ export function useCopy({ value, badgeStyle, resetAfter }: CopyOptions & { reset
     setPending(false);
     if (succeeded) {
       setCopied(true);
-      setTimeout(() => setCopied(false), resetAfter);
+      timer.current = setTimeout(() => {
+        timer.current = null;
+        setCopied(false);
+      }, resetAfter);
       if (badgeStyle) void trackBadgeCopy(badgeStyle).catch(() => {});
     } else {
       setFailed(true);
