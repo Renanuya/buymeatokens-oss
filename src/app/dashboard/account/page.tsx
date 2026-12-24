@@ -8,12 +8,14 @@ import { hasCurrentConsent } from "@/lib/consent";
 import { storedDiscordHint } from "@/lib/discord";
 import { formatDate } from "@/lib/format";
 import { contactEmail, legalValue } from "@/lib/legal/config";
+import { paymentHistory } from "@/lib/payment-history";
 import { requireCreator } from "@/lib/session";
 import { listEndpoints } from "@/lib/webhooks";
 import { deletionConfirmationName } from "./confirm";
 import { DeleteAccountForm } from "./delete-account-form";
 import { DiscordWebhookForm } from "./discord-webhook-form";
 import { LeaderboardToggle } from "./leaderboard-toggle";
+import { PaymentHistory } from "./payment-history";
 import { SupportEmailToggle } from "./support-email-toggle";
 import { WebhooksCard } from "./webhooks-card";
 
@@ -34,7 +36,7 @@ export default async function AccountPage() {
   const user = await requireCreator();
   const accepted = hasCurrentConsent(user);
   const email = contactEmail();
-  const endpoints = await listEndpoints(user.id);
+  const [endpoints, history] = await Promise.all([listEndpoints(user.id), paymentHistory(user.id)]);
 
   return (
     <div className="max-w-3xl space-y-10">
@@ -106,8 +108,14 @@ export default async function AccountPage() {
         </div>
       </Section>
 
-      <Section title="Payment history">
+      <Section id="payments" title="Payment history">
+        <PaymentHistory history={history} />
         <PaymentExportLink username={user.username} detailed />
+        <p className="max-w-2xl text-xs leading-relaxed">
+          Refunded and reversed payments stay in the file. For what you kept, subtract the refunded amounts and leave out
+          the reversed payments. We don&apos;t hear about refunds and disputes in Stripe, or about PayPal reversals that
+          were canceled later, so those payments don&apos;t change here.
+        </p>
       </Section>
 
       <Section title="Terms">
