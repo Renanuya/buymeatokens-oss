@@ -18,11 +18,11 @@ import { faqJsonLd, homepageJsonLd, jsonLdScript, organizationJsonLd, softwareJs
 const homeFaqs = (copy: ReturnType<typeof accessCopy>) => [
   {
     q: "What is Buy Me a Tokens?",
-    a: "Buy Me a Tokens (buymeatokens) is an open-source support platform for developers and makers. Supporters contribute toward your AI tools through AI-token bundles, with 0% platform commission. Payments go directly to your own Stripe, PayPal or USDC wallet; provider and network fees may apply.",
+    a: "Buy Me a Tokens (buymeatokens) is an open-source support platform for developers and makers. Supporters contribute toward your AI tools through AI-token bundles, with 0% platform commission. Payments go directly to your own Stripe or PayPal account; provider fees may apply.",
   },
   {
     q: "Can I start right away?",
-    a: `Continue with GitHub, pick a page name and add PayPal, USDC or Stripe. ${copy.offer} Signing in or receiving application approval alone does not earn lifetime free access.`,
+    a: `Continue with GitHub, pick a page name and add PayPal or Stripe. ${copy.offer} Signing in or receiving application approval alone does not earn lifetime free access.`,
   },
   {
     q: "What exactly do supporters send?",
@@ -30,7 +30,7 @@ const homeFaqs = (copy: ReturnType<typeof accessCopy>) => [
   },
   {
     q: "Where do the payments go?",
-    a: "Straight to the creator: PayPal to their PayPal account, card payments to their Stripe account, and USDC on Base to their wallet. buymeatokens does not hold funds. Stripe uses a restricted key with Checkout Sessions: Write and every other permission set to None, for creating and checking checkout sessions. You can revoke it at any time.",
+    a: "Straight to the creator: PayPal to their PayPal account and card payments to their Stripe account. buymeatokens does not hold funds. Stripe uses a restricted key with Checkout Sessions: Write and every other permission set to None, for creating and checking checkout sessions. You can revoke it at any time.",
   },
   {
     q: "How much does buymeatokens take?",
@@ -38,7 +38,7 @@ const homeFaqs = (copy: ReturnType<typeof accessCopy>) => [
   },
   {
     q: "Who can support me?",
-    a: "Supporters can use the payment methods you enable: PayPal, cards through Stripe, or USDC on Base. Availability, country restrictions and settlement schedules depend on the provider, wallet and network. USDC offers an alternative where Stripe or PayPal is unavailable; availability is not guaranteed everywhere.",
+    a: "Supporters can use the payment methods you enable: PayPal or cards through Stripe. Availability, country restrictions and settlement schedules depend on the provider; availability is not guaranteed everywhere. USDC on Base is inactive because of legal uncertainty, with no confirmed date for turning it back on.",
   },
   {
     q: "Is there a payout schedule or minimum withdrawal?",

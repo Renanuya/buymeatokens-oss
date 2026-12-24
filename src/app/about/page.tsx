@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { accessCopy } from "@/lib/access-copy";
 import { SOURCE_URL } from "@/lib/config";
+import { USDC_PAUSED_REASON } from "@/lib/usdc-status";
 
 export const metadata: Metadata = {
   title: "About & transparency",
@@ -16,7 +17,7 @@ export const revalidate = 300;
 const payments = [
   { name: "Stripe", destination: "Your Stripe account", detail: "Connect your own restricted API key with Checkout Sessions set to Write and all other permissions set to None. We use it to create and check checkout sessions, and you can revoke it in Stripe at any time." },
   { name: "PayPal", destination: "Your PayPal account", detail: "Supporters send their contribution directly to your PayPal account. buymeatokens tracks confirmed support without holding the money." },
-  { name: "USDC on Base", destination: "Your wallet", detail: "Supporters send USDC on the Base network directly to your wallet. This offers another option where Stripe or PayPal is unavailable. Wallet, network and country restrictions may apply." },
+  { name: "USDC on Base", destination: null, detail: USDC_PAUSED_REASON },
 ];
 
 export default function AboutPage() {
@@ -26,7 +27,7 @@ export default function AboutPage() {
       <SiteHeader />
       <main className="wrap py-16 md:py-24">
         <div className="max-w-3xl">
-          <p className="eyebrow">About &amp; transparency · Updated November 26, 2026</p>
+          <p className="eyebrow">About &amp; transparency · Updated December 24, 2026</p>
           <h1 className="display mt-7 text-[clamp(2.75rem,7vw,5.5rem)]">Know what<br />you&apos;re joining.</h1>
           <p className="mt-7 max-w-2xl text-lg leading-relaxed text-muted">
             A small, independently built way to support developers. Here is how it works today, what is planned,
@@ -44,14 +45,14 @@ export default function AboutPage() {
           <p className="eyebrow">01 / Payments</p>
           <h2 className="mt-4 font-display text-3xl font-semibold tracking-[-0.035em]">Your support goes straight to you.</h2>
           <p className="mt-5 max-w-2xl leading-relaxed text-muted">
-            buymeatokens does not hold or manage your funds. There is no platform commission on any of the three
-            payment methods. Standard payment provider or network fees may still apply.
+            buymeatokens does not hold or manage your funds. There is no platform commission on any payment
+            method. Standard payment provider or network fees may still apply.
           </p>
           <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
             {payments.map((payment) => (
               <article key={payment.name} className="card p-6 sm:p-8">
                 <h3 className="text-xl font-semibold">{payment.name}</h3>
-                <p className="mt-2 text-sm font-semibold text-accent-text">Direct to {payment.destination.charAt(0).toLowerCase() + payment.destination.slice(1)}</p>
+                <p className="mt-2 text-sm font-semibold text-accent-text">{payment.destination ? `Direct to ${payment.destination.charAt(0).toLowerCase()}${payment.destination.slice(1)}` : "Inactive for now"}</p>
                 <p className="mt-5 text-sm leading-relaxed text-muted">{payment.detail}</p>
               </article>
             ))}

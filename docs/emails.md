@@ -27,6 +27,12 @@ operator also gets **site alerts** about server errors and payment problems.
   marked `unknown` and **never retried automatically**, because a duplicate email is worse than a missing one.
 - Mailjet `CustomID`s longer than 64 characters are hashed. The database claim, not the provider, prevents repeats.
 
+## USDC pause notice
+
+While `USDC_PAUSED` is on (`src/lib/usdc-status.ts`), the same worker tells every GitHub creator with a connected USDC
+wallet, once, that USDC is inactive (`src/lib/usdc-pause-email.ts`, slot `usdc-paused-v1`, up to five per tick). The text
+depends on whether another live payment method is connected. It uses the delivery claims above.
+
 ## Support emails
 
 `src/lib/support-emails.ts` tells a creator about every confirmed payment, whichever way it was paid.

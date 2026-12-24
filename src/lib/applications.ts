@@ -4,7 +4,7 @@ import type { AccessStatus, User } from "./users";
 
 export const PAYOUT_OPTIONS = [
   { value: "paypal", label: "PayPal" },
-  { value: "usdc", label: "USDC (crypto)" },
+  { value: "usdc", label: "USDC (inactive for now)" },
   { value: "stripe", label: "Stripe (cards)" },
   { value: "unsure", label: "Not sure yet" },
 ] as const;

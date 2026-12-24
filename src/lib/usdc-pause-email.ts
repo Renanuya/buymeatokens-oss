@@ -1,0 +1,66 @@
+import { appUrl } from "./config";
+import { deliverOnce, type CreatorEmailResult } from "./creator-emails";
+import { query, str } from "./db";
+import { emailConfigured, liveEmailEnabled } from "./email";
+import { chipPanel, renderEmail } from "./email-layout";
+import { USDC_PAUSED } from "./usdc-status";
+
+// One notice to every creator who has a USDC wallet connected while USDC is paused (src/lib/usdc-status.ts).
+// It shares the setup emails' delivery claims, so each creator gets it at most once.
+
+export const USDC_PAUSED_TEMPLATE = "usdc-paused-v1";
+const RETRY_DELAY = 5 * 60 * 1000;
+const MAX_ATTEMPTS = 3;
+
+export function usdcPausedEmail(creator: { name: string; username: string | null; otherMethods: string[] }) {
+  const name = creator.name.trim().split(/\s+/)[0] || creator.username || "there";
+  const others = creator.otherMethods;
+  const content = {
+    subject: "USDC payments are paused on buymeatokens",
+    preheader: others.length ? "Your other payment methods keep working." : "Your page can't take payments until you add another method.",
+    eyebrow: "A change to your payments",
+    heading: "USDC payments are paused.",
+    paragraphs: [
+      "We've made USDC inactive on every buymeatokens page because of legal uncertainty. We don't have a confirmed date for turning it back on. Your page still shows USDC, with a short note explaining why it can't be used.",
+      others.length
+        ? `Supporters can still pay you with ${others.join(" and ")}, so there's nothing you need to do.`
+        : "USDC was the only way to pay you, so your page can't receive support right now. If PayPal or Stripe is available in your country, you can connect one from your dashboard.",
+      "USDC you already received went straight to your wallet and isn't affected. Your past support stays on your page. We've kept your wallet address, and you can remove it at any time.",
+    ],
+    footer: "You're receiving this because you connected a USDC wallet to your buymeatokens page.",
+  };
+  const button = { label: "Open payment settings", url: `${appUrl()}/dashboard/stripe` };
+  const caption = others.length ? "USDC is inactive for now." : "USDC is inactive for now. PayPal and Stripe depend on your country.";
+  const visual = chipPanel(others.length ? "Still active on your page" : "Other ways to get paid", others.length ? others : ["PayPal", "Stripe"], caption);
+  const text = [`Hi ${name},`, "", content.heading, "", ...content.paragraphs.flatMap((p) => [p, ""]),
+    `${button.label}: ${button.url}`, "", "Stuck on anything? Just reply to this email.", "",
+    "Renan", "Founder, buymeatokens", "", content.footer].join("\n");
+  const html = renderEmail({ ...content, title: content.subject, greeting: `Hi ${name},`, visual, button });
+  return { subject: content.subject, preheader: content.preheader, text, html };
+}
+
+/** Called every minute by the email worker. Mails up to `limit` creators who haven't been told yet. */
+export async function processUsdcPauseEmails(limit = 5): Promise<Partial<Record<CreatorEmailResult, number>>> {
+  if (!USDC_PAUSED || !liveEmailEnabled() || !emailConfigured()) return {};
+  const pending = await query(
+    `SELECT u.id, u.display_name, u.username, u.email, NULLIF(u.paypal_email, '') IS NOT NULL AS has_paypal,
+       (NULLIF(u.stripe_key_enc, '') IS NOT NULL AND u.stripe_mode IS DISTINCT FROM 'test') AS has_cards
+     FROM users u LEFT JOIN creator_email_deliveries d ON d.user_id = u.id AND d.template = ?
+     WHERE u.auth_id LIKE 'github:%' AND NULLIF(u.email, '') IS NOT NULL AND NULLIF(u.usdc_address, '') IS NOT NULL
+       AND (d.user_id IS NULL OR (d.status = 'failed' AND d.attempt_count < ? AND d.attempted_at <= ?))
+     ORDER BY u.created_at ASC, u.id ASC LIMIT ?`,
+    [USDC_PAUSED_TEMPLATE, MAX_ATTEMPTS, Date.now() - RETRY_DELAY, limit],
+  );
+  const results: Partial<Record<CreatorEmailResult, number>> = {};
+  for (const [index, r] of pending.rows.entries()) {
+    if (index > 0) await new Promise((resolve) => setTimeout(resolve, 600));
+    const message = usdcPausedEmail({
+      name: String(r.display_name),
+      username: str(r.username),
+      otherMethods: [r.has_paypal && "PayPal", r.has_cards && "Stripe"].filter((m): m is string => Boolean(m)),
+    });
+    const result = await deliverOnce({ userId: String(r.id), template: USDC_PAUSED_TEMPLATE, to: String(r.email), ...message });
+    results[result] = (results[result] ?? 0) + 1;
+  }
+  return results;
+}

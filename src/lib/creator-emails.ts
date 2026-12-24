@@ -2,6 +2,7 @@ import { appUrl } from "./config";
 import { num, query, str } from "./db";
 import { deliverEmail, emailConfigured, liveEmailEnabled, testEmailRecipient } from "./email";
 import { chipPanel, readmePreview, renderEmail, stepList, type Step } from "./email-layout";
+import { USDC_PAUSED } from "./usdc-status";
 
 export const WELCOME_TEMPLATE = "creator-welcome-v2";
 export const REMINDER_TEMPLATE = "creator-followup-v2";
@@ -10,6 +11,10 @@ const EMAIL_DESIGN = "letter-v2";
 export const REMINDER_DELAY = 60 * 60 * 1000;
 const RETRY_DELAY = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
+
+const PAYMENT_OPTIONS = USDC_PAUSED ? ["PayPal", "Stripe"] : ["PayPal", "Stripe", "USDC on Base"];
+const PAYMENT_OPTIONS_TEXT = USDC_PAUSED ? "PayPal or Stripe" : "PayPal, Stripe or USDC on Base";
+const PAID_TO = USDC_PAUSED ? "Paid straight to your account." : "Paid straight to your account or wallet.";
 
 export type CreatorEmailKind = "welcome" | "payment" | "badge";
 export type CreatorEmailResult = "sent" | "skipped" | "not_configured" | "failed" | "unknown" | "test_mode";
@@ -34,7 +39,7 @@ export async function getCreatorEmailRecipient(userId: string): Promise<CreatorE
   const result = await query(
     `SELECT u.id, u.display_name, u.username, u.email,
        EXISTS (SELECT 1 FROM badge_copy_stats WHERE user_id = u.id) AS copied,
-       (NULLIF(u.stripe_key_enc, '') IS NOT NULL OR NULLIF(u.paypal_email, '') IS NOT NULL OR NULLIF(u.usdc_address, '') IS NOT NULL) AS has_payment_method,
+       (NULLIF(u.stripe_key_enc, '') IS NOT NULL OR NULLIF(u.paypal_email, '') IS NOT NULL${USDC_PAUSED ? "" : " OR NULLIF(u.usdc_address, '') IS NOT NULL"}) AS has_payment_method,
        f.user_id AS enrolled, f.source, f.reminder_due_at, f.reminder_completed_at, f.reminder_kind,
        w.status AS welcome_status, r.status AS reminder_status
      FROM users u
@@ -117,7 +122,7 @@ export function creatorEmail(user: Pick<CreatorEmailRecipient, "name" | "usernam
   const reminderFooter = "A one-time reminder about finishing your buymeatokens setup.";
   const steps: Step[] = [
     { title: "Claim your page", detail: "Pick the name supporters will visit", state: hasPage ? "done" : "now" },
-    { title: "Connect payments", detail: "PayPal, Stripe or USDC on Base", state: hasPage ? "now" : "next" },
+    { title: "Connect payments", detail: PAYMENT_OPTIONS_TEXT, state: hasPage ? "now" : "next" },
     { title: "Add your README badge", detail: "Let visitors find your page", state: "next" },
   ];
   const content = {
@@ -149,8 +154,8 @@ export function creatorEmail(user: Pick<CreatorEmailRecipient, "name" | "usernam
         "Your account is ready, but you haven't claimed your page yet, so supporters can't buy you tokens.",
         "Pick a page name, then connect whichever payment option works for you.",
       ],
-      visual: chipPanel("Ways to get paid", ["PayPal", "Stripe", "USDC on Base"], "Paid straight to your account or wallet. 0% platform commission."),
-      textVisual: ["Options: PayPal, Stripe or USDC on Base. Paid straight to you, 0% platform commission."],
+      visual: chipPanel("Ways to get paid", PAYMENT_OPTIONS, `${PAID_TO} 0% platform commission.`),
+      textVisual: [`Options: ${PAYMENT_OPTIONS_TEXT}. Paid straight to you, 0% platform commission.`],
       button: hasPage ? { label: "Add a payment method", url: `${base}/dashboard/stripe` } : claimPage,
       footer: reminderFooter,
     },
@@ -177,10 +182,15 @@ export function creatorEmail(user: Pick<CreatorEmailRecipient, "name" | "usernam
   return { subject: content.subject, preheader: content.preheader, text, html };
 }
 
-async function deliver(user: CreatorEmailRecipient, kind: CreatorEmailKind, test = false): Promise<CreatorEmailResult> {
-  const slot = kind === "welcome" ? WELCOME_TEMPLATE : REMINDER_TEMPLATE;
-  // Reminder branches share ONE live slot. A payment reminder can never be followed by a third badge email.
-  const template = test ? `${slot}-test-${EMAIL_DESIGN}-${kind}` : slot;
+/**
+ * Claims this user's slot for `template`, then sends. The claim makes each email go out at most once, even when workers
+ * overlap; only an explicit rejection can be claimed again.
+ */
+export async function deliverOnce(mail: {
+  userId: string; template: string; to: string; subject: string; html: string; text: string;
+  retryDelay?: number; onClaim?: () => Promise<unknown>;
+}): Promise<"sent" | "failed" | "unknown" | "skipped"> {
+  const { userId, template, to, subject, html, text } = mail;
   const claim = await query(
     `INSERT INTO creator_email_deliveries (user_id, template, status, attempted_at)
      VALUES (?, ?, 'sending', ?)
@@ -189,16 +199,33 @@ async function deliver(user: CreatorEmailRecipient, kind: CreatorEmailKind, test
      WHERE creator_email_deliveries.status = 'failed' AND creator_email_deliveries.attempt_count < ?
        AND creator_email_deliveries.attempted_at <= ?
      RETURNING user_id`,
-    [user.id, template, Date.now(), MAX_ATTEMPTS, test ? Date.now() : Date.now() - RETRY_DELAY],
+    [userId, template, Date.now(), MAX_ATTEMPTS, Date.now() - (mail.retryDelay ?? RETRY_DELAY)],
   );
   if (!claim.rows.length) return "skipped";
-  if (!test && kind !== "welcome") await query("UPDATE creator_email_flows SET reminder_kind = ? WHERE user_id = ?", [kind, user.id]);
-  const { subject, html, text } = creatorEmail(user, kind);
-  const outcome = await deliverEmail({ html, text, to: test ? testEmailRecipient()! : user.email,
-    subject: test ? `[TEST] ${subject}` : subject, idempotencyKey: `${template}-${user.id}` });
+  await mail.onClaim?.();
+  const outcome = await deliverEmail({ html, text, to, subject, idempotencyKey: `${template}-${userId}` });
   const status = outcome.status === "accepted" ? "sent" : outcome.status === "unknown" ? "unknown" : "failed";
   await query("UPDATE creator_email_deliveries SET status = ?, sent_at = ?, provider_id = ? WHERE user_id = ? AND template = ?",
-    [status, status === "sent" ? Date.now() : null, outcome.status === "accepted" ? outcome.id : null, user.id, template]);
+    [status, status === "sent" ? Date.now() : null, outcome.status === "accepted" ? outcome.id : null, userId, template]);
+  return status;
+}
+
+async function deliver(user: CreatorEmailRecipient, kind: CreatorEmailKind, test = false): Promise<CreatorEmailResult> {
+  const slot = kind === "welcome" ? WELCOME_TEMPLATE : REMINDER_TEMPLATE;
+  const { subject, html, text } = creatorEmail(user, kind);
+  const status = await deliverOnce({
+    userId: user.id,
+    // Reminder branches share ONE live slot. A payment reminder can never be followed by a third badge email.
+    template: test ? `${slot}-test-${EMAIL_DESIGN}-${kind}` : slot,
+    to: test ? testEmailRecipient()! : user.email,
+    subject: test ? `[TEST] ${subject}` : subject,
+    html,
+    text,
+    retryDelay: test ? 0 : RETRY_DELAY,
+    onClaim: async () => {
+      if (!test && kind !== "welcome") await query("UPDATE creator_email_flows SET reminder_kind = ? WHERE user_id = ?", [kind, user.id]);
+    },
+  });
   if (!test && kind !== "welcome" && status === "sent") {
     await query("UPDATE creator_email_flows SET reminder_completed_at = ? WHERE user_id = ?", [Date.now(), user.id]);
   }

@@ -4,6 +4,7 @@ import { earlyAccessOpen } from "./config";
 import { SETUP_STEPS } from "./setup";
 import { validateProjectName, type GoalPeriod } from "./profile";
 import { parseSocials, type Socials } from "./socials";
+import { USDC_PAUSED } from "./usdc-status";
 
 export type StripeMode = "test" | "live";
 export type AccessStatus = "pending" | "approved" | "rejected";
@@ -427,12 +428,12 @@ export async function setPaypalEmail(id: string, email: string | null) {
   await run("UPDATE users SET paypal_email = ? WHERE id = ?", [email, id]);
 }
 
-/** True when the creator can take at least one kind of payment. */
+/** True when the creator can take at least one kind of payment. A USDC wallet doesn't count while USDC is paused. */
 export function hasPaymentMethod(user: Pick<User, "stripeKeyEnc" | "usdcAddress" | "paypalEmail">): boolean {
-  return Boolean(user.stripeKeyEnc || user.usdcAddress || user.paypalEmail);
+  return Boolean(user.stripeKeyEnc || (!USDC_PAUSED && user.usdcAddress) || user.paypalEmail);
 }
 
 /** True when real money can arrive: PayPal, USDC or a live Stripe key. A Stripe test key alone is not enough. */
 export function hasLivePaymentMethod(user: Pick<User, "stripeKeyEnc" | "stripeMode" | "usdcAddress" | "paypalEmail">): boolean {
-  return Boolean(user.usdcAddress || user.paypalEmail || (user.stripeKeyEnc && user.stripeMode !== "test"));
+  return Boolean((!USDC_PAUSED && user.usdcAddress) || user.paypalEmail || (user.stripeKeyEnc && user.stripeMode !== "test"));
 }

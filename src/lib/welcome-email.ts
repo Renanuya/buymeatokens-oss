@@ -18,7 +18,7 @@ export function welcomeEmail(a: ApplicationWithUser) {
     "",
     `Log in with GitHub${account}: ${url}`,
     "",
-    "It takes about a minute: pick your page name and add PayPal, USDC or Stripe so people can start buying you tokens.",
+    "It takes about a minute: pick your page name and add PayPal or Stripe so people can start buying you tokens.",
     "",
     `Thanks for building ${a.projectName}.`,
     "",
@@ -29,7 +29,7 @@ export function welcomeEmail(a: ApplicationWithUser) {
 <p style="margin:0 0 8px;font-size:14px;line-height:20px;font-weight:500;color:#71717a">Early access</p>
 <h1 style="margin:0 0 20px;font-size:32px;line-height:1.05;letter-spacing:-0.04em">You're in.</h1>
 <p style="margin:0 0 16px;font-size:15px;line-height:1.6">Hi ${esc(name)}, your buymeatokens page is ready to claim.</p>
-<p style="margin:0 0 24px;font-size:15px;line-height:1.6">It takes about a minute: pick your page name and add PayPal, USDC or Stripe so people can start buying you tokens.</p>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.6">It takes about a minute: pick your page name and add PayPal or Stripe so people can start buying you tokens.</p>
 <a href="${url}" style="display:inline-block;background:#1c1c1e;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:14px 22px;border-radius:999px">Log in with GitHub${esc(account)} &#8599;</a>
 <p style="margin:28px 0 0;font-size:13px;line-height:1.6;color:#71717a">Thanks for building ${esc(a.projectName)}.<br>buymeatokens</p>
 </div></body></html>`;

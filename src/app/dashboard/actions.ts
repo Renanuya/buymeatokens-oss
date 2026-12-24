@@ -10,6 +10,7 @@ import { reportError } from "@/lib/ops";
 import { requireCreator } from "@/lib/session";
 import { StripeApiError, keyMode, verifyRestrictedKey } from "@/lib/stripe";
 import { BASE, isEvmAddress } from "@/lib/usdc";
+import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { isEmail } from "@/lib/paypal";
 import { parseProfileForm } from "@/lib/profile-form";
 import { disableAlerts, rotateAlertsToken } from "@/lib/stream-alerts";
@@ -162,6 +163,7 @@ export async function saveStripeKeyAction(_prev: ActionState, formData: FormData
 export async function saveUsdcAddressAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireCreator();
   assertConsent(user);
+  if (USDC_PAUSED) return { error: USDC_PAUSED_REASON };
   const address = String(formData.get("address") ?? "").trim();
 
   if (address.endsWith(".eth") || address.endsWith(".base.eth")) {

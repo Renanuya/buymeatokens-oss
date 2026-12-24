@@ -314,6 +314,9 @@ describe("guided setup", () => {
     expect(noProvider).not.toContain("Your link");
     expect(noProvider).not.toContain("README badge");
 
+    // A wallet can't be paid while USDC is paused.
+    expect(await summary("usdc_address = '0x00000000000000000000000000000000000d3e00'")).toContain("Connect a payment method to start receiving support");
+
     const preview = await summary("stripe_key_enc = 'enc', stripe_mode = 'test'");
     expect(preview).toContain("Your page is a preview");
     expect(preview).toContain("no real money comes in yet");
@@ -326,7 +329,6 @@ describe("guided setup", () => {
     for (const columns of [
       "stripe_key_enc = 'enc', stripe_mode = 'live'",
       "stripe_key_enc = 'enc', stripe_mode = 'test', paypal_email = 'maker@example.com'",
-      "stripe_key_enc = 'enc', stripe_mode = 'test', usdc_address = '0x00000000000000000000000000000000000d3e00'",
     ]) {
       const live = await summary(columns);
       expect(live, columns).toContain("live.");

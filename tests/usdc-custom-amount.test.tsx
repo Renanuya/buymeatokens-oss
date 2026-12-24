@@ -25,6 +25,8 @@ vi.mock("react", async (importOriginal) => {
     },
   };
 });
+// USDC is paused on the site; this covers the form for when it is active.
+vi.mock("../src/lib/usdc-status", () => ({ USDC_PAUSED: false, USDC_PAUSED_REASON: "" }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("../src/app/[username]/actions", () => ({
   confirmUsdcPayment: vi.fn(),

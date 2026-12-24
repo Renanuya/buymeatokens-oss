@@ -76,7 +76,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 // Follows the linked repo until the creator picks a language.
                 language: user.projectLanguage ?? languageFromGitHub(page.repo?.language),
               },
-              ready: hasPaymentMethod(user) && Boolean(user.projectName?.trim() || user.bio.trim()),
+              // A wallet still counts while USDC is paused, as in indexableSql().
+              ready: (hasPaymentMethod(user) || user.usdcAddress !== null) && Boolean(user.projectName?.trim() || user.bio.trim()),
             }}
           />
           <p className="text-[13px] text-muted">

@@ -206,7 +206,7 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     expect((await getCreatorEmailRecipient("maker"))?.reminderKind).toBe("payment");
   });
 
-  it.each(["stripe_key_enc", "paypal_email", "usdc_address"])("checks current %s settings and chooses the badge reminder", async (column) => {
+  it.each(["stripe_key_enc", "paypal_email"])("checks current %s settings and chooses the badge reminder", async (column) => {
     await enroll(); const fetchMock = provider(); await sendCreatorWelcome("maker");
     await query(`UPDATE users SET ${column} = ? WHERE id = ?`, ["connected", "maker"]);
     vi.mocked(Date.now).mockReturnValue(NOW + REMINDER_DELAY);
@@ -325,7 +325,7 @@ describe("registration welcome and one conditional one-hour reminder", () => {
   it("backfills existing accounts with one reminder at their due time and never a welcome", async () => {
     await account("nopay");
     await account("payer"); await query("UPDATE users SET paypal_email = ? WHERE id = ?", ["pay@example.com", "payer"]);
-    await account("late"); await query("UPDATE users SET usdc_address = ? WHERE id = ?", ["0xabc", "late"]);
+    await account("late"); await query("UPDATE users SET paypal_email = ? WHERE id = ?", ["late@example.com", "late"]);
     await account("done"); await query("UPDATE users SET paypal_email = ? WHERE id = ?", ["done@example.com", "done"]);
     await recordBadgeCopy("done", "button");
     await account("demo", "demo", "dev:demo");

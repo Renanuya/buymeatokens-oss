@@ -66,7 +66,7 @@ The established options:
 
 People give more readily when they know what their money does. "Sponsor this project" is abstract. "Help cover the AI tokens I use to triage your issues and fix your bugs" is specific and honest.
 
-That's the idea behind [buymeatokens](/): a support page where users buy you AI token bundles. Money goes straight to your own Stripe, PayPal or USDC wallet, with 0% platform fee, and a README badge shows how many tokens your community has bought you. We go through the setup in [How to get your users to cover your AI bill](/blog/fund-your-ai-tokens).
+That's the idea behind [buymeatokens](/): a support page where users buy you AI token bundles. Money goes straight to your own Stripe or PayPal account, with 0% platform fee, and a README badge shows how many tokens your community has bought you. We go through the setup in [How to get your users to cover your AI bill](/blog/fund-your-ai-tokens).
 
 ## Frequently asked questions
 

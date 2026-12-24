@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s · buymeatokens",
   },
   description:
-    "An open-source support platform for developers and makers. Fund AI tools via Stripe, PayPal or USDC with 0% platform commission.",
+    "An open-source support platform for developers and makers. Fund AI tools via Stripe or PayPal with 0% platform commission.",
   applicationName: "buymeatokens",
   robots: {
     index: true,
