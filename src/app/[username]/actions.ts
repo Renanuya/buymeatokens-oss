@@ -11,6 +11,7 @@ import { paypalCheckoutUrl } from "@/lib/paypal";
 import { MAX_SUPPORT_UNITS, TOKEN_PRICE_CENTS, supportCents } from "@/lib/pricing";
 import { createDonationCheckout } from "@/lib/stripe";
 import { isTxHash } from "@/lib/usdc";
+import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { attemptUsdcPayment, openUsdcPayment, type UsdcAttempt } from "@/lib/usdc-payments";
 import { getUserByUsername } from "@/lib/users";
 import { clampInt } from "@/lib/validation";
@@ -69,6 +70,8 @@ export async function confirmUsdcPayment(input: {
   message: string;
   visit?: { ref?: unknown; referrer?: unknown };
 }): Promise<UsdcResult> {
+  // A page opened before the pause can still call this.
+  if (USDC_PAUSED) return { ok: false, message: USDC_PAUSED_REASON };
   const txHash = input.txHash.trim().toLowerCase();
   if (!isTxHash(txHash)) {
     return { ok: false, message: "That doesn't look like a transaction hash. It starts with 0x and has 64 characters." };

@@ -29,6 +29,7 @@ import { syncCreator } from "@/lib/reconcile";
 import { reportError } from "@/lib/ops";
 import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
+import { USDC_PAUSED } from "@/lib/usdc-status";
 import { getUserById, hasPaymentMethod } from "@/lib/users";
 
 const DASHBOARD_SYNC_BUDGET_MS = 3_000;
@@ -128,7 +129,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               Set up payments to start receiving <span className="text-fuel">fuel.</span>
             </p>
             <p className="mt-2 max-w-md text-sm text-white/60">
-              Add PayPal or a USDC wallet and you&apos;re live in 30 seconds, or connect Stripe for cards.
+              {USDC_PAUSED ? "USDC is inactive for now. " : ""}Add PayPal and you&apos;re live in 30 seconds, or connect Stripe for cards.
             </p>
           </div>
           <Link href="/dashboard/stripe" className="btn-iris group self-start md:self-auto">
@@ -278,9 +279,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold leading-5">{m.title}</span>
-                      <span className="block truncate text-xs text-muted">{m.detail ?? "Not set up"}</span>
+                      <span className="block truncate text-xs text-muted">{USDC_PAUSED && m.method === "usdc" ? "Inactive for now" : (m.detail ?? "Not set up")}</span>
                     </span>
-                    {m.detail ? (
+                    {USDC_PAUSED && m.method === "usdc" ? (
+                      <Link href="/dashboard/stripe" className="text-xs font-semibold text-iris transition hover:text-ink">
+                        Why?
+                      </Link>
+                    ) : m.detail ? (
                       <CheckDot on className="size-[18px]" />
                     ) : (
                       <Link href="/dashboard/stripe" className="text-xs font-semibold text-iris transition hover:text-ink">

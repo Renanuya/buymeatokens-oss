@@ -10,8 +10,8 @@
 **Support the AI tools behind the projects you use.**
 
 Buy Me a Tokens (buymeatokens) is an open-source support platform for developers and makers.<br>
-Supporters contribute toward the AI tools behind their projects. Payments go straight to the creator's own Stripe,
-PayPal or USDC wallet, with 0% platform commission. Payment provider and network fees still apply.
+Supporters contribute toward the AI tools behind their projects. Payments go straight to the creator's own Stripe
+or PayPal account, with 0% platform commission. Payment provider fees still apply.
 
 [Website](https://buymeatokens.com) · [Discord](https://discord.gg/CbaChQphmW) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Local setup](docs/development.md) · [Security](SECURITY.md)
 
@@ -29,7 +29,7 @@ PayPal or USDC wallet, with 0% platform commission. Payment provider and network
 ## How it works
 
 1. **A creator signs in with GitHub** and claims `buymeatokens.com/<username>`.
-2. **They connect a payment method they already own:** a Stripe restricted key, a PayPal email or a USDC address on Base.
+2. **They connect a payment method they already own:** a Stripe restricted key or a PayPal email. USDC on Base is inactive for now.
 3. **Supporters buy "token bundles"** from the creator's page or README badge. The money lands in the creator's account directly; buymeatokens never holds funds.
 
 ## Features
@@ -40,7 +40,7 @@ PayPal or USDC wallet, with 0% platform commission. Payment provider and network
 | **Write with AI** | Optional: drafts the project description from the repository's README, or from the project name and link without one (Gemini or Groq free tiers, capped per creator and per day). |
 | **Stripe** | Checkout runs on the creator's own *restricted* key (Checkout Sessions: write only), stored encrypted with AES-256-GCM. No webhooks needed; pending sessions are reconciled. |
 | **PayPal** | Classic "Buy Now" links straight to the creator, confirmed through verified IPN messages. |
-| **USDC on Base** | Wallet-to-wallet payments verified from on-chain `Transfer` logs. *Experimental:* see [known limitations](docs/payments.md#usdc-on-base-experimental). |
+| **USDC on Base** | **Inactive for now** because of legal uncertainty, with no confirmed date for turning it back on. Wallet-to-wallet payments verified from on-chain `Transfer` logs. *Experimental:* see [known limitations](docs/payments.md#usdc-on-base-experimental). |
 | **README badges** | `/api/badge/<username>` renders an SVG with the tokens raised, in five styles and seven themes, drawn from glyph outlines so it needs no web fonts. |
 | **Creator emails** | One welcome and at most one setup reminder, sent by a minute worker with atomic delivery claims. |
 | **Fair pricing** | Free today, with no subscriptions. Pages created during early access keep lifetime free access. |

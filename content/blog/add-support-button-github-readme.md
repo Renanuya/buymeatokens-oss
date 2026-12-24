@@ -95,7 +95,7 @@ Other ecosystems have similar fields; check your package manager's docs.
 If you want the AI-token badge above:
 
 1. [Create your page](/apply): sign in with GitHub and choose a name.
-2. Connect Stripe, PayPal or a USDC wallet. Payments go straight to you, with 0% platform commission.
+2. Connect Stripe or PayPal. Payments go straight to you, with 0% platform commission.
 3. Copy the badge Markdown from your dashboard into your README.
 
 ## Frequently asked questions
