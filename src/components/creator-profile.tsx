@@ -216,7 +216,7 @@ export function RestingGoal({ action }: { action: ReactNode }) {
 }
 
 // Initials tiles in the site's colors, picked by name so the same supporter always gets the same one.
-const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-on-fuel dark-theme:text-white", "bg-action text-on-action", "bg-iris text-white", "bg-lilac-soft text-accent-text"];
+const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-on-fuel dark-theme:bg-primary-hover dark-theme:text-white", "bg-action text-on-action", "bg-iris text-white", "bg-lilac-soft text-accent-text"];
 
 export function SupporterAvatar({ name, className = "size-10 text-[13px]" }: { name: string; className?: string }) {
   let hash = 0;
