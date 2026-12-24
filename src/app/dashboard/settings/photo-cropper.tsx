@@ -242,7 +242,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
             disabled={!image}
             aria-label="Zoom"
             onChange={(e) => zoomTo(Number(e.target.value))}
-            className="h-1.5 w-full cursor-pointer accent-primary"
+            className="h-1.5 w-full cursor-pointer accent-primary dark-theme:accent-ink"
           />
           <button
             type="button"
