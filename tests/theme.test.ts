@@ -131,4 +131,8 @@ describe("payment card in the dark theme", () => {
     expect(picked.length).toBeGreaterThan(0);
     expect(cardRules("@media (prefers-color-scheme: dark) { html:not([data-theme])")).toEqual(picked);
   });
+
+  it.each(["support-form", "usdc-pay"])("gives the pay button of %s the same look", (file) => {
+    expect(readFileSync(`src/app/[username]/${file}.tsx`, "utf8")).toContain('"support-card-pay btn-iris ');
+  });
 });

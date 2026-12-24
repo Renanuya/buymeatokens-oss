@@ -135,7 +135,7 @@ export function UsdcPay({
 
   return (
     <div className="mt-5 space-y-4">
-      <button type="button" onClick={payWithWallet} disabled={busy || (amount === null && !sent)} className="btn-iris w-full py-4 text-[15px]">
+      <button type="button" onClick={payWithWallet} disabled={busy || (amount === null && !sent)} className="support-card-pay btn-iris w-full py-4 text-[15px]">
         {status ??
           (sending
             ? "Confirm in your wallet…"
@@ -208,7 +208,7 @@ export function UsdcPay({
               placeholder="0x…"
               spellCheck={false}
               autoComplete="off"
-              className="field min-w-0 flex-1 font-mono text-[13px]"
+              className="support-card-field field min-w-0 flex-1 font-mono text-[13px]"
             />
             <button type="submit" disabled={busy || !hash} className="btn-line shrink-0 px-4 py-2.5 text-xs">
               Confirm
