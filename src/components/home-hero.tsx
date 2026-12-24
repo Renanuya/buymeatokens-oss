@@ -50,7 +50,7 @@ const VALUE = "font-display text-[17px] font-semibold leading-none tracking-[-0.
  */
 export function HomeHero({ creators }: { creators: CreatorChip[] }) {
   return (
-    <section className="relative isolate overflow-hidden bg-surface">
+    <section className="relative isolate overflow-hidden">
       <HeroDepth className="wrap relative flex min-h-[calc(100svh-69px)] flex-col items-center justify-center py-12 text-center md:min-h-[calc(100svh-85px)]">
         <div className="mx-auto w-full max-w-[1240px]">
           {/* Above the line: new support on the left, the page link on the right. */}

@@ -1,27 +1,28 @@
 /* Resolve colors against the local scheme so embedded previews can choose their own appearance. */
 @theme {
-  /* Surfaces and text. The light theme has no pure white surface: a warm off-white is calmer to read on for long. */
-  --color-paper: light-dark(#f1f0ee, #050505);
-  --color-surface: light-dark(#f9f8f7, #080808);
-  --color-raised: light-dark(#fdfdfc, #161616);
+  /* Surfaces and text. The light theme's page is a warm gray and its cards are a step lighter; nothing
+     large comes near white, which glares. */
+  --color-paper: light-dark(#e8e6e2, #050505);
+  --color-surface: light-dark(#f4f3f0, #080808);
+  --color-raised: light-dark(#faf9f7, #161616);
   --color-raised-edge: light-dark(rgb(0 0 0 / 6%), #383838);
   /* Inside a card: a quiet box (an icon, a message, a track), and the piece on it that is picked or under the pointer. */
-  --color-tile: light-dark(#f1f0ee, #1e1e1e);
-  --color-tile-active: light-dark(#fdfdfc, #4a4a4a);
+  --color-tile: light-dark(#e8e6e2, #1e1e1e);
+  --color-tile-active: light-dark(#faf9f7, #4a4a4a);
   /* The box around tabs. Darker than the page in the light theme, where a tile has the page's own colour. */
-  --color-track: light-dark(#e3e2e0, #1e1e1e);
+  --color-track: light-dark(#d9d7d2, #1e1e1e);
   --color-night: light-dark(#242427, #0e0e0e);
   --color-coal: light-dark(#1d1e21, #080808);
   --color-code: light-dark(#1d1e21, #161616);
   /* Hairlines between things. The edge of something people use is a field-edge or a button-edge, which stand out more. */
-  --color-line: light-dark(#dedddb, #363636);
+  --color-line: light-dark(#d3d1cc, #363636);
   --color-ink: light-dark(#1c1c1e, #f8f8f8);
   --color-muted: light-dark(#5a5a5f, #bcbcbc);
-  --color-placeholder: light-dark(#69696e, #ababab);
+  --color-placeholder: light-dark(#606065, #ababab);
   --color-section-label: light-dark(#5a5a5f, #bcbcbc);
   --color-list-marker: light-dark(color-mix(in srgb, #5b6cf2 70%, transparent), #5b6cf2);
   /* Ink text under the pointer. The dark theme's accent text is as white as its ink, so there it dims instead. */
-  --color-link-hover: light-dark(#4a5be0, #bcbcbc);
+  --color-link-hover: light-dark(#4150cf, #bcbcbc);
   --color-selection: light-dark(#cdd2fb, #3c4691);
 
   /* Brand and accents */
@@ -30,23 +31,23 @@
   /* For fills and shapes. As text it is too light on a light surface; that is accent-text. */
   --color-iris: #5b6cf2;
   --color-iris-ink: light-dark(#4858cf, #f8f8f8);
-  --color-accent-text: light-dark(#4a5be0, #f8f8f8);
+  --color-accent-text: light-dark(#4150cf, #f8f8f8);
   --color-accent-subdued: light-dark(rgb(91 108 242 / 45%), #bcbcbc);
   --color-fuel: light-dark(#aeb8fa, #5b6cf2);
   --color-on-fuel: light-dark(#1c1c1e, #050505);
   /* Small text on cards that are dark in both themes, where the dark theme's fuel is too dim to read. */
   --color-fuel-text: #aeb8fa;
   /* Around overlapping pictures: the hero's own colour in the light theme, a gray line in the dark one. */
-  --color-hero-avatar-ring: light-dark(#f9f8f7, #5e5e5e);
+  --color-hero-avatar-ring: light-dark(#e8e6e2, #5e5e5e);
   --color-coin-rim: light-dark(#5b6cf2, #5e5e5e);
   --color-coin-face: light-dark(#dfe3fd, #eee);
   --color-hero-goal-track: light-dark(var(--color-lilac-soft), #777);
   --color-hero-goal-fill: var(--color-focus);
 
   /* Controls */
-  --color-field-edge: light-dark(#a9a8a8, #777);
+  --color-field-edge: light-dark(#a09e9a, #777);
   --color-field-hover-edge: light-dark(#77777b, #a0a0a0);
-  --color-button-edge: light-dark(#c2c1bf, #777);
+  --color-button-edge: light-dark(#b3b1ac, #777);
   --color-button-hover-edge: light-dark(#838388, #a0a0a0);
   --color-active-tab-edge: light-dark(transparent, #383838);
   --color-focus: #5b6cf2;
@@ -128,18 +129,18 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
   --color-line: #e3e3e8;
   --color-ink: #1c1c1e;
   --color-muted: #5a5a5f;
-  --color-accent-text: #4a5be0;
+  --color-accent-text: #4150cf;
   --color-fuel: #aeb8fa;
   --color-selection: #cdd2fb;
   --color-action: #1c1c1e;
   --color-on-action: #fff;
-  --color-button-edge: #c2c1bf;
+  --color-button-edge: #b3b1ac;
   --color-button-hover-edge: #838388;
 }
 /* The white button on a dark card is the site's own, so it takes the site's surface. */
 .preview-light.btn-on-dark {
-  --color-paper: #f1f0ee;
-  --color-surface: #f9f8f7;
+  --color-paper: #e8e6e2;
+  --color-surface: #f4f3f0;
 }
 
 /* The dark theme, whether it was picked with the button or follows the computer's own setting. */

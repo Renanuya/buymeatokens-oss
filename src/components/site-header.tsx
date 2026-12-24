@@ -15,10 +15,10 @@ const LINKS = [
 const CTA =
   "btn-dark hidden gap-2.5 whitespace-nowrap py-2 pl-4 pr-3 text-[12px] min-[400px]:inline-flex md:gap-4 md:py-2.5 md:pl-5 md:pr-4 md:text-[13px]";
 
-/** The marketing header. Signed-in visitors get a single Dashboard action. On the homepage it sits on the white hero. */
-export function SiteHeader({ surface = "paper" }: { surface?: "paper" | "white" }) {
+/** The marketing header. Signed-in visitors get a single Dashboard action. */
+export function SiteHeader() {
   return (
-    <header className={`border-b border-line print:hidden ${surface === "white" ? "bg-surface" : ""}`}>
+    <header className="border-b border-line print:hidden">
       <div className="wrap flex h-[68px] items-center md:h-[84px] justify-between gap-3 md:gap-6">
         <Logo />
         <div className="flex items-center gap-3 md:gap-10">

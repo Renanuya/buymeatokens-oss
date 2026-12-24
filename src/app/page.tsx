@@ -100,9 +100,9 @@ export default async function Home() {
   return (
     <>
       <Preloader />
-      <SiteHeader surface="white" />
+      <SiteHeader />
       {/* The home page is white from the hero to the footer. */}
-      <main className="bg-surface">
+      <main>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
         <HomeHero creators={creators} />
 
@@ -191,7 +191,7 @@ export default async function Home() {
               {guides.map((post, index) => (
                 <li key={post.slug} className="w-[84%] min-w-0 shrink-0 snap-start sm:w-[60%] md:w-auto">
                   <Reveal delay={index * 120} className="h-full">
-                    <Link href={`/blog/${post.slug}`} className="card group flex h-full flex-col bg-paper p-6 transition hover:border-ink/25 sm:p-7">
+                    <Link href={`/blog/${post.slug}`} className="card group flex h-full flex-col p-6 transition hover:border-ink/25 sm:p-7">
                       <p className="eyebrow">{categoryOf(post).name}</p>
                       <h3 className="mt-4 font-display text-2xl font-semibold leading-snug tracking-[-0.03em] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
                         {post.title}
