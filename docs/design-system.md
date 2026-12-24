@@ -1,0 +1,128 @@
+# Design system
+
+Every button, field, card and dialog on the site should come from one shared place. Then a change is made once, and
+screens can't drift apart.
+
+**Before you write a class for something people see, look it up here.** If it's in the table, use it. Older screens still
+have hand-written versions; moving them over is a good first contribution (see [Move an old one over](#move-an-old-one-over)).
+
+## Which part to use
+
+| You need | Use | From `src/components/` | Don't write |
+|---|---|---|---|
+| A button, or a link that looks like one | `Button` | `ui/button` | `btn-line px-4 py-2 text-xs` |
+| A form's submit button | `SubmitButton look="…"` | `submit-button` | your own "Saving…" state |
+| A button that is only an icon | `IconButton` | `ui/icon-button` | `grid size-8 place-items-center …` |
+| A link that reads as text | `TextLink` | `ui/text-link` | `underline underline-offset-2 …` |
+| A label, its field and its error | `Field` with `Input` or `Textarea` | `ui/field` | a `<label>` and ids by hand |
+| A field with an icon, "$" or "@" in front | `InputGroup` | `ui/field` | a bordered `<div>` around an input |
+| A boxed checkbox | `Checkbox` | `ui/field` | |
+| An on/off setting that saves at once | `Switch` | `ui/switch` | |
+| One of a few short options | `Segmented` | `ui/segmented` | |
+| One of a few colours | `SwatchPicker` | `ui/swatch-picker` | |
+| Copy to clipboard | `CopyButton`, or `CopyIconButton` for the icon | `ui/copy-button` | `navigator.clipboard` |
+| A card | `Card`, with `CardHead` for its title row | `ui/card` | `rounded-2xl border border-line bg-surface p-5` |
+| A dialog | `Dialog` | `ui/dialog` | your own scroll lock or Escape key |
+| A status dot, a small tag | `Status`, `Pill` | `ui/status` | `size-2.5 rounded-full bg-emerald-500` |
+| An icon on a lilac tile | `IconTile` | `ui/icon-tile` | |
+| A list with nothing in it | `EmptyState` | `empty-state` | |
+| A page's heading | `PageTitle` | `page-title` | |
+| An error, or "Saved" | `Message`, `FormMessage` | `form-message` | red text or a red box |
+
+Each file has a short comment on when to use what. `className` on these parts is for **layout only**: margin, width,
+placement. If you want to change a colour, height, padding or font size, you probably want another `look` or `size`.
+
+### Buttons
+
+```tsx
+<Button look="primary" href="/apply">Create your page</Button>
+<Button look="secondary" size="sm" type="button" onClick={test}>Send test</Button>
+<SubmitButton look="danger" pendingText="Deleting…">Delete my account</SubmitButton>
+```
+
+| `look` | When |
+|---|---|
+| `primary` | The one main action on a screen |
+| `brand` | The main action for payments and photos (iris) |
+| `secondary` | Everything beside the main action |
+| `ghost` | Cancel, undo |
+| `danger` | Can't be undone |
+| `on-dark` | On a card that is dark in both themes |
+
+| `size` | Height | When |
+|---|---|---|
+| `xs` | 32px | Inside a list row |
+| `sm` | 40px | In a card |
+| `md` | 44px | Beside a field |
+| `lg` | 48px | The default |
+
+A `Button` without `href` must say `type="button"` or `type="submit"`. HTML's own default is submit, which has sent
+forms by accident; TypeScript reminds you.
+
+### Fields
+
+```tsx
+<Field id="email" label="Email" error={errors.email}>
+  {(control) => <Input {...control} name="email" type="email" autoComplete="email" />}
+</Field>
+```
+
+`Field` connects the label, hint and error to the input for screen readers. Keep `name`, `autoComplete`, `inputMode` and
+`maxLength` exactly as they were when you move a field.
+
+## Colours, sizes and corners
+
+Colours are named by role in [`src/app/theme.css`](../src/app/theme.css) and change with the light and dark theme on their
+own: `text-ink`, `text-muted`, `bg-surface`, `bg-paper`, `border-line`, `text-accent-text`, `bg-primary`, `text-danger-text`.
+Never use a hex colour or Tailwind's palette (`emerald-500`, `zinc-300`): it stays the same in the dark theme.
+
+The site's own steps are in [`src/app/globals.css`](../src/app/globals.css):
+
+| Instead of | Write |
+|---|---|
+| `text-[11px]`, `text-[13px]`, `text-[15px]`, `text-[28px]` | `text-2xs`, `text-note`, `text-lead`, `text-title` |
+| `tracking-[-0.035em]` | `tracking-heading` |
+| `rounded-[18px]`, `rounded-[20px]` | `rounded-panel`, `rounded-dialog` |
+| `shadow-[0_1px_3px_rgba(28,28,30,0.12)]` | `shadow-raised` |
+| `max-[360px]:` | `max-xs:` (under 360px) |
+| `size-[18px]`, `h-[60px]` | `size-4.5`, `h-15` (Tailwind takes any quarter-rem step) |
+
+These set the size only, so keep any `leading-*` that is there. Labels are at least 14px; 11px and 13px are for counters,
+hints and the text in small buttons. Icons are filled (`SolidGlyph`), and nothing is in all caps.
+
+## The check
+
+`npm run check:ui` runs in CI. It counts hand-written styles per file and compares them with
+`scripts/ui-baseline.json`. The number may only go down:
+
+- **You added one:** it fails and tells you which shared part to use.
+- **You removed one:** run `npm run check:ui -- --update` and commit the smaller baseline.
+
+## Move an old one over
+
+Pick an [open `good first issue`](https://github.com/Renanuya/buymeatokens-oss/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22),
+which lists the file, the lines and the part to use.
+
+Before:
+
+```tsx
+<button type="button" onClick={() => run(testWebhook)} className="btn-line px-3 py-1.5 text-xs">Send test</button>
+```
+
+After:
+
+```tsx
+<Button look="secondary" size="xs" type="button" onClick={() => run(testWebhook)}>Send test</Button>
+```
+
+1. Change only the lines in the issue. Keep the text, `aria-*`, `name`, `disabled` and click handlers.
+2. Look at the screen in the light and dark theme, at 1440px and 390px. If it moved more than the issue says, tell us in the
+   pull request instead of adding classes to undo it.
+3. Run `npm run check:ui -- --update`, then `npm run check:typography`, `npm run typecheck` and `npm test`.
+4. Open the pull request with before and after screenshots at both widths.
+
+## When something is missing
+
+One-off art (the homepage's hero, the coin) stays as it is. If the same thing appears in a second place and no part here
+fits, open an issue before adding a part, a `look` or a `size`. A new one comes with a real use, a line in the table above
+and a test.

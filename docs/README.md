@@ -3,6 +3,7 @@
 ## For contributors
 
 - [Local development](development.md): set up, run and test buymeatokens on your machine
+- [Design system](design-system.md): the shared buttons, fields, cards and colours, and when to use which
 - [Architecture](architecture.md): how the app, database, payment rails and crons fit together
 - [Search and AI discovery](search-discovery.md): audit findings, comparison pages and post-deployment indexing
 - [Search monitoring](search-monitoring.md): query baselines, indexing status and weekly review

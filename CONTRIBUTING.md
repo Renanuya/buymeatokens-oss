@@ -78,6 +78,8 @@ can be as messy as you like, but write them in English.
 
 ### UI changes
 
+- Use the shared parts in [docs/design-system.md](docs/design-system.md) for buttons, fields, cards, dialogs and colours
+  instead of writing classes by hand. `npm run check:ui` checks it.
 - Follow the existing design language: calm, compact screens in the site's palette (paper, ink, lilac, iris). Each
   setup step is one centered white card with an icon tile, a short title and one muted line, then the fields.
   Controls in a row share one height. Please don't add step lists, big side headlines, decorative previews or

@@ -50,6 +50,12 @@ jobs:
         if: steps.app.outputs.present == 'true'
         run: npm run check:typography
 
+      # Not on main: two pull requests that each pass can leave the counts off by one there, and that must not hold up
+      # a deployment.
+      - name: Shared UI parts
+        if: steps.app.outputs.present == 'true' && github.event_name != 'push'
+        run: npm run check:ui
+
       - name: Typecheck
         if: steps.app.outputs.present == 'true'
         run: npm run typecheck
