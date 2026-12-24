@@ -88,7 +88,9 @@ export function CreatorPageBody({
   const reveal = (node: ReactNode, delay = 0) => (edit ? node : <Reveal delay={delay}>{node}</Reveal>);
   // A part: in the editor always (empty or not), on the page only when it has something to show.
   const part = (id: EditablePart, content: ReactNode | null, delay = 0) => (edit ? edit(id, content) : content ? reveal(content, delay) : null);
-  const name = <h1 className="display text-[clamp(2rem,3vw,3rem)] [overflow-wrap:anywhere]">{page.name}.</h1>;
+  // On the Page tab the tab has its own title, so there the name isn't the document's first heading.
+  const Name = edit || preview ? "h2" : "h1";
+  const name = <Name className="display text-[clamp(2rem,3vw,3rem)] [overflow-wrap:anywhere]">{page.name}.</Name>;
   const avatar = (
     <Avatar name={page.name} url={page.avatarUrl} className="size-20 rounded-[20px]! text-2xl max-[360px]:size-16 max-[360px]:rounded-2xl! max-[360px]:text-xl sm:size-32 sm:rounded-[26px]! sm:text-[32px]" />
   );

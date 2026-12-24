@@ -17,10 +17,10 @@ maintainers can trigger them.
 ## How decisions are made
 
 - **Everyday changes** are decided in pull request review. One maintainer approval is enough.
-- **Features** need an issue labelled `status: accepted` before work starts (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+- **Features** need an issue labelled `status: accepted` before work starts (see [CONTRIBUTING.md](../.github/CONTRIBUTING.md)).
 - **Big or hard-to-reverse decisions** such as the license, data model, payment flows or pricing are discussed in
-  an issue or discussion first and then recorded as an **Architecture Decision Record** in [`docs/adr/`](docs/adr/).
-- **Priorities** are set by the maintainers in [ROADMAP.md](ROADMAP.md). Votes in
+  an issue or discussion first and then recorded as an **Architecture Decision Record** in [`docs/adr/`](adr/).
+- **Priorities** are set by the maintainers on the [roadmap](https://buymeatokens.com/roadmap). Votes in
   [Discussions → Ideas](https://github.com/Renanuya/buymeatokens-oss/discussions/categories/ideas) are a strong signal,
   not a binding vote.
 
@@ -31,7 +31,7 @@ If maintainers disagree, they discuss it in the open. If they still can't agree,
 
 There's no application form. People who keep making good contributions, such as careful reviews, helpful triage,
 solid pull requests or kind answers to newcomers, get invited. Maintainers need to have shown good judgment in the
-[sensitive areas](CONTRIBUTING.md#areas-that-need-extra-care) and to agree to keep production access and user data
+[sensitive areas](../.github/CONTRIBUTING.md#areas-that-need-extra-care) and to agree to keep production access and user data
 confidential.
 
 Maintainers who are inactive for six months may move to emeritus status, and can come back whenever they like.

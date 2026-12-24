@@ -4,8 +4,8 @@ import Link from "next/link";
 import { ConsentGate } from "@/components/consent-gate";
 import { SignedInHint } from "@/components/signed-in";
 import { ArrowUpRight } from "@/components/icons";
-import { LegalFooter } from "@/components/legal-footer";
-import { HeaderBrand } from "@/components/logo";
+import { Logo } from "@/components/logo";
+import { SiteFooter } from "@/components/site-footer";
 import { isAdmin } from "@/lib/access";
 import { needsConsent } from "@/lib/consent";
 import { requireCreator } from "@/lib/session";
@@ -16,15 +16,14 @@ export const metadata: Metadata = { title: "Dashboard", robots: { index: false, 
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const user = await requireCreator();
-  const admin = isAdmin(user);
 
   return (
     <ConsentGate required={needsConsent(user)} className="flex min-h-dvh flex-col">
       {/* One row on wide screens: logo, tabs, then the page link and the account menu. */}
       <header className="border-b border-line">
         <div className="wrap flex h-[68px] items-center gap-2 sm:gap-6 lg:gap-10">
-          <HeaderBrand />
-          <DashboardNav showAdmin={admin} inline />
+          <Logo />
+          <DashboardNav inline />
           <div className="ml-auto flex items-center gap-2.5">
             <Link
               href={`/${user.username}`}
@@ -32,13 +31,18 @@ export default async function DashboardLayout({ children }: { children: ReactNod
             >
               View my page <ArrowUpRight className="size-3" />
             </Link>
-            <AccountMenu name={user.displayName || user.username!} username={user.username!} avatarUrl={user.avatarUrl} />
+            <AccountMenu
+              name={user.displayName || user.username!}
+              username={user.username!}
+              avatarUrl={user.avatarUrl}
+              admin={isAdmin(user)}
+            />
           </div>
         </div>
-        <DashboardNav showAdmin={admin} />
+        <DashboardNav />
       </header>
       <main className="wrap flex-1 py-8 md:py-10">{children}</main>
-      <LegalFooter />
+      <SiteFooter />
       <SignedInHint signedIn />
     </ConsentGate>
   );

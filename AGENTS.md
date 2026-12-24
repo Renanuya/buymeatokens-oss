@@ -1,6 +1,6 @@
 # Notes for AI coding agents
 
-These are the rules for working in this repository. They apply to people too; [CONTRIBUTING.md](CONTRIBUTING.md)
+These are the rules for working in this repository. They apply to people too; [CONTRIBUTING.md](.github/CONTRIBUTING.md)
 has the long version.
 
 ## Safety

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage } from "@/components/legal-document";
+import { LegalHeading, LegalPage, LegalProse } from "@/components/legal-document";
 import { legalCopy, templateParts } from "@/lib/legal/copy";
 
 export const metadata: Metadata = {
@@ -16,12 +16,11 @@ export default function TaxesFaqPage() {
   const copy = legalCopy();
   const faq = copy.taxesFaq;
   return (
-    <LegalPage current="/faq/taxes" showVersion={false}>
-      <div className="legal-prose">
-        <h1 className="display text-[clamp(2.4rem,6vw,4.25rem)]">{faq.title}</h1>
+    <LegalPage current="/faq/taxes" title={faq.title} sections={faq.entries.map((entry) => entry.q)}>
+      <LegalProse>
         {faq.entries.map((entry) => (
           <section key={entry.q}>
-            <h2>{entry.q}</h2>
+            <LegalHeading>{entry.q}</LegalHeading>
             <p>
               {templateParts(entry.a).map((part, i) =>
                 "text" in part ? (
@@ -35,7 +34,7 @@ export default function TaxesFaqPage() {
             </p>
           </section>
         ))}
-      </div>
+      </LegalProse>
     </LegalPage>
   );
 }

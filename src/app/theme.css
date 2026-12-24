@@ -1,52 +1,58 @@
 /* Resolve colors against the local scheme so embedded previews can choose their own appearance. */
 @theme {
-  /* Surfaces and text */
-  --color-paper: light-dark(#f5f5f7, #050505);
-  --color-surface: light-dark(#fff, #080808);
-  --color-raised: light-dark(#fff, #161616);
+  /* Surfaces and text. The light theme has no pure white surface: a warm off-white is calmer to read on for long. */
+  --color-paper: light-dark(#f1f0ee, #050505);
+  --color-surface: light-dark(#f9f8f7, #080808);
+  --color-raised: light-dark(#fdfdfc, #161616);
   --color-raised-edge: light-dark(rgb(0 0 0 / 6%), #383838);
   /* Inside a card: a quiet box (an icon, a message, a track), and the piece on it that is picked or under the pointer. */
-  --color-tile: light-dark(#f5f5f7, #1e1e1e);
-  --color-tile-active: light-dark(#fff, #4a4a4a);
+  --color-tile: light-dark(#f1f0ee, #1e1e1e);
+  --color-tile-active: light-dark(#fdfdfc, #4a4a4a);
+  /* The box around tabs. Darker than the page in the light theme, where a tile has the page's own colour. */
+  --color-track: light-dark(#e3e2e0, #1e1e1e);
   --color-night: light-dark(#242427, #0e0e0e);
   --color-coal: light-dark(#1d1e21, #080808);
   --color-code: light-dark(#1d1e21, #161616);
-  --color-line: light-dark(#e3e3e8, #363636);
+  /* Hairlines between things. The edge of something people use is a field-edge or a button-edge, which stand out more. */
+  --color-line: light-dark(#dedddb, #363636);
   --color-ink: light-dark(#1c1c1e, #f8f8f8);
-  --color-muted: light-dark(#66666b, #bcbcbc);
-  --color-placeholder: light-dark(var(--color-zinc-400), #ababab);
-  --color-section-label: light-dark(rgb(28 28 30 / 60%), #bcbcbc);
+  --color-muted: light-dark(#5a5a5f, #bcbcbc);
+  --color-placeholder: light-dark(#69696e, #ababab);
+  --color-section-label: light-dark(#5a5a5f, #bcbcbc);
   --color-list-marker: light-dark(color-mix(in srgb, #5b6cf2 70%, transparent), #5b6cf2);
   /* Ink text under the pointer. The dark theme's accent text is as white as its ink, so there it dims instead. */
-  --color-link-hover: light-dark(#5b6cf2, #bcbcbc);
+  --color-link-hover: light-dark(#4a5be0, #bcbcbc);
   --color-selection: light-dark(#cdd2fb, #3c4691);
 
   /* Brand and accents */
   --color-lilac: light-dark(#cdd2fb, #292929);
-  --color-lilac-soft: light-dark(#eef0fe, #242424);
+  --color-lilac-soft: light-dark(#e9ebfc, #242424);
+  /* For fills and shapes. As text it is too light on a light surface; that is accent-text. */
   --color-iris: #5b6cf2;
   --color-iris-ink: light-dark(#4858cf, #f8f8f8);
-  --color-accent-text: light-dark(#5b6cf2, #f8f8f8);
+  --color-accent-text: light-dark(#4a5be0, #f8f8f8);
   --color-accent-subdued: light-dark(rgb(91 108 242 / 45%), #bcbcbc);
   --color-fuel: light-dark(#aeb8fa, #5b6cf2);
   --color-on-fuel: light-dark(#1c1c1e, #050505);
   /* Small text on cards that are dark in both themes, where the dark theme's fuel is too dim to read. */
   --color-fuel-text: #aeb8fa;
-  --color-hero-avatar-ring: light-dark(#fff, var(--color-surface));
+  /* Around overlapping pictures: the hero's own colour in the light theme, a gray line in the dark one. */
+  --color-hero-avatar-ring: light-dark(#f9f8f7, #5e5e5e);
   --color-coin-rim: light-dark(#5b6cf2, #5e5e5e);
   --color-coin-face: light-dark(#dfe3fd, #eee);
   --color-hero-goal-track: light-dark(var(--color-lilac-soft), #777);
   --color-hero-goal-fill: var(--color-focus);
 
   /* Controls */
-  --color-field-edge: light-dark(#e3e3e8, #777);
-  --color-field-hover-edge: light-dark(rgb(28 28 30 / 30%), #a0a0a0);
-  --color-button-edge: light-dark(rgb(28 28 30 / 15%), #777);
-  --color-button-hover-edge: light-dark(rgb(28 28 30 / 40%), #a0a0a0);
+  --color-field-edge: light-dark(#a9a8a8, #777);
+  --color-field-hover-edge: light-dark(#77777b, #a0a0a0);
+  --color-button-edge: light-dark(#c2c1bf, #777);
+  --color-button-hover-edge: light-dark(#838388, #a0a0a0);
   --color-active-tab-edge: light-dark(transparent, #383838);
   --color-focus: #5b6cf2;
-  --color-primary: #5b6cf2;
-  --color-primary-hover: #6477ff;
+  /* A shade under the brand iris in the light theme, where its label is white. */
+  --color-primary: light-dark(#5465ee, #5b6cf2);
+  --color-primary-hover: light-dark(#4858cf, #6477ff);
   --color-on-primary: light-dark(#fff, #050505);
   --color-action: light-dark(#1c1c1e, #fff);
   --color-on-action: light-dark(#fff, #050505);
@@ -55,10 +61,10 @@
   --color-on-action-muted: light-dark(rgb(255 255 255 / 60%), #bcbcbc);
   --color-on-action-subtle: light-dark(rgb(255 255 255 / 55%), #bcbcbc);
   --color-on-action-success: light-dark(var(--color-emerald-400), #9de7c0);
-  --color-night-control-edge: light-dark(rgb(255 255 255 / 20%), #777);
+  --color-night-control-edge: light-dark(#808085, #777);
   --color-switch-on: #5b6cf2;
   --color-switch-on-thumb: light-dark(#fff, #050505);
-  --color-switch-off: light-dark(#e3e3e8, #686868);
+  --color-switch-off: light-dark(#838388, #686868);
   --color-switch-thumb: light-dark(#fff, #f8f8f8);
   --color-scrim: light-dark(#1c1c1e, #000);
 
@@ -77,26 +83,26 @@
   /* Feedback */
   --color-danger-surface: light-dark(var(--color-red-50), #2a1c1e);
   --color-danger-border: light-dark(var(--color-red-200), #795358);
-  --color-danger-edge: light-dark(var(--color-red-300), #cc8a9d);
-  --color-danger-focus: light-dark(var(--color-red-500), #ffa7b9);
+  --color-danger-edge: light-dark(var(--color-red-500), #cc8a9d);
+  --color-danger-focus: light-dark(var(--color-red-600), #ffa7b9);
   --color-danger-ring: light-dark(var(--color-red-100), #654147);
   --color-danger-text: light-dark(var(--color-red-700), #f8b7c5);
   --color-danger-strong: light-dark(var(--color-red-800), #ffd0d6);
   --color-danger-deep: light-dark(var(--color-red-900), #ffe1e8);
-  --color-danger-icon: light-dark(var(--color-red-600), #ffacb8);
+  --color-danger-icon: light-dark(var(--color-red-700), #ffacb8);
   --color-danger-action: light-dark(var(--color-red-600), #a33c4d);
   --color-danger-action-hover: light-dark(var(--color-red-700), #b7485a);
   --color-on-danger: #fff;
 
   /* The dot in <Status>. */
-  --color-dot-on: var(--color-emerald-500);
-  --color-dot-warning: var(--color-amber-500);
-  --color-dot-off: var(--color-zinc-300);
+  --color-dot-on: light-dark(var(--color-emerald-600), var(--color-emerald-500));
+  --color-dot-warning: light-dark(var(--color-amber-600), var(--color-amber-500));
+  --color-dot-off: light-dark(#a9a8a8, #6f6f6f);
   --color-success-surface: light-dark(var(--color-emerald-50), #172821);
   --color-success-border: light-dark(var(--color-emerald-200), #517467);
   --color-success-text: light-dark(var(--color-emerald-900), #baf0d6);
   --color-success-strong: light-dark(var(--color-emerald-800), #bce6d3);
-  --color-success-icon: light-dark(var(--color-emerald-600), #8cdbb6);
+  --color-success-icon: light-dark(var(--color-emerald-700), #8cdbb6);
   --color-warning-surface: light-dark(var(--color-amber-50), #251f16);
   --color-warning-border: light-dark(var(--color-amber-200), #806845);
   --color-warning-text: light-dark(var(--color-amber-900), #f1d39f);
@@ -113,7 +119,7 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
 
 /* A light piece inside either theme: a README preview, a stream alert, a white button on a dark card. For older browsers the build turns light-dark()
    into variables that are settled on <html>, so color-scheme alone can't bring the light values back down here.
-   The piece repeats the light value of every token it uses. */
+   The piece repeats the light value of every token it uses, except the surfaces: GitHub and a stream are truly white. */
 .preview-light {
   --color-paper: #f5f5f7;
   --color-surface: #fff;
@@ -121,12 +127,19 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
   --color-tile-active: #fff;
   --color-line: #e3e3e8;
   --color-ink: #1c1c1e;
-  --color-muted: #66666b;
-  --color-accent-text: #5b6cf2;
+  --color-muted: #5a5a5f;
+  --color-accent-text: #4a5be0;
   --color-fuel: #aeb8fa;
   --color-selection: #cdd2fb;
   --color-action: #1c1c1e;
   --color-on-action: #fff;
+  --color-button-edge: #c2c1bf;
+  --color-button-hover-edge: #838388;
+}
+/* The white button on a dark card is the site's own, so it takes the site's surface. */
+.preview-light.btn-on-dark {
+  --color-paper: #f1f0ee;
+  --color-surface: #f9f8f7;
 }
 
 /* The dark theme, whether it was picked with the button or follows the computer's own setting. */
@@ -150,7 +163,7 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
 }
 .support-card-tile:not(.support-card-tile-selected) {
   @variant dark-theme {
-    border-color: transparent;
+    border-color: #66686f;
     background-color: #1a1b1e;
   }
 }
@@ -168,7 +181,7 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
 }
 .support-card-field {
   @variant dark-theme {
-    border-color: transparent;
+    border-color: #66686f;
     background-color: #1b1c1f;
   }
 }

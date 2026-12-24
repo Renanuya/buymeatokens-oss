@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import { HtmlFlags, InlineScript } from "@/components/inline-script";
-import { SoundEffects } from "@/components/sound-effects";
 import { INTRO_SCRIPT } from "@/lib/intro";
 import { SIGNED_IN_SCRIPT } from "@/lib/signed-in-hint";
 import { THEME_SCRIPT } from "@/lib/theme";
@@ -66,7 +65,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="min-h-dvh bg-paper font-sans text-ink antialiased">
         <HtmlFlags />
         {children}
-        <SoundEffects />
       </body>
     </html>
   );

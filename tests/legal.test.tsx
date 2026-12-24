@@ -10,6 +10,8 @@ import { LegalFooter } from "../src/components/legal-footer";
 import { CreatorPaymentNotice, SupporterPaymentNotice, UsdcNetworkWarning } from "../src/components/payment-notices";
 import { SiteFooter } from "../src/components/site-footer";
 import TaxesFaqPage from "../src/app/faq/taxes/page";
+import PrivacyPage from "../src/app/privacy/page";
+import TermsPage from "../src/app/terms/page";
 import { LEGAL, TERMS_VERSION, legalValue, type LegalConfig } from "../src/lib/legal/config";
 import { legalCopy, templateText } from "../src/lib/legal/copy";
 import { fillPlaceholders, getLegalDocument, unfilledPlaceholders } from "../src/lib/legal/documents";
@@ -154,6 +156,61 @@ describe("/terms and /privacy", () => {
   });
 });
 
+describe("the layout of the legal pages", () => {
+  const pages = [
+    { path: "/terms", html: renderToStaticMarkup(<TermsPage />) },
+    { path: "/privacy", html: renderToStaticMarkup(<PrivacyPage />) },
+    { path: "/faq/taxes", html: renderToStaticMarkup(<TaxesFaqPage />) },
+  ];
+  const article = (html: string) => html.slice(html.indexOf("<article"), html.indexOf("</article>"));
+  /** What the page says without its navigation: the tabs and the contents list. */
+  const words = (html: string) =>
+    text(article(html).replace(/<nav[\s\S]*?<\/nav>|<details[\s\S]*?<\/details>/g, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+
+  it("shows every word of the Terms and the Privacy Policy, in the same order as the dialog", () => {
+    for (const [i, kind] of (["terms", "privacy"] as const).entries()) {
+      const whole = renderToStaticMarkup(<LegalMarkdown>{getLegalDocument(kind).markdown}</LegalMarkdown>);
+      expect(words(pages[i].html)).toBe(`Legal · Version ${TERMS_VERSION} ${words(`<article>${whole}</article>`)}`);
+    }
+  });
+
+  it("shows the Taxes FAQ's title, questions and answers in order", () => {
+    const { title, entries } = legalCopy().taxesFaq;
+    const answers = entries.map(({ q, a }) => `${q} ${templateText(a, legalCopy().links)}`);
+    expect(words(pages[2].html)).toBe(["Legal", title, ...answers].join(" "));
+  });
+
+  it("has one title, tabs that mark the open page, and a contents list whose links all lead to a section", () => {
+    for (const { path, html } of pages) {
+      expect(html.match(/<h1/g)).toHaveLength(1);
+      const tabs = /<nav aria-label="Legal pages"[\s\S]*?<\/nav>/.exec(html)![0];
+      for (const href of ["/terms", "/privacy", "/faq/taxes"]) expect(tabs).toContain(`href="${href}"`);
+      expect(/<a[^>]*aria-current="page"[^>]*>/.exec(tabs)![0]).toContain(`href="${path}"`);
+
+      const ids = [...html.matchAll(/<h2 id="([^"]+)"/g)].map((match) => match[1]);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids.length).toBeGreaterThanOrEqual(5);
+      const lists = [/<nav aria-label="On this page"[\s\S]*?<\/nav>/, /<details[\s\S]*?<\/details>/].map((re) => re.exec(article(html))![0]);
+      for (const list of lists) expect([...list.matchAll(/href="#([^"]+)"/g)].map((match) => match[1])).toEqual(ids);
+    }
+  });
+
+  it("keeps the sections' existing addresses and links to each of them from its heading", () => {
+    for (const [i, id] of [[0, "1-what-buymeatokens-is"], [0, "10-changes-and-contact"], [1, "2-what-we-collect"], [2, "who-pays-tax-on-support"]] as const) {
+      expect(pages[i].html).toMatch(new RegExp(`<h2 id="${id}">[^<]+</h2><a href="#${id}"`));
+    }
+  });
+
+  it("names the column of every cell in the Privacy table, and leaves the dialog's text as it was", () => {
+    const cells = [...pages[1].html.matchAll(/<td[^>]*data-label="([^"]+)"/g)].map((match) => match[1]);
+    expect(cells).toHaveLength(18);
+    expect(cells.slice(0, 3)).toEqual(["Who", "Data", "Why"]);
+    const dialog = renderToStaticMarkup(<LegalMarkdown newTabLinks>{getLegalDocument("privacy").markdown}</LegalMarkdown>);
+    expect(dialog).not.toMatch(/data-label|role=|href="#/);
+    expect(dialog).toContain('<div class="legal-prose"><h1');
+  });
+});
+
 describe("notices", () => {
   it("keep the exact wording", () => {
     const copy = legalCopy();
@@ -180,13 +237,17 @@ describe("notices", () => {
 });
 
 describe("footer", () => {
-  it("carries Terms, Privacy, Taxes and the notice in both footer designs", () => {
-    for (const html of [renderToStaticMarkup(<LegalFooter />), renderToStaticMarkup(<SiteFooter />)]) {
-      expect(html).toContain('href="/terms"');
-      expect(html).toContain('href="/privacy"');
-      expect(html).toContain('href="/faq/taxes"');
-      expect(text(html)).toContain(BRIEF.footer);
-    }
+  it("carries Terms, Privacy, Taxes and the notice", () => {
+    const html = renderToStaticMarkup(<SiteFooter />);
+    expect(html).toContain('href="/terms"');
+    expect(html).toContain('href="/privacy"');
+    expect(html).toContain('href="/faq/taxes"');
+    expect(text(html)).toContain(BRIEF.footer);
+  });
+
+  it("is one design, whichever name a page imports it by, with the page's own line at the end", () => {
+    expect(LegalFooter).toBe(SiteFooter);
+    expect(text(renderToStaticMarkup(<SiteFooter lead={<span>Picture credits</span>} />))).toContain("Picture credits");
   });
 
   it("is on every page: each page or one of its layouts renders a footer", () => {

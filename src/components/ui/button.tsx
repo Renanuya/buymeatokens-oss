@@ -16,8 +16,8 @@ const LOOKS = {
   "on-dark": "preview-light btn-on-dark",
 } as const;
 
-/** Heights: xs 32px, sm 40, md 44 (beside a field), lg 48. */
-const SIZES = { xs: "btn-xs", sm: "btn-sm", md: "btn-md", lg: "btn-lg" } as const;
+/** Heights: xs 32px, sm 40, md 44 (beside a field), lg 48, xl 52 (the main button of a page). */
+const SIZES = { xs: "btn-xs", sm: "btn-sm", md: "btn-md", lg: "btn-lg", xl: "btn-xl" } as const;
 
 export type ButtonLook = keyof typeof LOOKS;
 export type ButtonSize = keyof typeof SIZES;

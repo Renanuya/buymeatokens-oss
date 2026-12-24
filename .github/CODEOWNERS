@@ -38,7 +38,6 @@
 # Project policy and automation
 /.github/                       @Renanuya
 /LICENSE                        @Renanuya
-/SECURITY.md                    @Renanuya
-/GOVERNANCE.md                  @Renanuya
+/docs/GOVERNANCE.md             @Renanuya
 /TRADEMARKS.md                  @Renanuya
 /docs/adr/                      @Renanuya

@@ -59,7 +59,7 @@ function StepFooter({
           href={nav.back}
           aria-label="Back"
           title="Back"
-          className="group grid size-12 shrink-0 place-items-center rounded-full border border-ink/15 bg-surface text-ink transition hover:border-ink/40"
+          className="group grid size-12 shrink-0 place-items-center rounded-full border border-button-edge bg-surface text-ink transition hover:border-button-hover-edge"
         >
           <Glyph name="arrow-left" className="size-[18px] transition-transform duration-300 group-hover:-translate-x-0.5" />
         </Link>
@@ -366,10 +366,10 @@ export function PaymentsStep({
               key={key}
               className={`rounded-2xl border bg-surface transition duration-300 ${
                 isOpen
-                  ? "border-ink/20 dark-theme:border-button-edge shadow-[0_18px_40px_-28px_rgba(28,28,30,0.45)]"
+                  ? "border-button-edge shadow-[0_18px_40px_-28px_rgba(28,28,30,0.45)]"
                   : on
-                    ? "border-iris/45 dark-theme:border-focus"
-                    : "border-field-edge hover:border-ink/25 dark-theme:hover:border-field-hover-edge"
+                    ? "border-focus"
+                    : "border-field-edge hover:border-field-hover-edge"
               }`}
             >
               <button

@@ -78,7 +78,7 @@ schema change first.
 
 When a milestone closes, or after a meaningful batch of changes:
 
-1. Move the `## [Unreleased]` entries in [CHANGELOG.md](../../CHANGELOG.md) under a new heading such as `## [0.2.0] - 2027-01-15`.
+1. Move the `## [Unreleased]` entries in [CHANGELOG.md](../CHANGELOG.md) under a new heading such as `## [0.2.0] - 2027-01-15`.
 2. Bump `version` in `package.json` in the same pull request.
 3. After merging, tag and publish. Release notes are generated from PR labels using [`.github/release.yml`](../../.github/release.yml):
 

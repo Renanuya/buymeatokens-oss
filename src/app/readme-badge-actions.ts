@@ -23,7 +23,12 @@ export async function startReadmeBadgeAction(formData: FormData): Promise<void> 
 
   if (!githubConfigured()) answer("unavailable");
   if (!user.authId.startsWith("github:")) answer("github_login");
-  if (!githubRepo(user.projectUrl)) answer("no_project");
+  const repo = githubRepo(user.projectUrl);
+  if (!repo) answer("no_project");
+  // The badge only ever goes to the saved project. The form says which one the creator was looking at, so a project
+  // changed in another tab stops here instead of getting a badge nobody asked for.
+  const expected = String(formData.get("repo") ?? "");
+  if (expected && expected.toLowerCase() !== repo!.toLowerCase()) answer("changed");
 
   const state = README_STATE_PREFIX + randomToken();
   (await cookies()).set(
@@ -34,6 +39,7 @@ export async function startReadmeBadgeAction(formData: FormData): Promise<void> 
       style: parseBadgeStyle(String(formData.get("style") ?? "")),
       theme: parseBadgeTheme(String(formData.get("theme") ?? "")),
       back,
+      repo,
     }),
     { httpOnly: true, secure: isProduction(), sameSite: "lax", path: "/", maxAge: 600 },
   );

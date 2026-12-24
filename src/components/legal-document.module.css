@@ -1,0 +1,77 @@
+/* The /terms, /privacy and /faq/taxes pages. It builds on .legal-prose in globals.css, which the consent dialog
+   (legal-review-dialog.tsx) uses on its own; the doubled class makes these rules win over it in any load order. */
+.prose.prose h2 { margin: 0; font-size: 1.375rem; scroll-margin-top: 1.5rem; }
+.prose.prose .heading + * { margin-top: 0; }
+.prose.prose > section:first-child .heading { margin-top: 0; }
+.prose.prose :is(ul, ol) { padding-left: 1.25em; }
+.prose.prose li { margin: 0.6em 0; }
+.prose.prose :is(p, li, td) { text-wrap: pretty; }
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 3rem 0 0.75rem;
+  break-after: avoid;
+}
+
+/* The link to the section: quiet on a touch screen, and with a mouse it shows when the heading is under the pointer. */
+.prose.prose .heading a {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  margin-block: -0.25rem;
+  border-radius: 8px;
+  color: var(--color-muted);
+  transition: opacity 0.15s, color 0.15s;
+}
+.prose.prose .heading a:hover { color: var(--color-ink); }
+@media (hover: hover) {
+  .prose.prose .heading a { opacity: 0; }
+  .prose.prose .heading:hover a,
+  .prose.prose .heading a:is(:focus-visible, [data-copied]) { opacity: 1; }
+}
+
+.prose.prose :global(.legal-table) { margin: 1.25em 0 1.5em; }
+.prose.prose :global(.legal-table) td:first-child { font-weight: 600; color: var(--color-ink); }
+
+/* Three columns don't fit a phone: each row becomes a block, and every cell says which column it is from. */
+@media screen and (max-width: 640px) {
+  .prose.prose :global(.legal-table) { overflow: visible; border: 0; border-radius: 0; background: none; }
+  .prose.prose table,
+  .prose.prose tbody,
+  .prose.prose tr,
+  .prose.prose td { display: block; }
+  .prose.prose thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .prose.prose tr { padding: 1rem 0; border-top: 1px solid var(--color-line); }
+  .prose.prose tr:last-child { border-bottom: 1px solid var(--color-line); }
+  .prose.prose tr td { padding: 0; border: 0 !important; font-size: 15px; line-height: 1.6; }
+  .prose.prose td:not(:first-child) { margin-top: 0.6rem; }
+  .prose.prose td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prose.prose .heading a { transition: none; }
+}
+
+@media print {
+  .page { max-width: none; }
+  .header,
+  .header :is(p, h1) { color: #000; }
+  .header h1 { margin-top: 4pt; font-size: 22pt; }
+  .body { margin-top: 12pt; max-width: none; }
+  .prose.prose h2 { font-size: 14pt; }
+  .heading { margin: 18pt 0 6pt; }
+  .prose.prose .heading a { display: none; }
+  .prose.prose :global(.legal-table) { background: none; }
+  .prose.prose :global(.legal-table) :is(th, td:first-child) { color: #000; }
+  .prose.prose :is(p, li) { orphans: 3; widows: 3; }
+}

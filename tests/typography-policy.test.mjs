@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkTypography, typographyViolations } from "../scripts/check-typography.mjs";
+import { checkTypography, dashViolations, typographyViolations } from "../scripts/check-typography.mjs";
 
 describe("typography policy", () => {
   it.each([
@@ -23,6 +23,14 @@ describe("typography policy", () => {
       <span>USDC</span>
       const currency = value.toUpperCase();
     `)).toEqual([]);
+  });
+
+  it("rejects dashes used as pauses, and leaves ranges, comments, code and minus signs alone", () => {
+    expect(dashViolations("<p>© 2026 buymeatokens — Made for builders.</p>")).toHaveLength(1);
+    expect(dashViolations('const text = "Fast – and small";')).toHaveLength(1);
+    expect(dashViolations("// a note — for developers\n/* same — here */\nconst left = total - used; // 3–30\nconst empty = '–';")).toEqual([]);
+    expect(dashViolations("One idea - then another.", true)).toHaveLength(1);
+    expect(dashViolations("- An item\n- **Light use ($0–20):** pay-as-you-go `a - b`\n```\nx - y\n```\n| a | - |", true)).toEqual([]);
   });
 
   it("checks nested UI, emails and public assets, without reading credentials or generated files", () => {

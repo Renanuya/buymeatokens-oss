@@ -45,7 +45,7 @@ We'll keep you updated along the way. There is no paid bug bounty at the moment.
 
 **Out of scope:**
 
-- the [documented limitations of the experimental USDC flow](docs/payments.md#usdc-on-base-experimental);
+- the [documented limitations of the experimental USDC flow](../docs/payments.md#usdc-on-base-experimental);
   we already know about these and they are on the roadmap;
 - denial of service, load testing, spam or social engineering;
 - vulnerabilities in Stripe, PayPal, GitHub, Supabase or Vercel themselves (report those to them);

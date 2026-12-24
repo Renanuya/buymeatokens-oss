@@ -289,14 +289,19 @@ export function readmeOutcomeQuery(outcome: ReadmeBadgeOutcome): Record<string, 
 
 export type ReadmeBadgeNotice = { tone: "success" | "error"; text: string; link?: { href: string; label: string } };
 
-/** What the page says after an attempt, from the query it came back with. Links are built here, never passed in. */
+/**
+ * What the page says after an attempt, from the query it came back with. Links are built here, never passed in. An
+ * answer about another repository than the page's (`query.repo`) says nothing: the project was changed since.
+ */
 export function readmeBadgeNotice(
-  query: { readme?: string | string[]; sha?: string | string[]; pr?: string | string[]; place?: string | string[] },
+  query: { readme?: string | string[]; sha?: string | string[]; pr?: string | string[]; place?: string | string[]; repo?: string | string[] },
   repo: string | null,
 ): ReadmeBadgeNotice | null {
   const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
   const code = one(query.readme);
   if (!code) return null;
+  const about = one(query.repo);
+  if (about && code !== "changed" && about.toLowerCase() !== repo?.toLowerCase()) return null;
   const where = repo ? ` in ${repo}` : "";
   switch (code) {
     case "added": {
@@ -332,6 +337,8 @@ export function readmeBadgeNotice(
       return { tone: "error", text: "GitHub access wasn't granted, so nothing changed." };
     case "no_project":
       return { tone: "error", text: "Add your GitHub project first, then add the badge to its README." };
+    case "changed":
+      return { tone: "error", text: "Your project changed in the meantime, so nothing was added. Try again." };
     case "github_login":
       return { tone: "error", text: "Sign in with GitHub to add the badge to your README. You can still copy the Markdown." };
     case "unavailable":

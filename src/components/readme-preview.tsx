@@ -73,7 +73,7 @@ export function ReadmePreview({
           label={copyLabel}
           badgeStyle={badgeStyle}
           className={`size-8 rounded-lg ${
-            dark ? "bg-white/10 text-white hover:bg-white/20" : "border border-line bg-surface hover:border-ink/30"
+            dark ? "bg-white/10 text-white hover:bg-white/20" : "border border-button-edge bg-surface hover:border-button-hover-edge"
           }`}
         />
       </div>

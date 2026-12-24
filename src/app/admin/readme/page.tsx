@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AppHeader } from "@/components/app-header";
-import { LegalFooter } from "@/components/legal-footer";
 import { isAdmin } from "@/lib/access";
 import { first } from "@/lib/format";
 import { listIntegrations, readmeFilter } from "@/lib/readme-integration";
@@ -24,8 +22,6 @@ export default async function ReadmeAdminPage({ searchParams }: {
   const rows = await listIntegrations(filter, 51, (page - 1) * 50);
   const suffix = filter ? `status=${filter}&` : "";
   return (
-    <div className="min-h-dvh">
-      <AppHeader><Link href="/admin" className="text-sm font-semibold">Back to activity</Link></AppHeader>
       <main className="wrap max-w-5xl space-y-8 py-10 md:py-14">
         <div>
           <h1 className="display text-4xl sm:text-5xl">README integrations.</h1>
@@ -65,7 +61,5 @@ export default async function ReadmeAdminPage({ searchParams }: {
           {rows.length > 50 && <Link href={`?${suffix}page=${page + 1}`}>Next</Link>}
         </nav>
       </main>
-      <LegalFooter />
-    </div>
   );
 }

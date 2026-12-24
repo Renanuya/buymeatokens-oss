@@ -9,6 +9,9 @@ import { MAX_PHOTO_ZOOM, clampOffset, clampZoom, photoScale, visibleSquare, zoom
 /** The longest side a profile photo is kept at; it shows at 128px, so this stays sharp on any screen. */
 const OUTPUT_SIZE = 512;
 
+/** The longest side the photo is drawn at while it is being placed: enough for the frame, zoomed in, on a sharp screen. */
+const PREVIEW_SIZE = 2048;
+
 /**
  * The frame's side in the crop math. The place is kept in frame widths, not pixels, so it still means the same part
  * of the photo after the frame changes size (a rotated phone, a zoomed or resized window).
@@ -40,12 +43,13 @@ const ZoomIcon = ({ plus }: { plus?: boolean }) => (
  */
 export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: () => void; onUse: (photo: Blob) => void }) {
   const id = useId();
-  const [image, setImage] = useState<{ bitmap: ImageBitmap; url: string } | null>(null);
+  const [image, setImage] = useState<{ bitmap: ImageBitmap } | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [place, setPlaceState] = useState<Place>({ zoom: 1, x: 0, y: 0 });
   const current = useRef(place);
   const frame = useRef<HTMLDivElement>(null);
+  const photo = useRef<HTMLCanvasElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
 
   const setPlace = (next: Place) => {
@@ -67,25 +71,33 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
 
   useEffect(() => {
     let live = true;
-    let made: { bitmap: ImageBitmap; url: string } | null = null;
+    let made: ImageBitmap | null = null;
     createImageBitmap(file)
       .then((bitmap) => {
-        made = { bitmap, url: URL.createObjectURL(file) };
-        if (live) setImage(made);
-        else {
-          bitmap.close();
-          URL.revokeObjectURL(made.url);
-        }
+        if (!live) return bitmap.close();
+        made = bitmap;
+        setImage({ bitmap });
       })
       .catch(() => live && setFailed(true));
     return () => {
       live = false;
-      if (made) {
-        made.bitmap.close();
-        URL.revokeObjectURL(made.url);
-      }
+      made?.close();
     };
   }, [file]);
+
+  // The photo is drawn once, at a size that stays sharp when zoomed in; CSS then moves and scales it.
+  useEffect(() => {
+    const canvas = photo.current;
+    if (!canvas || !image) return;
+    const { width, height } = image.bitmap;
+    const fit = Math.min(1, PREVIEW_SIZE / Math.max(width, height));
+    canvas.width = Math.max(1, Math.round(width * fit));
+    canvas.height = Math.max(1, Math.round(height * fit));
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(image.bitmap, 0, 0, canvas.width, canvas.height);
+  }, [image]);
 
   // The wheel zooms the photo, not the page behind the dialog (React's wheel listener can't stop the scroll).
   useEffect(() => {
@@ -192,11 +204,9 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
             className="relative aspect-square w-[min(18rem,calc(100vw-5rem),max(10rem,calc(100dvh-19rem)))] wide-short:w-[min(18rem,45vw,max(8rem,calc(100dvh-9rem)))] cursor-grab touch-none select-none overflow-hidden rounded-[20%] bg-paper ring-1 ring-line active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
           >
             {image ? (
-              // eslint-disable-next-line @next/next/no-img-element -- a local photo being placed, not a page image
-              <img
-                src={image.url}
-                alt=""
-                draggable={false}
+              <canvas
+                ref={photo}
+                aria-hidden
                 className="pointer-events-none absolute max-w-none -translate-x-1/2 -translate-y-1/2"
                 style={{
                   width: `${image.bitmap.width * scale * 100}%`,

@@ -12,7 +12,7 @@ import { Card, CardHead } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Pill } from "@/components/ui/status";
 import { appUrl } from "@/lib/config";
-import { first, formatDate, formatUsd } from "@/lib/format";
+import { first, formatUsd } from "@/lib/format";
 import { ANALYTICS_RANGES, pageAnalytics, type AnalyticsRange, type FunnelTotals, type SourceStats } from "@/lib/page-visits";
 import { requireCreator } from "@/lib/session";
 import { sourceLabel, type SourceKey } from "@/lib/visit-source";
@@ -24,12 +24,6 @@ export const metadata: Metadata = { title: "Analytics" };
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 const SOURCES_SHOWN = 8;
-const COUNTING: { icon: GlyphName; title: string; text: string }[] = [
-  { icon: "lock", title: "No cookies or trackers", text: "Nothing is stored in your visitors' browsers." },
-  { icon: "eye", title: "No IP addresses kept", text: "A visit becomes a one-way code, deleted when the day ends." },
-  { icon: "users", title: "Once a day per visitor", text: "Reloading the page doesn't add up." },
-  { icon: "user", title: "Your own visits don't count", text: "Looking at your page while logged in is skipped." },
-];
 const count = (n: number) => n.toLocaleString("en-US");
 const percent = (part: number, whole: number) => {
   if (whole <= 0) return null;
@@ -76,45 +70,22 @@ export default async function AnalyticsPage({ searchParams }: Props) {
           <VisitsCard key={range} range={range} buckets={data.buckets} totals={data.totals} previous={data.previous} />
         </Reveal>
         <Reveal delay={90} className="lg:col-span-5">
-          <Funnel totals={data.totals} previous={data.previous} />
+          <Funnel totals={data.totals} converted={data.converted} previous={data.previous} previousConverted={data.previousConverted} />
         </Reveal>
 
         <Reveal delay={120} className="lg:col-span-7">
           <Sources sources={data.sources} pageUrl={pageUrl} />
         </Reveal>
-        <div className="flex flex-col gap-4 lg:col-span-5 [&>:last-child]:flex-1">
-          <Reveal delay={150}>
-            <Card inset="standard">
-              <CardHead title="Share links" />
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                Posting your page somewhere? Use the link for that place, and its visits show up here under its name.
-                Your README badge and share buttons already do this.
-              </p>
-              <ShareLinks pageUrl={pageUrl} display={`${host}/${user.username}`} />
-            </Card>
-          </Reveal>
-          <Reveal delay={210}>
-            <Card inset="standard" className="flex h-full flex-col">
-              <CardHead title="How visits are counted" />
-              <ul className="mt-4 space-y-3.5">
-                {COUNTING.map((item) => (
-                  <li key={item.title} className="flex items-center gap-3">
-                    <IconTile size="sm" tone="soft">
-                      <Glyph name={item.icon} className="size-4" strokeWidth={2} />
-                    </IconTile>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold">{item.title}</p>
-                      <p className="text-xs leading-relaxed text-muted">{item.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              {data.countingSince !== null && (
-                <p className="mt-auto pt-5 text-xs text-muted">Counting since {formatDate(data.countingSince)}.</p>
-              )}
-            </Card>
-          </Reveal>
-        </div>
+        <Reveal delay={150} className="lg:col-span-5">
+          <Card inset="standard" className="h-full">
+            <CardHead title="Share links" />
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Posting your page somewhere? Use the link for that place, and its visits show up here under its name.
+              Your README badge and share buttons already do this.
+            </p>
+            <ShareLinks pageUrl={pageUrl} display={`${host}/${user.username}`} />
+          </Card>
+        </Reveal>
       </div>
     </div>
   );
@@ -133,13 +104,21 @@ function Bar({ share, delay = 0, className = "h-2 bg-tile" }: { share: number; d
 }
 
 /** Visitors, then the ones who pressed a support button, then the ones whose payment came through. */
-function Funnel({ totals, previous }: { totals: FunnelTotals; previous: FunnelTotals }) {
-  const rate = totals.visitors > 0 ? totals.supported / totals.visitors : null;
-  const before = previous.visitors > 0 ? previous.supported / previous.visitors : null;
-  const steps: { icon: GlyphName; label: string; value: number; note?: string }[] = [
-    { icon: "users", label: "Visitors", value: totals.visitors },
-    { icon: "heart", label: "Started support", value: totals.starts },
-    { icon: "check", label: "Supported", value: totals.supported, note: totals.cents > 0 ? formatUsd(totals.cents) : undefined },
+function Funnel({ totals, converted, previous, previousConverted }: {
+  totals: FunnelTotals;
+  /** Visitors who supported. `totals.supported` also has the support without a counted visit. */
+  converted: number;
+  previous: FunnelTotals;
+  previousConverted: number;
+}) {
+  const rate = totals.visitors > 0 ? converted / totals.visitors : null;
+  const before = previous.visitors > 0 ? previousConverted / previous.visitors : null;
+  const unmatched = totals.supported - converted;
+  // `reached` is the part of the visitors behind the percentage and the bar.
+  const steps: { icon: GlyphName; label: string; value: number; reached: number; note?: string }[] = [
+    { icon: "users", label: "Visitors", value: totals.visitors, reached: totals.visitors },
+    { icon: "heart", label: "Started support", value: totals.starts, reached: Math.min(totals.starts, totals.visitors) },
+    { icon: "check", label: "Supported", value: totals.supported, reached: converted, note: totals.cents > 0 ? formatUsd(totals.cents) : undefined },
   ];
   return (
     <Card inset="standard" className="flex h-full flex-col">
@@ -153,7 +132,7 @@ function Funnel({ totals, previous }: { totals: FunnelTotals; previous: FunnelTo
       </CardHead>
       <p className="mt-4 flex items-baseline gap-3">
         <span className="font-display text-5xl font-semibold tracking-[-0.05em] tabular-nums">
-          {rate === null ? "–" : percent(totals.supported, totals.visitors)}
+          {rate === null ? "–" : percent(converted, totals.visitors)}
         </span>
         <span className="text-sm text-muted">of visitors supported you</span>
       </p>
@@ -167,16 +146,21 @@ function Funnel({ totals, previous }: { totals: FunnelTotals; previous: FunnelTo
               <span className="min-w-0 flex-1 text-sm font-semibold">{step.label}</span>
               {step.note && <span className="text-xs font-medium text-muted">{step.note}</span>}
               {i > 0 && totals.visitors > 0 && (
-                <span className="w-12 text-right text-xs tabular-nums text-muted">{percent(step.value, totals.visitors)}</span>
+                <span className="w-12 text-right text-xs tabular-nums text-muted">{percent(step.reached, totals.visitors)}</span>
               )}
               <span className="w-12 text-right font-display text-lg font-semibold tracking-[-0.03em] tabular-nums">
                 {count(step.value)}
               </span>
             </div>
-            <Bar share={totals.visitors > 0 ? step.value / totals.visitors : 0} delay={200 + i * 120} className="ml-12 mt-2 h-1.5 bg-tile" />
+            <Bar share={totals.visitors > 0 ? step.reached / totals.visitors : 0} delay={200 + i * 120} className="ml-12 mt-2 h-1.5 bg-tile" />
           </li>
         ))}
       </ol>
+      {unmatched > 0 && (
+        <p className="ml-12 mt-2 text-xs text-muted">
+          {count(unmatched)} not in the percentage: repeat support or no counted visit.
+        </p>
+      )}
     </Card>
   );
 }

@@ -33,7 +33,7 @@ better to hear it before you have written the code.
 
 ## Setting up
 
-Follow [docs/development.md](docs/development.md). The one rule that matters most:
+Follow [docs/development.md](../docs/development.md). The one rule that matters most:
 
 > **Use only local or test credentials.** Point `POSTGRES_URL` at your own local database, use Stripe in
 > test mode, and leave `EMAIL_LIVE_ENABLED` off. You never need production access to contribute,
@@ -48,7 +48,7 @@ Follow [docs/development.md](docs/development.md). The one rule that matters mos
 4. **Don't add a dependency without discussing it in the issue first.**
 5. Add or update tests for any change in behavior. Tests live in `tests/` and run against an in-memory PGlite
    database, so they are fast and isolated.
-6. Update the docs, including [`.env.example`](.env.example), when behavior or configuration changes.
+6. Update the docs, including [`.env.example`](../.env.example), when behavior or configuration changes.
 7. Run the same checks CI runs:
 
    ```bash
@@ -78,7 +78,7 @@ can be as messy as you like, but write them in English.
 
 ### UI changes
 
-- Use the shared parts in [docs/design-system.md](docs/design-system.md) for buttons, fields, cards, dialogs and colours
+- Use the shared parts in [docs/design-system.md](../docs/design-system.md) for buttons, fields, cards, dialogs and colours
   instead of writing classes by hand. `npm run check:ui` checks it.
 - Follow the existing design language: calm, compact screens in the site's palette (paper, ink, lilac, iris). Each
   setup step is one centered white card with an icon tile, a short title and one muted line, then the fields.
@@ -97,7 +97,7 @@ can be as messy as you like, but write them in English.
 ## Areas that need extra care
 
 These areas move money, grant access or guard data. Changes there get a slower, more thorough review, and
-[CODEOWNERS](.github/CODEOWNERS) requires a maintainer's approval.
+[CODEOWNERS](CODEOWNERS) requires a maintainer's approval.
 
 | Area | Files |
 |---|---|
@@ -113,7 +113,7 @@ being down, two requests at once) and add tests for them.
 
 ### Database changes
 
-Read [docs/database.md](docs/database.md) first. In short: the schema is applied automatically when it changes,
+Read [docs/database.md](../docs/database.md) first. In short: the schema is applied automatically when it changes,
 so every change must be **additive and safe to run twice** (`ADD COLUMN IF NOT EXISTS`, new tables or indexes
 only). Never rename or drop anything in the same PR that stops using it. One-off data backfills go through a
 `schema_migrations` ledger row so they run exactly once.
@@ -122,7 +122,7 @@ only). Never rename or drop anything in the same PR that stops using it. One-off
 
 You're welcome to use them. You are still the author: read and understand every line you submit, run the
 checks yourself and mention in the PR that you used one. Large AI-generated PRs that the author can't explain
-will be closed. [AGENTS.md](AGENTS.md) holds the project rules in a form agents pick up automatically.
+will be closed. [AGENTS.md](../AGENTS.md) holds the project rules in a form agents pick up automatically.
 
 ## Review
 
@@ -130,14 +130,14 @@ Here's what to expect after you open a pull request:
 
 1. **CI runs**: typecheck, tests, build and a secret scan. A red check blocks the merge.
 2. **A maintainer reviews it.** We aim for a first response within a week. The checklist we use is public:
-   [docs/maintainers/review-checklist.md](docs/maintainers/review-checklist.md).
+   [docs/maintainers/review-checklist.md](../docs/maintainers/review-checklist.md).
 3. **We may ask for changes.** Push new commits to the same branch; please don't force-push once review has
    started, so we can see what changed.
 4. **We squash-merge** when it's approved and green. Deploys are done by maintainers. Your change appears in
-   the [changelog](CHANGELOG.md) and the release notes.
+   the [changelog](../docs/CHANGELOG.md) and the release notes.
 
 ## Licensing of contributions
 
-buymeatokens is licensed under the [AGPL-3.0](LICENSE). By submitting a contribution, you agree that it is
+buymeatokens is licensed under the [AGPL-3.0](../LICENSE). By submitting a contribution, you agree that it is
 licensed under the same terms ("inbound = outbound"), and you confirm that you have the right to submit it.
 Don't include code copied from projects with incompatible licenses.

@@ -1,12 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { SolidGlyph, PaymentMark } from "./glyph";
-import { play, prefetchSounds } from "@/lib/sound";
-import { SoundToggle } from "./sound-toggle";
 import { TokenCoin } from "./icons";
 import { METHOD_CHOICE, METHOD_OFF, bundleTile } from "./support-controls";
+import { DEMO_BADGE_START, demoBadge } from "@/lib/demo-badge";
 import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS } from "@/lib/pricing";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 
@@ -17,7 +16,6 @@ type Point = { x: number; y: number };
 const PRICE = TOKEN_PRICE_CENTS / 100;
 const [FIRST, SECOND, THIRD] = SUPPORT_BUNDLES;
 
-const START_COUNT = 128;
 /** The bundle the scripted run picks. It is also the amount announced and added to the badge. */
 export const AUTOPLAY_UNITS = THIRD;
 /** The README badge total, in millions of AI tokens, after a demo support of `units`. */
@@ -94,7 +92,11 @@ function useCountUp(target: number) {
  * name and a note, and pays; tokens rise out of the card and the README badge counts up. Clicking it hands control
  * to the visitor.
  */
-export function DemoSupportCard({ className = "" }: { className?: string }) {
+export function DemoSupportCard({ badge = "", className = "" }: {
+  /** The badge at DEMO_BADGE_START, drawn on the server. */
+  badge?: string;
+  className?: string;
+}) {
   const [units, setUnits] = useState<number>(FIRST);
   const [custom, setCustom] = useState(false);
   const [method, setMethod] = useState<"paypal" | "usdc">("paypal");
@@ -108,31 +110,31 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
     visible: false,
     pressed: false,
   });
-  const [count, setCount] = useState(START_COUNT);
+  const [count, setCount] = useState(DEMO_BADGE_START);
   const [burst, setBurst] = useState(0);
   const [flying, setFlying] = useState(false);
   const [flight, setFlight] = useState<Point>({ x: -120, y: 130 });
   const [pop, setPop] = useState(false);
   const originRef = useRef<HTMLSpanElement>(null);
-  const countRef = useRef<HTMLSpanElement>(null);
+  const badgeRef = useRef<HTMLSpanElement>(null);
   const [inView, setInView] = useState(false);
   const [manual, setManual] = useState(false);
-  // Replay the demo when the visitor explicitly enables sound.
-  const replayWithSound = () => {
-    setManual(false);
-    setPlayKey((k) => k + 1);
-  };
+  // The badge's renderer carries its own font, so it is loaded once the demo is used. Until then the server's badge shows.
+  const [draw, setDraw] = useState<((...badge: ReturnType<typeof demoBadge>) => string) | null>(null);
+  const loadBadge = useCallback(() => {
+    import("@/lib/badge").then(({ renderBadge }) => setDraw(() => renderBadge)).catch(() => undefined);
+  }, []);
 
   // The scripted run plays once each time the card comes into view: leaving the section arms it again.
   const [playKey, setPlayKey] = useState(0);
   const [playedKey, setPlayedKey] = useState(-1);
   useEffect(() => {
-    if (inView) prefetchSounds();
+    if (inView) loadBadge();
     else {
       setPlayKey((k) => k + 1);
       setManual(false);
     }
-  }, [inView]);
+  }, [inView, loadBadge]);
   const cardRef = useRef<HTMLDivElement>(null);
   const shownCount = useCountUp(count);
 
@@ -145,14 +147,20 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
     return () => io.disconnect();
   }, []);
 
+  // Aim the tokens once "funded" is on the button: on phones that text takes two lines and moves the badge down.
+  useLayoutEffect(() => {
+    if (!burst) return;
+    const from = originRef.current?.getBoundingClientRect();
+    // The badge ends with its count.
+    const to = badgeRef.current?.querySelector("svg > g:last-of-type")?.getBoundingClientRect();
+    if (from && to) setFlight({ x: to.left + to.width / 2 - from.left, y: to.top + to.height / 2 - from.top });
+  }, [burst]);
+
   // Payment lands: tokens fly from the button into the badge, which then counts up and pops.
   const pay = useCallback((amount: number, timers: number[]) => {
     setStatus("processing");
     timers.push(
       window.setTimeout(() => {
-        const from = originRef.current?.getBoundingClientRect();
-        const to = countRef.current?.getBoundingClientRect();
-        if (from && to) setFlight({ x: to.left + to.width / 2 - from.left, y: to.top + to.height / 2 - from.top });
         setStatus("done");
         setCount((c) => badgeTotalAfter(c, amount));
         if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -162,9 +170,6 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
           timers.push(window.setTimeout(() => setFlying(false), 1300));
           setPop(true);
         }
-        play("success");
-        // The coins land in the badge.
-        timers.push(window.setTimeout(() => play("coins"), 780));
       }, 900),
       window.setTimeout(() => setPop(false), 2250),
     );
@@ -200,20 +205,18 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
         setMessage("");
         setTyping(null);
         setStatus("idle");
-        setCount(START_COUNT);
+        setCount(DEMO_BADGE_START);
         setCursor({ at: { x: card.offsetWidth - 30, y: card.offsetHeight + 10 }, visible: false, pressed: false });
       });
       at(t0 + 500, () => moveTo(target(`[data-units="${SECOND}"]`, 0.62)));
       at(t0 + 1350, () => {
         press();
         setUnits(SECOND);
-        play("select");
       });
       at(t0 + 2100, () => moveTo(target(`[data-units="${THIRD}"]`, 0.62)));
       at(t0 + 2950, () => {
         press();
         setUnits(AUTOPLAY_UNITS);
-        play("select");
       });
       at(t0 + 3600, () => moveTo(target("[data-demo-name]", 0.3)));
       at(t0 + 4350, () => {
@@ -234,7 +237,6 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
       at(noted + 1150, () => {
         press();
         setStatus("pressing");
-        play("press");
       });
       at(noted + 1350, () => pay(AUTOPLAY_UNITS, timers));
       at(noted + 4150, () => {
@@ -246,9 +248,8 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
     return () => timers.forEach(clearTimeout);
   }, [inView, manual, pay, playKey, playedKey]);
 
-
-
   const takeOver = () => {
+    loadBadge();
     if (!manual) {
       setManual(true);
       setTyping(null);
@@ -300,7 +301,6 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
                 aria-pressed={active}
                 onClick={() => {
                   takeOver();
-                  play("select");
                   setCustom(false);
                   setUnits(n);
                   setStatus("idle");
@@ -384,7 +384,6 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
                 takeOver();
                 manualTimers.current.forEach(clearTimeout);
                 manualTimers.current = [];
-                play("press");
                 pay(units, manualTimers.current);
               }
             }}
@@ -418,22 +417,14 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
         <Cursor at={cursor.at} visible={cursor.visible && !manual} pressed={cursor.pressed} />
       </div>
 
-      {/* The README badge on the creator's repo, ticking up with every payment. */}
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span
-          className={`inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full bg-raised py-1.5 pl-1.5 pr-4 text-ink inset-ring-1 inset-ring-active-tab-edge shadow-[0_20px_40px_-20px_rgba(0,0,0,0.6)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-            pop ? "scale-[1.06]" : ""
-          }`}
-        >
-          <span className="grid size-7 place-items-center rounded-full bg-lilac">
-            <SolidGlyph name="code" className="size-4" />
-          </span>
-          <span className="text-[14px] font-semibold tracking-[-0.01em]">Buy me AI tokens</span>
-          <span className="h-4 w-px bg-line" />
-          <span ref={countRef} className="min-w-[3.2em] text-[14px] font-bold tabular-nums">{shownCount}M</span>
-        </span>
-        <SoundToggle dark onEnable={replayWithSound} />
-      </div>
+      {/* The README badge on the creator's repo, ticking up with every payment. `relative` keeps it above the card's shadow. */}
+      <span
+        ref={badgeRef}
+        className={`relative mt-4 block w-fit transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] [&>svg]:block ${
+          pop ? "scale-[1.06]" : ""
+        }`}
+        dangerouslySetInnerHTML={{ __html: draw ? draw(...demoBadge(shownCount)) : badge }}
+      />
     </div>
   );
 }

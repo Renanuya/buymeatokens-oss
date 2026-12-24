@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { CreatorPageBody } from "@/components/creator-page";
 import { CreatorPageCta } from "@/components/creator-page-cta";
 import { Message } from "@/components/form-message";
-import { LegalFooter } from "@/components/legal-footer";
-import { LogoMark } from "@/components/logo";
+import { SiteFooter } from "@/components/site-footer";
 import { loadCreatorPage } from "@/lib/creator-page-data";
 import { first } from "@/lib/format";
 import { redirectOldHandle } from "@/lib/handle-redirect";
@@ -83,16 +81,7 @@ export default async function CreatorPage({ params, searchParams }: Props) {
         <VisitBeacon username={creator.username} skip={viewer?.id === creator.id} />
       </main>
 
-      <LegalFooter
-        lead={
-          <>
-            <Link href="/" className="inline-flex items-center gap-2 font-medium text-ink">
-              <LogoMark className="size-5" /> Powered by buymeatokens
-            </Link>
-            <span>0% platform fee</span>
-          </>
-        }
-      />
+      <SiteFooter />
     </div>
   );
 }

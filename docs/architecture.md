@@ -3,6 +3,10 @@
 buymeatokens is a single Next.js app backed by one Postgres database. It has no separate backend and no queue.
 Payment providers talk to the creator's account directly; we only create checkouts and confirm what happened.
 
+It's built with [Next.js 16](https://nextjs.org) (App Router), React 19, Tailwind CSS 4 and PostgreSQL (Supabase in
+production) through [`postgres`](https://github.com/porsager/postgres). Tests use Vitest and [PGlite](https://pglite.dev).
+Production runs on Vercel.
+
 ```mermaid
 flowchart LR
   supporter([Supporter]) -->|creator page / README badge| app
@@ -29,7 +33,7 @@ flowchart LR
 ## Principles
 
 - **We never hold supporters' money.** Each payment rail pays the creator's own account. That keeps the platform
-  out of fund custody, and it's why pooled payments are only a research item on the [roadmap](../ROADMAP.md).
+  out of fund custody, and it's why pooled payments are only a research item on the [roadmap](https://buymeatokens.com/roadmap).
 - **Confirm, don't trust.** A payment counts only after we confirm it with the provider: Stripe sessions are
   re-read, PayPal IPNs are posted back for validation and USDC transfers are read from the chain.
 - **Idempotent everything.** Duplicate webhooks, double clicks, retries and concurrent cold starts must not

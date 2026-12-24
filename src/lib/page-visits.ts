@@ -121,8 +121,14 @@ export type PageAnalytics = {
   previous: FunnelTotals;
   /** Most visitors first. Payments made before tracking started, or without a known source, are "unknown". */
   sources: SourceStats[];
-  /** The first day anything was counted for this page, or null before the first visit. */
-  countingSince: number | null;
+  /**
+   * Visitors who supported, for the conversion rate; never more than `totals.visitors`. Each source counts its paid
+   * support up to its own visitors, so support without a counted visit (paid before visits were counted, or by someone
+   * who blocks counting) and a second payment by the same visitor don't raise the rate. `totals.supported` has them all.
+   */
+  converted: number;
+  /** The same for the range just before. */
+  previousConverted: number;
 };
 
 function rangeStarts(range: AnalyticsRange, now: number) {
@@ -150,16 +156,16 @@ export async function pageAnalytics(
   now = Date.now(),
 ): Promise<PageAnalytics> {
   const { starts, from, previousFrom } = rangeStarts(range, now);
-  const [daily, bySource, paid, first] = await Promise.all([
+  const [daily, bySource, paid] = await Promise.all([
     query(
       `SELECT day, SUM(views) AS views, SUM(visitors) AS visitors, SUM(starts) AS starts FROM page_visits
        WHERE creator_id = ? AND day >= ? GROUP BY day`,
       [creatorId, previousFrom],
     ),
     query(
-      `SELECT source, detail, SUM(views) AS views, SUM(visitors) AS visitors, SUM(starts) AS starts FROM page_visits
-       WHERE creator_id = ? AND day >= ? GROUP BY source, detail`,
-      [creatorId, from],
+      `SELECT source, detail, day >= ? AS current, SUM(views) AS views, SUM(visitors) AS visitors, SUM(starts) AS starts
+       FROM page_visits WHERE creator_id = ? AND day >= ? GROUP BY source, detail, current`,
+      [from, creatorId, previousFrom],
     ),
     query(
       `SELECT visit_source, COALESCE(paid_at, created_at) >= ? AS current, COUNT(*) AS n, SUM(amount_cents) AS cents
@@ -168,7 +174,6 @@ export async function pageAnalytics(
        GROUP BY visit_source, current`,
       [from, creatorId, mode, previousFrom],
     ),
-    query("SELECT MIN(day) AS first FROM page_visits WHERE creator_id = ?", [creatorId]),
   ]);
 
   const buckets: VisitBucket[] = starts.map((start) => ({ start, views: 0, visitors: 0, starts: 0 }));
@@ -193,17 +198,20 @@ export async function pageAnalytics(
   }
 
   const sources = new Map<string, SourceStats>();
-  const sourceFor = (value: VisitSource) => {
+  const previousSources = new Map<string, SourceStats>();
+  const isCurrent = (value: unknown) => value === true || value === "t";
+  const sourceFor = (value: VisitSource, current: boolean) => {
+    const map = current ? sources : previousSources;
     const key = `${value.source}:${value.detail}`;
-    let entry = sources.get(key);
+    let entry = map.get(key);
     if (!entry) {
       entry = { ...value, views: 0, visitors: 0, starts: 0, supported: 0, cents: 0 };
-      sources.set(key, entry);
+      map.set(key, entry);
     }
     return entry;
   };
   for (const row of bySource.rows) {
-    const entry = sourceFor({ ...decodeSource(str(row.source)), detail: str(row.detail) ?? "" });
+    const entry = sourceFor({ ...decodeSource(str(row.source)), detail: str(row.detail) ?? "" }, isCurrent(row.current));
     entry.views += num(row.views) ?? 0;
     entry.visitors += num(row.visitors) ?? 0;
     entry.starts += num(row.starts) ?? 0;
@@ -211,15 +219,16 @@ export async function pageAnalytics(
   for (const row of paid.rows) {
     const count = num(row.n) ?? 0;
     const cents = num(row.cents) ?? 0;
-    const target = row.current === true || row.current === "t" ? totals : previous;
+    const current = isCurrent(row.current);
+    const target = current ? totals : previous;
     target.supported += count;
     target.cents += cents;
-    if (target === totals) {
-      const entry = sourceFor(decodeSource(str(row.visit_source)));
-      entry.supported += count;
-      entry.cents += cents;
-    }
+    const entry = sourceFor(decodeSource(str(row.visit_source)), current);
+    entry.supported += count;
+    entry.cents += cents;
   }
+  const convertedIn = (map: Map<string, SourceStats>) =>
+    [...map.values()].reduce((sum, s) => sum + (s.source === "unknown" ? 0 : Math.min(s.supported, s.visitors)), 0);
 
   return {
     range,
@@ -229,7 +238,8 @@ export async function pageAnalytics(
     sources: [...sources.values()].sort(
       (a, b) => b.visitors - a.visitors || b.supported - a.supported || b.views - a.views,
     ),
-    countingSince: num(first.rows[0]?.first),
+    converted: convertedIn(sources),
+    previousConverted: convertedIn(previousSources),
   };
 }
 

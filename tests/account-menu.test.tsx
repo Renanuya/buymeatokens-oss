@@ -21,6 +21,16 @@ describe("dashboard account menu", () => {
     expect(html).toContain(`id="${id}"`);
   });
 
+  it("shows the way into the admin area to admins only", () => {
+    expect(html).not.toMatch(/\/admin|Admin/);
+    const admin = renderToStaticMarkup(<AccountMenu name="Lena Fischer" username="lena" avatarUrl={null} admin />);
+    expect(admin.match(/href="\/admin"/g)).toHaveLength(1);
+  });
+
+  it("has the theme switch", () => {
+    expect(html).toContain('aria-label="Theme"');
+  });
+
   it("leaves no half-built menu semantics behind", () => {
     expect(html).not.toMatch(/role="menu|menuitem|aria-haspopup/);
   });

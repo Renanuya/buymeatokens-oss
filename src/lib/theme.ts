@@ -84,11 +84,16 @@ export function selectTheme(theme: Theme) {
   void transition.finished.then(finish, finish);
 }
 
-/** Flips the look. Going back to the device's own look clears the choice, so the site follows the device again. */
-export function toggleTheme() {
+/** The look on screen now: the visitor's choice, or their device's before they choose. */
+export function currentLook(): Appearance {
+  return appearance(readTheme());
+}
+
+/** Shows this look. Picking the device's own look clears the choice, so the site follows the device again. */
+export function pickLook(look: Appearance) {
   interruptThemeTransition?.();
-  const next = appearance(readTheme()) === "dark" ? "light" : "dark";
-  selectTheme(next === appearance("system") ? "system" : next);
+  if (look === currentLook()) return;
+  selectTheme(look === appearance("system") ? "system" : look);
 }
 
 export function subscribeToTheme(notify: () => void) {
@@ -103,9 +108,12 @@ export function subscribeToTheme(notify: () => void) {
     notify();
   }
 
+  const device = matchMedia(SYSTEM_DARK);
+  device.addEventListener("change", notify);
   window.addEventListener("storage", sync);
   window.addEventListener(THEME_CHANGE, notify);
   return () => {
+    device.removeEventListener("change", notify);
     window.removeEventListener("storage", sync);
     window.removeEventListener(THEME_CHANGE, notify);
   };

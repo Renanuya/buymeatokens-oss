@@ -1,113 +1,89 @@
-// Cases raised in review of the GitHub-driven roadmap (PR #79): headings over text, ordering, card links, pagination.
+// What the roadmap page puts on screen from its issues.
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { Upcoming } from "../src/components/roadmap-cards";
-import { labelledIssues, type GithubIssue } from "../src/lib/github";
-import { buildRoadmap, firstParagraph, toItem } from "../src/lib/roadmap";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import RoadmapPage, { generateStaticParams } from "../src/app/roadmap/[[...filter]]/page";
+import { RoadmapGroups } from "../src/components/roadmap-list";
+import type { GithubIssue } from "../src/lib/github";
+import { buildRoadmap, groupItems } from "../src/lib/roadmap";
+
+vi.mock("../src/components/site-header", () => ({ SiteHeader: () => null }));
+vi.mock("../src/components/site-footer", () => ({ SiteFooter: () => null }));
 
 const issue = (number: number, over: Partial<GithubIssue> = {}): GithubIssue => ({
-  number,
-  title: `Issue ${number}`,
-  body: "",
-  state: "open",
-  stateReason: null,
-  closedAt: null,
-  url: `https://github.com/o/r/issues/${number}`,
-  labels: ["roadmap"],
-  ...over,
+  number, title: `Issue ${number}`, body: "", state: "open", stateReason: null, createdAt: Date.UTC(2026, 11, 1), closedAt: null,
+  labels: ["type: feature"], byTeam: true, assigned: false, ...over,
 });
+const list = (issues: GithubIssue[]) =>
+  renderToStaticMarkup(<RoadmapGroups showKind={false} groups={groupItems(buildRoadmap({ issues, pulls: [], moreOpen: false, moreClosed: false }).items, "planned")} />);
 
-describe("summary from the issue body", () => {
-  it("keeps a paragraph written right under its heading", () => {
-    expect(firstParagraph("## Why\nCreators need a way to pool payments.\n\nMore later.")).toBe(
-      "Creators need a way to pool payments.",
-    );
-    expect(firstParagraph("# Title\n\n## Why\n- a list\n\nThe real text.")).toBe("The real text.");
-  });
-});
-
-describe("ordering", () => {
-  it("puts every ordered item before the unordered ones, however large the order", () => {
-    const roadmap = buildRoadmap([
-      issue(5),
-      issue(9, { body: "<!-- roadmap\norder: 5000\n-->" }),
-      issue(2),
-      issue(7, { body: "<!-- roadmap\norder: 1\n-->" }),
-    ]);
-    // 7 (order 1) is the current priority; then 9 (order 5000), then the unordered ones by number.
-    expect(roadmap.current?.number).toBe(7);
-    expect(roadmap.upcoming.map((i) => i.number)).toEqual([9, 2, 5]);
-  });
-});
-
-describe("upcoming cards show their own links", () => {
-  const links = "link: Read the proposal | /blog/proposal\nlink: Vote | https://github.com/o/r/discussions/1";
-
-  it("on a normal card", () => {
-    const html = renderToStaticMarkup(<Upcoming item={toItem(issue(3, { body: `<!-- roadmap\n${links}\n-->` }))} number={2} />);
-    expect(html).toContain('href="/blog/proposal"');
-    expect(html).toContain('href="https://github.com/o/r/discussions/1"');
-    expect(html).toContain('target="_blank"');
+describe("rows", () => {
+  it("shows a stranger's title as text, with the only link going to the issue", () => {
+    const html = list([issue(3, { title: "<img src=x onerror=alert(1)> [win](https://evil.example)", byTeam: false, labels: ["area: site"] })]);
+    expect(html).toContain("&lt;img src=x");
+    expect(html).not.toContain("<img");
+    expect(html).not.toContain("evil.example");
+    expect(html.match(/href="[^"]+"/g)).toEqual(['href="https://github.com/Renanuya/buymeatokens-oss/issues/3"']);
   });
 
-  it("on a wide card", () => {
-    const body = `- [ ] **Read data** — scoped keys\n\n<!-- roadmap\nlayout: wide\n${links}\n-->`;
-    const html = renderToStaticMarkup(<Upcoming item={toItem(issue(4, { body }))} number={3} />);
-    expect(html).toContain("Read data");
-    expect(html).toContain('href="/blog/proposal"');
+  it("keeps the rest behind Show more, and never for a single row", () => {
+    const many = (count: number) => list(Array.from({ length: count }, (_, i) => issue(i + 1)));
+    expect(many(11)).not.toContain("<details");
+    expect(many(300)).toContain("Show 290 more");
+    expect(many(300).match(/<li/g)).toHaveLength(300);
   });
 
-  it("and nothing extra when they have none", () => {
-    const html = renderToStaticMarkup(<Upcoming item={toItem(issue(6))} number={4} />);
-    expect(html).not.toContain("<a ");
-  });
-});
-
-describe("fetching the issues", () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  const raw = (number: number) => ({
-    number,
-    title: `Issue ${number}`,
-    body: null,
-    state: "open",
-    closed_at: null,
-    html_url: `https://github.com/o/r/issues/${number}`,
-    labels: [{ name: "roadmap" }],
-  });
-
-  it("follows GitHub's pages and leaves pull requests out", async () => {
-    const fetchMock = vi.fn(async (input: string | URL | Request) => {
-      const page = Number(new URL(String(input)).searchParams.get("page"));
-      const body = page === 1 ? [raw(1), { ...raw(2), pull_request: {} }] : [raw(3)];
-      const link = page === 1 ? '<https://api.github.com/x?page=2>; rel="next"' : "";
-      return new Response(JSON.stringify(body), { headers: { link } });
-    });
-    vi.stubGlobal("fetch", fetchMock);
-    const issues = await labelledIssues("o/r", "roadmap");
-    expect(issues?.map((i) => i.number)).toEqual([1, 3]);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it("returns null if any page fails, rather than a partial roadmap", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (input: string | URL | Request) =>
-        new URL(String(input)).searchParams.get("page") === "1"
-          ? new Response(JSON.stringify([raw(1)]), { headers: { link: '<x>; rel="next"' } })
-          : new Response("rate limited", { status: 403 }),
-      ),
-    );
-    expect(await labelledIssues("o/r", "roadmap")).toBeNull();
-  });
-});
-
-describe("wide cards", () => {
-  it("show their periods and tell screen readers which parts are done", () => {
-    const body = "- [x] **Read data** — scoped keys\n- [ ] **Webhooks**\n\n<!-- roadmap\nlayout: wide\nperiods: Daily, Weekly\n-->";
-    const html = renderToStaticMarkup(<Upcoming item={toItem(issue(8, { body }))} number={5} />);
-    expect(html).toContain("Daily");
-    expect(html).toContain("Weekly");
+  it("opens a milestone to its summary, parts and links", () => {
+    const body = "- [x] **Read data** \u2014 scoped keys\n- [ ] **Webhooks**\n\n<!-- roadmap\nsummary: For developers.\nperiods: Daily, Weekly\nlink: Read the proposal | /blog/proposal\n-->";
+    const html = list([issue(8, { body, labels: ["roadmap", "roadmap: now"] })]);
+    for (const text of ["<details", "Next up", "For developers.", "Read data", "Scoped keys", "Daily, Weekly", 'href="/blog/proposal"', "Follow it on GitHub"]) expect(html).toContain(text);
     expect(html.match(/\(done\)/g)).toHaveLength(1);
+  });
+});
+
+describe("the page", () => {
+  beforeEach(() => vi.stubEnv("GITHUB_TOKEN", ""));
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+  const render = async (filter?: string[]) => renderToStaticMarkup(await RoadmapPage({ params: Promise.resolve({ filter }) }));
+  const raw = (number: number, over = {}) => ({
+    number, title: `Issue ${number}`, body: "", state: "open", created_at: "2026-12-01T00:00:00Z", closed_at: null, labels: [], assignees: [], author_association: "OWNER", ...over,
+  });
+  const github = (rows: unknown[]) =>
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => Response.json(url.includes("state=open") ? rows : [])));
+
+  it("has an address for every tab and area, all built ahead", () => {
+    const paths = generateStaticParams().map(({ filter }) => filter.join("/"));
+    expect(paths).toEqual(expect.arrayContaining(["", "in-progress", "shipped", "planned/payments", "shipped/site"]));
+    expect(new Set(paths).size).toBe(paths.length);
+  });
+
+  it("offers only areas that have something, and keeps the area on a tab where it does", async () => {
+    github([raw(1, { labels: [{ name: "area: site" }] }), raw(2, { labels: [{ name: "area: payments" }] }), raw(3, { labels: [{ name: "area: site" }], assignees: [{}] })]);
+    const html = await render(["planned", "site"]);
+    expect(html).toContain("Issue 1");
+    expect(html).not.toContain("Issue 2");
+    expect(html).toContain('href="/roadmap/planned/payments"');
+    expect(html).not.toContain('href="/roadmap/planned/badges"');
+    expect(html).toContain('href="/roadmap/in-progress/site"');
+    expect(html).toContain('href="/roadmap/shipped"');
+    expect(html).not.toContain('href="/roadmap/shipped/site"');
+  });
+
+  it("links to the open pull request", async () => {
+    github([raw(1), raw(9, { pull_request: { merged_at: null }, body: "Fixes #1" })]);
+    const html = await render(["in-progress"]);
+    expect(html).toContain("Issue 1");
+    expect(html).toContain('href="https://github.com/Renanuya/buymeatokens-oss/pull/9"');
+    expect(html).not.toContain("Issue 9");
+  });
+
+  it("says so when there is nothing, and when GitHub couldn't be asked during the build", async () => {
+    github([]);
+    expect(await render(["shipped"])).toContain("Nothing shipped here yet");
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 403 })));
+    expect(await render()).toContain("The roadmap is on its way");
   });
 });

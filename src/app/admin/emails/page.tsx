@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AppHeader } from "@/components/app-header";
-import { LegalFooter } from "@/components/legal-footer";
 import { CopyButton } from "@/components/copy-button";
 import { Card } from "@/components/ui/card";
 import { isAdmin } from "@/lib/access";
@@ -43,9 +41,11 @@ function StatusPill({ status }: { status: string | null }) {
 export default async function EmailPreview({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  if (!isAdmin(await getCurrentUser())) notFound();
+  const viewer = await getCurrentUser();
+  if (!isAdmin(viewer)) notFound();
   const params = await searchParams;
-  const recipient = await getCreatorEmailRecipient(first(params.user) ?? "");
+  // The Emails tab names no creator: show the admin their own.
+  const recipient = await getCreatorEmailRecipient(first(params.user) ?? viewer!.id);
   if (!recipient) notFound();
   const selected = first(params.kind);
   const kind: CreatorEmailKind = selected === "payment" || selected === "badge" ? selected : "welcome";
@@ -58,8 +58,6 @@ export default async function EmailPreview({ searchParams }: {
   const from = process.env.EMAIL_FROM || "buymeatokens <hello@buymeatokens.com>";
   const fromName = /^(.*?)\s*<[^>]+>$/.exec(from)?.[1]?.trim() || from;
   return (
-    <div className="min-h-dvh">
-      <AppHeader><Link href="/admin" className="text-sm font-semibold underline">Back</Link></AppHeader>
       <main className="wrap max-w-6xl py-12">
         <div className="max-w-2xl">
           <p className="eyebrow">Admin · Creator emails</p>
@@ -121,7 +119,5 @@ export default async function EmailPreview({ searchParams }: {
           </aside>
         </div>
       </main>
-      <LegalFooter />
-    </div>
   );
 }

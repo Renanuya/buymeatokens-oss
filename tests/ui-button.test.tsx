@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import { SubmitButton } from "../src/components/submit-button";
 import { Button, buttonClass, type ButtonLook, type ButtonSize } from "../src/components/ui/button";
 import { IconButton } from "../src/components/ui/icon-button";
-import { TextLink } from "../src/components/ui/text-link";
+import { Chip } from "../src/components/ui/chip";
+import { TabLinks } from "../src/components/ui/tab-links";
+import { TextButton, TextLink } from "../src/components/ui/text-link";
 
 const html = (element: ReactElement) => renderToStaticMarkup(element);
 const classOf = (element: ReactElement) => html(element).match(/class="([^"]*)"/)?.[1];
@@ -25,7 +27,7 @@ const LOOKS: Record<ButtonLook, string> = {
   danger: "btn-danger",
   "on-dark": "preview-light btn-on-dark",
 };
-const SIZES: ButtonSize[] = ["xs", "sm", "md", "lg"];
+const SIZES: ButtonSize[] = ["xs", "sm", "md", "lg", "xl"];
 
 describe("Button", () => {
   it("gives every look and size its classes, the same as buttonClass", () => {
@@ -107,5 +109,26 @@ describe("TextLink", () => {
     expect(classOf(<TextLink look="quiet" href="/blog">Blog</TextLink>)).toBe("link-quiet");
     expect(html(<TextLink look="arrow" href="/directory">All</TextLink>)).toBe('<a class="link-arrow" href="/directory">All</a>');
     expect(classOf(<TextLink look="arrow" href="/directory" className="mt-8">All</TextLink>)).toBe("link-arrow mt-8");
+  });
+});
+
+describe("TextButton", () => {
+  it("looks like the link and keeps its type and layout classes", () => {
+    const markup = html(<TextButton look="quiet" type="submit" className="mt-2">Log out</TextButton>);
+    expect(markup).toMatch(/^<button class="link-quiet [^"]* mt-2" type="submit">Log out<\/button>$/);
+    expect(html(<TextButton look="inline" type="button" disabled>Undo</TextButton>)).toContain('disabled=""');
+  });
+});
+
+describe("Chip and TabLinks", () => {
+  it("renders a chip as a button or a link, and marks the picked one", () => {
+    expect(html(<Chip type="button">nova</Chip>)).toMatch(/^<button class="[^"]*border-button-edge[^"]*" type="button">nova<\/button>$/);
+    expect(html(<Chip href="#costs" picked>Costs</Chip>)).toMatch(/^<a class="[^"]*border-focus bg-lilac-soft" href="#costs">/);
+  });
+
+  it("marks only the open tab as the current page", () => {
+    const markup = html(<TabLinks label="Period" items={[{ href: "/a", label: "A", current: false }, { href: "/b", label: "B", current: true }]} />);
+    expect(markup.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(markup).toMatch(/<a aria-current="page"[^>]*href="\/b"|<a[^>]*href="\/b"[^>]*aria-current="page"/);
   });
 });

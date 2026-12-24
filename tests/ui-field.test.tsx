@@ -77,15 +77,15 @@ describe("Checkbox", () => {
     expect(html).not.toContain('checked=""');
   });
 
-  it("keeps its dark-theme edges, ticked and not", () => {
+  it("shows its edge in both themes, ticked and not", () => {
     const box = (checked: boolean) =>
       renderToStaticMarkup(
         <Checkbox checked={checked} onChange={() => {}}>
           Yes
         </Checkbox>,
       );
-    expect(box(true)).toContain("dark-theme:border-focus");
-    expect(box(false)).toContain("dark-theme:hover:border-field-hover-edge");
+    expect(box(true)).toContain("border-focus");
+    expect(box(false)).toContain(" hover:border-field-hover-edge");
   });
 });
 

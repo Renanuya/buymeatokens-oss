@@ -1,3 +1,4 @@
+import { TabLinks } from "@/components/ui/tab-links";
 import Link from "next/link";
 import { retryList } from "@/app/actions/retry-list";
 import { Avatar } from "@/components/avatar";
@@ -60,20 +61,11 @@ export async function Board({ period }: { period: Period }) {
             ranked.
           </p>
         </PageTitle>
-        <nav aria-label="Period" className="mt-8 flex flex-wrap gap-2">
-          {TABS.map((t) => (
-            <Link
-              key={t.period}
-              href={t.href}
-              aria-current={t.period === period ? "page" : undefined}
-              className={`rounded-full border px-4 py-2 text-[13px] font-semibold transition ${
-                t.period === period ? "border-ink bg-action text-on-action" : "border-line bg-surface hover:border-ink/40"
-              }`}
-            >
-              {t.label}
-            </Link>
-          ))}
-        </nav>
+        <TabLinks
+          label="Period"
+          className="mt-8"
+          items={TABS.map((t) => ({ href: t.href, label: t.label, current: t.period === period }))}
+        />
 
         {entries === null ? (
           <Unavailable title="The leaderboard is unavailable." hint="We couldn't load the ranking. Try again in a moment." href={tab.href} />
