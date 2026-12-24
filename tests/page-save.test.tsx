@@ -24,10 +24,11 @@ vi.mock("../src/lib/session", async () => {
 import { updateProfileAction } from "../src/app/dashboard/actions";
 import { TokenUse } from "../src/components/creator-profile";
 import { TokenUseField } from "../src/components/profile-fields";
+import { TokenUseIconPicker } from "../src/components/token-use-icon";
 import { SCHEMA, query } from "../src/lib/db";
 import { TERMS_VERSION } from "../src/lib/legal/config";
 import { MAX_PHOTO_ZOOM, clampOffset, clampZoom, visibleSquare, zoomOffset } from "../src/lib/photo-crop";
-import { parseTokenUse, tokenUseItems, tokenUseLineProblem } from "../src/lib/profile";
+import { TOKEN_USE_ICONS, joinTokenUse, parseTokenUse, tokenUseEntries, tokenUseItems, tokenUseLineProblem } from "../src/lib/profile";
 import { parseProfileForm } from "../src/lib/profile-form";
 import { getUserById } from "../src/lib/users";
 import { loadCreatorPage } from "../src/lib/creator-page-data";
@@ -104,6 +105,57 @@ describe("where the tokens go, as a list", () => {
     });
     expect(await updateProfileAction({}, form({ tokenUse: line(101) }))).toEqual({ error: expect.stringContaining("100 characters") });
     expect((await getUserById("maker"))?.tokenUse).toBe("Evals\nReviews");
+  });
+});
+
+describe("an icon for a line of where the tokens go", () => {
+  const picked = joinTokenUse([{ text: "Evals", icon: "code" }, { text: " ", icon: "star" }, { text: "Reviews", icon: null }]);
+
+  it("is saved with its line, and a line without one is saved as it always was", async () => {
+    expect(joinTokenUse([{ text: "Evals", icon: null }, { text: "Reviews", icon: null }])).toBe("Evals\nReviews");
+    expect(await updateProfileAction({}, form({ tokenUse: picked }))).toEqual({ message: expect.stringContaining("Saved") });
+    const saved = (await getUserById("maker"))!.tokenUse;
+    expect(tokenUseEntries(saved)).toEqual([{ text: "Evals", icon: "code" }, { text: "Reviews", icon: null }]);
+    // The words alone, for everything that reads only those.
+    expect(tokenUseItems(saved)).toEqual(["Evals", "Reviews"]);
+    // An icon-only change is on the page once the server has it.
+    const page = await loadCreatorPage((await getUserById("maker"))!);
+    expect(pageShowsSave(page, { update: { tokenUse: picked }, avatarUrl: null })).toBe(true);
+    expect(pageShowsSave(page, { update: { tokenUse: "Evals\nReviews" }, avatarUrl: null })).toBe(false);
+    // A form from before the icons sends plain lines.
+    await updateProfileAction({}, form({ tokenUse: "Evals\nReviews" }));
+    expect((await getUserById("maker"))!.tokenUse).toBe("Evals\nReviews");
+  });
+
+  it("is refused by the server when it isn't in the list, and nothing is saved", async () => {
+    for (const icon of ["rocket", "constructor", "<script>", "x"]) {
+      expect(await updateProfileAction({}, form({ tokenUse: joinTokenUse([{ text: "Evals", icon }]) }))).toEqual({ error: "Pick an icon from the list." });
+    }
+    expect((await getUserById("maker"))!.tokenUse).toBe("keep");
+  });
+
+  it("falls back to the sparkles for a saved name the list doesn't have", () => {
+    const plain = renderToStaticMarkup(<TokenUse text="Evals" />);
+    expect(renderToStaticMarkup(<TokenUse text={joinTokenUse([{ text: "Evals", icon: "gone" }])} />)).toBe(plain);
+    expect(renderToStaticMarkup(<TokenUse text={joinTokenUse([{ text: "Evals", icon: "code" }])} />)).not.toBe(plain);
+  });
+
+  it("doesn't count toward the line's length, and can't be typed into its text", () => {
+    expect(parseTokenUse(joinTokenUse([{ text: line(100), icon: "code" }]))).toHaveProperty("text");
+    expect(joinTokenUse([{ text: "Evals\u001fcode", icon: null }])).toBe("Evalscode");
+  });
+
+  it("is a named button in front of each line, and a set of labelled options", () => {
+    const html = renderToStaticMarkup(<TokenUseField defaultValue={picked} />);
+    expect(html).toContain('aria-label="Icon for line 1: Code"');
+    expect(html).toContain('aria-label="Icon for line 2: Sparkles"');
+    expect(html).toContain('value="Evals"');
+    const set = renderToStaticMarkup(<TokenUseIconPicker id="p" label="Icon for line 1" value="code" onChange={() => {}} onClose={() => {}} />);
+    expect(set).toContain('role="radiogroup"');
+    expect(set.match(/type="radio"/g)).toHaveLength(TOKEN_USE_ICONS.length + 1);
+    expect(set.match(/checked=""/g)).toHaveLength(1);
+    // Never part of the form's own values.
+    expect(set.match(/form="icon-pick-unsubmitted"/g)).toHaveLength(TOKEN_USE_ICONS.length + 1);
   });
 });
 

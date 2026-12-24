@@ -12,13 +12,17 @@ const ITEMS = [
   { href: "/dashboard/account", label: "Account" },
 ];
 
+/** The dashboard tabs. */
+export function DashboardNav({ inline = false }: { inline?: boolean }) {
+  return <HeaderTabs label="Dashboard" items={ITEMS} inline={inline} />;
+}
+
 /**
- * The dashboard tabs. `inline` sits in the header row on wide screens, its underline on the header's bottom
+ * The tabs of a signed-in area; the first item is its start page. `inline` sits in the header row on wide screens, its underline on the header's bottom
  * border; otherwise it is its own scrollable row under the header.
  */
-export function DashboardNav({ showAdmin = false, inline = false }: { showAdmin?: boolean; inline?: boolean }) {
+export function HeaderTabs({ label, items, inline }: { label: string; items: { href: string; label: string }[]; inline: boolean }) {
   const pathname = usePathname();
-  const items = showAdmin ? [...ITEMS, { href: "/admin", label: "Admin" }] : ITEMS;
   const nav = useRef<HTMLElement>(null);
 
   // On narrow phones the tab row scrolls sideways: keep the current tab in view.
@@ -33,6 +37,7 @@ export function DashboardNav({ showAdmin = false, inline = false }: { showAdmin?
   return (
     <nav
       ref={nav}
+      aria-label={label}
       className={
         inline
           ? "hidden gap-7 self-stretch lg:flex"
@@ -40,7 +45,7 @@ export function DashboardNav({ showAdmin = false, inline = false }: { showAdmin?
       }
     >
       {items.map((item) => {
-        const active = item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href);
+        const active = item === items[0] ? pathname === item.href : pathname.startsWith(item.href);
         return (
           <Link
             key={item.href}

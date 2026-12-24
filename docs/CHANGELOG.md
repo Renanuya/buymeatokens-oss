@@ -2,7 +2,7 @@
 
 Notable changes to buymeatokens are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The hosted service deploys continuously from `main`. Versions mark milestones, as described in
-[docs/maintainers/releasing.md](docs/maintainers/releasing.md).
+[docs/maintainers/releasing.md](maintainers/releasing.md).
 
 ## [Unreleased]
 
@@ -66,19 +66,19 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   again and redacted from logs; it is validated against an exact list of Discord hostnames when saved and before every
   request, and requests never follow a redirect. Names and messages are made inert (no mentions, links or markdown) and
   nothing can ping anyone. A 429 is retried, a deleted webhook is disconnected, and an ambiguous failure is never resent.
-  See [docs/emails.md](docs/emails.md#discord-notifications).
+  See [docs/emails.md](emails.md#discord-notifications).
 - **Signed webhooks**: creators can add up to 3 HTTPS endpoints under Account > Webhooks and get a signed
   `support.confirmed` event when a payment is confirmed (Stripe, PayPal or USDC) and `support.reversed` when a PayPal
   payment is reversed. The event is written by the same SQL statement that confirms the payment, so it is never lost
   or doubled. Deliveries retry with backoff, endpoints that keep failing are disabled, secrets are shown once and can
   be rotated with a 24 hour overlap, and every URL is checked against private and internal addresses before each send.
-  See [docs/webhooks.md](docs/webhooks.md). The developer API and Discord roles are still to come.
+  See [docs/webhooks.md](webhooks.md). The developer API and Discord roles are still to come.
 - **Stream alerts**: an opt-in browser source for OBS Studio and Streamlabs Desktop that shows "Alex supported you with 1M tokens!"
   when a payment is confirmed. The dashboard's *Stream alerts* card makes a private URL (shown once; only its hash is
   stored), regenerates or disables it, and previews a test alert that creates nothing. Duration, sound, amount, message
   and theme come from the URL. The feed returns only name, tokens, message and amount of confirmed support, and never
   replays old support when the source reloads. Stripe payments still count when they are confirmed, so a card payment
-  can show late; see [docs/stream-alerts.md](docs/stream-alerts.md).
+  can show late; see [docs/stream-alerts.md](stream-alerts.md).
 - **Project directory** (`/directory`): creators can opt in (off by default) from their page settings and pick one category and one
   language from fixed lists. Visitors search by the start of words in a name or description (full-text, on a partial GIN index)
   and filter by category and language. Pages in Stripe test mode aren't listed. The plain listing is cached for five minutes
@@ -234,8 +234,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 - **Merging to `main` deploys production.** `.github/workflows/deploy.yml` deploys a commit to Vercel once CI passes for
   its push to `main`, then checks the home page and a badge. It skips a commit that `main` has already moved past, never
   runs for pull requests, and keeps the token in the `production` environment, which only `main` can use. See
-  [docs/maintainers/releasing.md](docs/maintainers/releasing.md).
-- **The roadmap page is built from GitHub issues** labelled `roadmap` (`src/lib/roadmap.ts`, [docs/roadmap.md](docs/roadmap.md)),
+  [docs/maintainers/releasing.md](maintainers/releasing.md).
+- **The roadmap page is built from GitHub issues** labelled `roadmap` (`src/lib/roadmap.ts`, [docs/roadmap.md](roadmap.md)),
   refreshed every five minutes. Closing an issue as completed moves it to *Shipped* (as not planned, it drops off); the open issue labelled `roadmap: now` is the
   *Now* card, and its task list becomes the card's tiles (ticked boxes show as done); a hidden block in each issue sets
   the title, summary, icon, order and links shown on the page. Nothing on the page is edited by hand any more. Two

@@ -342,7 +342,8 @@ describe("the numbers on the Analytics tab", () => {
       ["dev.to", 1, 0, 0],
       ["Not tracked", 0, 0, 1],
     ]);
-    expect(week.countingSince).toBe(TODAY - 9 * DAY_MS);
+    // Only p1 belongs to a counted visit. The week before had one visitor, but p3 came from a source without any.
+    expect([week.converted, week.previousConverted]).toEqual([1, 0]);
 
     const year = await pageAnalytics("maker", "live", "12m", NOW);
     expect(year.buckets).toHaveLength(12);
@@ -357,7 +358,20 @@ describe("the numbers on the Analytics tab", () => {
     expect(empty.buckets).toHaveLength(30);
     expect(empty.totals).toEqual({ views: 0, visitors: 0, starts: 0, supported: 0, cents: 0 });
     expect(empty.sources).toEqual([]);
-    expect(empty.countingSince).toBeNull();
+    expect([empty.converted, empty.previousConverted]).toEqual([0, 0]);
+  });
+
+  it("never counts more supporters than visitors in the rate, and keeps every payment in the totals", async () => {
+    await visit("view", "a", classifyVisit({ ref: "badge" }));
+    await visit("view", "b", classifyVisit({}));
+    // Three payments from one badge visitor, one from a source without a counted visit, one from before counting.
+    for (const id of ["p1", "p2", "p3"]) await paid(id, "maker", NOW, 1000, "badge");
+    await paid("p4", "maker", NOW, 1000, "x");
+    await paid("p5", "maker", NOW - 3 * DAY_MS, 1000, null);
+
+    const data = await pageAnalytics("maker", "live", "7d", NOW);
+    expect(data.totals).toMatchObject({ visitors: 2, supported: 5, cents: 5000 });
+    expect(data.converted).toBe(1);
   });
 });
 
@@ -376,7 +390,27 @@ describe("the Analytics tab", () => {
     expect(html).toContain("50%"); // 1 of 2 visitors supported
     expect(html).toContain("$15");
     expect(html).toContain("?ref=newsletter");
-    expect(html).toContain("No cookies");
+    expect(html).not.toContain("How visits are counted");
+    expect(html).not.toContain("Counting since");
+  });
+
+  it("shows every payment, but a rate of counted visitors only", async () => {
+    mocks.viewerId = "maker";
+    await visit("view", "a", classifyVisit({ ref: "badge" }));
+    for (const id of ["p1", "p2", "p3"]) await paid(id, "maker", NOW, 1000, null);
+    const html = renderToStaticMarkup(await AnalyticsPage({ searchParams: Promise.resolve({ range: "7d" }) }));
+    expect(html).toContain("$30");
+    expect(html).toContain("3 not in the percentage");
+    expect(html).not.toContain("300%");
+  });
+
+  it("shows no rate without visitors, even when there is support", async () => {
+    mocks.viewerId = "maker";
+    await paid("p1", "maker", NOW, 1000, "badge");
+    const html = renderToStaticMarkup(await AnalyticsPage({ searchParams: Promise.resolve({ range: "7d" }) }));
+    expect(html).toContain("$10");
+    expect(html).toContain("1 not in the percentage");
+    expect(html).not.toMatch(/\d%<|NaN|Infinity/);
   });
 
   it("explains what to do before the first visit", async () => {
@@ -384,6 +418,5 @@ describe("the Analytics tab", () => {
     const html = renderToStaticMarkup(await AnalyticsPage({ searchParams: Promise.resolve({ range: "bogus" }) }));
     expect(html).toContain("Last 30 days");
     expect(html).toContain("No visits yet");
-    expect(html).not.toContain("Counting since");
   });
 });

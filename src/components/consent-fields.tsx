@@ -39,7 +39,7 @@ export function ConsentFields({ onChange, autoFocus = false, documents }: {
           {(["terms", "privacy"] as const).map((kind) => {
             const accepted = kind === "terms" ? terms : privacy;
             return (
-              <button key={kind} type="button" onClick={() => setReviewing(kind)} aria-haspopup="dialog" className={`flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left text-sm transition ${accepted ? "border-iris/50 bg-lilac-soft dark-theme:border-focus" : "border-field-edge hover:border-ink/25 dark-theme:hover:border-field-hover-edge"}`}>
+              <button key={kind} type="button" onClick={() => setReviewing(kind)} aria-haspopup="dialog" className={`flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-3 text-left text-sm transition ${accepted ? "border-focus bg-lilac-soft" : "border-field-edge hover:border-field-hover-edge"}`}>
                 <span className="font-semibold">{copy.links[LABEL[kind]]}</span>
                 <span className="flex shrink-0 items-center gap-2 text-muted">
                   {accepted ? <>Accepted <SolidGlyph name="check" className="size-4 text-accent-text" /></> : <>Read and accept <SolidGlyph name="arrow-up-right" /></>}

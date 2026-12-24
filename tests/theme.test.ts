@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { compile } from "tailwindcss";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readTheme, selectTheme, THEME_KEY, THEME_SCRIPT, toggleTheme } from "../src/lib/theme";
+import { currentLook, pickLook, readTheme, selectTheme, subscribeToTheme, THEME_KEY, THEME_SCRIPT } from "../src/lib/theme";
 import { contrast, SCHEMES, token } from "./fixtures/theme-colors";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -56,8 +56,9 @@ describe("theme selection", () => {
   });
 });
 
-describe("the theme button", () => {
-  it.each([[true, "light"], [false, "dark"]] as const)("flips the look and then follows the device again (dark device: %s)", (darkDevice, other) => {
+describe("the theme switch", () => {
+  it.each([[true, "light"], [false, "dark"]] as const)("follows the device until another look is picked, and again after going back (dark device: %s)", (darkDevice, other) => {
+    const own = darkDevice ? "dark" : "light";
     const dataset: Record<string, string> = {};
     const storage = new Map<string, string>();
     vi.stubGlobal("document", { documentElement: { dataset } });
@@ -68,13 +69,35 @@ describe("the theme button", () => {
       removeItem: (key: string) => storage.delete(key),
     });
 
-    toggleTheme();
-    expect(readTheme()).toBe(other);
+    expect(currentLook()).toBe(own);
+    pickLook(own);
+    expect(storage.has(THEME_KEY)).toBe(false);
+
+    pickLook(other);
+    expect(currentLook()).toBe(other);
     expect(storage.get(THEME_KEY)).toBe(other);
 
-    toggleTheme();
+    pickLook(own);
+    expect(currentLook()).toBe(own);
     expect(readTheme()).toBe("system");
     expect(storage.has(THEME_KEY)).toBe(false);
+  });
+
+  it("hears about a pick and about the device changing", () => {
+    const device = Object.assign(new EventTarget(), { matches: false });
+    vi.stubGlobal("document", { documentElement: { dataset: {} } });
+    vi.stubGlobal("window", new EventTarget());
+    vi.stubGlobal("matchMedia", () => device);
+    vi.stubGlobal("localStorage", { setItem: () => {}, removeItem: () => {} });
+    const notify = vi.fn();
+    const stop = subscribeToTheme(notify);
+    pickLook("dark");
+    expect(notify).toHaveBeenCalledTimes(1);
+    device.dispatchEvent(new Event("change"));
+    expect(notify).toHaveBeenCalledTimes(2);
+    stop();
+    device.dispatchEvent(new Event("change"));
+    expect(notify).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -82,6 +105,16 @@ describe("the dark theme", () => {
   it("shows quiet boxes, and the picked piece on them, inside cards and menus", () => {
     for (const under of ["surface", "raised"]) expect(contrast(token("tile", "dark"), token(under, "dark")), under).toBeGreaterThan(1.05);
     expect(contrast(token("tile-active", "dark"), token("tile", "dark"))).toBeGreaterThan(1.2);
+  });
+
+  it("draws a line around overlapping pictures", () => {
+    expect(contrast(token("hero-avatar-ring", "dark"), token("surface", "dark"))).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(["support-card-tile:not(.support-card-tile-selected)", "support-card-field"])("shows the edge of .%s on the payment card", (part) => {
+    const css = readFileSync("src/app/theme.css", "utf8");
+    const inDark = (name: string, property: string) => css.split(`\n.${name} {`)[1]?.match(new RegExp(`\\s${property}: (#[0-9a-f]{6});`))?.[1] ?? "missing";
+    expect(contrast(inDark(part, "border-color"), inDark("support-card-surface", "background-color"))).toBeGreaterThanOrEqual(3);
   });
 
   it("gives the coin a gray edge", () => {
@@ -92,7 +125,63 @@ describe("the dark theme", () => {
   });
 });
 
+describe("the light theme", () => {
+  it("has no pure white surface, and still tells a card from the page", () => {
+    for (const name of ["paper", "surface", "raised", "tile", "tile-active", "track"]) expect(token(name, "light"), name).not.toBe("#ffffff");
+    expect(contrast(token("surface", "light"), token("paper", "light"))).toBeGreaterThan(1.06);
+  });
+
+  it("leaves no edge around overlapping pictures in the hero", () => {
+    expect(token("hero-avatar-ring", "light")).toBe(token("surface", "light"));
+  });
+});
+
 describe("both themes", () => {
+  // WCAG AA: 4.5:1 for text, 3:1 for what shows where a control is.
+  const readable: [string, string[]][] = [
+    ["ink", ["paper", "surface", "raised", "tile", "track", "lilac", "lilac-soft"]],
+    ["muted", ["paper", "surface", "raised", "tile", "track", "lilac", "lilac-soft"]],
+    ["section-label", ["paper", "surface", "lilac"]],
+    ["placeholder", ["paper", "surface", "lilac-soft"]],
+    ["accent-text", ["paper", "surface", "raised", "tile", "lilac-soft"]],
+    ["iris-ink", ["paper", "surface", "lilac-soft"]],
+    ["link-hover", ["paper", "surface"]],
+    ["on-primary", ["primary", "primary-hover"]],
+    ["on-action", ["action", "action-hover"]],
+  ];
+  const visible: [string, string[]][] = [
+    ["field-edge", ["paper", "surface"]],
+    ["field-hover-edge", ["paper", "surface"]],
+    ["button-edge", ["paper", "surface", "raised"]],
+    ["button-hover-edge", ["paper", "surface", "raised"]],
+    ["switch-on", ["surface"]],
+    ["switch-off", ["surface"]],
+    ["night-control-edge", ["night", "coal"]],
+    ["focus", ["paper", "surface"]],
+  ];
+  // A design choice: 3:1 outlines made the calm light pages look like a wireframe. These controls also have a label.
+  const SOFT_IN_LIGHT: Record<string, number> = { "field-edge": 2, "button-edge": 1.5 };
+  const pairs = (list: [string, string[]][]) => SCHEMES.flatMap((scheme) => list.flatMap(([name, under]) => under.map((bg) => [name, bg, scheme] as const)));
+
+  it.each(pairs(readable))("%s text reads on %s (%s)", (name, bg, scheme) => {
+    expect(contrast(token(name, scheme), token(bg, scheme))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(pairs(visible))("%s can be seen on %s (%s)", (name, bg, scheme) => {
+    expect(contrast(token(name, scheme), token(bg, scheme))).toBeGreaterThanOrEqual(scheme === "light" ? (SOFT_IN_LIGHT[name] ?? 3) : 3);
+  });
+
+  it.each(SCHEMES)("a switch shows its thumb, on and off (%s)", (scheme) => {
+    expect(contrast(token("switch-thumb", scheme), token("switch-off", scheme))).toBeGreaterThanOrEqual(3);
+    expect(contrast(token("switch-on-thumb", scheme), token("switch-on", scheme))).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each(SCHEMES)("show the box around tabs on the page and on a card, with readable options (%s)", (scheme) => {
+    for (const under of ["paper", "surface"]) expect(contrast(token("track", scheme), token(under, scheme)), under).toBeGreaterThan(1.1);
+    expect(contrast(token("tile-active", scheme), token("track", scheme))).toBeGreaterThan(1.2);
+    expect(contrast(token("muted", scheme), token("track", scheme))).toBeGreaterThanOrEqual(4.5);
+  });
+
   it.each(SCHEMES)("keep muted text readable on a quiet box (%s)", (scheme) => {
     expect(contrast(token("muted", scheme), token("tile", scheme))).toBeGreaterThanOrEqual(4.5);
   });
@@ -107,9 +196,20 @@ describe("light pieces inside the dark theme", () => {
   const piece = css.match(/\n\.preview-light \{([^}]*)\}/)?.[1] ?? "";
   const repeated = [...piece.matchAll(/--color-([a-z-]+): (#[0-9a-f]+);/g)].map(([, name, value]) => ({ name, value }));
 
-  it("repeat the light theme's own values", () => {
-    expect(repeated.length).toBeGreaterThan(0);
-    for (const { name, value } of repeated) expect(css, name).toContain(`--color-${name}: light-dark(${value}, `);
+  // GitHub's README and a stream alert stay truly white, with their own neutral grays, while the site's surfaces are softer.
+  const white = { paper: "#f5f5f7", surface: "#fff", tile: "#f5f5f7", "tile-active": "#fff", line: "#e3e3e8" } as Record<string, string>;
+
+  it("stay white, and repeat the light theme's own values for everything else", () => {
+    expect(repeated.map((r) => r.name)).toEqual(expect.arrayContaining([...Object.keys(white), "ink", "muted", "accent-text"]));
+    for (const { name, value } of repeated) {
+      if (name in white) expect(value, name).toBe(white[name]);
+      else expect(css, name).toContain(`--color-${name}: light-dark(${value}, `);
+    }
+  });
+
+  it("give the white button on a dark card the site's own surface", () => {
+    const button = css.match(/\n\.preview-light\.btn-on-dark \{([^}]*)\}/)?.[1] ?? "";
+    for (const name of ["paper", "surface"]) expect(button).toContain(`--color-${name}: ${token(name, "light")};`);
   });
 
   // The preview's copy button comes from ui/copy-button.

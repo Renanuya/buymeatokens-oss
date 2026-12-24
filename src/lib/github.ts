@@ -263,11 +263,26 @@ export type GithubIssue = {
   title: string;
   body: string;
   state: "open" | "closed";
-  /** "completed" or "not_planned" for closed issues. */
+  /** "completed", "not_planned" or "duplicate" for closed issues. */
   stateReason: string | null;
+  createdAt: number;
   closedAt: number | null;
-  url: string;
   labels: string[];
+  /** Written by the owner, a member or a collaborator. Anyone else's text is a stranger's. */
+  byTeam: boolean;
+  /** Only people with triage rights can assign someone. */
+  assigned: boolean;
+};
+
+/** A pull request that is open or merged, with the issues it closes ("Fixes #12"). */
+export type GithubPull = { number: number; state: "open" | "merged"; closes: number[] };
+
+export type RepoIssues = {
+  issues: GithubIssue[];
+  pulls: GithubPull[];
+  /** Whether GitHub has more than the pages that were read. */
+  moreOpen: boolean;
+  moreClosed: boolean;
 };
 
 type RawIssue = {
@@ -276,25 +291,51 @@ type RawIssue = {
   body: string | null;
   state: string;
   state_reason?: string | null;
+  created_at: string;
   closed_at: string | null;
-  html_url: string;
   labels: ({ name?: string } | string)[];
-  pull_request?: unknown;
+  assignees?: unknown[] | null;
+  author_association?: string;
+  user?: { type?: string } | null;
+  pull_request?: { merged_at?: string | null };
 };
 
-/** Pages of 100 followed, at most this many; far more than a roadmap needs, and a bound on API calls. */
-const ISSUE_PAGES_MAX = 5;
+const TEAM = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
+
+/** GitHub links at most ten issues to a pull request. */
+const CLOSES_MAX = 10;
 
 /**
- * Every issue in `repo` with `label`, open and closed (pull requests left out), following GitHub's pages. Null when
+ * The issues of `repo` a pull request closes when it's merged, read from its text the way GitHub does: "Fixes #12",
+ * "closes: owner/repo#12" or the issue's full address, one keyword per issue. Comments and code don't count.
+ */
+export function closedByText(text: string, repo: string): number[] {
+  const plain = text.replace(/<!--[\s\S]*?(?:-->|$)/g, " ").replace(/```[\s\S]*?(?:```|$)/g, " ").replace(/`[^`\n]*`/g, " ");
+  const found = new Set<number>();
+  const pattern = /(?<![\w-])(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+(?:https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/issues\/|([\w.-]+\/[\w.-]+)?#)(\d{1,9})\b/gi;
+  for (const match of plain.matchAll(pattern)) {
+    const named = match[1] ?? match[2];
+    if (!named || named.toLowerCase() === repo.toLowerCase()) found.add(Number(match[3]));
+  }
+  return [...found].slice(0, CLOSES_MAX);
+}
+
+/** Pages of 100, issues and pull requests together. All open ones up to 400, then what is left for the closed ones. */
+const PAGES_MAX = 5;
+const OPEN_PAGES_MAX = 4;
+const CLOSED_PAGES_MAX = 2;
+
+/**
+ * Every open issue in `repo` and the ones that changed last among the closed. GitHub lists pull requests with the
+ * issues, so the same answers say which pull request closes what: at most five requests, usually three. Null when
  * GitHub didn't answer (any page), so callers can tell "none" from "couldn't ask". Cached for five minutes.
  * Optional failure details contain only status and numeric rate-limit headers, never credentials or response bodies.
  */
-export async function labelledIssues(repo: string, label: string, onFailure?: (reason: string) => void): Promise<GithubIssue[] | null> {
-  const raw: RawIssue[] = [];
-  for (let page = 1; page <= ISSUE_PAGES_MAX; page++) {
-    const fail = (reason: string) => onFailure?.(`page ${page}, ${process.env.GITHUB_TOKEN ? "token" : "anonymous"} authentication: ${reason}`);
-    const res = await ghFetch(`/repos/${repo}/issues?labels=${encodeURIComponent(label)}&state=all&per_page=100&page=${page}`, 300, HEADERS.Accept, fail);
+export async function repoIssues(repo: string, onFailure?: (reason: string) => void): Promise<RepoIssues | null> {
+  const page = async (state: "open" | "closed", number: number): Promise<{ rows: RawIssue[]; more: boolean } | null> => {
+    const fail = (reason: string) => onFailure?.(`${state} issues, page ${number}, ${process.env.GITHUB_TOKEN ? "token" : "anonymous"} authentication: ${reason}`);
+    const sort = state === "closed" ? "&sort=updated" : "";
+    const res = await ghFetch(`/repos/${repo}/issues?state=${state}${sort}&per_page=100&page=${number}`, 300, HEADERS.Accept, fail);
     if (!res) return null;
     if (!res.ok) {
       const limits = ["x-ratelimit-remaining", "x-ratelimit-reset", "retry-after"].flatMap((name) => {
@@ -317,19 +358,48 @@ export async function labelledIssues(repo: string, label: string, onFailure?: (r
       fail("expected an issue list");
       return null;
     }
-    raw.push(...(data as RawIssue[]));
-    if (!/rel="next"/.test(res.headers.get("link") ?? "")) break;
+    return { rows: data as RawIssue[], more: /rel="next"/.test(res.headers.get("link") ?? "") };
+  };
+
+  // By number: something can move to the next page, or be closed, between two requests. The later answer wins.
+  const raw = new Map<number, RawIssue>();
+  const read = async (state: "open" | "closed", max: number) => {
+    let more = true;
+    let pages = 0;
+    while (more && pages < max) {
+      const answer = await page(state, ++pages);
+      if (!answer) return null;
+      for (const row of answer.rows) raw.set(row.number, row);
+      more = answer.more;
+    }
+    return { more, pages };
+  };
+  const open = await read("open", OPEN_PAGES_MAX);
+  if (!open) return null;
+  const closed = await read("closed", Math.min(CLOSED_PAGES_MAX, PAGES_MAX - open.pages));
+  if (!closed) return null;
+
+  const issues: GithubIssue[] = [];
+  const pulls: GithubPull[] = [];
+  for (const row of raw.values()) {
+    if (row.pull_request) {
+      const state = row.state === "open" ? "open" : row.pull_request.merged_at ? "merged" : null;
+      // Release notes quoted by dependency bots mention other projects' issues.
+      if (state && row.user?.type !== "Bot") pulls.push({ number: row.number, state, closes: closedByText(`${row.title}\n${row.body ?? ""}`, repo) });
+      continue;
+    }
+    issues.push({
+      number: row.number,
+      title: row.title,
+      body: row.body ?? "",
+      state: row.state === "closed" ? "closed" : "open",
+      stateReason: row.state_reason ?? null,
+      createdAt: Date.parse(row.created_at),
+      closedAt: row.closed_at ? Date.parse(row.closed_at) : null,
+      labels: row.labels.map((l) => (typeof l === "string" ? l : l.name ?? "")).filter(Boolean),
+      byTeam: TEAM.has(row.author_association ?? ""),
+      assigned: (row.assignees?.length ?? 0) > 0,
+    });
   }
-  return raw
-    .filter((issue) => !issue.pull_request)
-    .map((issue) => ({
-      number: issue.number,
-      title: issue.title,
-      body: issue.body ?? "",
-      state: issue.state === "closed" ? "closed" : "open",
-      stateReason: issue.state_reason ?? null,
-      closedAt: issue.closed_at ? Date.parse(issue.closed_at) : null,
-      url: issue.html_url,
-      labels: issue.labels.map((l) => (typeof l === "string" ? l : l.name ?? "")).filter(Boolean),
-    }));
+  return { issues, pulls, moreOpen: open.more, moreClosed: closed.more };
 }

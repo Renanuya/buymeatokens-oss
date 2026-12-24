@@ -23,15 +23,15 @@ const SHARED = "src/components/ui/";
 export const RULES = {
   "button-override": {
     what: "a shared button class with its own height, padding or font size",
-    instead: 'use <Button look="…" size="xs | sm | md | lg">, or add btn-xs … btn-lg and drop the h-*, p-* and text-* classes',
+    instead: 'use <Button look="…" size="xs | sm | md | lg | xl">, or add btn-xs … btn-xl and drop the h-*, p-* and text-* classes',
   },
   "raw-button": {
     what: `a <button> outside ${SHARED}`,
-    instead: "use <Button>, <IconButton>, <CopyButton>, <Switch>, <Segmented> or <SwatchPicker> from src/components/ui/, or <SubmitButton> in a form",
+    instead: "use <Button>, <IconButton>, <CopyButton>, <Switch>, <Segmented>, <SwatchPicker>, <Chip> or <TextButton> from src/components/ui/, or <SubmitButton> in a form",
   },
   "hand-written-pill": {
     what: "a pill button written out by hand",
-    instead: 'use <Button look="secondary" size="sm"> (with href for a link); the looks are primary, brand, secondary, ghost, danger and on-dark. For a choice between a few options, use <Segmented>',
+    instead: 'use <Button look="secondary" size="sm"> (with href for a link); the looks are primary, brand, secondary, ghost, danger and on-dark. For a small suggestion, use <Chip>; for a choice between a few options, <Segmented>, or <TabLinks> when they are links',
   },
   "hand-written-card": {
     what: "the card recipe (rounded, border, border-line, bg-surface) written out by hand",
@@ -39,7 +39,7 @@ export const RULES = {
   },
   "arbitrary-text-size": {
     what: "a font size in brackets",
-    instead: "use text-2xs (11px), text-xs (12), text-note (13), text-sm (14), text-lead (15), text-base (16), text-lg (18) or text-title (28); for the title of a page, <PageTitle>",
+    instead: "use text-2xs (11px), text-xs (12), text-note (13), text-sm (14), text-lead (15), text-base (16), text-lg (18) or text-title (28); for the title of a page, <PageTitle>, text-heading or text-display",
   },
   "arbitrary-color": {
     what: "a colour written in a class name",
@@ -51,11 +51,11 @@ export const RULES = {
   },
   "arbitrary-radius": {
     what: "a corner radius in brackets",
-    instead: "use rounded-lg (8px), rounded-xl (12), rounded-2xl (16), rounded-panel (18), rounded-dialog (20) or rounded-full",
+    instead: "use rounded-lg (8px), rounded-xl (12), rounded-2xl (16), rounded-panel (16, a card), rounded-dialog (20) or rounded-full",
   },
   "arbitrary-shadow": {
     what: "a shadow in brackets",
-    instead: "use shadow-raised for a small lifted piece, or leave the shadow out",
+    instead: "use shadow-raised (a small lifted piece), shadow-card, shadow-menu or shadow-dialog, or leave the shadow out",
   },
   "arbitrary-tracking": {
     what: "letter spacing in brackets",
@@ -67,7 +67,10 @@ export const RULES = {
 
 const LOOKS = ["arbitrary-text-size", "arbitrary-color", "palette-color", "arbitrary-radius", "arbitrary-shadow", "arbitrary-tracking"];
 
-/** Uses that are right as they are. `value` limits an entry to one class (without its variants), or one <tag>. */
+/**
+ * Uses that are right as they are. `value` limits an entry to one class (without its variants), or one <tag>; `count`
+ * to that many per file, so one more still counts.
+ */
 export const ALLOWED = [
   { file: /^src\/app\/(.+\/)?(opengraph|twitter)-image\.tsx$/, rules: LOOKS, reason: "social images are drawn without the site's CSS" },
   { file: /^src\/lib\/([\w-]+-)?emails?(-[\w-]+)?\.ts$/, rules: LOOKS, reason: "email apps don't know our tokens" },
@@ -85,7 +88,6 @@ export const ALLOWED = [
   { file: "src/app/dashboard/analytics/visits-card.tsx", rules: ["arbitrary-text-size"], value: "text-[9px]", reason: "chart labels on a narrow phone" },
   { file: "src/components/home-hero.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2.6rem,13.5vw,4.5rem)]", reason: "the landing headline fills its screen" },
   { file: "src/components/home-hero.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2rem,min(7.4vw,12svh),6.75rem)]", reason: "the landing headline fills its screen" },
-  { file: "src/components/site-footer.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2.5rem,11vw,9.5rem)]", reason: "the footer wordmark fills its row" },
   { file: "src/components/creator-profile.tsx", rules: ["arbitrary-shadow"], value: "shadow-[0_0_16px_color-mix(in_srgb,var(--color-fuel)_70%,transparent)]", reason: "the goal bar's glow" },
   { file: "src/components/demo-support-card.tsx", rules: ["arbitrary-shadow"], value: /^drop-shadow-\[/, reason: "follows the outline of the drawn cursor and coins" },
   { file: "src/components/submit-button.tsx", rules: ["raw-button"], reason: "the shared submit button itself" },
@@ -95,11 +97,45 @@ export const ALLOWED = [
   { file: "src/app/dashboard/account-menu.tsx", rules: ["hand-written-pill"], reason: "the picture and name that open the account menu" },
   { file: "src/app/dashboard/analytics/visits-card.tsx", rules: ["raw-button"], reason: "the bars of a chart" },
   { file: "src/components/start-cta.tsx", rules: ["hand-written-pill"], reason: "one-off pieces of the landing page" },
+  { file: "src/components/how-it-works.tsx", rules: ["arbitrary-shadow"], reason: "the landing page's own illustrations" },
+  { file: "src/components/home-hero.tsx", rules: ["arbitrary-shadow"], reason: "the landing page's own illustrations" },
+  { file: "src/components/makers-collage.tsx", rules: ["arbitrary-shadow"], reason: "the landing page's own illustrations" },
+  { file: "src/components/start-cta.tsx", rules: ["arbitrary-shadow"], reason: "the landing page's own illustrations" },
+  { file: "src/components/demo-support-card.tsx", rules: ["arbitrary-shadow"], reason: "the demo card floats over the landing page" },
+  { file: "src/app/discord/roles/page.tsx", rules: ["arbitrary-shadow"], value: /rgba\(91,108,242,/, reason: "the iris glow under an icon" },
+  { file: "src/app/onboarding/done/page.tsx", rules: ["arbitrary-shadow"], value: /rgba\(91,108,242,/, reason: "the iris glow under an icon" },
+  { file: "src/app/dashboard/settings/page-editor.tsx", rules: ["arbitrary-shadow"], value: /rgba\(91,108,242,/, reason: "the iris glow under an icon" },
+  { file: "src/app/dashboard/page.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2.25rem,4vw,3.25rem)]", reason: "smaller, because the numbers under it matter more" },
+  { file: "src/app/dashboard/analytics/page.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2.25rem,4vw,3.25rem)]", reason: "smaller, because the numbers under it matter more" },
+  { file: "src/app/[username]/support-form.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "the amount tiles" },
+  { file: "src/components/bundle-options.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "the amount tiles" },
+  { file: "src/components/demo-support-card.tsx", rules: ["raw-button"], value: "<button>", count: 3, reason: "the amount tiles and payment methods" },
+  { file: "src/components/profile-fields.tsx", rules: ["raw-button"], value: "<button>", count: 4, reason: "the goal tiles, the formatting toolbar and \"Add another\"" },
+  { file: "src/app/dashboard/account-menu.tsx", rules: ["raw-button"], value: "<button>", count: 2, reason: "the account menu and its rows" },
+  { file: "src/app/dashboard/earnings-card.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "the bars of a chart" },
+  { file: "src/app/dashboard/settings/page-editor.tsx", rules: ["raw-button"], value: "<button>", count: 2, reason: "the name and photo you click to edit" },
+  { file: "src/app/dashboard/settings/settings-list.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "a whole row that opens a section" },
+  { file: "src/app/onboarding/step-forms.tsx", rules: ["raw-button"], value: "<button>", count: 2, reason: "the hidden button for Enter, and a row that opens" },
+  { file: "src/components/consent-fields.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "the \"Read and accept\" rows" },
+  { file: "src/app/admin/emails/design-preview.tsx", rules: ["arbitrary-color"], reason: "the backgrounds email apps show, light and dark" },
+  { file: "src/components/creator-profile.tsx", rules: ["arbitrary-color"], value: "bg-[#4858cf]", reason: "one of the avatar tiles' own colours" },
+  { file: "src/app/page.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2.75rem,6vw,5.75rem)]", reason: "the closing headline is bigger on purpose" },
+  { file: "src/app/page.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2.25rem,9vw,2.75rem)]", reason: "keeps the title on one line on a phone" },
+  { file: "src/components/creator-page.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2rem,3vw,3rem)]", reason: "a creator's name can be long" },
+  { file: "src/app/dashboard/settings/page-editor.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2rem,3vw,3rem)]", reason: "a creator's name can be long" },
+  { file: "src/components/creator-page.tsx", rules: ["arbitrary-text-size"], value: "text-[32px]", reason: "the initials in the big avatar" },
+  { file: "src/components/start-cta.tsx", rules: ["button-override"], reason: "the landing page's one big button" },
 ];
 
-function isAllowed(file, use) {
+/** A filter for one file's uses: false for the ones ALLOWED covers. */
+function notAllowed(file) {
   const matches = (pattern, text) => (pattern instanceof RegExp ? pattern.test(text) : pattern === text);
-  return ALLOWED.some((entry) => entry.rules.includes(use.rule) && matches(entry.file, file) && (entry.value === undefined || matches(entry.value, use.value)));
+  const entries = ALLOWED.filter((entry) => matches(entry.file, file)).map((entry) => ({ ...entry, left: entry.count ?? Infinity }));
+  return (use) => {
+    const entry = entries.find(({ rules, value, left }) => left > 0 && rules.includes(use.rule) && (value === undefined || matches(value, use.value)));
+    if (entry) entry.left--;
+    return !entry;
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -410,7 +446,7 @@ export function uiUses(source, file = "src/file.tsx") {
   const starts = [0];
   for (let at = source.indexOf("\n"); at >= 0; at = source.indexOf("\n", at + 1)) starts.push(at + 1);
   return uses
-    .filter((use) => !isAllowed(file, use))
+    .filter(notAllowed(file))
     .sort((a, b) => a.offset - b.offset)
     .map(({ rule, offset, value }) => ({ rule, line: starts.findLastIndex((start) => start <= offset) + 1, value }));
 }

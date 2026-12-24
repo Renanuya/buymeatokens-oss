@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { CommunityCard } from "@/components/community-card";
 import { DemoSupportCard } from "@/components/demo-support-card";
@@ -10,12 +11,20 @@ import { SiteHeader } from "@/components/site-header";
 import { HomeHero } from "@/components/home-hero";
 import { listRecentCreators } from "@/lib/applications";
 import { accessCopy } from "@/lib/access-copy";
+import { renderBadge } from "@/lib/badge";
 import { categoryOf, getBundledPublishedPosts } from "@/lib/blog";
 import { getPublishedPosts } from "@/lib/blog-store";
 import { DISCORD_URL, IDEAS_URL } from "@/lib/config";
+import { DEMO_BADGE_START, demoBadge } from "@/lib/demo-badge";
 import { faqJsonLd, homepageJsonLd, jsonLdScript, organizationJsonLd, softwareJsonLd, websiteJsonLd } from "@/lib/seo";
 
-const homeFaqs = (copy: ReturnType<typeof accessCopy>) => [
+/** `a` is the answer as plain text, for search engines; `rich` shows the same words with links. */
+type Faq = { q: string; a: string; rich?: ReactNode };
+
+const ANSWER_LINK = "font-medium text-ink underline underline-offset-4";
+
+// Two columns of the same length: keep the number of questions even.
+const homeFaqs = (copy: ReturnType<typeof accessCopy>): Faq[] => [
   {
     q: "What is Buy Me a Tokens?",
     a: "Buy Me a Tokens (buymeatokens) is an open-source support platform for developers and makers. Supporters contribute toward your AI tools through AI-token bundles, with 0% platform commission. Payments go directly to your own Stripe or PayPal account; provider fees may apply.",
@@ -30,7 +39,7 @@ const homeFaqs = (copy: ReturnType<typeof accessCopy>) => [
   },
   {
     q: "Where do the payments go?",
-    a: "Straight to the creator: PayPal to their PayPal account and card payments to their Stripe account. buymeatokens does not hold funds. Stripe uses a restricted key with Checkout Sessions: Write and every other permission set to None, for creating and checking checkout sessions. You can revoke it at any time.",
+    a: "Straight to the creator: PayPal to their PayPal account and card payments to their Stripe account. buymeatokens does not hold funds, so there is no payout schedule or minimum withdrawal; bank settlement timing depends on your payment provider. Stripe uses a restricted key with Checkout Sessions: Write and every other permission set to None, for creating and checking checkout sessions. You can revoke it at any time.",
   },
   {
     q: "How much does buymeatokens take?",
@@ -39,10 +48,6 @@ const homeFaqs = (copy: ReturnType<typeof accessCopy>) => [
   {
     q: "Who can support me?",
     a: "Supporters can use the payment methods you enable: PayPal or cards through Stripe. Availability, country restrictions and settlement schedules depend on the provider; availability is not guaranteed everywhere. USDC on Base is inactive because of legal uncertainty, with no confirmed date for turning it back on.",
-  },
-  {
-    q: "Is there a payout schedule or minimum withdrawal?",
-    a: "No platform-managed payout schedule or minimum withdrawal applies because buymeatokens does not hold your funds. Payments go directly to your connected account or wallet. Bank settlement timing and processing fees depend on your payment provider.",
   },
   {
     q: "What does lifetime free access cover?",
@@ -55,6 +60,23 @@ const homeFaqs = (copy: ReturnType<typeof accessCopy>) => [
   {
     q: "Can I put it in my README?",
     a: "Yes. Every page comes with a badge that shows a live count of the AI tokens your supporters have sent you. Paste one line of Markdown and you're done.",
+  },
+  {
+    q: "I have more questions. Where can I ask?",
+    a: "Read About & transparency for how buymeatokens works and where payments go, or ask the community on Discord.",
+    rich: (
+      <>
+        Read{" "}
+        <Link href="/about" className={ANSWER_LINK}>
+          About &amp; transparency
+        </Link>{" "}
+        for how buymeatokens works and where payments go, or{" "}
+        <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={ANSWER_LINK}>
+          ask the community on Discord
+        </a>
+        .
+      </>
+    ),
   },
 ];
 
@@ -123,14 +145,15 @@ export default async function Home() {
                 </Reveal>
               </div>
               <div className="relative flex items-center md:justify-center">
-                <DemoSupportCard />
+                <DemoSupportCard badge={renderBadge(...demoBadge(DEMO_BADGE_START))} />
               </div>
             </div>
           </div>
         </section>
 
         {/* Questions: the title with where to ask beside it, then the questions in two columns. One answer is open at a
-            time (details sharing a name close each other). */}
+            time (details sharing a name close each other). On tablets some questions take two lines, so all of them get that
+            height and the columns still end together. */}
         <section id="faq" className="wrap flex min-h-svh scroll-mt-0 flex-col justify-center py-16 md:py-24">
           <div>
             <RevealLines className="display text-[clamp(2.25rem,9vw,2.75rem)] md:text-[clamp(2.5rem,5vw,4.5rem)]" lines={["Questions & answers"]} />
@@ -141,36 +164,17 @@ export default async function Home() {
             </Reveal>
           </div>
           <Reveal delay={150} className="mt-8 grid grid-cols-1 gap-x-12 md:mt-14 md:grid-cols-2 md:items-start">
-            {[faqs.slice(0, Math.ceil(faqs.length / 2)), faqs.slice(Math.ceil(faqs.length / 2))].map((column, c) => (
+            {[faqs.slice(0, faqs.length / 2), faqs.slice(faqs.length / 2)].map((column, c) => (
               <div key={c} className={c === 0 ? "border-line md:border-b" : "border-b border-line"}>
                 {column.map((faq) => (
                   <details key={faq.q} name="home-faq" className="faq-item group border-t border-line">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-3.5 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-ink transition-colors hover:text-link-hover focus-visible:text-link-hover focus-visible:outline-none md:py-[18px] md:text-[16px] [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-3.5 text-lead font-semibold leading-snug tracking-[-0.01em] text-ink transition-colors hover:text-link-hover focus-visible:text-link-hover focus-visible:outline-none md:py-4.5 md:text-base md:leading-snug md:max-lg:min-h-20 [&::-webkit-details-marker]:hidden">
                       {faq.q}
                       <SolidGlyph name="plus" className="size-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45 group-open:text-ink" />
                     </summary>
-                    <p className="pb-5 text-[15px] leading-relaxed text-muted">{faq.a}</p>
+                    <p className="pb-5 text-lead leading-relaxed text-muted">{faq.rich ?? faq.a}</p>
                   </details>
                 ))}
-                {c === 1 && (
-                  <details name="home-faq" className="faq-item group border-t border-line">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-3.5 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-ink transition-colors hover:text-link-hover focus-visible:text-link-hover focus-visible:outline-none md:py-[18px] md:text-[16px] [&::-webkit-details-marker]:hidden">
-                      I have more questions. Where can I ask?
-                      <SolidGlyph name="plus" className="size-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45 group-open:text-ink" />
-                    </summary>
-                    <p className="pb-5 text-[15px] leading-relaxed text-muted">
-                      Read{" "}
-                      <Link href="/about" className="font-medium text-ink underline underline-offset-4">
-                        About &amp; transparency
-                      </Link>{" "}
-                      for how buymeatokens works and where payments go, or{" "}
-                      <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="font-medium text-ink underline underline-offset-4">
-                        ask the community on Discord
-                      </a>
-                      .
-                    </p>
-                  </details>
-                )}
               </div>
             ))}
           </Reveal>

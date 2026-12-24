@@ -29,7 +29,7 @@ ${siteFacts().map((fact) => `- ${fact}`).join("\n")}
 - [Home](${base}/): what buymeatokens is, how it works and FAQs
 - [Create a page](${base}/apply): sign in with GitHub and claim a page name
 - [About & transparency](${base}/about): who builds it, where payments go, pricing and the lifetime free access commitment
-- [Roadmap](${base}/roadmap): planned features in priority order
+- [Roadmap](${base}/roadmap): what is planned, in progress and shipped, from the GitHub issues
 - [Example creator page](${base}/renanuya): what supporters see
 - [Community Discord](${DISCORD_URL}): feedback, project showcases, and other open source developers and supporters
 

@@ -1,62 +1,83 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useFreshAnswer } from "@/components/use-fresh-answer";
-import { FormMessage, Message, type ActionState } from "@/components/form-message";
+import { FormMessage, type ActionState } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
+import { Field, Input } from "@/components/ui/field";
 import { connectDiscordAction, disconnectDiscordAction, testDiscordAction } from "./actions";
-
-const LINK_BUTTON = "text-[13px] font-semibold text-ink underline underline-offset-2";
 
 /**
  * Paste, replace, test or disconnect the Discord webhook. The saved URL never comes back here; only its last four
  * characters.
  */
-export function DiscordWebhookForm({ hint, stopped }: { hint: string | null; stopped: boolean }) {
+export function DiscordWebhookForm({ hint }: { hint: string | null }) {
   const [state, action] = useActionState<ActionState, FormData>(connectDiscordAction, {});
   const { answer, onInput } = useFreshAnswer(state);
   const [testState, testAction] = useActionState<ActionState>(testDiscordAction, {});
+  const field = useRef<HTMLInputElement>(null);
+  const connected = useRef(hint !== null);
+
+  // Disconnecting takes its own button away; the keyboard goes on at the field.
+  useEffect(() => {
+    if (connected.current && hint === null && document.activeElement === document.body) field.current?.focus();
+    connected.current = hint !== null;
+  }, [hint]);
+
   return (
-    <div className="space-y-3">
-      {stopped && !hint && (
-        <Message role="alert">
-          The webhook stopped working. Discord says it no longer exists, so we disconnected it. Paste a new one to start again.
-        </Message>
-      )}
-      <div>
-        <form action={action} onInput={onInput} className="flex flex-col gap-2 sm:flex-row">
-          <input
-            name="webhook"
-            type="password"
-            required
-            autoComplete="off"
-            spellCheck={false}
-            aria-label="Discord webhook URL"
-            placeholder={hint ? `Replace it: https://discord.com/api/webhooks/…` : "https://discord.com/api/webhooks/…"}
-            className="field min-w-0 flex-1 font-mono"
-          />
-          <SubmitButton pendingText="Checking…">{hint ? "Replace" : "Connect"}</SubmitButton>
-        </form>
-        <FormMessage state={answer} className="mt-2" />
-      </div>
+    <div className="space-y-5">
       {hint && (
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-[13px]">Connected, webhook ending in <span className="font-mono text-ink">{hint}</span>.</span>
-            <form action={testAction}>
-              <SubmitButton pendingText="Sending…" className={LINK_BUTTON}>
-                Send test message
-              </SubmitButton>
-            </form>
-            <form action={disconnectDiscordAction}>
-              <SubmitButton pendingText="Removing…" className={LINK_BUTTON}>
-                Disconnect
-              </SubmitButton>
-            </form>
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <p>
+              Webhook ending in <span className="font-mono text-ink">{hint}</span>
+            </p>
+            <div className="flex gap-2">
+              <form action={testAction}>
+                <SubmitButton look="secondary" size="xs" pendingText="Sending…">
+                  Send test message
+                </SubmitButton>
+              </form>
+              <form action={disconnectDiscordAction}>
+                <SubmitButton look="secondary" size="xs" pendingText="Removing…">
+                  Disconnect
+                </SubmitButton>
+              </form>
+            </div>
           </div>
-          <FormMessage state={testState} />
+          <FormMessage state={testState} className="mt-2" />
         </div>
       )}
+      <div>
+        <form action={action} onInput={onInput}>
+          <Field
+            id="discord-webhook"
+            label={hint ? "Use another webhook URL" : "Webhook URL"}
+            hint="Make one in your channel's settings, under Integrations. We store it encrypted and never show it again."
+          >
+            {(control) => (
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input
+                  {...control}
+                  ref={field}
+                  name="webhook"
+                  type="password"
+                  required
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="https://discord.com/api/webhooks/…"
+                  className="field-fixed min-w-0 font-mono sm:flex-1"
+                />
+                <SubmitButton look={hint ? "secondary" : "primary"} size="md" pendingText="Checking…">
+                  {hint ? "Replace" : "Connect"}
+                </SubmitButton>
+              </div>
+            )}
+          </Field>
+        </form>
+        {/* "Connected" is only true until it is disconnected again. */}
+        <FormMessage state={hint ? answer : { error: answer.error }} className="mt-2" />
+      </div>
     </div>
   );
 }

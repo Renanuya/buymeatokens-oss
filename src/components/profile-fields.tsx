@@ -11,7 +11,9 @@ import { Glyph, SolidGlyph, Spinner, type GlyphName } from "@/components/glyph";
 import { MESSAGE_ACTION, Message } from "@/components/form-message";
 import { CheckDot } from "@/components/icons";
 import { SocialIcon } from "@/components/social-icons";
+import { TokenUseIconPicker, TokenUseMark, tokenUseIconLabel } from "@/components/token-use-icon";
 import { Field, InputGroup } from "@/components/ui/field";
+import { IconButton } from "@/components/ui/icon-button";
 import type { DraftField } from "@/lib/ai-draft";
 import { formatTokens, formatUsd } from "@/lib/format";
 import { supportCents } from "@/lib/pricing";
@@ -22,15 +24,19 @@ import {
   GOAL_MAX_UNITS,
   GOAL_PERIODS,
   type GoalPeriod,
+  type TokenUseIcon,
   PROJECT_NAME_MAX_LENGTH,
   THANK_YOU_MAX_LENGTH,
   TOKEN_USE_ITEM_MAX_LENGTH,
   TOKEN_USE_MAX_ITEMS,
+  joinTokenUse,
   normalizeProjectUrl,
   parseGoalUnits,
   projectNameFromUrl,
+  tokenUseEntries,
   tokenUseItems,
   tokenUseLineProblem,
+  tokenUseText,
 } from "@/lib/profile";
 import { SOCIAL_NETWORKS, normalizeSocial, socialInputValue, type SocialKey, type Socials } from "@/lib/socials";
 
@@ -550,7 +556,7 @@ export function DescriptionField({
                   aria-label={tool.name}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => format(tool)}
-                  className="grid size-8 place-items-center rounded-lg text-ink/55 transition hover:bg-tile-active hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
+                  className="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-tile-active hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
                 >
                   <Glyph name={tool.icon} strokeWidth={2} className="size-4" />
                 </button>
@@ -586,16 +592,21 @@ export function DescriptionField({
               format(tool);
             }
           }}
-          aria-describedby="bio-help bio-count"
+          aria-describedby={ai.error || ai.drafted ? "bio-help bio-count" : "bio-count"}
           placeholder={placeholder}
-          className={`block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-lg leading-relaxed text-ink/85 outline-none placeholder:text-ink/35 dark-theme:placeholder:text-placeholder ${
+          className={`block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-lg leading-relaxed text-ink/85 outline-none placeholder:text-placeholder ${
             ai.status === "reading" ? "ai-sheen" : ""
           }`}
         />
       </div>
-      <div className="mt-4 flex items-start justify-between gap-4 text-xs text-muted">
-        <div id="bio-help" className="min-w-0">
-          {ai.error || ai.drafted ? <AiDraftNote ai={ai} /> : "Markdown works: select text and use the buttons, or Ctrl+B, I and K."}
+      {/* As tall as one line of a note, so the count stays where it is when a note about the AI draft comes in beside it. */}
+      <div className="mt-4 flex min-h-5 items-start justify-between gap-4 text-xs leading-5 text-muted">
+        <div id="bio-help" className="min-w-0 flex-1">
+          {(ai.error || ai.drafted) && (
+            <div className="fade-in">
+              <AiDraftNote ai={ai} />
+            </div>
+          )}
         </div>
         <Counter id="bio-count" length={description.length} max={BIO_MAX_LENGTH} />
       </div>
@@ -633,12 +644,12 @@ const TOKEN_IDEAS = [
 
 const THANK_YOU_PLACEHOLDER = "Thank you for fueling this. Every token goes straight into the project.";
 const THANK_YOU_TEXT =
-  "mt-2 block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-sm leading-relaxed text-ink/85 outline-none placeholder:text-ink/35 dark-theme:placeholder:text-placeholder [overflow-wrap:anywhere]";
+  "mt-2 block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-sm leading-relaxed text-ink/85 outline-none placeholder:text-placeholder [overflow-wrap:anywhere]";
 
 /** The pinned note as supporters see it: the creator's photo and name on it, then its text. */
 function ThankYouCard({ name, firstName, avatarUrl, children }: { name: string; firstName: string; avatarUrl: string | null; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-lilac/60 bg-lilac-soft/50 p-4 sm:p-5">
+    <div className="flex items-start gap-3 rounded-2xl border border-field-edge bg-lilac-soft/50 p-4 sm:p-5">
       <Avatar name={name} url={avatarUrl} className="size-10 shrink-0 rounded-xl! text-sm" />
       <div className="min-w-0 flex-1">
         <p className="flex items-start gap-2 text-sm font-semibold leading-5 text-ink">
@@ -719,11 +730,11 @@ export function RestingThankYou({ name, firstName, avatarUrl }: { name: string; 
   );
 }
 
-type TokenRow = { key: number; text: string };
+type TokenRow = { key: number; text: string; icon: TokenUseIcon | null };
 
 /**
  * "Where the tokens go" as a short list: one box per line, up to 6, each up to 100 characters. Enter starts the next
- * line, Backspace in an empty box removes it, and pasted lines fill boxes of their own. A page saved before the list
+ * line, the icon in front opens a small set to pick another from, Backspace in an empty box removes it, and pasted lines fill boxes of their own. A page saved before the list
  * can hold more or longer lines; they're all shown, flagged, and nothing is cut: the creator decides what goes.
  */
 export function TokenUseField({
@@ -735,16 +746,19 @@ export function TokenUseField({
 }) {
   const id = useId();
   const [rows, setRows] = useState<TokenRow[]>(() => {
-    const items = tokenUseItems(defaultValue);
-    return (items.length ? items : [""]).map((text, key) => ({ key, text }));
+    const items = tokenUseEntries(defaultValue);
+    return (items.length ? items : [{ text: "", icon: null }]).map((item, key) => ({ key, ...item }));
   });
+  // The line whose icons are open, one at a time.
+  const [picking, setPicking] = useState<number | null>(null);
+  const iconButtons = useRef(new Map<number, HTMLButtonElement>());
   const nextKey = useRef(rows.length);
   const inputs = useRef(new Map<number, HTMLInputElement>());
   // Where the cursor goes once the rows have changed: the row's key, at the end of its text or at a given spot.
   const focusNext = useRef<{ key: number; at?: number } | null>(null);
 
   const lines = rows.map((row) => row.text.trim()).filter(Boolean);
-  const value = lines.join("\n");
+  const value = joinTokenUse(rows);
   const over = Math.max(0, rows.length - TOKEN_USE_MAX_ITEMS);
   const full = rows.length >= TOKEN_USE_MAX_ITEMS && rows.every((row) => row.text.trim());
 
@@ -767,15 +781,11 @@ export function TokenUseField({
 
   const commit = (next: TokenRow[]) => {
     setRows(next);
-    onValueChange?.(
-      next
-        .map((row) => row.text.trim())
-        .filter(Boolean)
-        .join("\n"),
-    );
+    onValueChange?.(joinTokenUse(next));
   };
-  const row = (text: string): TokenRow => ({ key: nextKey.current++, text });
+  const row = (text: string): TokenRow => ({ key: nextKey.current++, text, icon: null });
   const edit = (key: number, text: string) => commit(rows.map((r) => (r.key === key ? { ...r, text } : r)));
+  const pickIcon = (key: number, icon: TokenUseIcon | null) => commit(rows.map((r) => (r.key === key ? { ...r, icon } : r)));
   const insertAfter = (index: number, texts: string[]) => {
     const added = texts.map(row);
     commit([...rows.slice(0, index + 1), ...added, ...rows.slice(index + 1)]);
@@ -784,7 +794,7 @@ export function TokenUseField({
   const remove = (index: number) => {
     const gone = rows[index];
     if (rows.length === 1) {
-      commit([{ ...gone, text: "" }]);
+      commit([{ ...gone, text: "", icon: null }]);
       focusNext.current = { key: gone.key };
       return;
     }
@@ -822,12 +832,24 @@ export function TokenUseField({
               <li key={r.key} className="rise-in">
                 <InputGroup invalid={Boolean(problem)} className="overflow-hidden">
                   <span
-                    aria-hidden
-                    className={`grid w-10 shrink-0 place-items-center self-stretch border-r text-xs font-semibold tabular-nums transition ${
-                      r.text.trim() && !problem ? "border-iris/25 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-ink/45"
+                    className={`grid w-11 shrink-0 place-items-center self-stretch border-r transition ${
+                      r.text.trim() && !problem ? "border-iris/25 bg-lilac-soft text-ink" : "border-line bg-paper/70"
                     }`}
                   >
-                    {i + 1}
+                    <IconButton
+                      ref={(node) => {
+                        if (node) iconButtons.current.set(r.key, node);
+                        else iconButtons.current.delete(r.key);
+                      }}
+                      label={`Icon for line ${i + 1}: ${tokenUseIconLabel(r.icon)}`}
+                      title="Change the icon"
+                      size="sm"
+                      aria-expanded={picking === r.key}
+                      aria-controls={picking === r.key ? `${id}-${r.key}-icons` : undefined}
+                      onClick={() => setPicking((current) => (current === r.key ? null : r.key))}
+                    >
+                      <TokenUseMark key={r.icon ?? "default"} icon={r.icon} className="fade-in size-4" />
+                    </IconButton>
                   </span>
                   <input
                     ref={(node) => {
@@ -842,7 +864,7 @@ export function TokenUseField({
                     aria-describedby={problem ? errorId : undefined}
                     placeholder={i === 0 ? "Claude Code for the v2 refactor" : "Something else the tokens pay for"}
                     onChange={(e) => {
-                      const text = e.target.value;
+                      const text = tokenUseText(e.target.value);
                       // Typing past the limit stops at it; a longer line from before only shrinks.
                       if (Array.from(text).length > TOKEN_USE_ITEM_MAX_LENGTH && text.length > r.text.length) return;
                       edit(r.key, text);
@@ -891,12 +913,24 @@ export function TokenUseField({
                       onClick={() => remove(i)}
                       aria-label={`Remove line ${i + 1}`}
                       title="Remove"
-                      className="mr-1.5 grid size-8 shrink-0 place-items-center rounded-lg text-ink/40 transition hover:bg-tile hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
+                      className="mr-1.5 grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-tile hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
                     >
                       <SolidGlyph name="x" className="size-3" />
                     </button>
                   )}
                 </InputGroup>
+                {picking === r.key && (
+                  <TokenUseIconPicker
+                    id={`${id}-${r.key}-icons`}
+                    label={`Icon for line ${i + 1}`}
+                    value={r.icon}
+                    onChange={(icon) => pickIcon(r.key, icon)}
+                    onClose={() => {
+                      setPicking(null);
+                      iconButtons.current.get(r.key)?.focus();
+                    }}
+                  />
+                )}
                 {problem && (
                   <Message id={errorId} className="mt-2">
                     {problem}
@@ -937,7 +971,7 @@ export function TokenUseField({
                 className={`inline-flex items-center gap-1.5 rounded-full border py-1.5 pl-2 pr-3 text-xs font-medium transition duration-200 ${
                   added
                     ? "cursor-default border-focus bg-lilac-soft text-ink"
-                    : "border-line bg-surface text-ink/70 hover:border-ink/30 hover:text-ink disabled:cursor-default disabled:opacity-45 disabled:hover:border-line disabled:hover:text-ink/70"
+                    : "border-button-edge bg-surface text-ink/70 hover:border-button-hover-edge hover:text-ink disabled:cursor-default disabled:opacity-45 disabled:hover:border-button-edge disabled:hover:text-ink/70"
                 }`}
               >
                 <span className={`grid size-4 place-items-center rounded-full ${added ? "bg-primary text-on-primary" : "bg-tile text-ink"}`}>
@@ -1140,7 +1174,7 @@ export function SocialFields({
               <InputGroup title={n.label} invalid={Boolean(error)} className="overflow-hidden">
                 <span
                   className={`grid w-11 shrink-0 place-items-center self-stretch border-r transition max-[360px]:w-9 ${
-                    filled ? "border-iris/25 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-ink/55"
+                    filled ? "border-iris/25 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-muted"
                   }`}
                 >
                   <SocialIcon network={n.key} className="size-4" />

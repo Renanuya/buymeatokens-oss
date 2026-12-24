@@ -77,7 +77,7 @@ export default async function BlogIndexPage() {
               <a
                 key={category.slug}
                 href={`#${category.slug}`}
-                className="rounded-full border border-line bg-surface px-4 py-2 text-[13px] font-semibold transition hover:border-ink/40"
+                className="rounded-full border border-button-edge bg-surface px-4 py-2 text-[13px] font-semibold transition hover:border-button-hover-edge"
               >
                 {category.name}
               </a>

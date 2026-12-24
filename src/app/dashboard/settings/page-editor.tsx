@@ -17,6 +17,7 @@ import {
   TokenUseField,
 } from "@/components/profile-fields";
 import { ReadmeQuickAdd } from "@/components/readme-quick-add";
+import { useReadmeCheck } from "@/components/use-readme-check";
 import { Button } from "@/components/ui/button";
 import { shortName } from "@/lib/format";
 import type { RepoStats, RepoSuggestion } from "@/lib/github";
@@ -24,6 +25,7 @@ import { draftPage, keptName, nameBase, pageShowsSave, settleSave, type PageDraf
 import { githubRepo, hasProjectNameText, normalizeProjectUrl, type GoalPeriod } from "@/lib/profile";
 import { DISPLAY_NAME_MAX_LENGTH, parseProfileForm } from "@/lib/profile-form";
 import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
+import { mayAddAfterSave } from "@/lib/readme-check";
 import { updateProfileAction } from "../actions";
 import { uploadAvatarAction } from "./avatar-actions";
 import { guardHistory } from "@/lib/history-guard";
@@ -156,7 +158,7 @@ function AddUnder({ label, ...button }: AddButtonProps) {
       <button
         type="button"
         {...button}
-        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-focus/30 bg-surface px-3.5 text-[13px] font-semibold text-accent-text outline-none transition hover:border-iris focus-visible:border-iris"
+        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-focus bg-surface px-3.5 text-[13px] font-semibold text-accent-text outline-none transition hover:border-iris focus-visible:border-iris"
       >
         <SolidGlyph name="plus" className="size-3" />
         Add<span className="sr-only"> {label}</span>
@@ -354,7 +356,7 @@ function EditFrame({
         </span>
         <span className="mt-1.5 block text-sm leading-5 text-muted">{HINTS[part]}</span>
       </span>
-      <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-focus/30 bg-surface px-3.5 text-[13px] font-semibold text-accent-text transition group-hover:border-iris">
+      <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-focus bg-surface px-3.5 text-[13px] font-semibold text-accent-text transition group-hover:border-iris">
         <SolidGlyph name="plus" className="size-3" />
         Add
       </span>
@@ -572,7 +574,7 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
   }
   return (
     <div id="name" className="scroll-mt-28">
-      <h1 className="display inline-block max-w-full rounded-[2px] text-[clamp(2rem,3vw,3rem)] outline-2 outline-offset-[10px] outline outline-focus">
+      <h2 className="display inline-block max-w-full rounded-[2px] text-[clamp(2rem,3vw,3rem)] outline-2 outline-offset-[10px] outline outline-focus">
         {/* As wide as its text (size=1 drops the input's own default width), so the period stays right after it. */}
         <span className="inline-grid max-w-full align-baseline">
           <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-pre">
@@ -603,7 +605,7 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
           />
         </span>
         .
-      </h1>
+      </h2>
       <p className="mt-4 text-[13px] leading-5 text-muted">Enter to finish, Esc to undo.</p>
     </div>
   );
@@ -766,12 +768,7 @@ function PartFields({
     case "goal":
       return <GoalEditor saved={saved} startAt={goalStartAt} onDraft={onDraft} onRemove={onRemoveGoal} />;
     case "links":
-      return (
-        <>
-          <SocialFields defaultValue={saved.socials} onValueChange={(socials) => onDraft({ socials })} />
-          <p className="text-xs text-muted">Shown under your name. Leave a field empty to remove it.</p>
-        </>
-      );
+      return <SocialFields defaultValue={saved.socials} onValueChange={(socials) => onDraft({ socials })} />;
   }
 }
 
@@ -866,13 +863,13 @@ export function PageEditor({
   saved,
   repos,
   aiDrafts,
-  readme = null,
+  readme,
 }: {
   saved: CreatorPageModel;
   repos: RepoSuggestion[];
   aiDrafts: boolean;
-  /** The saved GitHub project, its badge and how the last "Add to README" went, for the quick add under the project. */
-  readme?: { repo: string; badgeSrc: string; notice: ReadmeBadgeNotice | null } | null;
+  /** The saved GitHub project (if any), the badge and how the last "Add to README" went, for the quick add under the project. */
+  readme: { repo: string | null; badgeSrc: string; notice: ReadmeBadgeNotice | null };
 }) {
   const [open, setOpen] = useState<FieldPart[]>([]);
   const [draft, setDraft] = useState<PageDraft>({});
@@ -894,6 +891,11 @@ export function PageEditor({
   // the name and the photo. What is typed or picked after is measured against this, not against what was saved.
   const [sending, setSending] = useState<{ sent: Partial<Record<FieldPart, string>>; name: string; photo: Blob | null } | null>(null);
   const busy = saving || landing !== null;
+  const [readmeCheck, setReadmeCheck] = useReadmeCheck(readme.repo, readme.notice);
+  // "Save and add": the repository to add the badge to once this save is on the page, and then the go-ahead.
+  const addAfterSave = useRef<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const added = useCallback(() => setAdding(false), []);
   // Bumped to start every form again from what's saved (after Save or Discard); per part for Undo.
   const [generation, setGeneration] = useState(0);
   const [resets, setResets] = useState<Partial<Record<FieldPart, number>>>({});
@@ -947,6 +949,8 @@ export function PageEditor({
   const changed = changedForms.length > 0 || nameChanged || photo !== null;
   const page = draftPage(saved, { ...draft, avatarUrl: photo?.url }, typed && typed.repo === typedRepo ? typed.stats : null);
   const firstName = shortName(page.name) || page.name;
+  // The repository on the page right now, typed or saved: the README answer and its button are about this one.
+  const shownRepo = githubRepo(page.projectUrl);
 
   // Leaving with unsaved changes asks first: closing or reloading the tab, links to other pages of the site, and
   // the browser's Back and Forward.
@@ -1027,6 +1031,8 @@ export function PageEditor({
   };
   const closePart = (part: FieldPart) => {
     setOpen((current) => current.filter((p) => p !== part));
+    // A problem with the README has been read by now; a badge that is there stays known.
+    if (part === "project" && readmeCheck?.notice.tone === "error") setReadmeCheck(null);
     requestAnimationFrame(() => document.getElementById(`edit-${part}`)?.focus({ preventScroll: true }));
   };
   const setError = (part: FieldPart, message: string | null) =>
@@ -1060,13 +1066,21 @@ export function PageEditor({
   // it, so nothing flashes back to how it was. If the page is slow to come, the editor starts over anyway.
   useEffect(() => {
     if (!landing || !sending) return;
+    const landed = pageShowsSave(saved, landing);
     const settle = () => {
       const revisions = [...forms.current].map(([part, f]) => ({ part, key: KEY[part], first: f.first, now: formValues(f.form), sent: sending.sent[part] }));
       const result = settleSave(draft, revisions, { sent: sending.name, typed: draft.name }, { sent: sending.photo, now: photo?.blob ?? null });
+      const add = mayAddAfterSave(addAfterSave.current, saved.projectUrl, { landed, unsaved: result.unsaved });
+      addAfterSave.current = null;
       setLanding(null);
       setSending(null);
       if (!result.unsaved) {
         startOver();
+        if (add) {
+          // The project stays open: its button goes on to GitHub, and says so if that can't happen.
+          setOpen(["project"]);
+          setAdding(true);
+        }
         setDone(true);
         return;
       }
@@ -1078,7 +1092,7 @@ export function PageEditor({
       for (const part of result.rebased) forms.current.get(part)!.first = sending.sent[part]!;
       setInputs((n) => n + 1);
     };
-    if (pageShowsSave(saved, landing)) {
+    if (landed) {
       settle();
       return;
     }
@@ -1087,8 +1101,9 @@ export function PageEditor({
     // `draft` and `photo` too, so a late settle merges with what was typed or picked while waiting, not with older ones.
   }, [saved, landing, sending, draft, photo]);
 
-  const save = () => {
+  const save = (thenAddTo: string | null = null) => {
     if (busy) return;
+    addAfterSave.current = null;
     // Every changed part is checked the way Done checks it; the first that can't be saved opens with its problem.
     const problems = changedForms.flatMap((part) => {
       const entry = forms.current.get(part);
@@ -1114,6 +1129,7 @@ export function PageEditor({
     if (nameChanged) profile.set("displayName", draft.name!.trim());
     const parsed = parseProfileForm(profile);
     const update = "update" in parsed ? parsed.update : {};
+    addAfterSave.current = thenAddTo;
     setSending({ sent, name: nameChanged ? draft.name!.trim() : saved.name, photo: photo?.blob ?? null });
 
     startSaving(async () => {
@@ -1190,7 +1206,20 @@ export function PageEditor({
             editing={open.includes(part)}
             keep={isChanged}
             onEdit={() => openPart(part)}
-            after={part === "project" && readme ? <ReadmeQuickAdd {...readme} unsaved={changed} /> : null}
+            after={
+              part === "project" && shownRepo ? (
+                <ReadmeQuickAdd
+                  repo={shownRepo}
+                  badgeSrc={readme.badgeSrc}
+                  check={readmeCheck}
+                  unsaved={changed}
+                  saving={busy}
+                  adding={adding}
+                  onSaveAndAdd={() => save(shownRepo)}
+                  onAdding={added}
+                />
+              ) : null
+            }
             inCard={part === "thank-you"}
             inline={part === "about" || part === "thank-you"}
             emptyLook={
@@ -1252,7 +1281,7 @@ export function PageEditor({
         saving={busy}
         note={note}
         done={done}
-        onSave={save}
+        onSave={() => save()}
         onPreview={(on) => {
           setPreviewing(on);
           document.getElementById("page-editor")?.scrollIntoView({ block: "start" });

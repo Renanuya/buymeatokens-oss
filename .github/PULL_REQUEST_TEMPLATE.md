@@ -34,7 +34,7 @@ Closes #
 
 ## Sensitive areas
 
-<!-- Tick everything this touches. These get a closer review; see CONTRIBUTING.md. -->
+<!-- Tick everything this touches. These get a closer review; see .github/CONTRIBUTING.md. -->
 
 - [ ] Database schema (`src/lib/db.ts`)
 - [ ] Payments or reconciliation (Stripe, PayPal, USDC)

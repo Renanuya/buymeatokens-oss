@@ -14,11 +14,14 @@ have hand-written versions; moving them over is a good first contribution (see [
 | The submit button of a `<form action={…}>` | `SubmitButton look="…"` | `submit-button` | your own "Saving…" state |
 | A button that is only an icon | `IconButton` | `ui/icon-button` | `grid size-8 place-items-center …` |
 | A link that reads as text | `TextLink` | `ui/text-link` | `underline underline-offset-2 …` |
+| A button that reads as text, like "Undo" | `TextButton` | `ui/text-link` | a `<button>` with an underline |
 | A label, its field and its error | `Field` with `Input` or `Textarea` | `ui/field` | a `<label>` and ids by hand |
 | A field with an icon, "$" or "@" in front | `InputGroup` | `ui/field` | a bordered `<div>` around an input |
 | A boxed checkbox | `Checkbox` | `ui/field` | |
 | An on/off setting that saves at once | `Switch` | `ui/switch` | |
 | One of a few short options | `Segmented` | `ui/segmented` | |
+| Tabs or a filter that are links | `TabLinks` | `ui/tab-links` | a row of `rounded-full` links |
+| A small suggestion to click | `Chip` | `ui/chip` | `rounded-full border px-3 py-1.5 text-xs` |
 | One of a few colours | `SwatchPicker` | `ui/swatch-picker` | |
 | Copy to clipboard | `CopyButton`, or `CopyIconButton` for the icon | `ui/copy-button` | `navigator.clipboard` |
 | A card | `Card`, with `CardHead` for its title row | `ui/card` | `rounded-2xl border border-line bg-surface p-5` |
@@ -34,10 +37,10 @@ Each file has a short comment on when to use what. These choices are always writ
 | Part | You choose |
 |---|---|
 | `Button` | `look` |
-| `TextLink` | `look`: `inline`, `quiet` or `arrow` |
+| `TextLink`, `TextButton` | `look`: `inline`, `quiet` or `arrow` |
 | `Card` | `inset`: `standard`, `compact` or `none` |
 | `IconTile` | `size`: `sm` or `lg`, and `tone`: `soft` or `strong` |
-| `IconButton`, `Switch`, `Segmented`, `SwatchPicker` | `label`, for screen readers |
+| `IconButton`, `Switch`, `Segmented`, `TabLinks`, `SwatchPicker` | `label`, for screen readers |
 | `Status`, `Pill` | `state`: `on`, `warning` or `off`; `tone`: `accent` or `quiet` |
 
 `className` is for **layout only**: margin, width, placement. If you want to change a colour, height, padding or font size,
@@ -67,6 +70,7 @@ you probably want another choice from the table. Three parts differ: `Dialog` ta
 | `sm` | 40px | In a new card |
 | `md` | 44px | Beside a field |
 | `lg` | 48px | The default |
+| `xl` | 52px | The main button of a page: pay, sign up |
 
 Moving an old button? Take the size closest to its height today, unless the issue names one.
 
@@ -97,13 +101,17 @@ The site's own steps are in [`src/app/globals.css`](../src/app/globals.css):
 |---|---|
 | `text-[11px]`, `text-[13px]`, `text-[15px]`, `text-[28px]` | `text-2xs`, `text-note`, `text-lead`, `text-title` |
 | `tracking-[-0.035em]` | `tracking-heading` |
-| `rounded-[18px]`, `rounded-[20px]` | `rounded-panel`, `rounded-dialog` |
+| `text-[clamp(…)]` on a page's title | `text-heading` (up to 64px), or `text-display` on pages that introduce the site (up to 104px) |
+| `text-[26px]`, `text-[32px]` on a card's title | `text-title` |
+| `tracking-[-0.03em]`, `tracking-[-0.04em]`, `tracking-[-0.05em]` | `tracking-heading` |
+| `rounded-[18px]`, `rounded-[20px]` | `rounded-panel` (16px, every card), `rounded-dialog` |
 | `shadow-[0_1px_3px_rgba(28,28,30,0.12)]` | `shadow-raised` |
+| any other `shadow-[…]` | `shadow-card` on a card, `shadow-menu` on a menu or toast, `shadow-dialog` on a dialog or the one card a page is about |
 | `max-[360px]:` | `max-xs:` (under 360px) |
 | `size-[18px]`, `h-[60px]` | `size-4.5`, `h-15` (Tailwind takes any quarter-rem step) |
 
-These set the size only, so keep any `leading-*` that is there. No step that matches exactly? Leave the old value; don't
-round it. Labels are at least 14px; hints are 12px (`text-xs`), counters and small buttons 11 to 13px. New icons are filled
+These set the size only, so keep any `leading-*` that is there. A few titles are bigger or smaller on purpose; `ALLOWED` in
+`scripts/check-ui.mjs` lists them. No step in this table? Leave the old value; don't round it. Labels are at least 14px; hints are 12px (`text-xs`), counters and small buttons 11 to 13px. New icons are filled
 (`SolidGlyph`), and nothing is in all caps.
 
 ## The check

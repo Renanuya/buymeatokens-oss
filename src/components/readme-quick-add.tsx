@@ -1,11 +1,14 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { startReadmeBadgeAction } from "@/app/readme-badge-actions";
 import { MESSAGE_ACTION, Message } from "@/components/form-message";
 import { GitHubIcon } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
+import { Button } from "@/components/ui/button";
 import type { BadgeStyle, BadgeTheme } from "@/lib/badge-options";
 import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
+import { noticeFor, type ReadmeCheck } from "@/lib/readme-check";
 
 /** How the last "Add to README" went, as the site's usual message, with a link to the commit or pull request. */
 export function ReadmeBadgeMessage({ notice, className = "mt-2" }: { notice: ReadmeBadgeNotice; className?: string }) {
@@ -32,19 +35,21 @@ export function ReadmeAddButton({
   style,
   theme,
   back,
-  disabled = false,
+  repo,
 }: {
   style: BadgeStyle;
   theme: BadgeTheme;
   back: "/onboarding/done" | "/dashboard" | "/dashboard/settings";
-  disabled?: boolean;
+  /** The project the creator is looking at; the server adds to the saved one and stops when they differ. */
+  repo: string;
 }) {
   return (
     <form action={startReadmeBadgeAction}>
       <input type="hidden" name="style" value={style} />
       <input type="hidden" name="theme" value={theme} />
       <input type="hidden" name="back" value={back} />
-      <SubmitButton disabled={disabled} pendingText="Opening GitHub…" look="secondary" size="sm" className="shrink-0">
+      <input type="hidden" name="repo" value={repo} />
+      <SubmitButton pendingText="Opening GitHub…" look="secondary" size="sm" className="shrink-0">
         <GitHubIcon className="size-4" />
         Add to README
       </SubmitButton>
@@ -53,37 +58,63 @@ export function ReadmeAddButton({
 }
 
 /**
- * The quick way on the Page tab, under the project's fields: the support badge, where it goes, and one button. It adds
- * to the saved project, so while something on the page isn't saved yet it waits for Save.
+ * The quick way on the Page tab, under the project's fields: the support badge, where it goes, and one button. `repo` is
+ * the repository on the page right now, typed or saved, and `check` is the last answer: it only counts for the
+ * repository it was about, so another one starts fresh. The server adds to the saved project alone, so with unsaved
+ * changes the button saves first (`onSaveAndAdd`), and `adding` then sends it on to GitHub.
  */
 export function ReadmeQuickAdd({
   repo,
   badgeSrc,
-  notice,
+  check,
   unsaved,
+  saving = false,
+  adding = false,
+  onSaveAndAdd,
+  onAdding,
 }: {
   repo: string;
   badgeSrc: string;
-  notice: ReadmeBadgeNotice | null;
+  check: ReadmeCheck | null;
   unsaved: boolean;
+  saving?: boolean;
+  adding?: boolean;
+  onSaveAndAdd?: () => void;
+  onAdding?: () => void;
 }) {
+  const box = useRef<HTMLDivElement>(null);
+  const notice = noticeFor(check, repo);
+  // Added, waiting as a pull request, or there already: nothing left to do for this repository.
+  const settled = notice?.tone === "success";
+  useEffect(() => {
+    if (!adding || unsaved || saving) return;
+    box.current?.querySelector("form")?.requestSubmit();
+    onAdding?.();
+  }, [adding, unsaved, saving, onAdding]);
   return (
-    <div id="readme-badge" className="scroll-mt-28">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-line bg-surface px-4 py-3.5">
+    <div id="readme-badge" ref={box} className="scroll-mt-28">
+      <div className="flex min-h-18 flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-line bg-surface px-4 py-3.5">
         {/* eslint-disable-next-line @next/next/no-img-element -- the live badge, served by this site */}
         <img src={badgeSrc} alt="Your support badge" className="h-7 w-auto shrink-0" />
-        <p className="min-w-0 flex-1 basis-48 text-[13px] leading-5 text-muted">
-          {unsaved ? (
-            "Save your changes first, then add the badge to your project's README."
-          ) : (
-            <>
-              Add your badge to the README in <span className="font-semibold text-ink">{repo}</span> in one step.
-            </>
-          )}
-        </p>
-        <ReadmeAddButton style="button" theme="dark" back="/dashboard/settings" disabled={unsaved} />
+        {settled ? (
+          <ReadmeBadgeMessage notice={notice} className="min-w-0 flex-1 basis-48" />
+        ) : (
+          <>
+            <p className="min-w-0 flex-1 basis-48 text-note leading-5 text-muted">
+              Add your badge to the README in <span className="font-semibold text-ink [overflow-wrap:anywhere]">{repo}</span>.
+            </p>
+            {unsaved || saving ? (
+              <Button look="secondary" size="sm" type="button" onClick={onSaveAndAdd} disabled={saving} className="shrink-0">
+                <GitHubIcon className="size-4" />
+                {saving ? "Saving…" : "Save and add"}
+              </Button>
+            ) : (
+              <ReadmeAddButton style="button" theme="dark" back="/dashboard/settings" repo={repo} />
+            )}
+          </>
+        )}
       </div>
-      {notice && <ReadmeBadgeMessage notice={notice} />}
+      {notice && !settled && <ReadmeBadgeMessage notice={notice} />}
     </div>
   );
 }

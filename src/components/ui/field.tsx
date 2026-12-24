@@ -98,8 +98,8 @@ export function Checkbox({
     <label
       className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-note leading-relaxed transition ${
         checked
-          ? "border-iris/50 bg-lilac-soft text-ink dark-theme:border-focus"
-          : "border-field-edge bg-surface text-ink/80 hover:border-ink/25 dark-theme:hover:border-field-hover-edge"
+          ? "border-focus bg-lilac-soft text-ink"
+          : "border-field-edge bg-surface text-ink/80 hover:border-field-hover-edge"
       }`}
     >
       <input type="checkbox" {...props} checked={checked} className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary" />

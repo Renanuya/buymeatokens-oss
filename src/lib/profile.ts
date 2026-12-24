@@ -1,5 +1,6 @@
 // Limits and parsing for what creators put on their page. Pure functions, used by forms and server actions.
 
+import type { SolidGlyphName } from "@/components/glyph";
 import { oneLine } from "./format";
 import { hasOffensiveLanguage } from "./name-moderation";
 
@@ -19,16 +20,73 @@ export function validateBio(bio: string): string | null {
     : null;
 }
 
+/** The icons a creator can put beside a line of "Where the tokens go". Without one a line shows the site's sparkles. */
+export const TOKEN_USE_ICONS = [
+  { name: "code", label: "Code" },
+  { name: "check", label: "Checks" },
+  { name: "alert", label: "Bug fixes" },
+  { name: "text", label: "Docs" },
+  { name: "pencil", label: "Writing" },
+  { name: "reply", label: "Replies" },
+  { name: "users", label: "Community" },
+  { name: "grid", label: "Design" },
+  { name: "camera", label: "Images" },
+  { name: "folder", label: "Files" },
+  { name: "link", label: "Links" },
+  { name: "home", label: "Website" },
+  { name: "lock", label: "Security" },
+  { name: "star", label: "New features" },
+  { name: "flag", label: "Milestones" },
+  { name: "token", label: "Tokens" },
+  { name: "wallet", label: "Costs" },
+  { name: "moon", label: "Night" },
+  { name: "heart", label: "Heart" },
+] as const satisfies { name: SolidGlyphName; label: string }[];
+export type TokenUseIcon = (typeof TOKEN_USE_ICONS)[number]["name"];
+
+// A picked icon is saved at the end of its line, after a separator character nobody can type ("Evals\u001fcode"), so
+// lines without one read exactly as they always did and no column is needed.
+const ICON_SEPARATOR = "\u001f";
+
+/** What was typed, without the character that separates a line from its icon. */
+export const tokenUseText = (text: string): string => text.replaceAll(ICON_SEPARATOR, "");
+
+const splitIcon = (line: string) => {
+  const at = line.indexOf(ICON_SEPARATOR);
+  return at < 0 ? { text: line, icon: "" } : { text: line.slice(0, at), icon: line.slice(at + 1).trim() };
+};
+
+const knownIcon = (name: string): TokenUseIcon | null => TOKEN_USE_ICONS.find((icon) => icon.name === name)?.name ?? null;
+
+/** The lines with their icons. A name that isn't in the list (any more) reads as no icon. */
+export function tokenUseEntries(saved: string): { text: string; icon: TokenUseIcon | null }[] {
+  return rawTokenUse(saved).map(({ text, icon }) => ({ text, icon: knownIcon(icon) }));
+}
+
+/** Lines and icons as they are sent and saved; empty lines are left out, icon and all. */
+export function joinTokenUse(entries: { text: string; icon: string | null }[]): string {
+  return entries
+    .map(({ text, icon }) => ({ text: tokenUseText(text).trim(), icon }))
+    .filter(({ text }) => text)
+    .map(({ text, icon }) => (icon ? `${text}${ICON_SEPARATOR}${icon}` : text))
+    .join("\n");
+}
+
 /**
  * The lines of "Where the tokens go": trimmed, empty ones dropped, and a leading "- ", "* " or "• " taken off, since
  * every line already shows as its own row. Older pages were one free text box, so they can hold more or longer lines
  * than the list allows now; those are kept as they are until the creator edits them.
  */
 export function tokenUseItems(text: string): string[] {
-  return text
+  return rawTokenUse(text).map((line) => line.text);
+}
+
+function rawTokenUse(saved: string): { text: string; icon: string }[] {
+  return saved
     .split(/\r?\n/)
-    .map((line) => line.trim().replace(/^[-*•]\s+/, "").trim())
-    .filter(Boolean);
+    .map(splitIcon)
+    .map(({ text, icon }) => ({ text: text.trim().replace(/^[-*•]\s+/, "").trim(), icon }))
+    .filter(({ text }) => text);
 }
 
 /** Why a token-use line can't be saved, or null. Characters are counted the way people see them (an emoji is one). */
@@ -39,15 +97,17 @@ export function tokenUseLineProblem(line: string): string | null {
     : null;
 }
 
-/** "Where the tokens go" as saved: its lines joined by newlines, or the first problem with them. */
+/** "Where the tokens go" as saved: its lines, with any picked icons, joined by newlines, or the first problem with them. */
 export function parseTokenUse(input: unknown): { text: string } | { error: string } {
-  const items = tokenUseItems(String(input ?? ""));
+  const entries = rawTokenUse(String(input ?? ""));
+  const items = entries.map((entry) => entry.text);
   if (items.length > TOKEN_USE_MAX_ITEMS) {
     return { error: `Your page shows up to ${TOKEN_USE_MAX_ITEMS} lines here. Remove ${items.length - TOKEN_USE_MAX_ITEMS === 1 ? "one" : items.length - TOKEN_USE_MAX_ITEMS}.` };
   }
   const long = items.find((line) => tokenUseLineProblem(line));
   if (long) return { error: `Keep each line to ${TOKEN_USE_ITEM_MAX_LENGTH} characters or fewer.` };
-  return { text: items.join("\n") };
+  if (entries.some(({ icon }) => icon && !knownIcon(icon))) return { error: "Pick an icon from the list." };
+  return { text: joinTokenUse(entries) };
 }
 
 // Zero-width, bidi and other invisible format characters: they can hide or reorder text on the page.

@@ -50,13 +50,21 @@ describe("shared card insets", () => {
       "src/app/dashboard/analytics/page.tsx",
       "src/app/dashboard/analytics/visits-card.tsx",
       "src/app/dashboard/earnings-card.tsx",
-      "src/app/dashboard/account/page.tsx",
-      "src/app/dashboard/account/webhooks-card.tsx",
     ]) {
       expect(read(file), file).toMatch(/\bcard-(inset|compact)\b|<Card (as="\w+" )?inset="(standard|compact)"/);
       // No panel (a bordered card or a filled banner) keeps a hand-written inset beside its corners.
       expect(read(file), file).not.toMatch(/"(card|[^"]*rounded-(2xl|\[18px\]))( [^"]*)? (sm:)?p-[4-8]( [^"]*)?"/);
       expect(read(file), file).not.toMatch(/<Card [^>]*className="[^"]*\bp[xytrbl]?-\d/);
+    }
+  });
+
+  it("draws the account settings as rows of one shared card, which keep the inset themselves", () => {
+    uses([
+      ["src/app/dashboard/account/settings-rows.tsx", '<Card inset="none" className="divide-y divide-line">'],
+      ["src/app/dashboard/account/settings-rows.tsx", "px-4 py-4 sm:gap-x-8 sm:px-5"],
+    ]);
+    for (const file of ["page.tsx", "settings-rows.tsx", "webhook-endpoints.tsx", "delete-account.tsx"]) {
+      expect(read(`src/app/dashboard/account/${file}`), file).not.toMatch(/<Card [^>]*className="[^"]*\bp[xytrbl]?-\d/);
     }
   });
 });

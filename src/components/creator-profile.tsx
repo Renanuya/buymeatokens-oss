@@ -5,9 +5,10 @@ import { Glyph, SolidGlyph, type GlyphName, type SolidGlyphName } from "@/compon
 import { ArrowUpRight, GitHubIcon, LinkIcon } from "@/components/icons";
 import { SocialIcon } from "@/components/social-icons";
 import { SupportThread, type ThreadCreator } from "@/components/support-thread";
+import { TokenUseMark } from "@/components/token-use-icon";
 import { compactNumber, formatTokens, formatUsd, initials, shortName, timeAgo } from "@/lib/format";
 import type { RepoStats } from "@/lib/github";
-import { displayUrl, githubRepo, tokenUseItems, type GoalPeriod } from "@/lib/profile";
+import { displayUrl, githubRepo, tokenUseEntries, type GoalPeriod } from "@/lib/profile";
 import { socialEntries, type Socials } from "@/lib/socials";
 
 /** One card per network: logo, network name, and the handle or address. */
@@ -23,7 +24,7 @@ export function SocialLinks({ socials, className = "", appear = false }: { socia
             href={s.url}
             target="_blank"
             rel="me noopener noreferrer nofollow"
-            className="group flex items-center gap-3 rounded-xl border border-line bg-surface p-2.5 pr-3.5 transition duration-200 hover:border-ink/25 hover:shadow-[0_12px_24px_-18px_rgba(28,28,30,0.5)]"
+            className="group flex items-center gap-3 rounded-xl border border-button-edge bg-surface p-2.5 pr-3.5 transition duration-200 hover:border-button-hover-edge hover:shadow-[0_12px_24px_-18px_rgba(28,28,30,0.5)]"
           >
             <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-tile text-ink transition duration-200 group-hover:bg-action group-hover:text-on-action">
               <SocialIcon network={s.key} className="size-[18px]" />
@@ -118,16 +119,16 @@ export function ProjectCard({
   );
 }
 
-/** "Where the tokens go": one row per line the creator wrote. */
+/** "Where the tokens go": one row per line the creator wrote, with the icon they picked for it. */
 export function TokenUse({ text, className = "" }: { text: string; className?: string }) {
-  const lines = tokenUseItems(text);
+  const lines = tokenUseEntries(text);
   if (!lines.length) return null;
   return (
     <ul className={`grid grid-cols-1 gap-2 ${className}`}>
-      {lines.map((line, i) => (
+      {lines.map(({ text: line, icon }, i) => (
         <li key={i} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-lilac text-ink">
-            <Glyph name="sparkles" strokeWidth={2} className="size-4" />
+            <TokenUseMark icon={icon} />
           </span>
           <span className="min-w-0 break-words text-[15px] leading-snug text-ink/85 [overflow-wrap:anywhere]">{line}</span>
         </li>
@@ -216,7 +217,7 @@ export function RestingGoal({ action }: { action: ReactNode }) {
 }
 
 // Initials tiles in the site's colors, picked by name so the same supporter always gets the same one.
-const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-on-fuel dark-theme:bg-[#4858cf] dark-theme:text-white", "bg-action text-on-action", "bg-iris text-white", "bg-lilac-soft text-accent-text"];
+const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-on-fuel dark-theme:bg-[#4858cf] dark-theme:text-white", "bg-action text-on-action", "bg-primary text-on-primary", "bg-lilac-soft text-accent-text"];
 
 export function SupporterAvatar({ name, className = "size-10 text-[13px]" }: { name: string; className?: string }) {
   let hash = 0;

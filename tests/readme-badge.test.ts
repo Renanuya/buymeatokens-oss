@@ -304,6 +304,36 @@ describe("the GitHub round trip", () => {
     expect(res.headers.get("location")).toBe("http://localhost:3000/dashboard/settings?readme=denied#project");
   });
 
+  it("adds only to the saved project: a different one asked for, or saved since, stops it", async () => {
+    const form = new FormData();
+    form.set("back", "/dashboard/settings");
+    form.set("repo", "someone/else");
+    const start = async () => ((await startReadmeBadgeAction(form).catch((e: { url?: string }) => e)) as { url?: string }).url;
+    expect(await start()).toBe("/dashboard/settings?readme=changed#project");
+    expect(mocks.cookieJar.has(README_STATE_COOKIE)).toBe(false);
+    form.set("repo", "Maker/Tool");
+    expect(await start()).toContain("https://github.com/login/oauth/authorize");
+    expect(JSON.parse(String(mocks.cookieJar.get(README_STATE_COOKIE)?.value))).toMatchObject({ repo: "maker/tool" });
+
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    mocks.user = { ...creator, projectUrl: "https://github.com/maker/new" };
+    const res = await callback(`code=c&state=${STATE}`, saved({ repo: "maker/tool", back: "/dashboard/settings" }));
+    expect(res.headers.get("location")).toBe("http://localhost:3000/dashboard/settings?readme=changed&repo=maker%2Ftool#project");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("says which repository an answer is about", async () => {
+    const { fetcher } = github([
+      ["POST", "/login/oauth/access_token", 200, { access_token: "tok" }],
+      ["GET", "/user", 200, { id: 7 }],
+      ["DELETE", "/applications/cid/token", 204],
+    ]);
+    vi.stubGlobal("fetch", fetcher);
+    const res = await callback(`code=c&state=${STATE}`, saved({ repo: "maker/tool" }));
+    expect(res.headers.get("location")).toContain("readme=wrong_account&repo=maker%2Ftool");
+  });
+
   it("refuses a state that doesn't match, before calling GitHub", async () => {
     const fetcher = vi.fn();
     vi.stubGlobal("fetch", fetcher);

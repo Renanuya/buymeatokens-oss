@@ -7,115 +7,78 @@
 
 # buymeatokens
 
-**Support the AI tools behind the projects you use.**
+An open-source support page where people help pay for the AI tools behind a developer's project.
 
-Buy Me a Tokens (buymeatokens) is an open-source support platform for developers and makers.<br>
-Supporters contribute toward the AI tools behind their projects. Payments go straight to the creator's own Stripe
-or PayPal account, with 0% platform commission. Payment provider fees still apply.
-
-[Website](https://buymeatokens.com) · [Discord](https://discord.gg/CbaChQphmW) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Local setup](docs/development.md) · [Security](SECURITY.md)
+[Website](https://buymeatokens.com) · [Docs](docs/README.md) · [Discord](https://discord.gg/CbaChQphmW) · [Good first issues](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue)
 
 [![CI](https://github.com/Renanuya/buymeatokens-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/Renanuya/buymeatokens-oss/actions/workflows/ci.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-1c1c1e)](LICENSE)
-[![Good first issues](https://img.shields.io/github/issues/Renanuya/buymeatokens-oss/good%20first%20issue?label=good%20first%20issues&color=5b6cf2)](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue)
-[![Discord](https://img.shields.io/badge/Discord-join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CbaChQphmW)
 
-[![Buy me AI tokens](https://buymeatokens.com/api/badge/renanuya?style=pill)](https://buymeatokens.com/renanuya)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/creator-page-dark.png">
+  <img src=".github/assets/creator-page.png" width="720" alt="A creator page with demo data: the project, a token goal, recent supporters and a card for giving support">
+</picture>
 
 </div>
 
----
+## What it does
 
-## How it works
+A developer signs in with GitHub, claims `buymeatokens.com/<username>` and connects their own Stripe or PayPal
+account. Supporters pick an amount on that page, or get there from a badge in the project's README. Amounts are
+counted in AI tokens, 1M for $1. What arrives is money, not credits at an AI provider.
 
-1. **A creator signs in with GitHub** and claims `buymeatokens.com/<username>`.
-2. **They connect a payment method they already own:** a Stripe restricted key or a PayPal email. USDC on Base is inactive for now.
-3. **Supporters buy "token bundles"** from the creator's page or README badge. The money lands in the creator's account directly; buymeatokens never holds funds.
+Payments go straight to the developer. buymeatokens never holds the money and takes 0% commission. Payment
+provider fees still apply. USDC on Base is built in but inactive for now.
 
-## Features
+[See everything it does](docs/features.md), or try the badge that supports this project:
 
-| | |
-|---|---|
-| **Creator pages** | GitHub login and a three-step guided setup: page name, project link with live GitHub stats, and a payment method. Every page uses 1M AI tokens = $1, and supporters pick 5M, 10M or 25M or any amount. The description, "where the tokens go" with an optional thank-you note, a funding goal (one-time, or monthly and counted per UTC month) and socials are set in Settings, one row each. Creators can reply to and like supporters' messages. |
-| **Write with AI** | Optional: drafts the project description from the repository's README, or from the project name and link without one (Gemini or Groq free tiers, capped per creator and per day). |
-| **Stripe** | Checkout runs on the creator's own *restricted* key (Checkout Sessions: write only), stored encrypted with AES-256-GCM. No webhooks needed; pending sessions are reconciled. |
-| **PayPal** | Classic "Buy Now" links straight to the creator, confirmed through verified IPN messages. |
-| **USDC on Base** | **Inactive for now** because of legal uncertainty, with no confirmed date for turning it back on. Wallet-to-wallet payments verified from on-chain `Transfer` logs. *Experimental:* see [known limitations](docs/payments.md#usdc-on-base-experimental). |
-| **README badges** | `/api/badge/<username>` renders an SVG with the tokens raised, in five styles and seven themes, drawn from glyph outlines so it needs no web fonts. |
-| **Creator emails** | One welcome and at most one setup reminder, sent by a minute worker with atomic delivery claims. |
-| **Fair pricing** | Free today, with no subscriptions. Pages created during early access keep lifetime free access. |
-| **Creators' data** | Terms and privacy consent with versioning, a payment history CSV, one-click account deletion, and logs that redact anything shaped like a key. |
+[![Buy me AI tokens](https://buymeatokens.com/api/badge/renanuya?style=pill)](https://buymeatokens.com/renanuya)
 
-## Quick start
+## Run it locally
 
-You need **Node.js 26** (see [`.nvmrc`](.nvmrc)) and **Docker** for a local Postgres.
+You need Node.js 26 and Docker.
 
 ```bash
-git clone https://github.com/Renanuya/buymeatokens-oss.git buymeatokens
-cd buymeatokens
+git clone https://github.com/Renanuya/buymeatokens-oss.git
+cd buymeatokens-oss
 npm ci
 docker compose up -d db
-cp .env.example .env.local      # then fill it in as described in docs/development.md
-npm run dev                     # http://localhost:3000
+cp .env.example .env.local
 ```
+
+Put three random secrets in `.env.local` ([one command makes them](docs/development.md#2-create-envlocal)), then
+run `npm run dev` and open http://localhost:3000. Choose **Continue without GitHub** to log in.
 
 > [!WARNING]
-> **Only ever point `POSTGRES_URL` at a local or throwaway database.** The app applies its schema on the first
-> connection, so a dev server running against production migrates production. You never need production
-> credentials to contribute.
+> Only point `POSTGRES_URL` at a local or throwaway database. The app changes the schema of the database it
+> connects to. You never need production credentials to contribute.
 
-Log in with **"Continue without GitHub"** (enabled by `DEV_LOGIN=true` in development), pick a username, add a
-Stripe **test-mode** restricted key and pay with `4242 4242 4242 4242`. The full walkthrough is in
-[docs/development.md](docs/development.md).
+[Local development](docs/development.md) covers test payments, demo data, the checks and common problems.
 
-```bash
-npm run typecheck   # TypeScript
-npm test            # Vitest against an in-memory PGlite database; touches nothing outside the process
-npm run build       # production build
-```
+## Contribute
 
-## Tech stack
+Small fixes can go straight to a pull request. Features need an issue labelled
+[`status: accepted`](https://github.com/Renanuya/buymeatokens-oss/labels/status%3A%20accepted) first. Start with the
+[contributing guide](.github/CONTRIBUTING.md) and a
+[good first issue](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue). If you change
+something people see, read the [design system](docs/design-system.md) too. AI coding agents should read
+[AGENTS.md](AGENTS.md).
 
-[Next.js 16](https://nextjs.org) (App Router) · React 19 · Tailwind CSS 4 · PostgreSQL (Supabase in production) via
-[`postgres`](https://github.com/porsager/postgres) · [PGlite](https://pglite.dev) for tests · Vitest · Vercel
+## Find your way
 
-See [docs/architecture.md](docs/architecture.md) for how the pieces fit together.
-
-## Contributing
-
-Contributions are welcome. Bug fixes and docs can go straight to a pull request. **For features, open or pick an
-issue labelled [`status: accepted`](https://github.com/Renanuya/buymeatokens-oss/labels/status%3A%20accepted) first**,
-so nobody spends a weekend on something we can't merge. Early ideas go to
-[Discussions → Ideas](https://github.com/Renanuya/buymeatokens-oss/discussions/categories/ideas), where people vote on them.
-
-Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[good first issues](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue).
-Using an AI coding agent? Point it at [AGENTS.md](AGENTS.md).
-
-## Community
-
-Join the [buymeatokens Discord](https://discord.gg/CbaChQphmW) to give feedback, show what you're building, and meet other open source
-developers and the people who support them. Questions about the code are welcome there too.
-
-Bugs and feature requests still belong in [issues](https://github.com/Renanuya/buymeatokens-oss/issues) and
-[Discussions](https://github.com/Renanuya/buymeatokens-oss/discussions), so they're tracked and searchable.
-Security problems never go in public channels; see [Security](#security).
-
-## Roadmap
-
-The priorities, in order, live in [ROADMAP.md](ROADMAP.md) and on the
-[project board](https://github.com/users/Renanuya/projects/7). Up next: contributor foundations (versioned
-migrations, demo data, smoke tests for the money paths) and a sturdier USDC flow.
-
-## Security
-
-Please **don't** open public issues for vulnerabilities. Report them privately as described in
-[SECURITY.md](SECURITY.md).
+| You want to | Go to |
+|---|---|
+| Understand the code | [Architecture](docs/architecture.md) and the [docs index](docs/README.md) |
+| See what's next | [Roadmap](https://buymeatokens.com/roadmap) and [project board](https://github.com/users/Renanuya/projects/7) |
+| See what changed | [Changelog](docs/CHANGELOG.md) |
+| Suggest an idea | [Discussions](https://github.com/Renanuya/buymeatokens-oss/discussions/categories/ideas) |
+| Get help | [Support](.github/SUPPORT.md) |
+| Report a security problem | [Security policy](.github/SECURITY.md). Please don't open a public issue. |
 
 ## License
 
-buymeatokens is free software under the [GNU Affero General Public License v3.0](LICENSE). You can use, study,
-change and self-host it. If you run a modified version as a network service, you have to publish your changes
-under the same license.
+The code is free software under the [GNU Affero General Public License v3.0](LICENSE). You can use, study, change
+and self-host it. If you run a modified version as a network service, you have to publish your changes under the
+same license.
 
-The **buymeatokens** name and logo are not covered by the license; see [TRADEMARKS.md](TRADEMARKS.md).
+The buymeatokens name and logo are not covered by the license. See [TRADEMARKS.md](TRADEMARKS.md).

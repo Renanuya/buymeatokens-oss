@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { MenuIcon } from "./icons";
+import { ThemePicker } from "./theme-picker";
 
 /**
  * The phone menu. A <details>, so it opens without JavaScript. With it, it also closes after a tap on a link
@@ -38,6 +39,10 @@ export function MobileMenu({ links }: { links: { href: string; label: string }[]
             {link.label}
           </a>
         ))}
+        <div className="mx-1.5 my-1 h-px bg-line" />
+        <div className="flex items-center justify-between py-1 pl-3 pr-1.5 text-sm font-medium">
+          Theme <ThemePicker />
+        </div>
       </div>
     </details>
   );

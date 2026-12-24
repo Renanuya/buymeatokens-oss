@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/icons";
-import { PageTitle } from "@/components/page-title";
 import { aiDraftEnabled } from "@/lib/ai-draft";
 import { appUrl } from "@/lib/config";
 import { loadCreatorPage } from "@/lib/creator-page-data";
@@ -22,7 +21,7 @@ import { HiddenWhilePreviewing, PreviewScope } from "./preview-scope";
 import { PageSettings } from "./settings-list";
 
 /**
- * "Make it yours": the creator's real page, edited where each part sits (src/app/dashboard/settings/page-editor.tsx),
+ * The Page tab: the creator's real page, edited where each part sits (src/app/dashboard/settings/page-editor.tsx),
  * with the two settings that aren't on the page (its address and the directory listing) under it. Payments and the account have
  * their own tabs.
  */
@@ -34,21 +33,16 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const host = new URL(appUrl()).host;
   // Back from "Add to README" (src/app/readme-badge-actions.ts), the answer shows under the project.
   const repo = githubRepo(user.projectUrl);
-  const readme = repo ? { repo, badgeSrc: `/api/badge/${user.username}`, notice: readmeBadgeNotice(await searchParams, repo) } : null;
+  const readme = { repo, badgeSrc: `/api/badge/${user.username}`, notice: readmeBadgeNotice(await searchParams, repo) };
 
   return (
     <PreviewScope>
       <div className="space-y-10">
-        <PageTitle eyebrow="Your page" title="Make it yours.">
-          This is your page as supporters see it. Use a pencil or Add to change a part: it shows right away, and Save keeps it.
-        </PageTitle>
         <section id="page-editor" aria-label="Your page" className="scroll-mt-6">
+          <h1 className="sr-only">Your page</h1>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-3 text-[13px] text-muted">
-            <p>
-              <span className="font-semibold text-ink">
-                {host}/{user.username}
-              </span>{" "}
-              · paying is off in this preview
+            <p className="min-w-0 truncate font-semibold text-ink">
+              {host}/{user.username}
             </p>
             <Link href={`/${user.username}`} target="_blank" className="link-arrow text-[13px]">
               Open your page <ArrowUpRight className="size-3" />

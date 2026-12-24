@@ -12,7 +12,7 @@ import {
 } from "@/lib/ai-draft";
 import { query } from "@/lib/db";
 import { repoBrief } from "@/lib/github";
-import { githubRepo, normalizeProjectUrl } from "@/lib/profile";
+import { githubRepo, normalizeProjectUrl, tokenUseItems } from "@/lib/profile";
 import { requireCreator } from "@/lib/session";
 import type { User } from "@/lib/users";
 
@@ -56,7 +56,7 @@ async function refund(id: number) {
  * used as a general text generator.
  */
 async function draftFromSavedDetails(user: User, field: DraftField, providers: AiProvider[]): Promise<DraftResult> {
-  const facts = { name: user.projectName ?? "", url: user.projectUrl ?? "", tokenUse: user.tokenUse ?? "" };
+  const facts = { name: user.projectName ?? "", url: user.projectUrl ?? "", tokenUse: tokenUseItems(user.tokenUse ?? "").join("\n") };
   if (!hasFacts(facts)) return { error: "Add your project's name or link in the Project step first, so the AI has something to write from." };
 
   const reserved = await reserveDraft(user.id, field, "");

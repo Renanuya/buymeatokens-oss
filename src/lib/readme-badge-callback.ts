@@ -16,7 +16,7 @@ import {
 } from "./readme-badge";
 import { getCurrentUser } from "./session";
 
-type Saved = { state: string; user: string; style: string; theme: string; back: string };
+type Saved = { state: string; user: string; style: string; theme: string; back: string; repo?: string };
 
 function readSaved(raw: string | undefined): Saved | null {
   if (!raw) return null;
@@ -38,7 +38,9 @@ export async function finishReadmeBadge(req: NextRequest): Promise<NextResponse>
   const saved = readSaved(req.cookies.get(README_STATE_COOKIE)?.value);
   const back = saved && (README_RETURN_PATHS as readonly string[]).includes(saved.back) ? saved.back : "/dashboard";
   const done = (query: Record<string, string>) => {
-    const res = NextResponse.redirect(`${appUrl()}${readmeReturnPath(back, query)}`);
+    // Which repository the answer is about, so it is never shown for another one.
+    const about = typeof saved?.repo === "string" ? { repo: saved.repo } : null;
+    const res = NextResponse.redirect(`${appUrl()}${readmeReturnPath(back, { ...query, ...about })}`);
     res.cookies.delete(README_STATE_COOKIE);
     return res;
   };
@@ -52,6 +54,8 @@ export async function finishReadmeBadge(req: NextRequest): Promise<NextResponse>
   if (!user?.username || user.id !== saved.user) return done({ readme: "github" });
   const repo = githubRepo(user.projectUrl);
   if (!repo) return done({ readme: "no_project" });
+  // The project was changed while GitHub was asking: the badge goes only where the creator said yes to.
+  if (typeof saved.repo === "string" && saved.repo.toLowerCase() !== repo.toLowerCase()) return done({ readme: "changed" });
 
   let token: string | undefined;
   try {

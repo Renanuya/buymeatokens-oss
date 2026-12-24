@@ -3,18 +3,19 @@
 import { FormMessage } from "@/components/form-message";
 import { usePaymentForm, type PaymentFormEvents } from "@/components/use-payment-form";
 import { SubmitButton } from "@/components/submit-button";
+import { Input } from "@/components/ui/field";
 import { saveUsdcAddressAction } from "../actions";
 
 export function UsdcAddressForm({ current, submitLabel, onSaved, onActivity }: { current: string | null; submitLabel?: string } & PaymentFormEvents) {
   const { state, action, formProps, inputProps, feedbackId } = usePaymentForm(saveUsdcAddressAction, { onSaved, onActivity, initialValue: current ?? "", requiredMessage: "Enter your wallet address on Base." });
 
   return (
-    <form action={action} {...formProps} className="space-y-4">
-      <div>
-        <label htmlFor="address" className="label">
-          {current ? "Change wallet address" : "Your wallet address on Base"}
-        </label>
-        <input
+    <form action={action} {...formProps}>
+      <label htmlFor="address" className="label">
+        Your wallet address on Base
+      </label>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Input
           id="address"
           {...inputProps}
           name="address"
@@ -22,11 +23,13 @@ export function UsdcAddressForm({ current, submitLabel, onSaved, onActivity }: {
           autoComplete="off"
           spellCheck={false}
           placeholder="0x…"
-          className="field font-mono"
+          className="field-fixed min-w-0 shrink-0 font-mono sm:flex-1"
         />
-        <FormMessage state={state} id={feedbackId} className="mt-2" />
+        <SubmitButton look="primary" size="md" className="shrink-0" pendingText="Saving…">
+          {submitLabel ?? (current ? "Update" : "Save & go live")}
+        </SubmitButton>
       </div>
-      <SubmitButton pendingText="Saving…">{submitLabel ?? (current ? "Update address" : "Save & go live")}</SubmitButton>
+      <FormMessage state={state} id={feedbackId} className="mt-2" />
     </form>
   );
 }

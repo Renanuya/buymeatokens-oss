@@ -127,16 +127,17 @@ describe("lifetime free eligibility", () => {
 });
 
 describe("plan wording", () => {
-  it("says the same thing on the dashboard and the public pages", async () => {
+  it("shows the plan on the dashboard only to creators without lifetime free access", async () => {
     expect(accessCopy().offer).toContain("lifetime free access");
     expect(accessCopy().pricing).toContain("Subscriptions are not active");
     expect(accessCopy().pricing).toContain("$1/month or $9/year");
 
     const user = await account();
     await claimUsername(user.id, "maker", "Maker", CONSENT);
-    const lifetime = renderToStaticMarkup(<BillingBanner state={planState((await getUserById(user.id))!)} />);
-    expect(lifetime).toContain("Lifetime free access.");
-    expect(lifetime).toContain('href="/about#lifetime-free"');
+    const state = planState((await getUserById(user.id))!);
+    expect(state.kind).toBe("lifetime-free");
+    // The badge under their name and /about#lifetime-free say it, so the dashboard doesn't repeat it.
+    expect(renderToStaticMarkup(<BillingBanner state={state} />)).toBe("");
 
     const early = renderToStaticMarkup(<BillingBanner state={{ kind: "early-access" }} />);
     expect(early).toContain("Subscriptions are not active.");

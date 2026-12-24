@@ -1,20 +1,30 @@
 # Documentation
 
-## For contributors
+## Start here
 
-- [Local development](development.md): set up, run and test buymeatokens on your machine
+- [What buymeatokens does](features.md): every part of the product in one table
+- [Local development](development.md): set up, run and test it on your machine
+- [Contributing](../.github/CONTRIBUTING.md): how a change goes from an idea to production
 - [Design system](design-system.md): the shared buttons, fields, cards and colours, and when to use which
+
+## How it works
+
 - [Architecture](architecture.md): how the app, database, payment rails and crons fit together
-- [Search and AI discovery](search-discovery.md): audit findings, comparison pages and post-deployment indexing
-- [Search monitoring](search-monitoring.md): query baselines, indexing status and weekly review
-- [Product listing copy](search-listing-kit.md): accurate descriptions, assets and submission dependencies
-- [Payments](payments.md): Stripe, PayPal and USDC (with its known limitations)
-- [Stream alerts](stream-alerts.md): the OBS and Streamlabs browser source, its options and privacy rules
+- [Architecture decisions](adr/): why things are the way they are
 - [Database](database.md): how the schema is applied and the rules for changing it
+- [Payments](payments.md): Stripe, PayPal and USDC (with its known limitations)
 - [Emails](emails.md): the creator email flow, delivery guarantees and configuration
 - [Webhooks](webhooks.md): signed events to a creator's endpoints, how to verify them, and the URL restrictions
+- [Stream alerts](stream-alerts.md): the OBS and Streamlabs browser source, its options and privacy rules
+- [README integration checks](readme-integrations.md): how we see whether a project's README links to buymeatokens
 - [Legal pages and creators' data](legal.md): Terms and Privacy, consent, the payment CSV and account deletion
-- [Architecture decisions](adr/): why things are the way they are
+- [The roadmap page](roadmap.md): how the site's roadmap is built from GitHub issues
+
+## Being found
+
+- [Search and AI discovery](search-discovery.md): how the site describes itself, and post-deployment indexing
+- [Search monitoring](search-monitoring.md): query baselines, indexing status and weekly review
+- [Product listing copy](search-listing-kit.md): accurate descriptions, assets and submission dependencies
 
 ## For maintainers
 
@@ -22,6 +32,13 @@
 - [Triage](maintainers/triage.md): labels, the issue flow and good first issues
 - [Releasing and deploying](maintainers/releasing.md)
 - [Going public](maintainers/going-public.md): the one-time checklist for opening the repository
+- [Review pictures](reviews/): before and after screenshots from past pull requests
 
-Project-wide policies live in the repository root: [CONTRIBUTING](../CONTRIBUTING.md), [SECURITY](../SECURITY.md),
-[GOVERNANCE](../GOVERNANCE.md), [ROADMAP](../ROADMAP.md) and the [CODE OF CONDUCT](../CODE_OF_CONDUCT.md).
+## The project
+
+- [Changelog](CHANGELOG.md): what changed
+- [Roadmap](https://buymeatokens.com/roadmap): what comes next
+- [Governance](GOVERNANCE.md): who decides what
+- [Getting help](../.github/SUPPORT.md), the [security policy](../.github/SECURITY.md) and the
+  [Code of Conduct](../.github/CODE_OF_CONDUCT.md)
+- [License](../LICENSE) and [name and logo](../TRADEMARKS.md)

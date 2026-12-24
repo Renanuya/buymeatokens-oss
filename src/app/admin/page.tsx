@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AppHeader } from "@/components/app-header";
-import { LegalFooter } from "@/components/legal-footer";
 import { Avatar } from "@/components/avatar";
-import { ArrowUpRight } from "@/components/icons";
 import { isAdmin } from "@/lib/access";
 import { creatorsWithoutConsent, registrationOverview, type Registration } from "@/lib/creator-activity";
 import { first, formatDate, timeAgo } from "@/lib/format";
@@ -112,19 +109,11 @@ export default async function AdminPage({ searchParams }: {
     recentOpsEvents(Date.now() - 7 * 86_400_000).catch(() => null),
   ]);
   return (
-    <div className="min-h-dvh">
-      <AppHeader>
-        <Link href="/dashboard" aria-label="Back to dashboard" className="link-arrow">
-          <span className="hidden sm:inline">Dashboard</span><span className="sm:hidden">Back</span>
-          <ArrowUpRight className="size-3" />
-        </Link>
-      </AppHeader>
       <main className="wrap max-w-6xl space-y-10 py-12 md:py-16">
         <div>
           <p className="eyebrow">Admin · Activity</p>
           <h1 className="display mt-4 break-words text-[clamp(2.5rem,6vw,4.5rem)]">Who&apos;s building.</h1>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">New registrations and README badge adoption, all in one place.</p>
-          <Link href="/admin/readme" className="mt-4 inline-block text-sm font-semibold text-accent-text hover:underline">Check README integrations</Link>
         </div>
         <div className="grid grid-cols-2 gap-x-5 gap-y-6 border-y border-line py-6 sm:grid-cols-4">
           {[
@@ -170,7 +159,5 @@ export default async function AdminPage({ searchParams }: {
           )}
         </section>
       </main>
-      <LegalFooter />
-    </div>
   );
 }

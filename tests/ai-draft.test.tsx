@@ -427,5 +427,20 @@ describe("fields", () => {
     expect(html.indexOf("Write with AI")).toBeLessThan(html.indexOf('name="bio"'));
     expect(html).not.toContain('aria-label="Description mode"');
     expect(html).toContain('placeholder="What are you building?"');
+    // The buttons say what they do; the line under the text is only for a note about a draft.
+    expect(html).not.toContain("Markdown works");
+    expect(html).toContain('id="bio-help"');
+  });
+});
+
+describe("dashes in a draft", () => {
+  it.each([
+    ["Tiny is an engine — it runs anywhere.", "Tiny is an engine, it runs anywhere."],
+    ["Tiny is small - and fast.", "Tiny is small, and fast."],
+    ["**Tiny** — a small engine.", "**Tiny**: a small engine."],
+    ["Small—and fast.", "Small, and fast."],
+    ["Handles 5 – 10 files in open-source repos.", "Handles 5 – 10 files in open-source repos."],
+  ])("turns a pause into plain punctuation: %s", (reply, text) => {
+    expect(cleanDraft("bio", reply)).toBe(text);
   });
 });

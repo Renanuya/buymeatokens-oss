@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { ReadmeAddButton, ReadmeBadgeMessage } from "@/components/readme-quick-add";
 import { ReadmePreview, type ReadmeMode } from "@/components/readme-preview";
+import { useReadmeCheck } from "@/components/use-readme-check";
 import { Segmented } from "@/components/ui/segmented";
 import { SwatchPicker } from "@/components/ui/swatch-picker";
 import { BADGE_BACKGROUNDS, badgeMarkdown, badgeQuery, type BadgeStyle, type BadgeTheme } from "@/lib/badge-options";
 import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
+import { noticeFor } from "@/lib/readme-check";
 
 const STYLES: { key: BadgeStyle; label: string }[] = [
   { key: "button", label: "Button" },
@@ -56,6 +58,8 @@ export function BadgeBuilder({
   const [style, setStyle] = useState<BadgeStyle>("button");
   const [theme, setTheme] = useState<BadgeTheme>("dark");
   const [readme, setReadme] = useState<ReadmeMode>("light");
+  const [check] = useReadmeCheck(repo, notice);
+  const answer = repo ? noticeFor(check, repo) : notice;
   const query = badgeQuery(style, theme);
   const src = `/api/badge/${username}${query}`;
   const markdown = badgeMarkdown({ base, username, style, theme });
@@ -91,9 +95,9 @@ export function BadgeBuilder({
           )}
         </p>
         {/* GitHub asks for access, then the badge you picked here goes into the README (or a pull request). */}
-        {repo && back && <ReadmeAddButton style={style} theme={theme} back={back} />}
+        {repo && back && <ReadmeAddButton style={style} theme={theme} back={back} repo={repo} />}
       </div>
-      {notice && <ReadmeBadgeMessage notice={notice} />}
+      {answer && <ReadmeBadgeMessage notice={answer} />}
     </div>
   );
 }

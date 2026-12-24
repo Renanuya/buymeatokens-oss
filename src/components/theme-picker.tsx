@@ -1,18 +1,39 @@
 "use client";
 
-import { useEffect } from "react";
-import { subscribeToTheme, toggleTheme } from "@/lib/theme";
+import { useId, useSyncExternalStore } from "react";
+import { currentLook, pickLook, subscribeToTheme } from "@/lib/theme";
 import { SolidGlyph } from "./glyph";
-import { IconButton } from "./ui/icon-button";
 
-/** Flips the site between light and dark. Before the first click it follows the visitor's device. */
+const LOOKS = [
+  { look: "light", icon: "sun", label: "Light", color: "text-ink dark-theme:text-muted dark-theme:hover:text-ink" },
+  { look: "dark", icon: "moon", label: "Dark", color: "text-muted hover:text-ink dark-theme:text-ink" },
+] as const;
+
+/**
+ * Light or dark, as two small icons with a pill on the current one. CSS places the pill, so it is right before
+ * JavaScript runs; which option is checked is only known in the browser and follows after hydration. Before the first
+ * choice it shows the look of the visitor's device.
+ */
 export function ThemePicker() {
-  // Keeps this tab in step when the theme changes in another one.
-  useEffect(() => subscribeToTheme(() => {}), []);
+  const current = useSyncExternalStore(subscribeToTheme, currentLook, () => null);
+  // The footer and a menu can each show one on the same page.
+  const name = useId();
   return (
-    <IconButton label="Switch between light and dark" title="Switch between light and dark" tone="outline" onClick={toggleTheme}>
-      <SolidGlyph name="moon" className="size-4 dark-theme:hidden" />
-      <SolidGlyph name="sun" className="hidden size-4 dark-theme:block" />
-    </IconButton>
+    <div role="radiogroup" aria-label="Theme" className="relative flex w-fit shrink-0 rounded-full bg-track p-1">
+      <span
+        aria-hidden
+        className="absolute left-1 top-1 h-7 w-9 rounded-full bg-tile-active shadow-raised transition-transform duration-200 ease-out motion-reduce:transition-none dark-theme:translate-x-full"
+      />
+      {LOOKS.map(({ look, icon, label, color }) => (
+        <label
+          key={look}
+          title={label}
+          className={`relative grid h-7 w-9 cursor-pointer place-items-center rounded-full transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus ${color}`}
+        >
+          <input type="radio" name={name} value={look} aria-label={label} checked={current === look} onChange={() => pickLook(look)} className="sr-only" />
+          <SolidGlyph name={icon} className="size-3.5" />
+        </label>
+      ))}
+    </div>
   );
 }

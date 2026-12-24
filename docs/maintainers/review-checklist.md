@@ -22,7 +22,7 @@ If it doesn't fit, close it kindly, explain why and thank the author. "Not now" 
 
 ## 3. Is it safe?
 
-Go through this part in detail for anything in the [sensitive areas](../../CONTRIBUTING.md#areas-that-need-extra-care).
+Go through this part in detail for anything in the [sensitive areas](../../.github/CONTRIBUTING.md#areas-that-need-extra-care).
 
 - [ ] **Authorization:** every server action and API route checks *who* is calling. A user can't read or change
       another user's data by changing an id or username.
@@ -63,5 +63,5 @@ Go through this part in detail for anything in the [sensitive areas](../../CONTR
 
 - Squash-merge only. Edit the title if needed; it lands on `main` as-is.
 - Thank the contributor. First-time contributors get an especially warm thank-you.
-- If it's user-visible, add a line under `## [Unreleased]` in [CHANGELOG.md](../../CHANGELOG.md) (or ask the author to).
+- If it's user-visible, add a line under `## [Unreleased]` in [CHANGELOG.md](../CHANGELOG.md) (or ask the author to).
 - Deploy following [releasing.md](releasing.md). Deploy schema changes on their own.

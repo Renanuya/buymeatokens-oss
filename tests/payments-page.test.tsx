@@ -1,0 +1,154 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({ requireCreator: vi.fn(), pending: false }));
+vi.mock("../src/lib/session", () => ({ requireCreator: mocks.requireCreator }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }), redirect: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("react-dom", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-dom")>()),
+  useFormStatus: () => ({ pending: mocks.pending }),
+}));
+
+import StripePage from "../src/app/dashboard/stripe/page";
+import { PaymentMethods, type StripeState } from "../src/app/dashboard/stripe/payment-methods";
+import { StripeGuide } from "../src/app/dashboard/stripe/stripe-guide";
+import { encrypt } from "../src/lib/crypto";
+import { legalCopy } from "../src/lib/legal/copy";
+import { USDC_PAUSED_REASON } from "../src/lib/usdc-status";
+
+const WALLET = `0x${"ab".repeat(20)}`;
+const KEY = ["rk", "live", "exampleexample9876"].join("_");
+const text = (html: string) =>
+  html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/ ([.,])/g, "$1");
+/** One method's row, from its id to the next one. */
+const row = (html: string, method: string) => html.split(/<li id="/).find((part) => part.startsWith(`${method}"`)) ?? "";
+const toggle = (html: string, method: string) => html.match(new RegExp(`<button[^>]*id="${method}-toggle"[^>]*>`))?.[0] ?? "";
+
+async function page(user: Record<string, unknown> = {}, params: Record<string, string> = {}) {
+  mocks.requireCreator.mockResolvedValue({ username: "maker", stripeKeyEnc: null, stripeMode: null, paypalEmail: null, usdcAddress: null, ...user });
+  return renderToStaticMarkup(await StripePage({ searchParams: Promise.resolve(params) }));
+}
+const list = (props: Partial<Parameters<typeof PaymentMethods>[0]> = {}) =>
+  renderToStaticMarkup(<PaymentMethods paypalEmail={null} stripe={null} usdcAddress={null} stripeGuide={<StripeGuide />} {...props} />);
+
+beforeEach(() => {
+  mocks.pending = false;
+  vi.stubEnv("APP_URL", "https://buymeatokens.test");
+  vi.stubEnv("ENCRYPTION_KEY", Buffer.alloc(32, 7).toString("base64"));
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe("the state of each method", () => {
+  it("starts with everything off, closed, and one main button", async () => {
+    const html = await page();
+    expect(text(html)).toContain("Supporters can't pay you yet. Set up PayPal or Stripe to start.");
+    expect(text(row(html, "paypal"))).toContain("Off");
+    expect(text(row(html, "stripe"))).toContain("Off");
+    expect(toggle(html, "paypal")).toContain("btn-dark");
+    expect(toggle(html, "stripe")).toContain("btn-line");
+    for (const method of ["paypal", "stripe"]) {
+      expect(toggle(html, method)).toContain('aria-expanded="false"');
+      expect(html).toMatch(new RegExp(`id="${method}-settings"[^>]*inert=""`));
+    }
+    expect(toggle(html, "usdc")).toBe("");
+  });
+
+  it("shows PayPal as on, with its email and a way to turn it off", async () => {
+    const html = await page({ paypalEmail: "maker@example.com" });
+    expect(text(html)).toContain("Supporters can pay you with PayPal.");
+    expect(text(row(html, "paypal"))).toMatch(/PayPal On maker@example\.com Change/);
+    expect(html).toContain("Stop accepting PayPal");
+    expect(html).not.toContain("Disconnect Stripe");
+  });
+
+  it("shows a live key by its last four characters only", async () => {
+    const html = await page({ paypalEmail: "maker@example.com", stripeKeyEnc: encrypt(KEY), stripeMode: "live" });
+    expect(text(html)).toContain("Supporters can pay you with PayPal or Stripe.");
+    expect(text(row(html, "stripe"))).toContain("On Key ending in 9876");
+    expect(html).not.toContain(KEY.slice(0, 16));
+    expect(html).toContain("Disconnect Stripe");
+  });
+
+  it("doesn't call a test key ready for supporters", async () => {
+    const html = await page({ stripeKeyEnc: encrypt(KEY.replace("live", "test")), stripeMode: "test" });
+    expect(text(html)).toContain("Stripe only takes test cards for now. Add a live key to get paid.");
+    expect(text(row(html, "stripe"))).toContain("Test mode Test cards only. Key ending in 9876 Go live");
+    expect(toggle(html, "stripe")).toContain("btn-dark");
+  });
+
+  it("asks for a new key when the saved one can't be read", async () => {
+    const html = await page({ stripeKeyEnc: "broken", stripeMode: "live" });
+    expect(text(html)).toContain("Supporters can't pay you right now. Stripe needs a new key.");
+    expect(text(row(html, "stripe"))).toContain("Needs a new key We can't read your saved key Fix");
+  });
+
+  it("keeps the reason USDC is inactive in view, with or without a saved wallet", async () => {
+    for (const usdcAddress of [null, WALLET]) {
+      const html = await page({ usdcAddress });
+      const [header, settings = ""] = row(html, "usdc").split('id="usdc-settings"');
+      expect(text(header)).toMatch(new RegExp(`Inactive (Details )?${USDC_PAUSED_REASON}`));
+      expect(settings.includes("Remove saved address")).toBe(usdcAddress !== null);
+      expect(html).not.toContain('name="address"');
+    }
+  });
+
+  it("greets a creator whose page has just gone live", async () => {
+    expect(text(await page({}, { welcome: "1" }))).toContain("Your page is live at /maker.");
+    expect(text(await page())).not.toContain("Your page is live");
+  });
+});
+
+describe("what has to be said", () => {
+  it("always shows who takes what and who pays the taxes", async () => {
+    const html = await page();
+    expect(text(html)).toContain("We take 0% commission and never hold your money. Payment provider fees may apply.");
+    expect(text(html)).toContain(legalCopy().creatorPaymentNotice);
+    expect(html).toContain('href="/faq/taxes"');
+  });
+
+  it("puts the PayPal advice in PayPal's own settings", () => {
+    const html = row(list({ initialOpen: "paypal" }), "paypal");
+    expect(html).toMatch(/id="paypal-settings"[^>]*data-open=""/);
+    expect(html).not.toContain('inert=""');
+    expect(text(html)).toContain("PayPal account optional");
+    expect(text(html)).toContain("PayPal isn't available in every country.");
+  });
+
+  it("says everything Stripe needs right above the key, and how the key is kept", () => {
+    const html = row(list({ initialOpen: "stripe" }), "stripe");
+    expect(html).not.toContain("<details");
+    const words = text(html);
+    for (const expected of [
+      "click Create restricted key, not the secret one",
+      "How will you be using this key? Providing this key to a third-party application",
+      "Name buymeatokens",
+      "Website, if asked https://buymeatokens.test",
+      "All other permissions None",
+      "Stripe shows a live key only once",
+      "sandbox (test mode)",
+      "encrypted (AES-256-GCM)",
+      "last four characters",
+      "revoke it in Stripe at any time",
+      "Secret keys (sk_) are refused",
+    ]) expect(words).toContain(expected);
+    expect(words).toMatch(/Checkout Sessions Search for it in the permissions list Write/);
+    expect(html).toContain('aria-label="Copy name"');
+    expect(html).toContain('aria-label="Copy website"');
+    expect(html).toMatch(/<input(?=[^>]*name="key")(?=[^>]*type="password")(?=[^>]*autoComplete="off")(?=[^>]*aria-describedby)[^>]*>/i);
+  });
+
+  it("folds the instructions away only for a live key", () => {
+    const html = (mode: NonNullable<StripeState>["mode"]) => list({ initialOpen: "stripe", stripe: { mode, last4: "9876" } });
+    expect(html("live")).toContain("<details");
+    expect(text(html("live"))).toContain("Checkout Sessions set to Write and everything else set to None");
+    expect(html("test")).not.toContain("<details");
+    expect(html("unreadable")).not.toContain("<details");
+  });
+});
+
+it("says what each form is doing while it works", () => {
+  mocks.pending = true;
+  const html = list({ paypalEmail: "maker@example.com", stripe: { mode: "live", last4: "9876" }, usdcAddress: WALLET });
+  for (const label of ["Saving…", "Checking with Stripe…", "Removing…", "Disconnecting…"]) expect(html).toContain(label);
+});

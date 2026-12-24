@@ -32,7 +32,7 @@ body:
     id: roadmap
     attributes:
       label: Is this on the roadmap?
-      description: See ROADMAP.md.
+      description: See https://buymeatokens.com/roadmap.
       options:
         - "Yes, it's part of a roadmap item"
         - "No"

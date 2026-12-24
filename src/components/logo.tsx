@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ThemePicker } from "./theme-picker";
 
 export function LogoMark({ className = "size-6" }: { className?: string }) {
   return (
@@ -19,18 +18,9 @@ export function LogoMark({ className = "size-6" }: { className?: string }) {
 
 export function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-2 font-display text-[17px] font-bold tracking-[-0.035em] text-ink">
+    <Link href={href} className="inline-flex shrink-0 items-center gap-2 font-display text-[17px] font-bold tracking-[-0.035em] text-ink">
       <LogoMark />
       <span>buymeatokens</span>
     </Link>
-  );
-}
-
-export function HeaderBrand() {
-  return (
-    <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-      <Logo />
-      <ThemePicker />
-    </div>
   );
 }

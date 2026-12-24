@@ -7,6 +7,7 @@ import { Avatar } from "@/components/avatar";
 import { Glyph, type GlyphName } from "@/components/glyph";
 import { SocialIcon } from "@/components/social-icons";
 import { forgetSignedIn } from "@/components/signed-in";
+import { ThemePicker } from "@/components/theme-picker";
 import { DISCORD_URL } from "@/lib/config";
 
 function Item({ href, icon, children, onPick }: { href: string; icon: GlyphName; children: ReactNode; onPick: () => void }) {
@@ -22,8 +23,21 @@ function Item({ href, icon, children, onPick }: { href: string; icon: GlyphName;
   );
 }
 
-/** The creator's avatar; discloses a small panel with their page, settings, the community Discord and log out. */
-export function AccountMenu({ name, username, avatarUrl }: { name: string; username: string; avatarUrl: string | null }) {
+/**
+ * The creator's avatar; discloses a small panel with their page, settings, the community Discord, the theme and log
+ * out. `admin` adds the way into /admin; pass it only for admins (isAdmin).
+ */
+export function AccountMenu({
+  name,
+  username,
+  avatarUrl,
+  admin = false,
+}: {
+  name: string;
+  username: string;
+  avatarUrl: string | null;
+  admin?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -63,7 +77,7 @@ export function AccountMenu({ name, username, avatarUrl }: { name: string; usern
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
         className={`flex items-center gap-2 rounded-full border bg-surface py-1 pl-1 pr-2.5 transition ${
-          open ? "border-ink/30" : "border-line hover:border-ink/30"
+          open ? "border-button-hover-edge" : "border-button-edge hover:border-button-hover-edge"
         }`}
       >
         <Avatar name={name} url={avatarUrl} className="size-8 rounded-full! text-[11px]" />
@@ -105,6 +119,15 @@ export function AccountMenu({ name, username, avatarUrl }: { name: string; usern
             <SocialIcon network="discord" className="size-4 text-ink/60" />
             Community on Discord
           </a>
+          {admin && (
+            <Item href="/admin" icon="lock" onPick={close}>
+              Admin
+            </Item>
+          )}
+        </div>
+        <div className="mx-1.5 h-px bg-line" />
+        <div className="flex items-center justify-between py-1.5 pl-3 pr-1.5 text-sm font-medium">
+          Theme <ThemePicker />
         </div>
         <div className="mx-1.5 h-px bg-line" />
         <form action={logout} onSubmit={forgetSignedIn} className="pt-1">

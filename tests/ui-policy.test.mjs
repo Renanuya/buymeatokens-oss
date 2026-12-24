@@ -92,6 +92,14 @@ describe("what counts as hand-written", () => {
       for (const rule of entry.rules) expect(RULES).toHaveProperty(rule);
     }
   });
+
+  it("lets a counted exception through only that many times", () => {
+    const file = "src/components/bundle-options.tsx";
+    expect(rules("<button />", file)).toEqual([]);
+    expect(rules("<p>\n<button />\n<button />\n</p>", file)).toEqual(["raw-button"]);
+    // Every file starts its own count.
+    expect(rules("<button />", file)).toEqual([]);
+  });
 });
 
 describe("the ratchet", () => {

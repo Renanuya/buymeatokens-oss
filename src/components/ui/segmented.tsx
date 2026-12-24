@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { TRACK, trackOption } from "./tab-links";
 
 /** Index of the option an arrow key moves to from `current`, wrapping at the ends; undefined for other keys. */
 export function nextSegmentedIndex(current: number, key: string, count: number): number | undefined {
@@ -31,7 +32,7 @@ export function Segmented<T extends string>({
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   return (
-    <div role="radiogroup" aria-label={label} className="grid max-w-full grid-cols-3 gap-1 rounded-2xl bg-tile p-1 sm:flex sm:flex-nowrap sm:gap-0 sm:rounded-full">
+    <div role="radiogroup" aria-label={label} className={`grid max-w-full grid-cols-3 gap-1 rounded-2xl sm:flex sm:flex-nowrap sm:gap-0 sm:rounded-full ${TRACK}`}>
       {options.map((o, i) => (
         <button
           key={o.key}
@@ -53,9 +54,7 @@ export function Segmented<T extends string>({
             onChange(options[next].key);
             buttons.current[next]?.focus();
           }}
-          className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-            value === o.key ? "bg-tile-active text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
-          }`}
+          className={trackOption(value === o.key)}
         >
           {o.label}
         </button>

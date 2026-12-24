@@ -139,9 +139,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Reveal>
       )}
 
-      <Reveal>
-        <BillingBanner state={planState(user)} />
-      </Reveal>
+      <BillingBanner state={planState(user)} />
 
       {/* Two rows. In each, the card on the left and the stack on the right end on the same line: the stack's
           last card grows to match. */}
@@ -282,13 +280,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       <span className="block truncate text-xs text-muted">{USDC_PAUSED && m.method === "usdc" ? "Inactive for now" : (m.detail ?? "Not set up")}</span>
                     </span>
                     {USDC_PAUSED && m.method === "usdc" ? (
-                      <Link href="/dashboard/stripe" className="text-xs font-semibold text-accent-text transition hover:text-ink">
+                      <Link href="/dashboard/stripe#usdc" className="text-xs font-semibold text-accent-text transition hover:text-ink">
                         Why?
                       </Link>
                     ) : m.detail ? (
                       <CheckDot on className="size-[18px]" />
                     ) : (
-                      <Link href="/dashboard/stripe" className="text-xs font-semibold text-accent-text transition hover:text-ink">
+                      <Link href={`/dashboard/stripe#${m.method}`} className="text-xs font-semibold text-accent-text transition hover:text-ink">
                         Set up
                       </Link>
                     )}

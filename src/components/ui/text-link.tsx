@@ -31,3 +31,9 @@ export type TextLinkLook = keyof typeof LOOKS;
 export function TextLink({ look, className, ...props }: AnchorProps & { look: TextLinkLook }) {
   return <Anchor className={className ? `${LOOKS[look]} ${className}` : LOOKS[look]} {...props} />;
 }
+
+/** A button that reads as a link: "Undo", "Log out", "Try again". Same looks as TextLink; `className` is for layout only. */
+export function TextButton({ look, className, ...props }: Omit<ComponentProps<"button">, "type"> & { type: "button" | "submit"; look: TextLinkLook }) {
+  const classes = `${LOOKS[look]} cursor-pointer disabled:cursor-not-allowed disabled:opacity-40`;
+  return <button className={className ? `${classes} ${className}` : classes} {...props} />;
+}

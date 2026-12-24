@@ -1,65 +1,87 @@
-// The public roadmap (buymeatokens.com/roadmap) is built from GitHub issues, so nobody edits the page by hand.
+// The public roadmap (buymeatokens.com/roadmap) is the project's GitHub issues, so nobody edits the page by hand.
 //
-// - An issue labelled `roadmap` is a milestone. Closed as completed, it's Shipped (newest first, by when it closed);
-//   closed as not planned, it's gone; open, it's planned. The open one labelled `roadmap: now` is the current priority
-//   (else the first in order).
-// - How it looks on the page comes from a hidden block in the issue body, so the issue itself reads normally on GitHub:
-//
-//       <!-- roadmap
-//       title: Explore a pooled payment system.
-//       summary: Work on a system that pools support payments...
-//       category: Payments
-//       icon: wallet
-//       order: 10
-//       icons: lock, coins, card, scale
-//       link: Open your analytics | /dashboard/analytics
-//       periods: Daily, Weekly, Monthly, Lifetime
-//       layout: wide
-//       -->
-//
-//   Every key is optional: the title falls back to the issue title, the summary to the body's first paragraph, the
-//   category to its `area:` label.
-// - The issue's task list (`- [ ] **Title** — detail`) becomes the tiles of the Now card, or of a `layout: wide` card,
-//   with `icons:` naming an icon for each in order. Ticking a box on GitHub shows it as done.
+// - Every open issue is on it. Someone from outside the project can open one too, so theirs waits until a maintainer
+//   gives it a label (the ones an issue form adds by itself don't count).
+// - Planned: open. In progress: open, and a pull request that closes it is open or a maintainer assigned it.
+//   Shipped: closed as completed. Closed as not planned or as a duplicate, it's gone.
+// - Labels say what it is: `type:` picks the group, `area:` the filter.
+// - `roadmap` marks the few big milestones, `roadmap: now` the one that comes first. Those can have a hidden block with
+//   a nicer title, a summary, an order and links, and their task list shows when they're opened.
 //
 // See docs/roadmap.md.
 
-import { isGlyphName, type GlyphName } from "@/components/glyph";
 import { plainText, wordCut } from "./creator-card";
 import { SOURCE_REPO } from "./config";
-import { labelledIssues, type GithubIssue } from "./github";
+import { repoIssues, type GithubIssue, type RepoIssues } from "./github";
 
 export const ROADMAP_LABEL = "roadmap";
 export const NOW_LABEL = "roadmap: now";
 
+/** What .github/ISSUE_TEMPLATE puts on a new issue by itself; whoever opens the issue gets these. */
+export const TEMPLATE_LABELS = ["type: bug", "type: feature", "status: needs triage"];
+
+export const STAGES = [
+  { key: "planned", label: "Planned" },
+  { key: "in-progress", label: "In progress" },
+  { key: "shipped", label: "Shipped" },
+] as const;
+export type Stage = (typeof STAGES)[number]["key"];
+
+/** The filters, in words visitors know. An issue's first match here is the one its row shows. */
+export const AREAS = [
+  { key: "creator-pages", label: "Creator pages", from: ["area: creator-pages"] },
+  { key: "payments", label: "Payments", from: ["area: payments", "area: billing"] },
+  { key: "badges", label: "Badges", from: ["area: badges"] },
+  { key: "emails", label: "Emails", from: ["area: emails"] },
+  { key: "integrations", label: "Integrations", from: ["area: api"] },
+  { key: "sign-in", label: "Sign-in", from: ["area: auth"] },
+  { key: "site", label: "Site", from: ["area: site"] },
+  { key: "technical", label: "Technical", from: ["area: database", "area: infra"] },
+  { key: "other", label: "Other", from: [] },
+] as const;
+export type Area = (typeof AREAS)[number]["key"];
+export const areaLabel = (area: Area) => AREAS.find((a) => a.key === area)!.label;
+
+export type Kind = "feature" | "improvement" | "fix" | "upkeep";
+export const KIND_LABELS: Record<Exclude<Kind, "improvement">, string> = { feature: "New", fix: "Fix", upkeep: "Upkeep" };
+
 export type RoadmapLink = { href: string; label: string };
-export type RoadmapTask = { title: string; detail: string; done: boolean; icon: GlyphName | null };
+export type RoadmapTask = { title: string; detail: string; done: boolean };
+
+export type Milestone = {
+  summary: string;
+  /** From the hidden block; null when it has none, and those come after every ordered one. */
+  order: number | null;
+  /** Labelled `roadmap: now`. */
+  first: boolean;
+  links: RoadmapLink[];
+  periods: string[];
+  tasks: RoadmapTask[];
+};
 
 export type RoadmapItem = {
   number: number;
-  url: string;
+  /** Plain text, whoever wrote it. */
   title: string;
-  summary: string;
-  category: string;
-  icon: GlyphName;
-  /** From the hidden block; null when it has none, and those come after every ordered item. */
-  order: number | null;
-  links: RoadmapLink[];
-  periods: string[];
-  wide: boolean;
-  /** The issue's task list, shown on the Now card and on wide cards. */
-  tasks: RoadmapTask[];
-  closedAt: number | null;
+  stage: Stage;
+  kind: Kind;
+  areas: Area[];
+  /** The pull request that closes it: open while in progress, merged once shipped. */
+  pull: number | null;
+  /** When it shipped, or was added. */
+  at: number;
+  milestone: Milestone | null;
 };
 
 export type Roadmap = {
-  current: RoadmapItem | null;
-  upcoming: RoadmapItem[];
-  /** Newest first. */
-  shipped: RoadmapItem[];
+  /** Milestones first, then the newest. */
+  items: RoadmapItem[];
+  /** Whether GitHub has open issues, or older shipped ones, that aren't in `items`. */
+  moreOpen: boolean;
+  moreShipped: boolean;
 };
 
-const FALLBACK_ICON: GlyphName = "lightbulb";
+const TITLE_MAX = 110;
 const META_RE = /<!--\s*roadmap\b([\s\S]*?)-->/i;
 
 /** The `key: value` lines of the hidden roadmap block; `link` may repeat. */
@@ -76,8 +98,8 @@ export function parseMeta(body: string): Map<string, string[]> {
 }
 
 /** Task list items: `- [x] **Title** — detail`, `- [ ] Title: detail` or just `- [ ] Title`. */
-export function parseTasks(body: string): Omit<RoadmapTask, "icon">[] {
-  const tasks: Omit<RoadmapTask, "icon">[] = [];
+export function parseTasks(body: string): RoadmapTask[] {
+  const tasks: RoadmapTask[] = [];
   for (const line of body.replace(META_RE, "").split(/\r?\n/)) {
     const match = /^\s*[-*]\s+\[([ xX])\]\s+(.+?)\s*$/.exec(line);
     if (!match) continue;
@@ -86,7 +108,7 @@ export function parseTasks(body: string): Omit<RoadmapTask, "icon">[] {
     const split = bold ?? /^([^:—–]+?)\s*[:—–]\s+(.+)$/.exec(text);
     const title = plainText(split ? split[1] : text).trim();
     const detail = split ? plainText(split[2]).trim() : "";
-    // "— custody from supporter to creator" reads naturally on GitHub; on a tile it starts a sentence.
+    // "— custody from supporter to creator" reads naturally on GitHub; on the page it starts a sentence.
     const sentence = detail.replace(/\.$/, "").replace(/^\p{Ll}/u, (c) => c.toUpperCase());
     if (title) tasks.push({ title, detail: sentence, done: match[1] !== " " });
   }
@@ -111,14 +133,6 @@ export function firstParagraph(body: string): string {
   return "";
 }
 
-/** "area: creator-pages" → "Creator pages". */
-function areaCategory(labels: string[]): string | null {
-  const area = labels.find((label) => label.startsWith("area: "));
-  if (!area) return null;
-  const name = area.slice("area: ".length).replace(/-/g, " ");
-  return name.charAt(0).toUpperCase() + name.slice(1);
-}
-
 /** Only site paths and https links, so an issue body can't put a javascript: or data: URL on the page. */
 function safeHref(href: string): string | null {
   if (/^\/(?!\/)[^\s]*$/.test(href)) return href;
@@ -130,62 +144,176 @@ function safeHref(href: string): string | null {
   }
 }
 
-export function toItem(issue: GithubIssue): RoadmapItem {
-  const meta = parseMeta(issue.body);
+/**
+ * An issue's title as one plain line: no Markdown marks, no invisible or direction-changing characters, no "feat(x):"
+ * or "Feature:" in front, and a comma where a dash was used as a pause. React escapes the rest.
+ */
+export function cleanTitle(title: string): string {
+  const line = title
+    .replace(/[\p{Cc}\p{Cf}\s]+/gu, (run) => (/\s/.test(run) ? " " : ""))
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[`*]/g, "")
+    .replace(/^\s*(?:(?:feat|fix|chore|docs|style|refactor|perf|test|ci|build)(?:\([^)]*\))?!?|feature|idea|bug|task)\s*:\s*/i, "")
+    .replace(/\s+(?:-{1,2}|–|—)\s+/g, ", ")
+    .trim()
+    .replace(/(?<![.!?])\.$/, "");
+  return wordCut(line.replace(/^\p{Ll}/u, (c) => c.toUpperCase()), TITLE_MAX) || "Untitled";
+}
+
+/** Whether the page shows it: ours, or a maintainer has labelled it. */
+export function isListed(issue: GithubIssue): boolean {
+  return issue.byTeam || issue.labels.some((label) => !TEMPLATE_LABELS.includes(label));
+}
+
+function kindOf(labels: string[]): Kind {
+  if (labels.includes("type: feature")) return "feature";
+  if (labels.includes("type: bug") || labels.includes("type: security")) return "fix";
+  if (labels.includes("type: chore") || labels.includes("type: docs")) return "upkeep";
+  return "improvement";
+}
+
+function areasOf(labels: string[]): Area[] {
+  const areas = AREAS.filter((area) => area.from.some((label) => labels.includes(label))).map((area) => area.key);
+  return areas.length > 0 ? areas : ["other"];
+}
+
+function stageOf(issue: GithubIssue, pull: number | null): Stage | null {
+  if (issue.state === "closed") return issue.stateReason === "completed" ? "shipped" : null;
+  return pull !== null || issue.assigned ? "in-progress" : "planned";
+}
+
+/** The milestone part of an issue labelled `roadmap`. A stranger's text can change after it was labelled, so theirs has none of its own words. */
+function toMilestone(issue: GithubIssue): Milestone {
+  const body = issue.byTeam ? issue.body : "";
+  const meta = parseMeta(body);
   const one = (key: string) => meta.get(key)?.[0]?.trim() ?? "";
-  const icon = one("icon");
-  const icons = one("icons").split(",").map((name) => name.trim());
   const order = Number(one("order"));
-  const links = (meta.get("link") ?? []).flatMap((value) => {
-    const [label, href] = value.split("|").map((part) => part.trim());
-    const safe = label && href ? safeHref(href) : null;
-    return safe ? [{ label, href: safe }] : [];
-  });
   return {
-    number: issue.number,
-    url: issue.url,
-    title: one("title") || issue.title,
-    summary: one("summary") || wordCut(firstParagraph(issue.body), 260),
-    category: one("category") || areaCategory(issue.labels) || "Roadmap",
-    icon: isGlyphName(icon) ? icon : FALLBACK_ICON,
+    summary: one("summary") || wordCut(firstParagraph(body), 260),
     order: one("order") !== "" && Number.isFinite(order) ? order : null,
-    links,
+    first: issue.labels.includes(NOW_LABEL),
+    links: (meta.get("link") ?? []).flatMap((value) => {
+      const [label, href] = value.split("|").map((part) => part.trim());
+      const safe = label && href ? safeHref(href) : null;
+      return safe ? [{ label, href: safe }] : [];
+    }),
     periods: one("periods").split(",").map((p) => p.trim()).filter(Boolean),
-    wide: one("layout").toLowerCase() === "wide",
-    tasks: parseTasks(issue.body).map((task, i) => ({ ...task, icon: isGlyphName(icons[i]) ? icons[i] : null })),
-    closedAt: issue.closedAt,
+    tasks: parseTasks(body),
   };
 }
 
-/** Items with an order first (lowest first), then the rest by issue number. */
-const byOrder = (a: RoadmapItem, b: RoadmapItem) => {
-  if (a.order !== null && b.order !== null) return a.order - b.order || a.number - b.number;
-  if (a.order !== null) return -1;
-  if (b.order !== null) return 1;
-  return a.number - b.number;
-};
+export function toItem(issue: GithubIssue, stage: Stage, pull: number | null): RoadmapItem {
+  const milestone = issue.labels.includes(ROADMAP_LABEL) ? toMilestone(issue) : null;
+  const title = milestone && issue.byTeam ? parseMeta(issue.body).get("title")?.[0] : undefined;
+  return {
+    number: issue.number,
+    title: cleanTitle(title ?? issue.title),
+    stage,
+    kind: kindOf(issue.labels),
+    areas: areasOf(issue.labels),
+    pull,
+    at: issue.closedAt ?? issue.createdAt,
+    milestone,
+  };
+}
 
-export function buildRoadmap(issues: GithubIssue[]): Roadmap {
-  const roadmap = issues.filter((issue) => issue.labels.includes(ROADMAP_LABEL));
-  const shipped = roadmap
-    .filter((issue) => issue.state === "closed" && issue.stateReason !== "not_planned")
-    .map(toItem)
-    .sort((a, b) => (b.closedAt ?? 0) - (a.closedAt ?? 0) || b.number - a.number);
-  const open = roadmap.filter((issue) => issue.state === "open");
-  const now = open.filter((issue) => issue.labels.includes(NOW_LABEL)).map(toItem).sort(byOrder)[0] ?? null;
-  const rest = open.map(toItem).filter((item) => item.number !== now?.number).sort(byOrder);
-  const current = now ?? rest.shift() ?? null;
-  return { current, upcoming: rest, shipped };
+/** Milestones first: the one labelled "now", then by order, then by number. Everything else newest first. */
+function compare(a: RoadmapItem, b: RoadmapItem): number {
+  if (a.milestone && b.milestone && a.stage !== "shipped" && b.stage !== "shipped") {
+    return (
+      Number(b.milestone.first) - Number(a.milestone.first) ||
+      (a.milestone.order ?? Number.MAX_VALUE) - (b.milestone.order ?? Number.MAX_VALUE) ||
+      a.number - b.number
+    );
+  }
+  if (Boolean(a.milestone) !== Boolean(b.milestone)) return a.milestone ? -1 : 1;
+  return b.at - a.at || b.number - a.number;
+}
+
+export function buildRoadmap({ issues, pulls, moreOpen, moreClosed }: RepoIssues): Roadmap {
+  // The newest pull request for each issue, separately for open and merged ones.
+  const closers = { open: new Map<number, number>(), merged: new Map<number, number>() };
+  for (const pull of pulls) {
+    for (const number of pull.closes) closers[pull.state].set(number, Math.max(pull.number, closers[pull.state].get(number) ?? 0));
+  }
+  const items = issues.filter(isListed).flatMap((issue) => {
+    const pull = closers[issue.state === "open" ? "open" : "merged"].get(issue.number) ?? null;
+    const stage = stageOf(issue, pull);
+    return stage ? [toItem(issue, stage, pull)] : [];
+  });
+  return { items: items.sort(compare), moreOpen, moreShipped: moreClosed };
+}
+
+export type RoadmapFilter = { stage: Stage; area: Area | null };
+
+/** The page's address for a filter: /roadmap, /roadmap/shipped, /roadmap/planned/payments. */
+export function roadmapPath({ stage, area }: RoadmapFilter): string {
+  if (area) return `/roadmap/${stage}/${area}`;
+  return stage === "planned" ? "/roadmap" : `/roadmap/${stage}`;
+}
+
+/** Every address the page has. The set is fixed, so each one is built ahead and keeps its last good copy. */
+export function roadmapFilters(): RoadmapFilter[] {
+  return STAGES.flatMap(({ key: stage }) => [{ stage, area: null }, ...AREAS.map(({ key: area }) => ({ stage, area }))]);
+}
+
+export function parseFilter(segments: string[] = []): RoadmapFilter | null {
+  const path = ["/roadmap", ...segments].join("/");
+  return roadmapFilters().find((filter) => roadmapPath(filter) === path) ?? null;
+}
+
+export function filterItems(items: RoadmapItem[], { stage, area }: RoadmapFilter): RoadmapItem[] {
+  return items.filter((item) => item.stage === stage && (!area || item.areas.includes(area)));
+}
+
+export type RoadmapGroup = { title: string; items: RoadmapItem[]; folded: boolean };
+
+const GROUPS: { title: string; has: (item: RoadmapItem) => boolean }[] = [
+  { title: "Milestones", has: (item) => item.milestone !== null },
+  { title: "New features", has: (item) => item.kind === "feature" },
+  { title: "Improvements", has: (item) => item.kind === "improvement" },
+  { title: "Fixes", has: (item) => item.kind === "fix" },
+  { title: "Behind the scenes", has: (item) => item.kind === "upkeep" },
+];
+
+/** Shipped by month; the rest by kind, with upkeep last, and folded while there is something else to read. */
+export function groupItems(items: RoadmapItem[], stage: Stage): RoadmapGroup[] {
+  const groups = new Map<string, RoadmapItem[]>(stage === "shipped" ? [] : GROUPS.map((group) => [group.title, []]));
+  const ordered = stage === "shipped" ? [...items].sort((a, b) => b.at - a.at) : items;
+  for (const item of ordered) {
+    const title = stage === "shipped"
+      ? new Date(item.at).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" })
+      : GROUPS.find((group) => group.has(item))!.title;
+    groups.set(title, [...(groups.get(title) ?? []), item]);
+  }
+  const filled = [...groups].filter(([, list]) => list.length > 0);
+  return filled.map(([title, list]) => ({
+    title,
+    // A month starts with its milestones.
+    items: stage === "shipped" ? [...list].sort(compare) : list,
+    folded: stage === "planned" && filled.length > 1 && title === "Behind the scenes",
+  }));
+}
+
+let loading: Promise<Roadmap | null> | null = null;
+
+/**
+ * The roadmap for one page. Pages that refresh at the same moment share one load: Next asks again for each of them
+ * when the cached answers are stale, which would multiply the requests by the number of tabs and filters.
+ */
+export function loadRoadmap(): Promise<Roadmap | null> {
+  loading ??= load().finally(() => { loading = null; });
+  return loading;
 }
 
 /**
  * The roadmap from GitHub. If GitHub doesn't answer while the site is being built, the page shows a short fallback
  * (null). Later, a failed refresh throws instead, and Next keeps serving the last page that worked.
  */
-export async function loadRoadmap(): Promise<Roadmap | null> {
+async function load(): Promise<Roadmap | null> {
   let failure = "";
-  const issues = await labelledIssues(SOURCE_REPO, ROADMAP_LABEL, (reason) => { failure = reason; });
-  if (issues) return buildRoadmap(issues);
+  const found = await repoIssues(SOURCE_REPO, (reason) => { failure = reason; });
+  if (found) return buildRoadmap(found);
   if (process.env.NEXT_PHASE === "phase-production-build") return null;
   throw new Error(`GitHub didn't return the roadmap issues; keeping the last roadmap page.${failure ? ` ${failure}` : ""}`);
 }

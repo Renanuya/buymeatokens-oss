@@ -23,10 +23,17 @@
   --text-note: 13px;
   --text-lead: 15px;
   --text-title: 28px;
+  /* The two sizes of a page's big title; they grow with the window. */
+  --text-display: clamp(3rem, 7vw, 6.5rem);
+  --text-heading: clamp(2.5rem, 5vw, 4rem);
   --tracking-heading: -0.035em;
-  --radius-panel: 18px;
+  --radius-panel: 16px;
   --radius-dialog: 20px;
   --shadow-raised: 0 1px 3px rgba(28, 28, 30, 0.12);
+  /* Three heights: a card on the page, a menu over it, and a dialog or the one card a page is about. */
+  --shadow-card: 0 8px 20px -12px rgba(28, 28, 30, 0.45);
+  --shadow-menu: 0 20px 40px -20px rgba(28, 28, 30, 0.45);
+  --shadow-dialog: 0 30px 60px -30px rgba(28, 28, 30, 0.55);
   /* Narrow phones: max-xs is anything under 360px. */
   --breakpoint-xs: 22.5rem;
 
@@ -120,7 +127,7 @@ body {
   }
   /* The application and setup form shell. A setup step adds room on top for the card's progress line. */
   .form-card {
-    @apply rounded-dialog border border-line bg-surface shadow-[0_30px_70px_-40px_rgba(28,28,30,0.35)];
+    @apply rounded-dialog border border-line bg-surface shadow-dialog;
   }
   .form-inset {
     @apply p-5 sm:p-8;
@@ -177,6 +184,9 @@ body {
   }
   .btn-lg {
     @apply min-h-12;
+  }
+  .btn-xl {
+    @apply min-h-13;
   }
   .link-arrow {
     @apply inline-flex items-center gap-1 border-b border-ink pb-0.5 text-sm font-semibold text-ink transition hover:opacity-70;
@@ -338,24 +348,6 @@ html[data-auth="in"] .auth-in { display: contents; }
 }
 .js [data-reveal-lines][data-in] .reveal-line > span {
   transform: none;
-}
-
-/* Roadmap progress bar: the segments fill in one after another. */
-.roadmap-seg {
-  transform-origin: left center;
-  animation: roadmap-seg 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 45ms + 150ms);
-}
-@keyframes roadmap-seg {
-  from {
-    transform: scaleX(0);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .roadmap-seg {
-    animation: none;
-  }
 }
 
 /* Landing preloader (src/components/preloader.tsx). */

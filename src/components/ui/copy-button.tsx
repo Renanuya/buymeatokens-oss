@@ -94,7 +94,7 @@ export function CopyIconButton({
   label = "Copy",
   badgeStyle,
   filled: _filled,
-  className = "size-[42px] rounded-xl border border-line bg-surface hover:border-ink/30",
+  className = "size-[42px] rounded-xl border border-button-edge bg-surface hover:border-button-hover-edge",
   ...props
 }: CopyOptions & {
   label?: string;
