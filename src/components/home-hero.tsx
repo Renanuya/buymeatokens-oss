@@ -44,7 +44,7 @@ const LABEL = "text-[14px] font-medium leading-none text-muted";
 const VALUE = "font-display text-[17px] font-semibold leading-none tracking-[-0.03em] text-ink";
 
 /**
- * The homepage hero, on white: one big line in the middle, the button and the creators who already have a page, and
+ * The homepage hero, on the page's own background: one big line in the middle, the button and the creators who already have a page, and
  * four pieces of the product in the corners (new support, the amount picker, a page link, a monthly goal).
  * buymeatokens is a support platform, so the words say support and cover, never buy.
  */

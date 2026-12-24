@@ -101,7 +101,6 @@ export default async function Home() {
     <>
       <Preloader />
       <SiteHeader />
-      {/* The home page is white from the hero to the footer. */}
       <main>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
         <HomeHero creators={creators} />
@@ -180,8 +179,7 @@ export default async function Home() {
           </Reveal>
         </section>
 
-        {/* The blog and the community card, on the same white as the questions above; the posts are paper cards so
-            they still stand out, and the community card sits right under them. */}
+        {/* The blog and the community card, on the page's own background like the questions above. */}
         <div className="min-h-[calc(100svh+4rem)] pb-16 pt-16 md:min-h-[calc(100svh+6rem)] md:pt-24">
         {guides.length > 0 && (
           <section id="guides" className="wrap scroll-mt-6">
