@@ -1,7 +1,29 @@
 import type { ReactNode } from "react";
+import { IconTile } from "./ui/icon-tile";
 
-/** The card a list shows when it has nothing: a title, one muted line and the way out (`children`). */
-export function EmptyState({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
+type Props = {
+  title: string;
+  hint: string;
+  children: ReactNode;
+} & ({ variant?: "card"; icon?: never } | { variant: "inline"; icon: ReactNode });
+
+/**
+ * What a list shows when it has nothing: a title, one muted line and the way out (`children`). "card" stands on the
+ * page by itself; "inline" is the dashed box with an icon inside a card, where `children` bring their own top margin.
+ */
+export function EmptyState({ title, hint, children, variant = "card", icon }: Props) {
+  if (variant === "inline") {
+    return (
+      <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-10 text-center">
+        <IconTile size="lg" tone="strong">
+          {icon}
+        </IconTile>
+        <p className="mt-4 font-semibold">{title}</p>
+        <p className="mt-1 max-w-xs text-sm text-muted">{hint}</p>
+        {children}
+      </div>
+    );
+  }
   return (
     <div className="card mt-8 p-8 text-center sm:p-12">
       <p className="font-display text-xl font-semibold tracking-[-0.03em]">{title}</p>

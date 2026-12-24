@@ -31,6 +31,9 @@ POSTGRES_URL=postgres://x:y@127.0.0.1:9/none npm run build   # an unreachable UR
 - **Money and access code** (Stripe, PayPal, USDC, reconciliation, access rules) needs tests for retries,
   duplicate events and concurrent requests.
 - **Reuse before you add.** Look in `src/lib` and `src/components` first. Don't add dependencies.
+- **Shared UI parts:** read [docs/design-system.md](docs/design-system.md) before writing anything people see. Buttons,
+  fields, cards, dialogs and colours come from there, never from hand-written classes. `npm run check:ui` fails in CI
+  when a file gains a hand-written style.
 - **UI:** app screens (setup, dashboard) are calm and compact, in the site's palette (paper, ink, lilac, iris).
   Setup steps live in one centered white card: an icon tile, a short title and one muted line, then the fields.
   Controls in a row share one height. Don't add step lists, big side headlines, decorative previews, fake mockups or

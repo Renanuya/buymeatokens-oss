@@ -42,7 +42,8 @@ Go through this part in detail for anything in the [sensitive areas](../../CONTR
 
 - [ ] It reuses existing helpers and components, and follows the patterns around it.
 - [ ] Names say what things are. Comments explain *why*, not *what*.
-- [ ] The UI matches the design language: headline left, white card right, no decorative extras. Before and
+- [ ] The UI uses the shared parts in [design-system.md](../design-system.md), and the UI baseline didn't grow.
+- [ ] The UI matches the design language: one centred, compact card, no decorative extras. Before and
       after screenshots are attached for desktop and mobile (new screens: "after" only).
 - [ ] The PR title, description and commit messages are in English.
 - [ ] The docs and `.env.example` are updated, and user-facing copy is clear, short English.

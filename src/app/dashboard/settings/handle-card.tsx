@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { FormMessage, type ActionState } from "@/components/form-message";
 import { Spinner } from "@/components/glyph";
 import { SubmitButton } from "@/components/submit-button";
+import { InputGroup } from "@/components/ui/field";
 import { AvailabilityLine, useAvailabilityCheck } from "@/components/use-availability-check";
 import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { changeHandleAction, checkHandleAction } from "../actions";
@@ -62,11 +63,7 @@ export function HandleCard({
             <label htmlFor="new-username" className="label">
               New address
             </label>
-            <div
-              className={`flex h-11 items-center gap-2 rounded-xl border bg-surface px-3.5 text-sm transition focus-within:ring-4 ${
-                taken ? "border-danger-edge focus-within:border-danger-focus focus-within:ring-danger-ring" : "border-field-edge focus-within:border-focus focus-within:ring-focus/15"
-              }`}
-            >
+            <InputGroup invalid={taken} className="h-11 gap-2 px-3.5 text-sm">
               <span className="select-none whitespace-nowrap text-muted">{host}/</span>
               <input
                 id="new-username"
@@ -88,7 +85,7 @@ export function HandleCard({
               <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
                 {value && !status ? <Spinner className="size-3.5 text-muted" /> : null}
               </span>
-            </div>
+            </InputGroup>
             <div id="new-username-status" aria-live="polite" className="mt-2 min-h-5">
               {!value ? (
                 <p className="text-[13px] leading-5 text-muted">Letters, numbers and dashes.</p>

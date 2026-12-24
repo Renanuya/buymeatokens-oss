@@ -6,38 +6,12 @@ import { legalCopy, templateParts } from "@/lib/legal/copy";
 import type { LegalDocumentKind } from "@/lib/legal/documents";
 import { SolidGlyph } from "./glyph";
 import { LegalReviewDialog } from "./legal-review-dialog";
+import { Checkbox } from "./ui/field";
 
 export type ConsentDocuments = Record<LegalDocumentKind, ReactNode>;
 
 const HREF: Record<string, string> = { terms: "/terms", privacy: "/privacy" };
 const LABEL: Record<string, "termsOfService" | "privacyPolicy"> = { terms: "termsOfService", privacy: "privacyPolicy" };
-
-function Box({ name, checked, onChange, autoFocus, children }: {
-  name: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-  autoFocus?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <label
-      className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-[13px] leading-relaxed transition ${
-        checked ? "border-iris/50 bg-lilac-soft text-ink dark-theme:border-focus" : "border-field-edge bg-surface text-ink/80 hover:border-ink/25 dark-theme:hover:border-field-hover-edge"
-      }`}
-    >
-      <input
-        type="checkbox"
-        name={name}
-        required
-        checked={checked}
-        autoFocus={autoFocus}
-        onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary"
-      />
-      <span className="min-w-0">{children}</span>
-    </label>
-  );
-}
 
 /**
  * New claims review each document in a modal and confirm their age. Existing creators renew their combined
@@ -79,7 +53,7 @@ export function ConsentFields({ onChange, autoFocus = false, documents }: {
             setReviewing(null);
           }}>{documents[reviewing]}</LegalReviewDialog>}
         </>
-      ) : <Box name={CONSENT_FIELDS.terms} checked={terms} onChange={setTerms} autoFocus={autoFocus}>
+      ) : <Checkbox name={CONSENT_FIELDS.terms} required checked={terms} onChange={(e) => setTerms(e.target.checked)} autoFocus={autoFocus}>
         {templateParts(copy.consentTerms).map((part, i) =>
           "text" in part ? (
             part.text
@@ -95,10 +69,10 @@ export function ConsentFields({ onChange, autoFocus = false, documents }: {
             </a>
           ),
         )}
-      </Box>}
-      <Box name={CONSENT_FIELDS.age} checked={age} onChange={setAge}>
+      </Checkbox>}
+      <Checkbox name={CONSENT_FIELDS.age} required checked={age} onChange={(e) => setAge(e.target.checked)}>
         {copy.consentAge}
-      </Box>
+      </Checkbox>
       {documents && <p className="text-sm leading-relaxed text-muted">
         {templateParts(copy.consentTerms).map((part) => "text" in part ? part.text : copy.links[LABEL[part.link]])}
       </p>}

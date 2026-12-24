@@ -1,0 +1,33 @@
+import Link from "next/link";
+import type { ComponentProps } from "react";
+
+export type AnchorProps = Omit<ComponentProps<"a">, "href"> & { href: string };
+
+// Another site, mailto: and tel:, a place on this page, or an API route: nothing for next/link to load or prefetch.
+const NOT_A_PAGE = /^([a-z][a-z\d+.-]*:|\/\/|#|\/api\/)/i;
+
+/**
+ * next/link for the site's own pages, a plain <a> for everything else. A download or a new tab is a full request
+ * either way, so those are plain too: give links to files outside /api (a CSV export) the `download` attribute.
+ */
+export function Anchor({ href, ...props }: AnchorProps) {
+  const download = props.download !== undefined && props.download !== false;
+  if (NOT_A_PAGE.test(href) || download || props.target === "_blank") return <a {...props} href={href} />;
+  return <Link {...props} href={href} />;
+}
+
+const LOOKS = {
+  /** Inside a sentence: semibold and underlined. */
+  inline: "link-inline",
+  /** A small muted link beside the main content. */
+  quiet: "link-quiet",
+  /** On its own line, like "See the leaderboard": underlined by a border, with room for an icon. */
+  arrow: "link-arrow",
+} as const;
+
+export type TextLinkLook = keyof typeof LOOKS;
+
+/** A link that reads as text. `className` is for layout only (margin, placement, wrapping). */
+export function TextLink({ look, className, ...props }: AnchorProps & { look: TextLinkLook }) {
+  return <Anchor className={className ? `${LOOKS[look]} ${className}` : LOOKS[look]} {...props} />;
+}

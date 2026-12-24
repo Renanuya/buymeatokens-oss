@@ -3,6 +3,7 @@ import { retryList } from "@/app/actions/retry-list";
 import { Avatar } from "@/components/avatar";
 import { EmptyState } from "@/components/empty-state";
 import { ArrowUpRight } from "@/components/icons";
+import { PageTitle } from "@/components/page-title";
 import { SignedInSwitch } from "@/components/signed-in-switch";
 import { formatTokens } from "@/lib/format";
 import { discoverCreators, topCreators, type Period } from "@/lib/leaderboard";
@@ -39,7 +40,7 @@ function Unavailable({ title, hint, href }: { title: string; hint: string; href:
 // Shared by the ranked and the unranked list. The wrapper's 1px border leaves its inner corners 1px tighter than
 // rounded-2xl, so the first and last row fills round to that radius. The focus ring is drawn inside the row (negative
 // offset), so it follows those corners and is never cut off by the border.
-const LIST = "divide-y divide-line rounded-2xl border border-line bg-surface [&>li:first-child>a]:rounded-t-[calc(var(--radius-2xl)-1px)] [&>li:last-child>a]:rounded-b-[calc(var(--radius-2xl)-1px)]";
+const LIST = "card divide-y divide-line [&>li:first-child>a]:rounded-t-[calc(var(--radius-2xl)-1px)] [&>li:last-child>a]:rounded-b-[calc(var(--radius-2xl)-1px)]";
 const ROW = "flex items-center gap-4 p-4 transition hover:bg-lilac-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-5";
 
 /** One leaderboard view. Pages render it statically and revalidate every few minutes (see their `revalidate`). */
@@ -53,12 +54,12 @@ export async function Board({ period }: { period: Period }) {
   return (
     <main className="wrap py-16 md:py-24">
       <div className="max-w-3xl">
-        <p className="eyebrow">Leaderboard</p>
-        <h1 className="display mt-4 text-[clamp(2.5rem,5vw,4rem)]">Most supported.</h1>
-        <p className="mt-4 max-w-2xl leading-relaxed text-ink/75">
-          Projects ranked by the AI tokens their supporters bought in {tab.window}. Only creators who chose to be listed are
-          ranked.
-        </p>
+        <PageTitle eyebrow="Leaderboard" title="Most supported.">
+          <p>
+            Projects ranked by the AI tokens their supporters bought in {tab.window}. Only creators who chose to be listed are
+            ranked.
+          </p>
+        </PageTitle>
         <nav aria-label="Period" className="mt-8 flex flex-wrap gap-2">
           {TABS.map((t) => (
             <Link

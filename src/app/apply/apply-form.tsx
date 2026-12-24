@@ -5,6 +5,7 @@ import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { FormMessage } from "@/components/form-message";
 import { ArrowUpRight } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
+import { Field, Input, Textarea } from "@/components/ui/field";
 import type { RepoSuggestion } from "@/lib/github";
 import { submitApplicationAction, type ApplyState } from "./actions";
 
@@ -102,51 +103,45 @@ export function ApplyForm({
         />
       </div>
 
-      <div>
-        <label htmlFor="projectName" className="label">
-          Project name
-        </label>
-        <input
-          id="projectName"
-          name="projectName"
-          required
-          maxLength={80}
-          value={projectName}
-          onChange={(e) => setProjectName(e.target.value)}
-          className="field"
-        />
-      </div>
+      <Field id="projectName" label="Project name">
+        {(control) => (
+          <Input
+            {...control}
+            name="projectName"
+            required
+            maxLength={80}
+            value={projectName}
+            onChange={(e) => setProjectName(e.target.value)}
+          />
+        )}
+      </Field>
 
-      <div>
-        <label htmlFor="description" className="label">
-          What are you building?
-        </label>
-        <textarea
-          id="description"
-          name="description"
-          required
-          rows={4}
-          maxLength={800}
-          defaultValue={v.description}
-          placeholder="A sentence or two: what it does and who uses it."
-          className="field resize-y"
-        />
-      </div>
+      <Field id="description" label="What are you building?">
+        {(control) => (
+          <Textarea
+            {...control}
+            name="description"
+            required
+            rows={4}
+            maxLength={800}
+            defaultValue={v.description}
+            placeholder="A sentence or two: what it does and who uses it."
+          />
+        )}
+      </Field>
 
-      <div>
-        <label htmlFor="tokenUse" className="label">
-          What would you spend the tokens on? <span className="font-normal text-muted">(optional)</span>
-        </label>
-        <textarea
-          id="tokenUse"
-          name="tokenUse"
-          rows={2}
-          maxLength={500}
-          defaultValue={v.tokenUse}
-          placeholder="Claude for refactors, Cursor, running evals…"
-          className="field resize-y"
-        />
-      </div>
+      <Field id="tokenUse" label="What would you spend the tokens on?" optional>
+        {(control) => (
+          <Textarea
+            {...control}
+            name="tokenUse"
+            rows={2}
+            maxLength={500}
+            defaultValue={v.tokenUse}
+            placeholder="Claude for refactors, Cursor, running evals…"
+          />
+        )}
+      </Field>
 
       <fieldset>
         <legend className="label">How would you like to get paid?</legend>
@@ -170,18 +165,12 @@ export function ApplyForm({
 
       <div>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-          <div>
-            <label htmlFor="email" className="label">
-              Email
-            </label>
-            <input id="email" name="email" type="email" required defaultValue={v.email} className="field" />
-          </div>
-          <div>
-            <label htmlFor="country" className="label">
-              Country <span className="font-normal text-muted">(optional)</span>
-            </label>
-            <input id="country" name="country" maxLength={60} defaultValue={v.country} className="field" />
-          </div>
+          <Field id="email" label="Email">
+            {(control) => <Input {...control} name="email" type="email" required defaultValue={v.email} />}
+          </Field>
+          <Field id="country" label="Country" optional>
+            {(control) => <Input {...control} name="country" maxLength={60} defaultValue={v.country} />}
+          </Field>
         </div>
         <FormMessage state={answer} className="mt-2" />
       </div>

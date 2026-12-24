@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
 import { Glyph, SolidGlyph } from "@/components/glyph";
@@ -7,6 +6,7 @@ import { TokenTile } from "@/components/icons";
 import { BadgeBuilder } from "@/components/badge-builder";
 import { LinkField } from "@/components/copy-field";
 import { ShareButtons } from "@/components/share-buttons";
+import { Button } from "@/components/ui/button";
 import { appUrl } from "@/lib/config";
 import { githubRepo } from "@/lib/profile";
 import { readmeBadgeNotice } from "@/lib/readme-badge";
@@ -53,12 +53,12 @@ export default async function SetupDonePage({ searchParams }: Props) {
           </p>
         </div>
         <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <Link href={`/${user.username}`} className="btn-line h-12 py-0">
+          <Button look="secondary" href={`/${user.username}`}>
             Preview page
-          </Link>
-          <Link href="/dashboard/stripe" className="btn-dark">
+          </Button>
+          <Button look="primary" href="/dashboard/stripe">
             Set up payments
-          </Link>
+          </Button>
         </div>
       </StepBody>
     );
@@ -116,13 +116,13 @@ export default async function SetupDonePage({ searchParams }: Props) {
       </div>
 
       <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <Link href="/dashboard/settings" className="btn-line h-12 py-0">
+        <Button look="secondary" href="/dashboard/settings">
           Customize page
-        </Link>
-        <Link href={`/${user.username}`} className="btn-dark group">
+        </Button>
+        <Button look="primary" href={`/${user.username}`} className="group">
           Open page
           <Glyph name="arrow-up-right" strokeWidth={2} className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-        </Link>
+        </Button>
       </div>
     </StepBody>
   );

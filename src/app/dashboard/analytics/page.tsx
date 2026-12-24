@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { Glyph, type GlyphName } from "@/components/glyph";
 import { GitHubIcon } from "@/components/icons";
 import { LogoMark } from "@/components/logo";
 import { Reveal } from "@/components/reveal";
 import { ShareButtons, ThreadsIcon } from "@/components/share-buttons";
 import { SocialIcon } from "@/components/social-icons";
+import { Card, CardHead } from "@/components/ui/card";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Pill } from "@/components/ui/status";
 import { appUrl } from "@/lib/config";
 import { first, formatDate, formatUsd } from "@/lib/format";
 import { ANALYTICS_RANGES, pageAnalytics, type AnalyticsRange, type FunnelTotals, type SourceStats } from "@/lib/page-visits";
@@ -80,24 +84,24 @@ export default async function AnalyticsPage({ searchParams }: Props) {
         </Reveal>
         <div className="flex flex-col gap-4 lg:col-span-5 [&>:last-child]:flex-1">
           <Reveal delay={150}>
-            <div className="card card-inset">
+            <Card inset="standard">
               <CardHead title="Share links" />
               <p className="mt-2 text-sm leading-relaxed text-muted">
                 Posting your page somewhere? Use the link for that place, and its visits show up here under its name.
                 Your README badge and share buttons already do this.
               </p>
               <ShareLinks pageUrl={pageUrl} display={`${host}/${user.username}`} />
-            </div>
+            </Card>
           </Reveal>
           <Reveal delay={210}>
-            <div className="card card-inset flex h-full flex-col">
+            <Card inset="standard" className="flex h-full flex-col">
               <CardHead title="How visits are counted" />
               <ul className="mt-4 space-y-3.5">
                 {COUNTING.map((item) => (
                   <li key={item.title} className="flex items-center gap-3">
-                    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-lilac-soft text-accent-text">
+                    <IconTile size="sm" tone="soft">
                       <Glyph name={item.icon} className="size-4" strokeWidth={2} />
-                    </span>
+                    </IconTile>
                     <div className="min-w-0">
                       <p className="text-sm font-semibold">{item.title}</p>
                       <p className="text-xs leading-relaxed text-muted">{item.text}</p>
@@ -108,19 +112,10 @@ export default async function AnalyticsPage({ searchParams }: Props) {
               {data.countingSince !== null && (
                 <p className="mt-auto pt-5 text-xs text-muted">Counting since {formatDate(data.countingSince)}.</p>
               )}
-            </div>
+            </Card>
           </Reveal>
         </div>
       </div>
-    </div>
-  );
-}
-
-function CardHead({ title, children }: { title: string; children?: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <h2 className="font-display text-xl font-semibold tracking-[-0.03em]">{title}</h2>
-      {children}
     </div>
   );
 }
@@ -147,17 +142,13 @@ function Funnel({ totals, previous }: { totals: FunnelTotals; previous: FunnelTo
     { icon: "check", label: "Supported", value: totals.supported, note: totals.cents > 0 ? formatUsd(totals.cents) : undefined },
   ];
   return (
-    <div className="card card-inset flex h-full flex-col">
+    <Card inset="standard" className="flex h-full flex-col">
       <CardHead title="Conversion">
         {rate !== null && before !== null && (rate > 0 || before > 0) && (
-          <span
-            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
-              rate >= before ? "bg-lilac-soft text-accent-text" : "bg-tile text-muted"
-            }`}
-          >
+          <Pill tone={rate >= before ? "accent" : "quiet"}>
             {rate >= before ? "+" : ""}
             {((rate - before) * 100).toFixed(1)} pts
-          </span>
+          </Pill>
         )}
       </CardHead>
       <p className="mt-4 flex items-baseline gap-3">
@@ -170,9 +161,9 @@ function Funnel({ totals, previous }: { totals: FunnelTotals; previous: FunnelTo
         {steps.map((step, i) => (
           <li key={step.label}>
             <div className="flex items-center gap-3">
-              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-lilac-soft text-accent-text">
+              <IconTile size="sm" tone="soft">
                 <Glyph name={step.icon} className="size-4" strokeWidth={2} />
-              </span>
+              </IconTile>
               <span className="min-w-0 flex-1 text-sm font-semibold">{step.label}</span>
               {step.note && <span className="text-xs font-medium text-muted">{step.note}</span>}
               {i > 0 && totals.visitors > 0 && (
@@ -186,7 +177,7 @@ function Funnel({ totals, previous }: { totals: FunnelTotals; previous: FunnelTo
           </li>
         ))}
       </ol>
-    </div>
+    </Card>
   );
 }
 
@@ -262,19 +253,17 @@ function Sources({ sources, pageUrl }: { sources: SourceStats[]; pageUrl: string
   const more = sources.slice(SOURCES_SHOWN);
   const head = "text-right text-xs font-medium text-muted";
   return (
-    <div className="card card-inset h-full">
+    <Card inset="standard" className="h-full">
       <CardHead title="Where visitors come from" />
       {sources.length === 0 ? (
-        <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-10 text-center">
-          <span className="grid size-12 place-items-center rounded-[14px] bg-lilac text-ink">
-            <Glyph name="chart" strokeWidth={2} className="size-5" />
-          </span>
-          <p className="mt-4 font-semibold">No visits yet</p>
-          <p className="mt-1 max-w-xs text-sm text-muted">
-            Share your page or add the README badge. Each visit shows up here within a minute, with where it came from.
-          </p>
+        <EmptyState
+          variant="inline"
+          icon={<Glyph name="chart" strokeWidth={2} className="size-5" />}
+          title="No visits yet"
+          hint="Share your page or add the README badge. Each visit shows up here within a minute, with where it came from."
+        >
           <ShareButtons url={pageUrl} className="mt-5 w-full max-w-sm" />
-        </div>
+        </EmptyState>
       ) : (
         <>
           <div className={`${COLUMNS} mt-5 border-b border-line pb-2`}>
@@ -304,6 +293,6 @@ function Sources({ sources, pageUrl }: { sources: SourceStats[]; pageUrl: string
           )}
         </>
       )}
-    </div>
+    </Card>
   );
 }

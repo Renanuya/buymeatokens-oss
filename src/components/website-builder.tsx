@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ReadmePreview, Segmented, type ReadmeMode } from "@/components/readme-preview";
+import { ReadmePreview, type ReadmeMode } from "@/components/readme-preview";
+import { Segmented } from "@/components/ui/segmented";
+import { SwatchPicker } from "@/components/ui/swatch-picker";
 import { BADGE_BACKGROUNDS, badgeQuery, type BadgeTheme } from "@/lib/badge-options";
 
 type Kind = "floating" | "inline" | "image";
@@ -55,22 +57,7 @@ export function WebsiteBuilder({ username, pageUrl, base }: { username: string; 
     <div className="flex flex-1 flex-col">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented label="Button kind" value={kind} options={KINDS} onChange={setKind} />
-        <div role="radiogroup" aria-label="Button colours" className="flex items-center gap-2">
-          {THEMES.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              role="radio"
-              aria-checked={theme === t.key}
-              aria-label={t.label}
-              title={t.label}
-              onClick={() => setTheme(t.key)}
-              className={`size-7 rounded-full p-[3px] ring-2 transition ${theme === t.key ? "ring-iris" : "ring-transparent hover:ring-ink/15"}`}
-            >
-              <span className={`block size-full rounded-full ${t.ring ?? ""}`} style={{ backgroundColor: BADGE_BACKGROUNDS[t.key] }} />
-            </button>
-          ))}
-        </div>
+        <SwatchPicker label="Button colours" value={theme} options={THEMES} colors={BADGE_BACKGROUNDS} onChange={setTheme} />
       </div>
       <ReadmePreview
         readme={page}

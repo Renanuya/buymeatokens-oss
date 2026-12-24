@@ -11,6 +11,7 @@ import { Glyph, SolidGlyph, Spinner, type GlyphName } from "@/components/glyph";
 import { MESSAGE_ACTION, Message } from "@/components/form-message";
 import { CheckDot } from "@/components/icons";
 import { SocialIcon } from "@/components/social-icons";
+import { Field, InputGroup } from "@/components/ui/field";
 import type { DraftField } from "@/lib/ai-draft";
 import { formatTokens, formatUsd } from "@/lib/format";
 import { supportCents } from "@/lib/pricing";
@@ -39,12 +40,6 @@ const tile = (active: boolean) =>
     active
       ? "border-focus bg-lilac-soft text-ink ring-4 ring-iris/10"
       : "border-field-edge bg-surface text-ink/65 hover:border-field-hover-edge hover:text-ink"
-  }`;
-
-/** A text input with something fixed in front of it (an icon, a "$", a domain). */
-const group = (invalid = false) =>
-  `flex items-center rounded-xl border bg-surface transition focus-within:ring-4 ${
-    invalid ? "border-danger-edge focus-within:border-danger-focus focus-within:ring-danger-ring" : "border-field-edge focus-within:border-focus focus-within:ring-focus/15"
   }`;
 
 function Counter({ id, length, max }: { id: string; length: number; max: number }) {
@@ -389,7 +384,7 @@ export function ProjectFields({
           <label htmlFor="projectUrl" className="label">
             {shown.length > 0 ? "Or paste a GitHub link" : "GitHub repository"}
           </label>
-          <div className={group(Boolean(linkError))}>
+          <InputGroup invalid={Boolean(linkError)}>
             <SolidGlyph name="link" className="ml-3.5 size-4 shrink-0 text-muted" />
             <input
               id="projectUrl"
@@ -413,7 +408,7 @@ export function ProjectFields({
               aria-describedby={rowError ? "projectUrl-error" : undefined}
               className="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm text-ink outline-none placeholder:text-placeholder"
             />
-          </div>
+          </InputGroup>
         </div>
         <div className="order-3 mt-5 sm:order-2 sm:mt-0">
           <div className="mb-1.5 flex min-w-0 items-center justify-between gap-2">
@@ -825,7 +820,7 @@ export function TokenUseField({
             const errorId = `${id}-${r.key}-error`;
             return (
               <li key={r.key} className="rise-in">
-                <div className={`${group(Boolean(problem))} overflow-hidden`}>
+                <InputGroup invalid={Boolean(problem)} className="overflow-hidden">
                   <span
                     aria-hidden
                     className={`grid w-10 shrink-0 place-items-center self-stretch border-r text-xs font-semibold tabular-nums transition ${
@@ -901,7 +896,7 @@ export function TokenUseField({
                       <SolidGlyph name="x" className="size-3" />
                     </button>
                   )}
-                </div>
+                </InputGroup>
                 {problem && (
                   <Message id={errorId} className="mt-2">
                     {problem}
@@ -1140,49 +1135,41 @@ export function SocialFields({
         const filled = value.trim() !== "" && !error;
         const inputId = `${id}-${n.key}`;
         return (
-          <div key={n.key}>
-            <label htmlFor={inputId} className="sr-only">
-              {n.label}
-            </label>
-            <div title={n.label} className={`${group(Boolean(error))} overflow-hidden`}>
-              <span
-                className={`grid w-11 shrink-0 place-items-center self-stretch border-r transition max-[360px]:w-9 ${
-                  filled ? "border-iris/25 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-ink/55"
-                }`}
-              >
-                <SocialIcon network={n.key} className="size-4" />
-              </span>
-              {n.prefix && (
-                <span className="select-none whitespace-nowrap pl-3 text-sm text-muted max-[360px]:pl-2 max-[360px]:text-xs">
-                  {n.prefix}
+          <Field key={n.key} id={inputId} label={n.label} hideLabel error={error}>
+            {(control) => (
+              <InputGroup title={n.label} invalid={Boolean(error)} className="overflow-hidden">
+                <span
+                  className={`grid w-11 shrink-0 place-items-center self-stretch border-r transition max-[360px]:w-9 ${
+                    filled ? "border-iris/25 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-ink/55"
+                  }`}
+                >
+                  <SocialIcon network={n.key} className="size-4" />
                 </span>
-              )}
-              <input
-                id={inputId}
-                name={`social_${n.key}`}
-                value={value}
-                maxLength={200}
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                placeholder={n.placeholder}
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? `${inputId}-error` : undefined}
-                onChange={(e) => {
-                  const next = { ...draft, [n.key]: e.target.value };
-                  setDraft(next);
-                  onValueChange?.(socialsFromDraft(next));
-                }}
-                onBlur={() => setChecked((c) => ({ ...c, [n.key]: true }))}
-                className={`w-full min-w-0 bg-transparent py-2.5 pr-3.5 text-sm text-ink outline-none placeholder:text-placeholder max-[360px]:pr-1.5 ${n.prefix ? "" : "pl-3"}`}
-              />
-            </div>
-            {error && (
-              <Message id={`${inputId}-error`} className="mt-2">
-                {error}
-              </Message>
+                {n.prefix && (
+                  <span className="select-none whitespace-nowrap pl-3 text-sm text-muted max-[360px]:pl-2 max-[360px]:text-xs">
+                    {n.prefix}
+                  </span>
+                )}
+                <input
+                  {...control}
+                  name={`social_${n.key}`}
+                  value={value}
+                  maxLength={200}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder={n.placeholder}
+                  onChange={(e) => {
+                    const next = { ...draft, [n.key]: e.target.value };
+                    setDraft(next);
+                    onValueChange?.(socialsFromDraft(next));
+                  }}
+                  onBlur={() => setChecked((c) => ({ ...c, [n.key]: true }))}
+                  className={`w-full min-w-0 bg-transparent py-2.5 pr-3.5 text-sm text-ink outline-none placeholder:text-placeholder max-[360px]:pr-1.5 ${n.prefix ? "" : "pl-3"}`}
+                />
+              </InputGroup>
             )}
-          </div>
+          </Field>
         );
       })}
     </div>

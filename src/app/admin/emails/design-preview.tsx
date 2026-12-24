@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LogoMark } from "@/components/logo";
+import { Card } from "@/components/ui/card";
 import { DARK_MEDIA } from "@/lib/email-layout";
 
 function Toggle<T extends string>({ label, value, options, onChange }: {
@@ -49,7 +50,7 @@ export function EmailDesignPreview({ html, from, subject, preheader }: {
   }, [srcDoc]);
 
   return (
-    <section aria-label="Email design preview" className="overflow-hidden rounded-2xl border border-line bg-surface">
+    <Card as="section" inset="none" aria-label="Email design preview" className="overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
         <p className="text-sm font-semibold">Preview</p>
         <div className="flex flex-wrap gap-2">
@@ -79,6 +80,6 @@ export function EmailDesignPreview({ html, from, subject, preheader }: {
           style={{ height: 1000 }}
         />
       </div>
-    </section>
+    </Card>
   );
 }

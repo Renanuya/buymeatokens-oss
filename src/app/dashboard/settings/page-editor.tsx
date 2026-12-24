@@ -17,6 +17,7 @@ import {
   TokenUseField,
 } from "@/components/profile-fields";
 import { ReadmeQuickAdd } from "@/components/readme-quick-add";
+import { Button } from "@/components/ui/button";
 import { shortName } from "@/lib/format";
 import type { RepoStats, RepoSuggestion } from "@/lib/github";
 import { draftPage, keptName, nameBase, pageShowsSave, settleSave, type PageDraft, type SavedChanges } from "@/lib/page-draft";
@@ -494,17 +495,14 @@ function PartForm({
       </div>
       <div ref={footer} className={`flex items-center justify-end gap-2 ${rises ? "rise-in" : ""}`}>
         {changed && (
-          <button
-            type="button"
-            onClick={onUndo}
-            className="inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-tile hover:text-ink"
-          >
+          // Closer sides than the size's own, so its text stays near Done.
+          <Button look="ghost" size="md" type="button" onClick={onUndo} className="px-4">
             Undo changes
-          </button>
+          </Button>
         )}
-        <button type="submit" className="btn-dark h-11 min-w-[6.5rem] py-0">
+        <Button look="primary" size="md" type="submit" className="min-w-[6.5rem]">
           Done
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -848,9 +846,10 @@ function SaveBar({
                 "Preview"
               )}
             </button>
-            <button type="button" onClick={onSave} disabled={saving} className="btn-dark h-11 min-w-[5.5rem] px-5 py-0 disabled:cursor-wait disabled:opacity-100">
+            {/* Disabled only while it saves, so it stays solid behind the spinner instead of fading. */}
+            <Button look="primary" size="md" type="button" onClick={onSave} disabled={saving} className="min-w-[5.5rem] disabled:cursor-wait disabled:opacity-100">
               {saving ? <Spinner className="size-4" /> : "Save"}
-            </button>
+            </Button>
           </div>
         )}
       </div>

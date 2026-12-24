@@ -1,5 +1,9 @@
 @import "tailwindcss";
 @import "./theme.css";
+/* These name classes to explain or forbid them; without this, Tailwind would build them. */
+@source not "../../docs/design-system.md";
+@source not "../../scripts/check-ui.mjs";
+@source not "../../tests/ui-policy.test.mjs";
 
 /* Too short to stack a dialog, wide enough to put its parts side by side: a phone on its side, a zoomed laptop. */
 @custom-variant wide-short (@media (max-height: 37.5rem) and (min-width: 35rem));
@@ -12,6 +16,19 @@
   /* Corners of code in Markdown prose (.profile-markdown, .blog-prose): inline `code` and fenced blocks. */
   --radius-code-inline: 5px;
   --radius-code-block: 12px;
+
+  /* The site's own steps between Tailwind's (docs/design-system.md). Sizes only: line height is inherited or set
+     with leading-*. */
+  --text-2xs: 11px;
+  --text-note: 13px;
+  --text-lead: 15px;
+  --text-title: 28px;
+  --tracking-heading: -0.035em;
+  --radius-panel: 18px;
+  --radius-dialog: 20px;
+  --shadow-raised: 0 1px 3px rgba(28, 28, 30, 0.12);
+  /* Narrow phones: max-xs is anything under 360px. */
+  --breakpoint-xs: 22.5rem;
 
   /* Landing collage: cards drift up and down a little. */
   @keyframes float {
@@ -99,11 +116,11 @@ body {
     @apply p-4;
   }
   .dialog-card {
-    @apply rounded-[20px] border border-line bg-surface;
+    @apply rounded-dialog border border-line bg-surface;
   }
   /* The application and setup form shell. A setup step adds room on top for the card's progress line. */
   .form-card {
-    @apply rounded-[20px] border border-line bg-surface shadow-[0_30px_70px_-40px_rgba(28,28,30,0.35)];
+    @apply rounded-dialog border border-line bg-surface shadow-[0_30px_70px_-40px_rgba(28,28,30,0.35)];
   }
   .form-inset {
     @apply p-5 sm:p-8;
@@ -114,9 +131,21 @@ body {
   .field {
     @apply w-full rounded-xl border border-field-edge bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-placeholder focus:border-focus focus:ring-4 focus:ring-focus/15 aria-invalid:border-danger-edge aria-invalid:focus:border-danger-focus aria-invalid:focus:ring-danger-ring;
   }
+  /* A field beside a button: both 44px. */
+  .field-fixed {
+    @apply h-11 py-0;
+  }
+  /* A field with something fixed in front (an icon, a "$", a domain); the input inside has no edge of its own. */
+  .field-group {
+    @apply flex items-center rounded-xl border border-field-edge bg-surface transition focus-within:border-focus focus-within:ring-4 focus-within:ring-focus/15 data-invalid:border-danger-edge data-invalid:focus-within:border-danger-focus data-invalid:focus-within:ring-danger-ring;
+  }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink;
   }
+  .hint {
+    @apply mt-2 text-xs text-muted;
+  }
+  /* Buttons. In React use <Button> (src/components/ui/button.tsx), which picks these: one look, then one size. */
   .btn-dark {
     @apply inline-flex items-center justify-center gap-3 rounded-full bg-action px-6 py-3.5 text-sm font-semibold text-on-action inset-ring-1 inset-ring-action-edge transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-40;
   }
@@ -126,8 +155,37 @@ body {
   .btn-line {
     @apply inline-flex items-center justify-center gap-2 rounded-full border border-button-edge bg-surface px-5 py-3 text-sm font-semibold text-ink transition hover:border-button-hover-edge disabled:cursor-not-allowed disabled:opacity-40;
   }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold text-muted transition not-disabled:hover:bg-tile not-disabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-danger-action px-6 py-3.5 text-sm font-semibold text-on-danger transition not-disabled:hover:bg-danger-action-hover disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  /* On a surface that is dark in both themes. Goes with .preview-light, which keeps it white. */
+  .btn-on-dark {
+    @apply inline-flex items-center justify-center gap-3 rounded-full bg-surface px-6 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper;
+  }
+  /* Sizes come after the looks so they win. Heights are minimums: a long label wraps instead of spilling out. */
+  .btn-xs {
+    @apply min-h-8 px-3 py-1 text-xs;
+  }
+  .btn-sm {
+    @apply min-h-10 px-4 py-1 text-note;
+  }
+  .btn-md {
+    @apply min-h-11 px-5 py-1;
+  }
+  .btn-lg {
+    @apply min-h-12;
+  }
   .link-arrow {
     @apply inline-flex items-center gap-1 border-b border-ink pb-0.5 text-sm font-semibold text-ink transition hover:opacity-70;
+  }
+  .link-inline {
+    @apply font-semibold text-ink underline underline-offset-2 hover:text-link-hover;
+  }
+  .link-quiet {
+    @apply text-note font-medium text-muted transition hover:text-ink;
   }
 }
 

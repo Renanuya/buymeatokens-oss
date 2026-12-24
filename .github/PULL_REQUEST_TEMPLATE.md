@@ -27,6 +27,7 @@ Closes #
 - [ ] `npm run typecheck`, `npm test` and `npm run build` pass locally
 - [ ] The title, description and commit messages are in English
 - [ ] UI changes include before and after screenshots (desktop and mobile), or nothing visible changed
+- [ ] UI uses the shared parts in docs/design-system.md (`npm run check:ui` passes)
 - [ ] Tests cover the new or changed behavior
 - [ ] Docs and `.env.example` are updated if behavior or configuration changed
 - [ ] I used only local and test credentials

@@ -86,6 +86,12 @@
   --color-danger-icon: light-dark(var(--color-red-600), #ffacb8);
   --color-danger-action: light-dark(var(--color-red-600), #a33c4d);
   --color-danger-action-hover: light-dark(var(--color-red-700), #b7485a);
+  --color-on-danger: #fff;
+
+  /* The dot in <Status>. */
+  --color-dot-on: var(--color-emerald-500);
+  --color-dot-warning: var(--color-amber-500);
+  --color-dot-off: var(--color-zinc-300);
   --color-success-surface: light-dark(var(--color-emerald-50), #172821);
   --color-success-border: light-dark(var(--color-emerald-200), #517467);
   --color-success-text: light-dark(var(--color-emerald-900), #baf0d6);

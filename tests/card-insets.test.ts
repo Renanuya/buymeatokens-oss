@@ -16,7 +16,7 @@ describe("shared card insets", () => {
     expect(rule("card-inset")).toBe("p-5 sm:p-6");
     expect(rule("card-compact")).toBe("p-4");
     expect(rule("field")).toContain("rounded-xl");
-    expect(rule("dialog-card")).toContain("rounded-[20px]");
+    expect(rule("dialog-card")).toContain("rounded-dialog");
   });
 
   it("gives the profile's payment and supporter cards the same inset", () => {
@@ -27,7 +27,7 @@ describe("shared card insets", () => {
   });
 
   it("uses one form surface for the application and setup, and one inset across the payment accordion", () => {
-    expect(rule("form-card")).toContain("rounded-[20px]");
+    expect(rule("form-card")).toContain("rounded-dialog");
     uses([
       ["src/app/apply/apply-form.tsx", '"form-card form-inset space-y-6"'],
       ["src/app/onboarding/setup-card.tsx", '"form-card relative'],
@@ -53,9 +53,10 @@ describe("shared card insets", () => {
       "src/app/dashboard/account/page.tsx",
       "src/app/dashboard/account/webhooks-card.tsx",
     ]) {
-      expect(read(file), file).toMatch(/\bcard-(inset|compact)\b/);
+      expect(read(file), file).toMatch(/\bcard-(inset|compact)\b|<Card (as="\w+" )?inset="(standard|compact)"/);
       // No panel (a bordered card or a filled banner) keeps a hand-written inset beside its corners.
       expect(read(file), file).not.toMatch(/"(card|[^"]*rounded-(2xl|\[18px\]))( [^"]*)? (sm:)?p-[4-8]( [^"]*)?"/);
+      expect(read(file), file).not.toMatch(/<Card [^>]*className="[^"]*\bp[xytrbl]?-\d/);
     }
   });
 });

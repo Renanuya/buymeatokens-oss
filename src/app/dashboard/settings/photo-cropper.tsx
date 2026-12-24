@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { Message } from "@/components/form-message";
 import { SolidGlyph, Spinner } from "@/components/glyph";
+import { Dialog } from "@/components/ui/dialog";
 import { MAX_PHOTO_ZOOM, clampOffset, clampZoom, photoScale, visibleSquare, zoomOffset } from "@/lib/photo-crop";
 
 /** The longest side a profile photo is kept at; it shows at 128px, so this stays sharp on any screen. */
@@ -40,13 +40,12 @@ const ZoomIcon = ({ plus }: { plus?: boolean }) => (
  */
 export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: () => void; onUse: (photo: Blob) => void }) {
   const id = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
   const [image, setImage] = useState<{ bitmap: ImageBitmap; url: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [place, setPlaceState] = useState<Place>({ zoom: 1, x: 0, y: 0 });
   const current = useRef(place);
+  const frame = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
 
   const setPlace = (next: Place) => {
@@ -62,16 +61,8 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
   };
 
   useEffect(() => {
-    const el = dialog.current!;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    el.showModal();
     // The part that scrolls would take the dialog's first focus on a short screen; it belongs on the photo frame.
     frame.current?.focus();
-    return () => {
-      el.close();
-      document.body.style.overflow = previousOverflow;
-    };
   }, []);
 
   useEffect(() => {
@@ -128,16 +119,12 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
 
   const scale = image ? photoScale(image.bitmap.width, image.bitmap.height, SIDE, place.zoom) : 1;
 
-  return createPortal(
-    <dialog
-      ref={dialog}
+  return (
+    <Dialog
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-hint`}
-      onCancel={(e) => {
-        e.preventDefault();
-        onCancel();
-      }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[400px] overflow-hidden wide-short:max-w-[40rem] rounded-[24px] border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-scrim/45 backdrop:backdrop-blur-[2px] open:flex open:flex-col"
+      onClose={onCancel}
+      className="max-w-[400px] rounded-[24px] wide-short:max-w-[40rem]"
     >
       {/*
         Short and wide (a phone on its side, a zoomed laptop): the photo sits beside its title and zoom, so all of it
@@ -277,7 +264,6 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
           )}
         </button>
       </div>
-    </dialog>,
-    document.body,
+    </Dialog>
   );
 }
