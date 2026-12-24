@@ -1,5 +1,9 @@
 @import "tailwindcss";
 @import "./theme.css";
+/* These name classes to explain or forbid them; without this, Tailwind would build them. */
+@source not "../../docs/design-system.md";
+@source not "../../scripts/check-ui.mjs";
+@source not "../../tests/ui-policy.test.mjs";
 
 /* Too short to stack a dialog, wide enough to put its parts side by side: a phone on its side, a zoomed laptop. */
 @custom-variant wide-short (@media (max-height: 37.5rem) and (min-width: 35rem));
