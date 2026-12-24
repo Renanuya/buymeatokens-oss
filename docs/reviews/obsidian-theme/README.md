@@ -2,6 +2,8 @@
 
 Side-by-side screenshots captured locally at a 1440 × 900 viewport. Each image shows the Light theme on the left and the Obsidian Dark theme on the right. The examples use seeded demo data.
 
+The creator page, onboarding, payments, dashboard and about pictures were taken before USDC became inactive. The two inactive USDC pictures show the current support card.
+
 ## Public pages
 
 | Category | Comparison |
