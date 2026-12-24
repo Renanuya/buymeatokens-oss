@@ -11,7 +11,7 @@ have hand-written versions; moving them over is a good first contribution (see [
 | You need | Use | From `src/components/` | Don't write |
 |---|---|---|---|
 | A button, or a link that looks like one | `Button` | `ui/button` | `btn-line px-4 py-2 text-xs` |
-| A form's submit button | `SubmitButton look="…"` | `submit-button` | your own "Saving…" state |
+| The submit button of a `<form action={…}>` | `SubmitButton look="…"` | `submit-button` | your own "Saving…" state |
 | A button that is only an icon | `IconButton` | `ui/icon-button` | `grid size-8 place-items-center …` |
 | A link that reads as text | `TextLink` | `ui/text-link` | `underline underline-offset-2 …` |
 | A label, its field and its error | `Field` with `Input` or `Textarea` | `ui/field` | a `<label>` and ids by hand |
@@ -29,8 +29,20 @@ have hand-written versions; moving them over is a good first contribution (see [
 | A page's heading | `PageTitle` | `page-title` | |
 | An error, or "Saved" | `Message`, `FormMessage` | `form-message` | red text or a red box |
 
-Each file has a short comment on when to use what. `className` on these parts is for **layout only**: margin, width,
-placement. If you want to change a colour, height, padding or font size, you probably want another `look` or `size`.
+Each file has a short comment on when to use what. These choices are always written out:
+
+| Part | You choose |
+|---|---|
+| `Button` | `look` |
+| `TextLink` | `look`: `inline`, `quiet` or `arrow` |
+| `Card` | `inset`: `standard`, `compact` or `none` |
+| `IconTile` | `size`: `sm` or `lg`, and `tone`: `soft` or `strong` |
+| `IconButton`, `Switch`, `Segmented`, `SwatchPicker` | `label`, for screen readers |
+| `Status`, `Pill` | `state`: `on`, `warning` or `off`; `tone`: `accent` or `quiet` |
+
+`className` is for **layout only**: margin, width, placement. If you want to change a colour, height, padding or font size,
+you probably want another choice from the table. Three parts differ: `Dialog` takes its width there, `CopyIconButton`'s
+`className` replaces its whole look, and `CopyButton` takes none.
 
 ### Buttons
 
@@ -52,12 +64,15 @@ placement. If you want to change a colour, height, padding or font size, you pro
 | `size` | Height | When |
 |---|---|---|
 | `xs` | 32px | Inside a list row |
-| `sm` | 40px | In a card |
+| `sm` | 40px | In a new card |
 | `md` | 44px | Beside a field |
 | `lg` | 48px | The default |
 
+Moving an old button? Take the size closest to its height today, unless the issue names one.
+
 A `Button` without `href` must say `type="button"` or `type="submit"`. HTML's own default is submit, which has sent
-forms by accident; TypeScript reminds you.
+forms by accident; TypeScript reminds you. A form with `onSubmit` and its own pending state uses `<Button type="submit">`:
+`SubmitButton` only knows about `<form action={…}>`.
 
 ### Fields
 
@@ -67,7 +82,7 @@ forms by accident; TypeScript reminds you.
 </Field>
 ```
 
-`Field` connects the label, hint and error to the input for screen readers. Keep `name`, `autoComplete`, `inputMode` and
+`Field` connects the label, hint and error to the input for screen readers. With `hideLabel` only they get the label. Keep `name`, `autoComplete`, `inputMode` and
 `maxLength` exactly as they were when you move a field.
 
 ## Colours, sizes and corners
@@ -87,16 +102,20 @@ The site's own steps are in [`src/app/globals.css`](../src/app/globals.css):
 | `max-[360px]:` | `max-xs:` (under 360px) |
 | `size-[18px]`, `h-[60px]` | `size-4.5`, `h-15` (Tailwind takes any quarter-rem step) |
 
-These set the size only, so keep any `leading-*` that is there. Labels are at least 14px; 11px and 13px are for counters,
-hints and the text in small buttons. Icons are filled (`SolidGlyph`), and nothing is in all caps.
+These set the size only, so keep any `leading-*` that is there. No step that matches exactly? Leave the old value; don't
+round it. Labels are at least 14px; hints are 12px (`text-xs`), counters and small buttons 11 to 13px. New icons are filled
+(`SolidGlyph`), and nothing is in all caps.
 
 ## The check
 
-`npm run check:ui` runs in CI. It counts hand-written styles per file and compares them with
+`npm run check:ui` runs on every pull request. It counts hand-written styles per file and compares them with
 `scripts/ui-baseline.json`. The number may only go down:
 
 - **You added one:** it fails and tells you which shared part to use.
-- **You removed one:** run `npm run check:ui -- --update` and commit the smaller baseline.
+- **You removed one:** it fails until you run `npm run check:ui -- --update` and commit the smaller baseline, so the old
+  style can't come back.
+
+It can't see everything: moving a text link or a text field may not change the number.
 
 ## Move an old one over
 

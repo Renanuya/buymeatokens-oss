@@ -23,7 +23,7 @@ const SHARED = "src/components/ui/";
 export const RULES = {
   "button-override": {
     what: "a shared button class with its own height, padding or font size",
-    instead: 'use <Button look="…" size="xs | sm | md | lg">, or add btn-xs … btn-xl and drop the h-*, p-* and text-* classes',
+    instead: 'use <Button look="…" size="xs | sm | md | lg">, or add btn-xs … btn-lg and drop the h-*, p-* and text-* classes',
   },
   "raw-button": {
     what: `a <button> outside ${SHARED}`,
