@@ -46,7 +46,7 @@
   --color-active-tab-edge: light-dark(transparent, #383838);
   --color-focus: #5b6cf2;
   --color-primary: #5b6cf2;
-  --color-primary-hover: light-dark(#6477ff, #4858cf);
+  --color-primary-hover: #6477ff;
   --color-on-primary: light-dark(#fff, #050505);
   --color-action: light-dark(#1c1c1e, #fff);
   --color-on-action: light-dark(#fff, #050505);
