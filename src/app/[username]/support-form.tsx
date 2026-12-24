@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { Message } from "@/components/form-message";
@@ -61,6 +62,7 @@ export function SupportForm({
   const supportLabel = units === null ? "Support" : `Support with ${formatUsd(amountCents)}`;
   const fieldId = useId();
   const methodName = useId();
+  const audienceId = useId();
   const firstName = shortName(displayName) || displayName;
   const showTabs = usdcPaused || (methods.length > 1 && !disabledReason);
   const pausedId = useId();
@@ -158,6 +160,7 @@ export function SupportForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={60}
+            aria-describedby={audienceId}
             className="field"
           />
         </div>
@@ -170,6 +173,7 @@ export function SupportForm({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             maxLength={MESSAGE_MAX}
+            aria-describedby={audienceId}
             rows={3}
             placeholder={`Say something nice to ${firstName}`}
             className="field resize-none placeholder:text-muted"
@@ -178,6 +182,14 @@ export function SupportForm({
             {message.length}/{MESSAGE_MAX}
           </span>
         </div>
+        <p id={audienceId} className="text-[13px] leading-relaxed text-muted">
+          Your name and message are public on this page. {firstName} can also share them on stream and in community
+          notifications, and your name in a README. Leave the name empty to appear as “Someone”.{" "}
+          {/* A new tab, so a half-written message isn't lost. */}
+          <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-ink">
+            Privacy Policy
+          </Link>
+        </p>
       </div>
 
       {showTabs && (
