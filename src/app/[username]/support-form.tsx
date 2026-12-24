@@ -8,7 +8,7 @@ import { Glyph, PaymentMark, SolidGlyph } from "@/components/glyph";
 import { ArrowUpRight } from "@/components/icons";
 import { SupporterPaymentNotice } from "@/components/payment-notices";
 import { SubmitButton } from "@/components/submit-button";
-import { METHOD_CHOICE, bundleTile } from "@/components/support-controls";
+import { METHOD_CHOICE, METHOD_OFF, bundleTile } from "@/components/support-controls";
 import { formatUsd, shortName } from "@/lib/format";
 import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS, parseCustomUnits, supportCents } from "@/lib/pricing";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
@@ -202,10 +202,10 @@ export function SupportForm({
               key={m}
               className={`relative ${METHOD_CHOICE} transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus ${
                 m === "usdc" && usdcPaused
-                  ? "support-card-method cursor-not-allowed text-muted line-through decoration-muted/60"
+                  ? METHOD_OFF
                   : method === m
-                    ? "support-card-method support-card-method-selected cursor-pointer bg-raised text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)] inset-ring-1 inset-ring-active-tab-edge"
-                    : "support-card-method cursor-pointer text-muted hover:text-ink"
+                    ? "support-card-method-selected cursor-pointer bg-raised text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)] inset-ring-1 inset-ring-active-tab-edge"
+                    : "cursor-pointer text-muted hover:text-ink"
               }`}
             >
               {/* Native radios: one Tab stop, arrows move and pick. `form` points at no form, so picking a method

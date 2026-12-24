@@ -44,7 +44,7 @@ describe("support payment controls", () => {
     const source = readFileSync("src/components/demo-support-card.tsx", "utf8");
     expect(MAX_SUPPORT_UNITS).toBe(500);
     expect(source).toContain("max={MAX_SUPPORT_UNITS}");
-    expect(source).toContain("units > MAX_SUPPORT_UNITS");
+    expect(source).toContain("units <= MAX_SUPPORT_UNITS");
   });
 
   it.each([

@@ -11,3 +11,6 @@ export const bundleTile = (size: keyof typeof TILE_HEIGHT, active: boolean) =>
 
 /** One payment method in the pill-shaped selector, at least 44px high for touch. */
 export const METHOD_CHOICE = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold";
+
+/** A method that can't be picked now: faded like every disabled button, struck through, and no shape of its own. */
+export const METHOD_OFF = "cursor-not-allowed text-muted line-through opacity-40";

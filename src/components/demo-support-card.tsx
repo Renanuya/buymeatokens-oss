@@ -6,7 +6,7 @@ import { SolidGlyph, PaymentMark } from "./glyph";
 import { play, prefetchSounds } from "@/lib/sound";
 import { SoundToggle } from "./sound-toggle";
 import { TokenCoin } from "./icons";
-import { METHOD_CHOICE, bundleTile } from "./support-controls";
+import { METHOD_CHOICE, METHOD_OFF, bundleTile } from "./support-controls";
 import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS } from "@/lib/pricing";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 
@@ -261,6 +261,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
 
   const done = status === "done";
   const busy = status === "processing";
+  const payable = Number.isInteger(units) && units >= 1 && units <= MAX_SUPPORT_UNITS;
 
   return (
     <div className={`w-full max-w-[380px] ${className}`}>
@@ -343,7 +344,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
 
         <div role="group" aria-label="Demo payment method" className="support-card-methods mt-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
           {(["paypal", "usdc"] as const).map((option) => (
-            <button key={option} type="button" aria-pressed={method === option} disabled={busy || (USDC_PAUSED && option === "usdc")} title={USDC_PAUSED && option === "usdc" ? USDC_PAUSED_REASON : undefined} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`support-card-method ${METHOD_CHOICE} ${method === option ? "support-card-method-selected bg-raised text-ink shadow-sm inset-ring-1 inset-ring-active-tab-edge" : "text-muted"} ${USDC_PAUSED && option === "usdc" ? "cursor-not-allowed line-through decoration-muted/60" : ""}`}>
+            <button key={option} type="button" aria-pressed={method === option} disabled={busy || (USDC_PAUSED && option === "usdc")} title={USDC_PAUSED && option === "usdc" ? USDC_PAUSED_REASON : undefined} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`${METHOD_CHOICE} ${USDC_PAUSED && option === "usdc" ? METHOD_OFF : method === option ? "support-card-method-selected bg-raised text-ink shadow-sm inset-ring-1 inset-ring-active-tab-edge" : "text-muted enabled:hover:text-ink"}`}>
               <PaymentMark method={option} className="size-3.5" />
               {option === "paypal" ? "PayPal" : "USDC"}
             </button>
@@ -377,7 +378,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             type="button"
             data-demo-pay
             title="This is a demo"
-            disabled={busy || !Number.isInteger(units) || units < 1 || units > MAX_SUPPORT_UNITS}
+            disabled={busy || !payable}
             onClick={() => {
               if (!busy) {
                 takeOver();
@@ -389,7 +390,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             }}
             className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition duration-200 ${
               done ? "bg-action text-on-action" : "bg-iris-ink text-on-primary hover:brightness-110"
-            } ${status === "pressing" ? "scale-[0.97]" : ""} disabled:opacity-100`}
+            } ${status === "pressing" ? "scale-[0.97]" : ""} ${payable ? "disabled:opacity-100" : "disabled:cursor-not-allowed disabled:opacity-40"}`}
           >
             {done ? (
               <>
