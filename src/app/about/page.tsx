@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { TextLink } from "@/components/ui/text-link";
 import { accessCopy } from "@/lib/access-copy";
 import { SOURCE_URL } from "@/lib/config";
 import { USDC_PAUSED_REASON } from "@/lib/usdc-status";
@@ -123,7 +124,7 @@ export default function AboutPage() {
             will operate forever. Because buymeatokens does not hold funds, money you have already received remains
             in your connected account or wallet, subject to your provider&apos;s own rules.
           </p>
-          <Link href="/#faq" className="link-arrow mt-8">More questions? Read the FAQs</Link>
+          <TextLink look="arrow" href="/#faq" className="mt-8">More questions? Read the FAQs</TextLink>
         </section>
       </main>
       <SiteFooter />

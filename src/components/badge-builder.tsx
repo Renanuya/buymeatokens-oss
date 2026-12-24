@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { ReadmeAddButton, ReadmeBadgeMessage } from "@/components/readme-quick-add";
-import { ReadmePreview, Segmented, type ReadmeMode } from "@/components/readme-preview";
+import { ReadmePreview, type ReadmeMode } from "@/components/readme-preview";
+import { Segmented } from "@/components/ui/segmented";
+import { SwatchPicker } from "@/components/ui/swatch-picker";
 import { BADGE_BACKGROUNDS, badgeMarkdown, badgeQuery, type BadgeStyle, type BadgeTheme } from "@/lib/badge-options";
 import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
 
@@ -62,22 +64,7 @@ export function BadgeBuilder({
     <div className={className}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented label="Badge shape" value={style} options={STYLES} onChange={setStyle} />
-        <div role="radiogroup" aria-label="Badge colours" className="flex items-center gap-2">
-          {THEMES.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              role="radio"
-              aria-checked={theme === t.key}
-              aria-label={t.label}
-              title={t.label}
-              onClick={() => setTheme(t.key)}
-              className={`size-7 rounded-full p-[3px] ring-2 transition ${theme === t.key ? "ring-iris" : "ring-transparent hover:ring-ink/15"}`}
-            >
-              <span className={`block size-full rounded-full ${t.ring ?? ""}`} style={{ backgroundColor: BADGE_BACKGROUNDS[t.key] }} />
-            </button>
-          ))}
-        </div>
+        <SwatchPicker label="Badge colours" value={theme} options={THEMES} colors={BADGE_BACKGROUNDS} onChange={setTheme} />
       </div>
 
       <ReadmePreview

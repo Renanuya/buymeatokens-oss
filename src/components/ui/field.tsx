@@ -1,0 +1,109 @@
+import type { ComponentProps, ReactNode } from "react";
+import { Message } from "@/components/form-message";
+
+// Form fields. `className` is for layout only (margin, width, placement, order); colours, corners and the error look
+// come from .field and .field-group in globals.css. InputGroup also takes the spacing and clipping of what it holds.
+
+const join = (base: string, extra?: string) => (extra ? `${base} ${extra}` : base);
+
+/** What Field hands to its control. Spread it on the input, before anything of your own. */
+export type FieldControl = { id: string; "aria-describedby"?: string; "aria-invalid"?: true };
+
+/**
+ * A label, its control, and the line under it: a hint, or the error in the hint's place, so the error always sits 8px
+ * below the field. The control is a function, so the wiring is visible where it's used and works in server components:
+ *
+ *   <Field id="email" label="Email" error={error}>
+ *     {(control) => <Input {...control} name="email" type="email" />}
+ *   </Field>
+ *
+ * A message about a whole row or form isn't a field's error: put FormMessage under that row instead.
+ */
+export function Field({
+  id,
+  label,
+  hideLabel = false,
+  optional = false,
+  hint,
+  error,
+  children,
+}: {
+  /** The control's id. The hint and the error take theirs from it. */
+  id: string;
+  label: ReactNode;
+  /** Keeps the label for screen readers only, when something visible (a logo, say) already names the field. */
+  hideLabel?: boolean;
+  optional?: boolean;
+  hint?: ReactNode;
+  error?: ReactNode;
+  children: (control: FieldControl) => ReactNode;
+}) {
+  const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+  return (
+    <div>
+      <label htmlFor={id} className={hideLabel ? "sr-only" : "label"}>
+        {label}
+        {optional && (
+          <>
+            {" "}
+            <span className="font-normal text-muted">(optional)</span>
+          </>
+        )}
+      </label>
+      {children({
+        id,
+        "aria-describedby": error ? errorId : hint ? hintId : undefined,
+        "aria-invalid": error ? true : undefined,
+      })}
+      {error ? (
+        <Message id={errorId} className="mt-2">
+          {error}
+        </Message>
+      ) : hint ? (
+        <p id={hintId} className="hint">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** A one-line text field. It turns red with `aria-invalid`, which Field sets. */
+export function Input({ className, ...props }: ComponentProps<"input">) {
+  return <input {...props} className={join("field", className)} />;
+}
+
+/** A field for several lines. It can be dragged taller, never wider (the browser reset sets that). */
+export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
+  return <textarea {...props} className={join("field", className)} />;
+}
+
+/**
+ * The edge around an input with something fixed beside it (an icon, a "$", a domain). The input inside is a plain
+ * <input> with no edge of its own, not <Input>. `invalid` only draws the edge red: the input still needs aria-invalid.
+ */
+export function InputGroup({ invalid = false, className, ...props }: ComponentProps<"div"> & { invalid?: boolean }) {
+  // The styles look for the attribute, whatever its value, so it has to be absent when the field is fine.
+  return <div {...props} data-invalid={invalid || undefined} className={join("field-group", className)} />;
+}
+
+/** A checkbox in a bordered box that turns lilac when ticked; the whole box is clickable. `children` is its label. */
+export function Checkbox({
+  checked,
+  children,
+  ...props
+}: Omit<ComponentProps<"input">, "type" | "className" | "checked" | "defaultChecked"> & { checked: boolean }) {
+  return (
+    <label
+      className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-note leading-relaxed transition ${
+        checked
+          ? "border-iris/50 bg-lilac-soft text-ink dark-theme:border-focus"
+          : "border-field-edge bg-surface text-ink/80 hover:border-ink/25 dark-theme:hover:border-field-hover-edge"
+      }`}
+    >
+      <input type="checkbox" {...props} checked={checked} className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary" />
+      <span className="min-w-0">{children}</span>
+    </label>
+  );
+}

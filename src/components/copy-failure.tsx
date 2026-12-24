@@ -4,6 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { MESSAGE_ACTION, Message } from "@/components/form-message";
 import { SolidGlyph } from "@/components/glyph";
+import { IconButton } from "@/components/ui/icon-button";
 
 /** Clipboard feedback lives above clipped previews and transformed cards, including on narrow screens. */
 export function CopyFailure({ onRetry, onDismiss, triggerRef }: {
@@ -44,11 +45,9 @@ export function CopyFailure({ onRetry, onDismiss, triggerRef }: {
         </button>{" "}
         or copy the text by hand.
       </Message>
-      <button type="button" aria-label="Dismiss copy error"
-        onClick={() => { triggerRef.current?.focus(); onDismiss(); }}
-        className="grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-tile hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+      <IconButton label="Dismiss copy error" size="sm" onClick={() => { triggerRef.current?.focus(); onDismiss(); }}>
         <SolidGlyph name="x" className="size-3" />
-      </button>
+      </IconButton>
     </div>, document.body,
   );
 }

@@ -1,0 +1,163 @@
+import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { trackBadgeCopy } from "../src/app/dashboard/badge-actions";
+import * as oldButton from "../src/components/copy-button";
+import { CopyFailure } from "../src/components/copy-failure";
+import * as oldField from "../src/components/copy-field";
+import * as oldPreview from "../src/components/readme-preview";
+import { CopyButton, CopyIconButton } from "../src/components/ui/copy-button";
+import { nextSegmentedIndex, Segmented } from "../src/components/ui/segmented";
+import { SwatchPicker } from "../src/components/ui/swatch-picker";
+import { Switch } from "../src/components/ui/switch";
+
+// No DOM environment is set up in this repo, so the copy buttons are called directly. While `hooks.on`, useState and
+// useRef keep their values here between calls, which is enough to click a button and look at it again.
+const hooks = vi.hoisted(() => ({ on: false, slots: [] as unknown[], next: 0 }));
+vi.mock("react", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react")>();
+  const slot = (initial: unknown) => {
+    const i = hooks.next++;
+    if (!(i in hooks.slots)) hooks.slots[i] = initial;
+    return i;
+  };
+  return {
+    ...actual,
+    useState: (initial: unknown) => {
+      if (!hooks.on) return actual.useState(initial);
+      const i = slot(initial);
+      return [hooks.slots[i], (value: unknown) => { hooks.slots[i] = value; }];
+    },
+    useRef: (initial: unknown) => (hooks.on ? hooks.slots[slot({ current: initial })] : actual.useRef(initial)),
+  };
+});
+vi.mock("@/app/dashboard/badge-actions", () => ({ trackBadgeCopy: vi.fn().mockResolvedValue(undefined) }));
+
+type AnyElement = ReactElement<Record<string, unknown> & { children?: ReactNode }>;
+
+function find(node: ReactNode, type: unknown): AnyElement | undefined {
+  for (const child of Children.toArray(node)) {
+    if (!isValidElement(child)) continue;
+    const element = child as AnyElement;
+    const found = element.type === type ? element : find(element.props.children, type);
+    if (found) return found;
+  }
+}
+
+describe("Switch", () => {
+  const html = (checked: boolean) => renderToStaticMarkup(<Switch checked={checked} label="Email me" onChange={() => {}} />);
+
+  it("names itself and says whether it is on", () => {
+    expect(html(true)).toMatch(/^<button type="button" role="switch" aria-checked="true" aria-label="Email me" class="[^"]* bg-switch-on">/);
+    expect(html(true)).toContain("translate-x-6 bg-switch-on-thumb");
+    expect(html(false)).toMatch(/aria-checked="false"[^>]* bg-switch-off">/);
+    expect(html(false)).toContain("translate-x-1 bg-switch-thumb");
+  });
+
+  it.each([true, false])("asks for the other value when it is %s", (checked) => {
+    const onChange = vi.fn();
+    const button = Switch({ checked, label: "Email me", onChange }) as AnyElement;
+    (button.props.onClick as () => void)();
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(!checked);
+  });
+
+  it("passes other button props through", () => {
+    const more = renderToStaticMarkup(<Switch checked label="Email me" onChange={() => {}} disabled aria-describedby="note" className="ml-auto" />);
+    expect(more).toContain('disabled=""');
+    expect(more).toContain('aria-describedby="note"');
+    expect(more).toContain(' bg-switch-on ml-auto"');
+  });
+});
+
+describe("SwatchPicker", () => {
+  const options = [{ key: "dark", label: "Dark" }, { key: "light", label: "Light", ring: "ring-1" }] as const;
+  const colors = { dark: "#1c1c1e", light: "#ffffff" };
+
+  it("shows one picked colour, each with its name", () => {
+    const html = renderToStaticMarkup(<SwatchPicker label="Badge colours" value="light" options={[...options]} colors={colors} onChange={() => {}} />);
+    expect(html).toContain('role="radiogroup" aria-label="Badge colours"');
+    expect(html).toMatch(/aria-checked="false" aria-label="Dark" title="Dark" class="[^"]*ring-transparent[^>]*><span[^>]*background-color:#1c1c1e/);
+    expect(html).toMatch(/aria-checked="true" aria-label="Light" title="Light" class="[^"]*ring-iris"><span class="[^"]*ring-1"[^>]*background-color:#ffffff/);
+  });
+
+  it("reports the colour that was clicked", () => {
+    const onChange = vi.fn();
+    const group = SwatchPicker({ label: "Badge colours", value: "dark", options: [...options], colors, onChange }) as AnyElement;
+    ((group.props.children as AnyElement[])[1].props.onClick as () => void)();
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("light");
+  });
+});
+
+describe.each([
+  { name: "CopyButton", Button: CopyButton, resetAfter: 1500 },
+  { name: "CopyIconButton", Button: CopyIconButton, resetAfter: 1600 },
+])("$name", ({ Button, resetAfter }) => {
+  const writeText = vi.fn();
+  const render = () => {
+    hooks.next = 0;
+    return Button({ value: "the text", label: "Copy link", badgeStyle: "wall" });
+  };
+  const button = () => find(render(), "button")!;
+  const click = () => (button().props.onClick as () => Promise<void>)();
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    writeText.mockReset().mockResolvedValue(undefined);
+    vi.mocked(trackBadgeCopy).mockClear();
+    hooks.on = true;
+    hooks.slots = [];
+  });
+  afterEach(() => {
+    hooks.on = false;
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it(`says "Copied" for ${resetAfter} ms`, async () => {
+    expect(renderToStaticMarkup(render())).toContain("Copy link");
+    const copying = click();
+    expect(button().props).toMatchObject({ disabled: true, "aria-busy": true });
+    await copying;
+    expect(writeText).toHaveBeenCalledExactlyOnceWith("the text");
+    expect(trackBadgeCopy).toHaveBeenCalledExactlyOnceWith("wall");
+    expect(button().props.disabled).toBe(false);
+    expect(renderToStaticMarkup(render())).toContain('<span role="status" class="sr-only">Copied to clipboard.</span>');
+    expect(renderToStaticMarkup(render())).not.toContain("Copy link");
+    vi.advanceTimersByTime(resetAfter - 1);
+    expect(renderToStaticMarkup(render())).not.toContain("Copy link");
+    vi.advanceTimersByTime(1);
+    expect(renderToStaticMarkup(render())).toContain("Copy link");
+  });
+
+  it("offers another try when copying fails", async () => {
+    writeText.mockRejectedValueOnce(new Error("Permission denied"));
+    await click();
+    expect(trackBadgeCopy).not.toHaveBeenCalled();
+    const failure = find(render(), CopyFailure)!;
+    expect(failure.props.triggerRef).toBe((button().props as { ref?: unknown }).ref);
+    (failure.props.onRetry as () => void)();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(writeText).toHaveBeenCalledTimes(2);
+    expect(find(render(), CopyFailure)).toBeUndefined();
+    expect(renderToStaticMarkup(render())).toContain("Copied to clipboard.");
+  });
+});
+
+describe("CopyIconButton", () => {
+  it("lets className replace the default look, and keeps `filled` off the page", () => {
+    expect(renderToStaticMarkup(<CopyIconButton value="x" />)).toContain("size-[42px] rounded-xl border");
+    const html = renderToStaticMarkup(<CopyIconButton value="x" filled className="size-10" />);
+    expect(html).toContain('size-10"');
+    expect(html).not.toMatch(/size-\[42px\]|filled=/);
+  });
+});
+
+describe("old import paths", () => {
+  it("still give the same components", () => {
+    expect(oldButton.CopyButton).toBe(CopyButton);
+    expect(oldField.CopyButton).toBe(CopyIconButton);
+    expect(oldPreview.Segmented).toBe(Segmented);
+    expect(oldPreview.nextSegmentedIndex).toBe(nextSegmentedIndex);
+  });
+});

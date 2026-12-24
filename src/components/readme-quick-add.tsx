@@ -44,7 +44,7 @@ export function ReadmeAddButton({
       <input type="hidden" name="style" value={style} />
       <input type="hidden" name="theme" value={theme} />
       <input type="hidden" name="back" value={back} />
-      <SubmitButton disabled={disabled} pendingText="Opening GitHub…" className="btn-line h-10 shrink-0 gap-2 px-4 py-0 text-[13px]">
+      <SubmitButton disabled={disabled} pendingText="Opening GitHub…" look="secondary" size="sm" className="shrink-0">
         <GitHubIcon className="size-4" />
         Add to README
       </SubmitButton>

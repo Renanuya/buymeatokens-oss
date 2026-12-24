@@ -6,13 +6,12 @@ import { ArrowUpRight } from "@/components/icons";
 import { SiteFooter } from "@/components/site-footer";
 import { SignedInSwitch } from "@/components/signed-in-switch";
 import { SiteHeader } from "@/components/site-header";
+import { Button } from "@/components/ui/button";
+import { TextLink } from "@/components/ui/text-link";
 import { categoryOf, formatPostDate, relatedPosts } from "@/lib/blog";
 import { getPublishedPost, getPublishedPosts } from "@/lib/blog-store";
 import { appUrl } from "@/lib/config";
 import { faqJsonLd, jsonLdScript } from "@/lib/seo";
-
-const WHITE_BUTTON =
-  "preview-light inline-flex items-center gap-3 rounded-full bg-surface px-6 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -88,9 +87,9 @@ export default async function BlogPostPage({ params }: Props) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
         <nav aria-label="Breadcrumb" className="text-[13px] font-medium text-muted">
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <li><Link href="/blog" className="transition hover:text-ink">Blog</Link></li>
+            <li><TextLink look="quiet" href="/blog">Blog</TextLink></li>
             <li aria-hidden>/</li>
-            <li><Link href={`/blog#${category.slug}`} className="transition hover:text-ink">{category.name}</Link></li>
+            <li><TextLink look="quiet" href={`/blog#${category.slug}`}>{category.name}</TextLink></li>
           </ol>
         </nav>
 
@@ -145,14 +144,14 @@ export default async function BlogPostPage({ params }: Props) {
                 <div className="mt-7 flex flex-wrap gap-3">
                   <SignedInSwitch
                     signedOut={
-                      <Link href="/apply" className={WHITE_BUTTON}>
+                      <Button look="on-dark" href="/apply">
                         Create your page <ArrowUpRight className="size-3" />
-                      </Link>
+                      </Button>
                     }
                     signedIn={
-                      <Link href="/dashboard" className={WHITE_BUTTON}>
+                      <Button look="on-dark" href="/dashboard">
                         Go to your dashboard <ArrowUpRight className="size-3" />
-                      </Link>
+                      </Button>
                     }
                   />
                   <Link href="/#faq" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/50">

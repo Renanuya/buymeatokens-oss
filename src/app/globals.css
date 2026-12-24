@@ -163,19 +163,16 @@ body {
   }
   /* Sizes come after the looks so they win. Heights are minimums: a long label wraps instead of spilling out. */
   .btn-xs {
-    @apply min-h-8 px-3 py-0 text-xs;
+    @apply min-h-8 px-3 py-1 text-xs;
   }
   .btn-sm {
-    @apply min-h-10 px-4 py-0 text-note;
+    @apply min-h-10 px-4 py-1 text-note;
   }
   .btn-md {
-    @apply min-h-11 px-5 py-0;
+    @apply min-h-11 px-5 py-1;
   }
   .btn-lg {
     @apply min-h-12;
-  }
-  .btn-xl {
-    @apply min-h-13 px-6 py-0;
   }
   .link-arrow {
     @apply inline-flex items-center gap-1 border-b border-ink pb-0.5 text-sm font-semibold text-ink transition hover:opacity-70;

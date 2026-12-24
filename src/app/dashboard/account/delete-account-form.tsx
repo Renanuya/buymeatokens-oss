@@ -32,11 +32,7 @@ export function DeleteAccountForm({ confirmName }: { confirmName: string }) {
         />
         <FormMessage state={answer} className="mt-2" />
       </div>
-      <SubmitButton
-        disabled={!ready}
-        pendingText="Deleting…"
-        className="inline-flex items-center justify-center rounded-full bg-danger-action px-6 py-3.5 text-sm font-semibold text-white transition enabled:hover:bg-danger-action-hover disabled:cursor-not-allowed disabled:opacity-40"
-      >
+      <SubmitButton look="danger" disabled={!ready} pendingText="Deleting…">
         Delete my account
       </SubmitButton>
     </form>

@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { Message } from "@/components/form-message";
+import { Switch } from "@/components/ui/switch";
 import { setDirectoryAction } from "../actions";
 
 type Pick = { listed: boolean; category: string; language: string };
@@ -38,24 +39,12 @@ export function DirectoryCard({ initial, ready, categories, languages, onChange 
             Let people find your project in the public directory. On by default; you can unlist it any time.
           </p>
         </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={shown.listed}
-          aria-label="List my project in the directory"
+        <Switch
+          checked={shown.listed}
+          label="List my project in the directory"
           disabled={pending}
-          onClick={() => save({ ...shown, listed: !shown.listed })}
-          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-wait ${
-            shown.listed ? "bg-switch-on" : "bg-switch-off"
-          }`}
-        >
-          <span
-            aria-hidden
-            className={`inline-block size-5 rounded-full shadow-sm transition-transform duration-200 ease-out ${
-              shown.listed ? "translate-x-6 bg-switch-on-thumb" : "translate-x-1 bg-switch-thumb"
-            }`}
-          />
-        </button>
+          onChange={(listed) => save({ ...shown, listed })}
+        />
       </div>
       <div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

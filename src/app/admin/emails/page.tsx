@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { LegalFooter } from "@/components/legal-footer";
 import { CopyButton } from "@/components/copy-button";
+import { Card } from "@/components/ui/card";
 import { isAdmin } from "@/lib/access";
 import { emailConfigured, emailProvider, liveEmailEnabled, testEmailRecipient } from "@/lib/email";
 import { first, formatDate } from "@/lib/format";
@@ -81,11 +82,11 @@ export default async function EmailPreview({ searchParams }: {
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
           <div className="min-w-0 space-y-6">
             <EmailDesignPreview html={email.html} from={fromName} subject={email.subject} preheader={email.preheader} />
-            <details className="rounded-2xl border border-line bg-surface p-5">
+            <Card as="details" inset="none" className="p-5">
               <summary className="cursor-pointer text-sm font-semibold">Plain text alternative</summary>
               <pre className="mt-4 whitespace-pre-wrap break-words font-sans text-sm leading-7 [overflow-wrap:anywhere]">{email.text}</pre>
               <div className="mt-4"><CopyButton value={email.text} label="Copy email text" /></div>
-            </details>
+            </Card>
           </div>
 
           <aside className="space-y-5 lg:sticky lg:top-8">

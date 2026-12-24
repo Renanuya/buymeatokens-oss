@@ -112,8 +112,8 @@ describe("light pieces inside the dark theme", () => {
     for (const { name, value } of repeated) expect(css, name).toContain(`--color-${name}: light-dark(${value}, `);
   });
 
-  // The preview's copy button comes from copy-field.
-  it.each(["readme-preview", "copy-field", "stream-alert"])("repeat every token that %s uses", (file) => {
+  // The preview's copy button comes from ui/copy-button.
+  it.each(["readme-preview", "copy-field", "ui/copy-button", "stream-alert"])("repeat every token that %s uses", (file) => {
     const classes = readFileSync(`src/components/${file}.tsx`, "utf8").matchAll(/\b(?:bg|border|text)-([a-z]+(?:-[a-z]+)*)/g);
     const used = new Set([...classes].map((m) => m[1]).filter((name) => css.includes(`--color-${name}: light-dark(`)));
     expect(used.size).toBeGreaterThan(0);

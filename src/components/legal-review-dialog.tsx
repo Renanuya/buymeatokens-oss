@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import { SolidGlyph } from "./glyph";
+import { Dialog } from "./ui/dialog";
 
 /** Native modal focus containment, with acceptance unlocked only after reaching the document's end. */
 export function LegalReviewDialog({ title, children, onAccept, onClose }: {
@@ -12,7 +12,6 @@ export function LegalReviewDialog({ title, children, onAccept, onClose }: {
   onClose: () => void;
 }) {
   const id = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const [reachedEnd, setReachedEnd] = useState(false);
@@ -23,12 +22,7 @@ export function LegalReviewDialog({ title, children, onAccept, onClose }: {
   }
 
   useEffect(() => {
-    const el = dialog.current!;
     const scroller = viewport.current!;
-    const previousFocus = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    el.showModal();
     scroller.scrollTop = 0;
     scroller.focus();
     checkEnd();
@@ -36,24 +30,15 @@ export function LegalReviewDialog({ title, children, onAccept, onClose }: {
     const observer = new ResizeObserver(checkEnd);
     observer.observe(scroller);
     observer.observe(content.current!);
-    return () => {
-      observer.disconnect();
-      el.close();
-      document.body.style.overflow = previousOverflow;
-      previousFocus?.focus();
-    };
+    return () => observer.disconnect();
   }, []);
 
-  return createPortal(
-    <dialog
-      ref={dialog}
+  return (
+    <Dialog
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-hint`}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[680px] overflow-hidden rounded-[20px] border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-scrim/45 backdrop:backdrop-blur-[2px] open:flex open:flex-col"
+      onClose={onClose}
+      className="max-w-[680px]"
     >
       <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-5 py-4 sm:px-7">
         <h2 id={`${id}-title`} className="font-display text-xl font-semibold">{title}</h2>
@@ -70,7 +55,6 @@ export function LegalReviewDialog({ title, children, onAccept, onClose }: {
         </p>
         <button type="button" disabled={!reachedEnd} onClick={onAccept} className="btn-dark w-full">I have read and agree</button>
       </div>
-    </dialog>,
-    document.body,
+    </Dialog>
   );
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+/** The top of a page: a small line, the big title and an optional introduction (`children`). */
 export function PageTitle({ eyebrow, title, children }: { eyebrow: string; title: ReactNode; children?: ReactNode }) {
   return (
     <div>
