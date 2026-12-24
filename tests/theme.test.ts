@@ -3,6 +3,7 @@ import { runInNewContext } from "node:vm";
 import { compile } from "tailwindcss";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readTheme, selectTheme, THEME_KEY, THEME_SCRIPT, toggleTheme } from "../src/lib/theme";
+import { contrast, SCHEMES, token } from "./fixtures/theme-colors";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -74,6 +75,30 @@ describe("the theme button", () => {
     toggleTheme();
     expect(readTheme()).toBe("system");
     expect(storage.has(THEME_KEY)).toBe(false);
+  });
+});
+
+describe("the dark theme", () => {
+  it("shows quiet boxes, and the picked piece on them, inside cards and menus", () => {
+    for (const under of ["surface", "raised"]) expect(contrast(token("tile", "dark"), token(under, "dark")), under).toBeGreaterThan(1.05);
+    expect(contrast(token("tile-active", "dark"), token("tile", "dark"))).toBeGreaterThan(1.2);
+  });
+
+  it("gives the coin a gray edge", () => {
+    const coin = readFileSync("src/components/flippable-token.module.css", "utf8");
+    const edges = [...coin.matchAll(/background-color: light-dark\(hsl\(.+?\), hsl\(\d+ (\d+)% /g)];
+    expect(edges.map(([, saturation]) => saturation)).toEqual(["0", "0"]);
+    expect(token("coin-rim", "dark")).toMatch(/^#(..)\1\1$/);
+  });
+});
+
+describe("both themes", () => {
+  it.each(SCHEMES)("keep muted text readable on a quiet box (%s)", (scheme) => {
+    expect(contrast(token("muted", scheme), token("tile", scheme))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(SCHEMES)("tell what is being built now from what has shipped on the roadmap (%s)", (scheme) => {
+    expect(token("chart-current", scheme)).not.toBe(token("chart-fill", scheme));
   });
 });
 

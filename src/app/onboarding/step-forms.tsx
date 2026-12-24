@@ -365,7 +365,7 @@ export function PaymentsStep({
                   ? "border-ink/20 dark-theme:border-button-edge shadow-[0_18px_40px_-28px_rgba(28,28,30,0.45)]"
                   : on
                     ? "border-iris/45 dark-theme:border-focus"
-                    : "border-field-edge hover:border-field-hover-edge"
+                    : "border-field-edge hover:border-ink/25 dark-theme:hover:border-field-hover-edge"
               }`}
             >
               <button
