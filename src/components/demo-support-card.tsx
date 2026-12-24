@@ -6,8 +6,8 @@ import { SolidGlyph, PaymentMark } from "./glyph";
 import { play, prefetchSounds } from "@/lib/sound";
 import { SoundToggle } from "./sound-toggle";
 import { TokenCoin } from "./icons";
-import { METHOD_CHOICE, bundleTile } from "./support-controls";
-import { SUPPORT_BUNDLES, TOKEN_PRICE_CENTS } from "@/lib/pricing";
+import { METHOD_CHOICE, METHOD_OFF, bundleTile } from "./support-controls";
+import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS } from "@/lib/pricing";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 
 type Status = "idle" | "pressing" | "processing" | "done";
@@ -261,6 +261,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
 
   const done = status === "done";
   const busy = status === "processing";
+  const payable = Number.isInteger(units) && units >= 1 && units <= MAX_SUPPORT_UNITS;
 
   return (
     <div className={`w-full max-w-[380px] ${className}`}>
@@ -317,7 +318,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
         {custom && (
           <label className="mt-3 block text-sm font-medium">
             Millions of AI tokens
-            <input type="number" min={1} max={1000} step={1} value={units || ""} disabled={busy} onChange={(event) => { setUnits(Number(event.target.value)); setStatus("idle"); }} className="support-card-field field mt-2 w-full" />
+            <input type="number" min={1} max={MAX_SUPPORT_UNITS} step={1} value={units || ""} disabled={busy} onChange={(event) => { setUnits(Number(event.target.value)); setStatus("idle"); }} className="support-card-field field mt-2 w-full" />
           </label>
         )}
         <div className="mt-3 space-y-2">
@@ -328,7 +329,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             className={`support-card-field field w-full ${typing === "name" ? "border-focus ring-4 ring-focus/15" : ""}`}
-            maxLength={80}
+            maxLength={SUPPORTER_NAME_MAX}
           />
           <input
             data-demo-message
@@ -337,13 +338,13 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             className={`support-card-field field w-full ${typing === "message" ? "border-focus ring-4 ring-focus/15" : ""}`}
-            maxLength={500}
+            maxLength={SUPPORT_MESSAGE_MAX}
           />
         </div>
 
         <div role="group" aria-label="Demo payment method" className="support-card-methods mt-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
           {(["paypal", "usdc"] as const).map((option) => (
-            <button key={option} type="button" aria-pressed={method === option} disabled={busy || (USDC_PAUSED && option === "usdc")} title={USDC_PAUSED && option === "usdc" ? USDC_PAUSED_REASON : undefined} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`support-card-method ${METHOD_CHOICE} ${method === option ? "support-card-method-selected bg-raised text-ink shadow-sm inset-ring-1 inset-ring-active-tab-edge" : "text-muted"} ${USDC_PAUSED && option === "usdc" ? "cursor-not-allowed line-through decoration-muted/60" : ""}`}>
+            <button key={option} type="button" aria-pressed={method === option} disabled={busy || (USDC_PAUSED && option === "usdc")} title={USDC_PAUSED && option === "usdc" ? USDC_PAUSED_REASON : undefined} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`${METHOD_CHOICE} ${USDC_PAUSED && option === "usdc" ? METHOD_OFF : method === option ? "support-card-method-selected bg-raised text-ink shadow-sm inset-ring-1 inset-ring-active-tab-edge" : "text-muted enabled:hover:text-ink"}`}>
               <PaymentMark method={option} className="size-3.5" />
               {option === "paypal" ? "PayPal" : "USDC"}
             </button>
@@ -377,7 +378,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             type="button"
             data-demo-pay
             title="This is a demo"
-            disabled={busy || !Number.isInteger(units) || units < 1 || units > 1000}
+            disabled={busy || !payable}
             onClick={() => {
               if (!busy) {
                 takeOver();
@@ -389,7 +390,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             }}
             className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition duration-200 ${
               done ? "bg-action text-on-action" : "bg-iris-ink text-on-primary hover:brightness-110"
-            } ${status === "pressing" ? "scale-[0.97]" : ""} disabled:opacity-100`}
+            } ${status === "pressing" ? "scale-[0.97]" : ""} ${payable ? "disabled:opacity-100" : "disabled:cursor-not-allowed disabled:opacity-40"}`}
           >
             {done ? (
               <>
@@ -398,7 +399,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
               </>
             ) : busy ? (
               <>
-                <span className="size-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                <span className="size-3.5 animate-spin rounded-full border-2 border-on-primary/40 border-t-on-primary" />
                 Paying…
               </>
             ) : (

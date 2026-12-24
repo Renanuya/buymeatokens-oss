@@ -98,7 +98,7 @@ export function CopyIconButton({
         {...trigger}
         title={name}
         aria-label={name}
-        className={`relative grid shrink-0 place-items-center text-ink transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${copied ? "text-accent-text" : ""} ${className}`}
+        className={`relative grid shrink-0 place-items-center text-ink transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${copied ? "text-accent-text!" : ""} ${className}`}
       >
         <SolidGlyph
           name="copy"

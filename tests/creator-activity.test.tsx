@@ -169,6 +169,21 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     expect(creatorEmail({ name: "Maker", username: "maker" }, "badge").text).toContain("/dashboard#readme-badge");
   });
 
+  it("greets people by first name, and a name like The Octocat in full", () => {
+    for (const kind of ["welcome", "payment", "badge"] as const) {
+      const greeting = (name: string, username: string | null = "maker") => creatorEmail({ name, username }, kind).text.split("\n")[0];
+      expect(greeting("Ada Lovelace")).toBe("Hi Ada,");
+      expect(greeting("The Octocat")).toBe("Hi The Octocat,");
+      expect(greeting("The\r\nOctocat")).toBe("Hi The Octocat,");
+      expect(greeting("  ")).toBe("Hi maker,");
+      expect(greeting("", null)).toBe("Hi there,");
+      const email = creatorEmail({ name: "The <b>Foo</b>\r\nBcc: x", username: "maker" }, kind);
+      expect(email.html).toContain("Hi The &lt;b&gt;Foo&lt;/b&gt; Bcc: x,");
+      expect(email.html).not.toContain("<b>Foo");
+      expect(email.subject).toBe(creatorEmail({ name: "Ada", username: "maker" }, kind).subject);
+    }
+  });
+
   it("welcomes new accounts before page setup and regardless of badge adoption, once under concurrency", async () => {
     await enroll("maker", null);
     const fetchMock = provider();

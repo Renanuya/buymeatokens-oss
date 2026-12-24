@@ -12,7 +12,7 @@ export function ReadmeScanForm({ repo }: { repo?: string }) {
         <div>
           <label htmlFor="repositories" className="block text-sm font-semibold">GitHub repositories</label>
           <textarea id="repositories" name="repositories" rows={3} maxLength={20_000}
-            placeholder="https://github.com/owner/repo" className="input mt-2 w-full" aria-describedby="repositories-help" />
+            placeholder="https://github.com/owner/repo" className="field mt-2" aria-describedby="repositories-help" />
           <p id="repositories-help" className="mt-2 text-sm text-muted">Add up to 100 public repository URLs, separated by newlines or commas. Leave empty to check the next batch.</p>
         </div>
       )}

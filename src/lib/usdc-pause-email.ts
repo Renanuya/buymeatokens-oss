@@ -3,6 +3,7 @@ import { deliverOnce, type CreatorEmailResult } from "./creator-emails";
 import { query, str } from "./db";
 import { emailConfigured, liveEmailEnabled } from "./email";
 import { chipPanel, renderEmail } from "./email-layout";
+import { oneLine, shortName } from "./format";
 import { USDC_PAUSED } from "./usdc-status";
 
 // One notice to every creator who has a USDC wallet connected while USDC is paused (src/lib/usdc-status.ts).
@@ -13,7 +14,7 @@ const RETRY_DELAY = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
 
 export function usdcPausedEmail(creator: { name: string; username: string | null; otherMethods: string[] }) {
-  const name = creator.name.trim().split(/\s+/)[0] || creator.username || "there";
+  const name = shortName(oneLine(creator.name)) || creator.username || "there";
   const others = creator.otherMethods;
   const content = {
     subject: "USDC payments are paused on buymeatokens",

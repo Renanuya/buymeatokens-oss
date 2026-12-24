@@ -35,7 +35,7 @@ export default async function ReadmeAdminPage({ searchParams }: {
         <div className="flex flex-wrap items-end gap-3">
           <form className="flex flex-wrap items-end gap-3">
             <label className="text-sm font-semibold">Integration status
-              <select name="status" defaultValue={filter ?? ""} className="input mt-2 block h-11">
+              <select name="status" defaultValue={filter ?? ""} className="field mt-2 block h-11 w-auto py-0">
                 <option value="">All statuses</option><option value="outreach">Initial outreach eligible</option>
                 {README_STATUSES.map((s) => <option key={s} value={s}>{README_LABELS[s]}</option>)}
               </select>

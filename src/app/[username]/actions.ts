@@ -8,7 +8,7 @@ import { attachSession, createPendingDonation, markStatus } from "@/lib/donation
 import { formatTokens, formatUsd } from "@/lib/format";
 import { reportError } from "@/lib/ops";
 import { paypalCheckoutUrl } from "@/lib/paypal";
-import { MAX_SUPPORT_UNITS, TOKEN_PRICE_CENTS, supportCents } from "@/lib/pricing";
+import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS, supportCents } from "@/lib/pricing";
 import { createDonationCheckout } from "@/lib/stripe";
 import { isTxHash } from "@/lib/usdc";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
@@ -29,8 +29,8 @@ function visitSource(ref: unknown, referrer: unknown): string {
 export async function startPaypal(formData: FormData) {
   const username = String(formData.get("username") ?? "").toLowerCase();
   const units = clampInt(formData.get("units"), 1, MAX_SUPPORT_UNITS, 1);
-  const supporterName = String(formData.get("name") ?? "").trim().slice(0, 60);
-  const message = String(formData.get("message") ?? "").trim().slice(0, 280);
+  const supporterName = String(formData.get("name") ?? "").trim().slice(0, SUPPORTER_NAME_MAX);
+  const message = String(formData.get("message") ?? "").trim().slice(0, SUPPORT_MESSAGE_MAX);
 
   const creator = await getUserByUsername(username);
   if (!creator?.username) redirect("/");
@@ -85,8 +85,8 @@ export async function confirmUsdcPayment(input: {
     creatorId: creator.id,
     address: creator.usdcAddress,
     txHash,
-    supporterName: String(input.name ?? "").trim().slice(0, 60),
-    message: String(input.message ?? "").trim().slice(0, 280),
+    supporterName: String(input.name ?? "").trim().slice(0, SUPPORTER_NAME_MAX),
+    message: String(input.message ?? "").trim().slice(0, SUPPORT_MESSAGE_MAX),
     visitSource: visitSource(input.visit?.ref, input.visit?.referrer),
   });
 
@@ -127,8 +127,8 @@ export async function confirmUsdcPayment(input: {
 export async function startCheckout(formData: FormData) {
   const username = String(formData.get("username") ?? "").toLowerCase();
   const units = clampInt(formData.get("units"), 1, MAX_SUPPORT_UNITS, 1);
-  const supporterName = String(formData.get("name") ?? "").trim().slice(0, 60);
-  const message = String(formData.get("message") ?? "").trim().slice(0, 280);
+  const supporterName = String(formData.get("name") ?? "").trim().slice(0, SUPPORTER_NAME_MAX);
+  const message = String(formData.get("message") ?? "").trim().slice(0, SUPPORT_MESSAGE_MAX);
 
   const creator = await getUserByUsername(username);
   if (!creator?.username) redirect("/");

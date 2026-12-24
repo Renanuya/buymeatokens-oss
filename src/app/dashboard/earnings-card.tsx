@@ -142,7 +142,7 @@ export function EarningsCard({
         </div>
         <div className="flex gap-7 pb-1">
           <Figure value={formatTokens(shown.units)} label="AI tokens" />
-          <Figure value={String(shown.count)} label={shown.count === 1 ? "Supporter" : "Supporters"} />
+          <Figure value={String(shown.count)} label={shown.count === 1 ? "Payment" : "Payments"} />
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/app/[username]/actions", () => ({ confirmUsdcPayment: vi.fn(), startCheckout: vi.fn(), startPaypal: vi.fn() }));
@@ -6,6 +7,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }))
 
 import { SupportForm } from "../src/app/[username]/support-form";
 import { DemoSupportCard } from "../src/components/demo-support-card";
+import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_MESSAGE_MAX } from "../src/lib/pricing";
 import { METHOD_CHOICE, bundleTile } from "../src/components/support-controls";
 
 const live = renderToStaticMarkup(
@@ -28,6 +30,21 @@ describe("support payment controls", () => {
   ] as const)("uses the %s's variant on all four amount choices", (_, html, size) => {
     expect(count(html, bundleTile(size, true))).toBe(1);
     expect(count(html, bundleTile(size, false))).toBe(3);
+  });
+
+  it.each([
+    ["live form", live],
+    ["homepage demo", demo],
+  ])("limits the name and message on the %s to what the server keeps", (_, html) => {
+    expect([...html.matchAll(/maxLength="(\d+)"/gi)].map((m) => Number(m[1]))).toEqual([SUPPORTER_NAME_MAX, SUPPORT_MESSAGE_MAX]);
+  });
+
+  it("caps the demo's custom amount like the real one", () => {
+    // The field appears after a click, which static rendering can't do, so check the source.
+    const source = readFileSync("src/components/demo-support-card.tsx", "utf8");
+    expect(MAX_SUPPORT_UNITS).toBe(500);
+    expect(source).toContain("max={MAX_SUPPORT_UNITS}");
+    expect(source).toContain("units <= MAX_SUPPORT_UNITS");
   });
 
   it.each([

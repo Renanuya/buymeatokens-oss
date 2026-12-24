@@ -19,7 +19,7 @@ import {
   type Application,
 } from "@/lib/applications";
 import { githubConfigured } from "@/lib/config";
-import { first } from "@/lib/format";
+import { first, shortName } from "@/lib/format";
 import { topRepos } from "@/lib/github";
 import { guestApplicationId } from "@/lib/guest-application";
 import { currentReferrer } from "@/lib/referral";
@@ -282,7 +282,7 @@ export default async function ApplyPage({
       <StatusView
         header={header}
         application={application}
-        firstName={user.displayName.split(" ")[0] ?? ""}
+        firstName={shortName(user.displayName)}
         sent={sent}
         guest={false}
       />
