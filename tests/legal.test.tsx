@@ -102,7 +102,7 @@ describe("/terms and /privacy", () => {
     expect(unfilledPlaceholders(doc.markdown)).toEqual([]);
     expect(doc.markdown).toContain("then remove it within 30 days");
     expect(doc.markdown).toContain("Technical logs are kept for 90 days.");
-    expect(doc.markdown).toContain("Last updated: December 23, 2026.");
+    expect(doc.markdown).toContain("Last updated: December 24, 2026.");
     expect(doc.markdown).toContain(
       "Hosting, database and email providers process data for us under their own terms: Vercel (hosting), Supabase (database) and Mailjet (email delivery).",
     );

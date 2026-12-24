@@ -15,15 +15,15 @@ buymeatokens.com is operated by Ali Renan Uyanık, an individual based in Turkey
 | Creators | Payment provider connection data you give us, such as a restricted API key | To show and check your payment options |
 | Everyone | Technical data: IP address, browser, device, pages visited, error logs | To run, secure and fix the site |
 | Visitors to creator pages | A count of the visit, the domain of the site you came from or the link's `?ref=` tag, and whether you pressed a support button. No cookies are used and no IP address is stored: your IP address and browser only make a one-way code that changes every day and is deleted within 48 hours, so a visit counts once a day | To show the creator totals: how many people visited their page, where they came from and how many supported them |
-| Supporters | The name and message you choose to type on a creator's page. Both are optional | To pass your note to the creator: on their page, on their dashboard and in the email that tells them about your support. Your name can also appear on the supporter wall in their README |
+| Supporters | The name and message you choose to type on a creator's page. Both are optional. With them we keep the amount, the time, the payment method, the payment's reference and the site or link you came from | To pass your note to the creator: on their page, on their dashboard and in the email that tells them about your support. Their page also shows how much you gave, in AI tokens, and when. Your name can also appear on the supporter wall in their README and in the payment history they can download |
 
 We do not see card numbers. Payments are made on the payment provider's own page or in your wallet.
 
 ## 3. Who else gets the data
 
 - Payment providers (PayPal, Stripe, the Base network and your wallet or exchange) receive the payment details you give them. They are independent controllers under their own privacy policies.
-- Creators see payment details in their own payment provider, and your name and message on buymeatokens. How a creator treats supporter data is up to that creator and their local law.
-- Your name and message are public on the creator's page. If the creator turns these on, they are also shown by their stream overlay and sent to their Discord channel and to web addresses (webhooks) they choose. If you leave the name empty, these show you as "Someone" or send no name. Your payment provider may still show the creator who paid.
+- Creators see your name, your message and the amount on buymeatokens, and the full payment details in their own payment provider. How a creator treats supporter data is up to that creator and their local law.
+- Your name and message are public on the creator's page. Anyone can read them there, including search engines and AI crawlers. If the creator turns these on, they are also shown by their stream overlay and sent to their Discord channel and to web addresses (webhooks) they choose. If you leave the name empty, these show you as "Someone" or send no name. Your payment provider may still show the creator who paid.
 - Hosting, database and email providers process data for us under their own terms: [HOSTING_PROVIDERS_TEXT].
 - If a creator uses "Write with AI", the public details of the GitHub repository they link (its name, description, topics, main language, website and README) are sent to [AI_PROVIDERS_TEXT] to draft their project description. Without a GitHub repository, the project name, link and token use they saved for their public page are sent instead. No account data is sent with it.
 - We do not use third-party analytics or advertising tools. Creators see only the totals described in section 2, never who visited.
@@ -37,11 +37,13 @@ We are in Turkey and use service providers in other countries, so data may leave
 
 ## 5. How long we keep it
 
-We keep account data until you delete your account, then remove it within [ACCOUNT_DELETE_DAYS] days, except what we must keep for security or by law. Technical logs are kept for [LOG_RETENTION_DAYS] days.
+We keep account data until you delete your account, then remove it within [ACCOUNT_DELETE_DAYS] days, except what we must keep for security or by law. Technical logs are kept for [LOG_RETENTION_DAYS] days. A supporter's name and message stay on the creator's page until the creator's account is deleted or you ask us to remove them.
 
 ## 6. Your rights
 
 You can ask us to access, correct, export or delete your data, and to stop processing it. Write to [CONTACT_EMAIL]. If you are in the EU or UK, or in Turkey, you also have the rights your local law gives you, including the right to complain to your data protection authority.
+
+Did you leave a name or message for a creator and want it gone? There is no button for that yet. Write to [CONTACT_EMAIL] with the creator's page and what you wrote, and we take it off the site. We can't take back copies that already left it: the creator's email, Discord, stream or webhooks, a payment history they downloaded, or what a search engine saved.
 
 ## 7. Cookies
 

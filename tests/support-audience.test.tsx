@@ -84,11 +84,14 @@ describe("audience disclosure", () => {
     const [, id] = form.match(/<p id="([^"]+)"[^>]*>Your name and message are public/) ?? [];
     expect(id).toBeDefined();
     expect(form.split(`aria-describedby="${id}"`)).toHaveLength(3);
-    for (const part of ["on this page", "on stream", "community notifications", "README", "“Someone”"]) expect(form).toContain(part);
+    for (const part of ["on this page", "on stream", "community notifications", "your name in a README", "“Someone”"]) expect(form).toContain(part);
+    expect(form).toMatch(/<a [^>]*href="\/privacy"[^>]*>Privacy Policy<\/a>/);
   });
 
-  it("names the same channels in the Privacy Policy", () => {
+  it("names the same channels in the Privacy Policy, and says how a note is removed", () => {
     const { markdown } = getLegalDocument("privacy");
-    for (const part of ["supporter wall", "stream overlay", "Discord channel", "webhooks", '"Someone"']) expect(markdown).toContain(part);
+    for (const part of ["supporter wall", "stream overlay", "Discord channel", "webhooks", '"Someone"', "search engines", "ask us to remove them"]) {
+      expect(markdown).toContain(part);
+    }
   });
 });

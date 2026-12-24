@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { Message } from "@/components/form-message";
@@ -177,8 +178,12 @@ export function SupportForm({
           </span>
         </div>
         <p id={audienceId} className="text-[13px] leading-relaxed text-muted">
-          Your name and message are public on this page. {firstName} can also share them on stream, in community
-          notifications or in a README. Leave the name empty to appear as “Someone”.
+          Your name and message are public on this page. {firstName} can also share them on stream and in community
+          notifications, and your name in a README. Leave the name empty to appear as “Someone”.{" "}
+          {/* A new tab, so a half-written message isn't lost. */}
+          <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-ink">
+            Privacy Policy
+          </Link>
         </p>
       </div>
 
