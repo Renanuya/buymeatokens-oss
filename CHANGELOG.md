@@ -25,6 +25,10 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   badge isn't touched, and the token is used for that one change and revoked right after.
 - **README checks are for admins.** The "Project README: Integrated · Checked …" line and *Check my README* are gone
   from the creator dashboard; the README status stays on the admin pages, and the daily checks keep running.
+- **Find a creator in the admin area.** Registrations can be searched by name, GitHub login or page address (a pasted
+  link works too), narrowed to creators who are missing a page, a project, a payment method or a README badge, with a
+  count next to each, and sorted by date or badge copies. Paging keeps the search and stays at the list. Emails aren't
+  searched, so none ends up in an address or a request log ([#163](https://github.com/Renanuya/buymeatokens-oss/issues/163)).
 - **Three new badge themes:** paper, slate and mist join dark, light, iris and lilac for every README badge style
   (`?theme=paper|slate|mist`) and the website button (`data-theme`), with swatches in both builders
   ([#23](https://github.com/Renanuya/buymeatokens-oss/issues/23)).
