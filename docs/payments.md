@@ -34,6 +34,11 @@ Provider and network fees still apply.
 
 ## USDC on Base (experimental)
 
+**Inactive for now**, because of legal uncertainty and with no confirmed date for turning it back on. The switch is `USDC_PAUSED` in
+`src/lib/usdc-status.ts`. While it's on, USDC stays visible with that reason, but nobody can pay with it or save a wallet
+address. Saved addresses and recorded support are kept, and transfers submitted before the pause are still re-checked.
+The rest of this section describes USDC when it's active.
+
 - The creator enters a wallet address (`users.usdc_address`). The supporter pays with a browser wallet in one
   click, or sends USDC manually and pastes the transaction hash.
 - The server reads the receipt from a Base RPC (`BASE_RPC_URL` is optional) and adds up the official USDC

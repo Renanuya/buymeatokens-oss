@@ -3,13 +3,14 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { Message } from "@/components/form-message";
-import { Glyph, PaymentMark } from "@/components/glyph";
+import { Glyph, PaymentMark, SolidGlyph } from "@/components/glyph";
 import { ArrowUpRight } from "@/components/icons";
 import { SupporterPaymentNotice } from "@/components/payment-notices";
 import { SubmitButton } from "@/components/submit-button";
 import { METHOD_CHOICE, bundleTile } from "@/components/support-controls";
 import { formatUsd, shortName } from "@/lib/format";
 import { MAX_SUPPORT_UNITS, SUPPORT_BUNDLES, TOKEN_PRICE_CENTS, parseCustomUnits, supportCents } from "@/lib/pricing";
+import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { reportVisit, visitContext } from "@/lib/visit-client";
 import { startCheckout, startPaypal } from "./actions";
 import { UsdcPay } from "./usdc-pay";
@@ -39,9 +40,12 @@ export function SupportForm({
   /** The page editor's preview: everything works except paying. */
   preview?: boolean;
 }) {
-  const methods = (["card", "paypal", "usdc"] as const).filter((m) =>
+  const shown = (["card", "paypal", "usdc"] as const).filter((m) =>
     m === "card" ? cardEnabled : m === "paypal" ? paypalEnabled : Boolean(usdcAddress),
   );
+  // While USDC is paused, creators who connected a wallet still show it, but it can't be picked.
+  const usdcPaused = USDC_PAUSED && Boolean(usdcAddress);
+  const methods = shown.filter((m) => m !== "usdc" || !usdcPaused);
   const [preset, setPreset] = useState<number>(SUPPORT_BUNDLES[0]);
   const [custom, setCustom] = useState("");
   const [name, setName] = useState("");
@@ -58,7 +62,8 @@ export function SupportForm({
   const fieldId = useId();
   const methodName = useId();
   const firstName = shortName(displayName) || displayName;
-  const showTabs = methods.length > 1 && !disabledReason;
+  const showTabs = usdcPaused || (methods.length > 1 && !disabledReason);
+  const pausedId = useId();
 
   const hidden = (
     <>
@@ -180,13 +185,15 @@ export function SupportForm({
           role="radiogroup"
           aria-label="Payment method"
           className="mt-5 grid gap-1 rounded-full bg-paper p-1"
-          style={{ gridTemplateColumns: `repeat(${methods.length}, minmax(0, 1fr))` }}
+          style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}
         >
-          {methods.map((m) => (
+          {shown.map((m) => (
             <label
               key={m}
-              className={`relative cursor-pointer ${METHOD_CHOICE} transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-iris ${
-                method === m ? "bg-white text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "text-muted hover:text-ink"
+              className={`relative ${METHOD_CHOICE} transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-iris ${
+                m === "usdc" && usdcPaused
+                  ? "cursor-not-allowed text-muted line-through decoration-muted/60"
+                  : method === m ? "cursor-pointer bg-white text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)]" : "cursor-pointer text-muted hover:text-ink"
               }`}
             >
               {/* Native radios: one Tab stop, arrows move and pick. `form` points at no form, so picking a method
@@ -196,7 +203,9 @@ export function SupportForm({
                 name={methodName}
                 form="payment-method-unsubmitted"
                 value={m}
-                checked={method === m}
+                checked={methods.includes(m) && method === m}
+                disabled={m === "usdc" && usdcPaused}
+                aria-describedby={m === "usdc" && usdcPaused ? pausedId : undefined}
                 onChange={() => setPicked(m)}
                 className="sr-only"
               />
@@ -205,6 +214,12 @@ export function SupportForm({
             </label>
           ))}
         </div>
+      )}
+      {usdcPaused && (
+        <p id={pausedId} className="mt-2.5 flex items-start gap-2 text-[13px] leading-5 text-muted">
+          <SolidGlyph name="info" className="mt-0.5 size-4 shrink-0" />
+          <span>{USDC_PAUSED_REASON}</span>
+        </p>
       )}
 
       {preview && !disabledReason ? (
@@ -221,7 +236,10 @@ export function SupportForm({
           <button type="button" disabled className={payClass}>
             {supportLabel} {arrow}
           </button>
-          <p className="mt-3 text-center text-[13px] font-medium text-ink/70">{disabledReason}</p>
+          {/* The note under the payment methods already says it. */}
+          {disabledReason !== USDC_PAUSED_REASON && (
+            <p className="mt-3 text-center text-[13px] font-medium text-ink/70">{disabledReason}</p>
+          )}
         </>
       ) : method === "usdc" && usdcAddress ? (
         // Stays mounted at an invalid amount so a pasted hash and any result survive edits to the amount.

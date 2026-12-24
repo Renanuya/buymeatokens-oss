@@ -12,13 +12,13 @@ export const PRODUCT_IMAGE = "/images/creator-support-preview.webp";
 export const SITE_SUMMARY =
   "Buy Me a Tokens (buymeatokens) is an open-source support platform for developers and makers: supporters send them AI tokens " +
   "(5M, 10M or 25M, at 1M tokens = $1) to help cover the AI tools behind their work. Payments go directly to the " +
-  "creator's own Stripe, PayPal or USDC (Base) wallet, and buymeatokens takes a 0% platform commission.";
+  "creator's own Stripe or PayPal account, and buymeatokens takes a 0% platform commission.";
 
 /** Plain facts for llms.txt. Access and pricing follow the same switches as the rest of the site. */
 export function siteFacts(): string[] {
   const copy = accessCopy();
   return [
-    "Creators sign in with GitHub, pick a page name (buymeatokens.com/<name>) and connect Stripe, PayPal or a USDC wallet on Base.",
+    "Creators sign in with GitHub, pick a page name (buymeatokens.com/<name>) and connect Stripe or PayPal. USDC on Base is inactive for now.",
     "Supporters choose 5M, 10M or 25M AI tokens or any amount; every page uses the same rate, 1M AI tokens = $1.",
     "Money goes straight to the creator. buymeatokens never holds funds and takes 0% platform commission; payment provider and network fees still apply.",
     "Tokens are a unit of thanks: the creator receives money to spend on their own AI tools. buymeatokens does not sell or issue AI provider credits.",
@@ -156,6 +156,7 @@ export function jsonLdScript(data: JsonLd | JsonLd[]): string {
 
 /**
  * The rule for "this creator page is public and listable": a claimed name, a real account and a way to get paid.
+ * A connected USDC wallet still counts while USDC is paused: the pause is ours, so it doesn't unlist anyone.
  * Accounts from the password-less dev login only exist on a local database. They count where that login is on, so the
  * directory and the leaderboard can be tried locally, and are left out everywhere else.
  */

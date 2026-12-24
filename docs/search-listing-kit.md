@@ -27,14 +27,14 @@ and makers. Creators sign in with GitHub, create a support page and add a live
 badge to their project README. Supporters make one-off contributions framed as
 AI-token bundles or choose a custom amount.
 
-Money goes directly to the creator's connected Stripe account, PayPal account or
-USDC wallet on Base. buymeatokens takes 0% platform commission; payment provider
+Money goes directly to the creator's connected Stripe or PayPal account.
+buymeatokens takes 0% platform commission; payment provider
 and network fees still apply. Token bundles describe a contribution toward a
 creator's tools. They are not AI provider credits, and the service does not issue
 API tokens.
 
 Read the current pricing and access commitments before describing the service as
-free. USDC payments are experimental, and availability depends on the creator's
+free. USDC payments are inactive for now, and availability depends on the creator's
 provider and region. The current product focuses on one-off support and does not
 provide recurring memberships, a shop or commissions.
 

@@ -16,6 +16,7 @@ import { CheckDot } from "@/components/icons";
 import { ProjectFields } from "@/components/profile-fields";
 import type { RepoSuggestion } from "@/lib/github";
 import type { SetupSlug } from "@/lib/setup";
+import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import paymentStyles from "@/components/payment-feedback.module.css";
 import { advanceStepAction, checkUsernameAction, claimUsernameAction, saveProjectAction } from "./actions";
 
@@ -300,7 +301,7 @@ export function PaymentsStep({
     usdc: usdcAddress ? `${usdcAddress.slice(0, 6)}…${usdcAddress.slice(-4)}` : null,
     stripe: stripeMode ? `${stripeMode} mode${stripeKeyLast4 ? ` · key ••••${stripeKeyLast4}` : ""}` : null,
   };
-  const anyConnected = Boolean(paypalEmail || usdcAddress || stripeMode);
+  const anyConnected = Boolean(paypalEmail || (!USDC_PAUSED && usdcAddress) || stripeMode);
   const [open, setOpen] = useState<Method | null>(null);
   // Bumped when a panel opens: its form remounts, without the last answer.
   const [opens, setOpens] = useState<Record<Method, number>>({ paypal: 0, usdc: 0, stripe: 0 });
@@ -332,7 +333,9 @@ export function PaymentsStep({
         <PaypalEmailForm key={opens.paypal} current={paypalEmail} submitLabel="Save" onSaved={() => closeAfterSave("paypal")} onActivity={cancelClose} />
       </>
     ),
-    usdc: (
+    usdc: USDC_PAUSED ? (
+      <p className="text-[13px] leading-relaxed text-muted">{USDC_PAUSED_REASON}</p>
+    ) : (
       <>
         <p className="text-[13px] leading-relaxed text-muted">
           USDC lands in your wallet. Use one you control (MetaMask, Coinbase Wallet, Rabby, Phantom), or an exchange
@@ -356,7 +359,8 @@ export function PaymentsStep({
         {(Object.keys(METHOD_INFO) as Method[]).map((key) => {
           const info = METHOD_INFO[key];
           const isOpen = open === key;
-          const on = connected[key];
+          const inactive = USDC_PAUSED && key === "usdc";
+          const on = inactive ? null : connected[key];
           return (
             <div
               key={key}
@@ -381,17 +385,17 @@ export function PaymentsStep({
                 className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-white">
-                  <PaymentMark method={key} className={`size-5 ${info.color}`} />
+                  <PaymentMark method={key} className={`size-5 ${inactive ? "text-muted" : info.color}`} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-semibold leading-5">{info.title}</span>
+                  <span className={`block text-[15px] font-semibold leading-5 ${inactive ? "text-muted" : ""}`}>{info.title}</span>
                   <span className="mt-0.5 block truncate text-xs text-muted">
                     {on ? (
                       <>
                         <span className="font-semibold text-iris">Connected</span> · {on}
                       </>
                     ) : (
-                      info.meta
+                      inactive ? "Not available right now" : info.meta
                     )}
                   </span>
                 </span>
@@ -399,7 +403,7 @@ export function PaymentsStep({
                   <CheckDot on className="setup-pop size-5" />
                 ) : (
                   <span className="hidden rounded-full bg-paper px-2.5 py-1 text-[11px] font-semibold text-muted sm:inline">
-                    {info.time}
+                    {inactive ? "Inactive" : info.time}
                   </span>
                 )}
                 <Glyph

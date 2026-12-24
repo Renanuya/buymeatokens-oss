@@ -7,7 +7,7 @@ category: open-source
 keywords: buymeatokens open source, open source donation platform, contribute to open source, agpl saas, developer support platform
 ---
 
-buymeatokens started as a small experiment: a page where developers can ask their users to cover the AI tokens behind their projects, with the money going straight to the developer's own Stripe, PayPal or USDC wallet. Today the whole platform is open source. Every line that runs buymeatokens.com, from the creator pages to the payment checks, the README badges and the emails, is public on [GitHub](https://github.com/Renanuya/buymeatokens-oss).
+buymeatokens started as a small experiment: a page where developers can ask their users to cover the AI tokens behind their projects, with the money going straight to the developer's own Stripe or PayPal account. Today the whole platform is open source. Every line that runs buymeatokens.com, from the creator pages to the payment checks, the README badges and the emails, is public on [GitHub](https://github.com/Renanuya/buymeatokens-oss).
 
 ## Why we opened the code
 
