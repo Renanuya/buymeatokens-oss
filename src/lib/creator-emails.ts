@@ -2,6 +2,7 @@ import { appUrl } from "./config";
 import { num, query, str } from "./db";
 import { deliverEmail, emailConfigured, liveEmailEnabled, testEmailRecipient } from "./email";
 import { chipPanel, readmePreview, renderEmail, stepList, type Step } from "./email-layout";
+import { oneLine, shortName } from "./format";
 import { USDC_PAUSED } from "./usdc-status";
 
 export const WELCOME_TEMPLATE = "creator-welcome-v2";
@@ -115,7 +116,7 @@ export function nextReminderKind(user: Pick<CreatorEmailRecipient, "hasPaymentMe
  * the README badge as visitors will see it.
  */
 export function creatorEmail(user: Pick<CreatorEmailRecipient, "name" | "username">, kind: CreatorEmailKind) {
-  const name = user.name.trim().split(/\s+/)[0] || user.username || "there";
+  const name = shortName(oneLine(user.name)) || user.username || "there";
   const base = appUrl();
   const hasPage = Boolean(user.username);
   const claimPage = { label: "Set up my page", url: `${base}/onboarding` };

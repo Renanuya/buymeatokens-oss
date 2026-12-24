@@ -7,7 +7,7 @@ import { play, prefetchSounds } from "@/lib/sound";
 import { SoundToggle } from "./sound-toggle";
 import { TokenCoin } from "./icons";
 import { METHOD_CHOICE, bundleTile } from "./support-controls";
-import { SUPPORT_BUNDLES, TOKEN_PRICE_CENTS } from "@/lib/pricing";
+import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS } from "@/lib/pricing";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 
 type Status = "idle" | "pressing" | "processing" | "done";
@@ -317,7 +317,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
         {custom && (
           <label className="mt-3 block text-sm font-medium">
             Millions of AI tokens
-            <input type="number" min={1} max={1000} step={1} value={units || ""} disabled={busy} onChange={(event) => { setUnits(Number(event.target.value)); setStatus("idle"); }} className="support-card-field field mt-2 w-full" />
+            <input type="number" min={1} max={MAX_SUPPORT_UNITS} step={1} value={units || ""} disabled={busy} onChange={(event) => { setUnits(Number(event.target.value)); setStatus("idle"); }} className="support-card-field field mt-2 w-full" />
           </label>
         )}
         <div className="mt-3 space-y-2">
@@ -328,7 +328,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             className={`support-card-field field w-full ${typing === "name" ? "border-focus ring-4 ring-focus/15" : ""}`}
-            maxLength={80}
+            maxLength={SUPPORTER_NAME_MAX}
           />
           <input
             data-demo-message
@@ -337,7 +337,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             className={`support-card-field field w-full ${typing === "message" ? "border-focus ring-4 ring-focus/15" : ""}`}
-            maxLength={500}
+            maxLength={SUPPORT_MESSAGE_MAX}
           />
         </div>
 
@@ -377,7 +377,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
             type="button"
             data-demo-pay
             title="This is a demo"
-            disabled={busy || !Number.isInteger(units) || units < 1 || units > 1000}
+            disabled={busy || !Number.isInteger(units) || units < 1 || units > MAX_SUPPORT_UNITS}
             onClick={() => {
               if (!busy) {
                 takeOver();
@@ -398,7 +398,7 @@ export function DemoSupportCard({ className = "" }: { className?: string }) {
               </>
             ) : busy ? (
               <>
-                <span className="size-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                <span className="size-3.5 animate-spin rounded-full border-2 border-on-primary/40 border-t-on-primary" />
                 Paying…
               </>
             ) : (

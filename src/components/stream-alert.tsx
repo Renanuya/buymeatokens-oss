@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { formatTokens, formatUsd } from "@/lib/format";
+import { supportCents } from "@/lib/pricing";
 import type { AlertOptions, StreamAlert } from "@/lib/stream-alerts";
 
 const POLL_MS = 5000;
 const MAX_BACKOFF_MS = 60_000;
 const GAP_MS = 600; // between one alert and the next
 const MAX_QUEUE = 50; // a burst shows its newest alerts; older ones are dropped rather than aired minutes late
-const SAMPLE: StreamAlert = { id: "sample", name: "Alex", units: 1, message: "Thanks for the stream!", amountCents: 500, test: false };
+export const SAMPLE: StreamAlert = { id: "sample", name: "Alex", units: 1, message: "Thanks for the stream!", amountCents: supportCents(1), test: false };
 
 let audio: AudioContext | undefined;
 

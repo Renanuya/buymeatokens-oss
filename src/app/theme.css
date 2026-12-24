@@ -172,7 +172,9 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
     background-color: #1b1c1f;
   }
 }
-.support-card-field:focus {
+/* .border-focus: the homepage demo draws the field it is typing into as focused. */
+.support-card-field:focus,
+.support-card-field.border-focus {
   @variant dark-theme {
     border-color: var(--color-focus);
   }
@@ -185,7 +187,6 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
 .support-card-method {
   @variant dark-theme {
     background-color: #1a1b1e;
-    color: var(--color-muted);
   }
 }
 .support-card-method-selected {

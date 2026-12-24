@@ -11,6 +11,10 @@ export const SUPPORT_BUNDLES = [5, 10, 25] as const;
 /** The most one support can be, in millions of tokens (so $500). Checked again on the server. */
 export const MAX_SUPPORT_UNITS = 500;
 
+/** The longest supporter name and message, in characters. Longer text is cut on the server. */
+export const SUPPORTER_NAME_MAX = 60;
+export const SUPPORT_MESSAGE_MAX = 280;
+
 /** What `units` million tokens cost, in cents. */
 export function supportCents(units: number): number {
   return units * TOKEN_PRICE_CENTS;

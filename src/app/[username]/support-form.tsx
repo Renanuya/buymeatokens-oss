@@ -10,13 +10,11 @@ import { SupporterPaymentNotice } from "@/components/payment-notices";
 import { SubmitButton } from "@/components/submit-button";
 import { METHOD_CHOICE, bundleTile } from "@/components/support-controls";
 import { formatUsd, shortName } from "@/lib/format";
-import { MAX_SUPPORT_UNITS, SUPPORT_BUNDLES, TOKEN_PRICE_CENTS, parseCustomUnits, supportCents } from "@/lib/pricing";
+import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS, parseCustomUnits, supportCents } from "@/lib/pricing";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { reportVisit, visitContext } from "@/lib/visit-client";
 import { startCheckout, startPaypal } from "./actions";
 import { UsdcPay } from "./usdc-pay";
-
-const MESSAGE_MAX = 280;
 
 type Method = "card" | "paypal" | "usdc";
 const LABELS: Record<Method, string> = { card: "Card", paypal: "PayPal", usdc: "USDC" };
@@ -159,7 +157,7 @@ export function SupportForm({
             id={`${fieldId}name`}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            maxLength={60}
+            maxLength={SUPPORTER_NAME_MAX}
             aria-describedby={audienceId}
             className="support-card-field field"
           />
@@ -172,14 +170,14 @@ export function SupportForm({
             id={`${fieldId}message`}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            maxLength={MESSAGE_MAX}
+            maxLength={SUPPORT_MESSAGE_MAX}
             aria-describedby={audienceId}
             rows={3}
             placeholder={`Say something nice to ${firstName}`}
             className="support-card-field field resize-none placeholder:text-muted"
           />
           <span className="mt-1 block text-right text-[11px] tabular-nums text-muted">
-            {message.length}/{MESSAGE_MAX}
+            {message.length}/{SUPPORT_MESSAGE_MAX}
           </span>
         </div>
         <p id={audienceId} className="text-[13px] leading-relaxed text-muted">

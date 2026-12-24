@@ -132,6 +132,13 @@ describe("payment card in the dark theme", () => {
     expect(cardRules("@media (prefers-color-scheme: dark) { html:not([data-theme])")).toEqual(picked);
   });
 
+  it("leaves the hover color and the demo's typing border to show", () => {
+    const css = readFileSync("src/app/theme.css", "utf8");
+    // These rules are unlayered, so anything they set beats the utilities on the element.
+    expect(css.match(/\n\.support-card-method \{[\s\S]*?\n\}/)?.[0]).not.toMatch(/[^-]color:/);
+    expect(css).toMatch(/\.support-card-field\.border-focus \{\s+@variant dark-theme \{\s+border-color: var\(--color-focus\);/);
+  });
+
   it.each(["support-form", "usdc-pay"])("gives the pay button of %s the same look", (file) => {
     expect(readFileSync(`src/app/[username]/${file}.tsx`, "utf8")).toContain('"support-card-pay btn-iris ');
   });

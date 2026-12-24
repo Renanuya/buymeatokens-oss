@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compactNumber, formatTokens, formatUsd, initials, oneLine } from "../src/lib/format";
+import { compactNumber, formatTokens, formatUsd, initials, oneLine, shortName } from "../src/lib/format";
 
 describe("initials", () => {
   it("takes the first letters of the first two words", () => {
@@ -64,6 +64,16 @@ describe("compactNumber", () => {
     expect(compactNumber(1_000_000)).toBe("1m");
     expect(compactNumber(1_200_000)).toBe("1.2m");
     expect(compactNumber(15_000_000)).toBe("15m");
+  });
+});
+
+describe("shortName", () => {
+  it("takes the first word, but keeps a name that starts with an article whole", () => {
+    expect(shortName(" Ada  Lovelace ")).toBe("Ada");
+    expect(shortName("The Octocat")).toBe("The Octocat");
+    expect(shortName("a Maker")).toBe("a Maker");
+    expect(shortName("Theo Smith")).toBe("Theo");
+    expect(shortName("  ")).toBe("");
   });
 });
 

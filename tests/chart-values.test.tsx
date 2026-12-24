@@ -115,6 +115,14 @@ describe("the earnings chart without a pointer", () => {
     expect(onNight(axisColor(html))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("calls the number of payments payments, not supporters", () => {
+    const withPayments = (count: number) =>
+      earnings({ ...history, months: history.months.map((m, i) => ({ ...m, count: i === 23 ? count : 0 })) });
+    expect(withPayments(1)).toMatch(/>1<\/p><p[^>]*>Payment<\/p>/);
+    expect(withPayments(3)).toMatch(/>3<\/p><p[^>]*>Payments<\/p>/);
+    expect(withPayments(3)).not.toContain("Supporter");
+  });
+
   it("says so when there is nothing to show, and the bars are still all reachable", () => {
     const empty = earnings({ months: months(Array(24).fill(0)), days: days(Array(60).fill(0)) });
     expect(bar(empty)).toHaveLength(12);

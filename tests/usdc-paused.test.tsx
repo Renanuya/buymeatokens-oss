@@ -161,6 +161,15 @@ describe("the pause notice", () => {
     expect((await query("SELECT 1 FROM creator_email_deliveries WHERE template = ?", [USDC_PAUSED_TEMPLATE])).rows).toHaveLength(0);
   });
 
+  it("greets a name like The Octocat in full, escaped and on one line", () => {
+    const mail = (name: string) => usdcPausedEmail({ name, username: "ada", otherMethods: [] });
+    expect(mail("Ada Lovelace").text).toMatch(/^Hi Ada,\n/);
+    expect(mail("The\r\nOctocat").text).toMatch(/^Hi The Octocat,\n/);
+    expect(mail(" ").text).toMatch(/^Hi ada,\n/);
+    expect(mail("The <b>Foo</b>").html).toContain("Hi The &lt;b&gt;Foo&lt;/b&gt;,");
+    expect(mail("The Octocat").subject).toBe(mail("Ada").subject);
+  });
+
   it("tells creators what it means for them", () => {
     const only = usdcPausedEmail({ name: "<b>Ada</b> L", username: "ada", otherMethods: [] });
     const both = usdcPausedEmail({ name: "Ada", username: "ada", otherMethods: ["PayPal", "Stripe"] });

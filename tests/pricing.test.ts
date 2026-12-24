@@ -32,7 +32,7 @@ vi.mock("next/navigation", () => ({
 import { SCHEMA, query } from "../src/lib/db";
 import { encrypt } from "../src/lib/crypto";
 import { startCheckout, startPaypal } from "../src/app/[username]/actions";
-import { MAX_SUPPORT_UNITS, SUPPORT_BUNDLES, TOKEN_PRICE_CENTS, creditedUnits, supportCents, unitsForCents } from "../src/lib/pricing";
+import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS, creditedUnits, supportCents, unitsForCents } from "../src/lib/pricing";
 
 function form(fields: Record<string, string>) {
   const data = new FormData();
@@ -112,6 +112,13 @@ describe("checkouts ignore a creator's old price", () => {
     expect(await latestDonation()).toMatchObject({ units: MAX_SUPPORT_UNITS, amount_cents: 50_000 });
     const small = new URL(await redirectOf(() => startPaypal(form({ username: "maker", units: "-3" }))));
     expect(small.searchParams.get("amount")).toBe("1.00");
+  });
+
+  it("cuts long names and messages at the limits the form shows", async () => {
+    expect([SUPPORTER_NAME_MAX, SUPPORT_MESSAGE_MAX]).toEqual([60, 280]);
+    await redirectOf(() => startPaypal(form({ username: "maker", units: "5", name: "n".repeat(100), message: "m".repeat(600) })));
+    const row = (await query("SELECT supporter_name, message FROM donations")).rows[0];
+    expect(row).toEqual({ supporter_name: "n".repeat(SUPPORTER_NAME_MAX), message: "m".repeat(SUPPORT_MESSAGE_MAX) });
   });
 
   it("Stripe charges $1 per 1M AI tokens, as many as were picked", async () => {

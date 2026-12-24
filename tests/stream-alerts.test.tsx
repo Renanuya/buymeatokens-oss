@@ -18,7 +18,8 @@ vi.mock("../src/lib/db", async (importOriginal) => {
 
 import { SCHEMA, query } from "../src/lib/db";
 import { GET } from "../src/app/api/alerts/[token]/route";
-import { AlertCard } from "../src/components/stream-alert";
+import { AlertCard, SAMPLE } from "../src/components/stream-alert";
+import { supportCents } from "../src/lib/pricing";
 import { redactSecrets } from "../src/lib/redact";
 import { alertsAfter, creatorForAlertsToken, disableAlerts, parseAlertOptions, rotateAlertsToken } from "../src/lib/stream-alerts";
 import { getUserById } from "../src/lib/users";
@@ -182,6 +183,13 @@ describe("stream alerts", () => {
     expect(quiet).not.toContain("hello");
     expect(quiet).not.toContain("123.45");
     expect(renderToStaticMarkup(<AlertCard alert={alert} options={{ amount: true, message: true, theme: "light" }} />)).toContain("$123.45");
+  });
+
+  it("shows a sample alert at the real price", () => {
+    expect(SAMPLE.amountCents).toBe(supportCents(SAMPLE.units));
+    const html = renderToStaticMarkup(<AlertCard alert={SAMPLE} options={{ amount: true, message: true, theme: "dark" }} />);
+    expect(html).toContain("1M tokens");
+    expect(html).toContain(">$1<");
   });
 
   it("stops the old URL when it is regenerated, and every URL when disabled", async () => {
