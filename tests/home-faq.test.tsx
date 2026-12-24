@@ -5,9 +5,8 @@ vi.mock("../src/lib/applications", () => ({ listRecentCreators: async () => [] }
 vi.mock("../src/lib/blog-store", () => ({ getPublishedPosts: async () => [] }));
 
 import Home from "../src/app/page";
+import { visibleText } from "./visible-text";
 
-const text = (html: string) =>
-  html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 
 async function home(earlyAccess: "true" | "false") {
   vi.stubEnv("EARLY_ACCESS_OPEN", earlyAccess);
@@ -15,7 +14,7 @@ async function home(earlyAccess: "true" | "false") {
   const section = html.slice(html.indexOf('id="faq"'), html.indexOf("</section>", html.indexOf('id="faq"')));
   // Each column is a div whose first child is a question.
   const columns = section.split(/<div[^>]*>(?=<details)/).slice(1).map((column) =>
-    [...column.matchAll(/<details.*?<summary[^>]*>(.*?)<\/summary><p[^>]*>(.*?)<\/p><\/details>/g)].map((m) => ({ q: text(m[1]), a: text(m[2]) })),
+    [...column.matchAll(/<details.*?<summary[^>]*>(.*?)<\/summary><p[^>]*>(.*?)<\/p><\/details>/g)].map((m) => ({ q: visibleText(m[1]), a: visibleText(m[2]) })),
   );
   const jsonLd = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)![1]) as Record<string, unknown>[];
   const faq = jsonLd.find((entry) => entry["@type"] === "FAQPage") as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] };

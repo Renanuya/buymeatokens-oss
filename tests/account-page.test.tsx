@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { EndpointView } from "../src/lib/webhooks";
+import { visibleText } from "./visible-text";
 
 const mocks = vi.hoisted(() => ({
   user: {} as Record<string, unknown>,
@@ -61,8 +62,6 @@ const row = (html: string, id: string) => {
   const end = rest.slice(5).search(/<div (id="[a-z-]+" )?class="scroll-mt-24"|<section/);
   return end < 0 ? rest : rest.slice(0, end + 5);
 };
-/** What a person reads. */
-const text = (html: string) => html.replace(/<[^>]+>/g, "").replaceAll("&#x27;", "'").replace(/\s+/g, " ");
 
 beforeEach(() => {
   mocks.user = {
@@ -100,13 +99,13 @@ describe("account page", () => {
   });
 
   it("says where emails go, or why there is no address yet", async () => {
-    expect(text(row(await page(), "emails"))).toContain("Sent to lena@example.com.");
+    expect(visibleText(row(await page(), "emails"))).toContain("Sent to lena@example.com.");
     mocks.user.email = null;
-    expect(text(row(await page(), "emails"))).toContain("We don't have your email yet.");
+    expect(visibleText(row(await page(), "emails"))).toContain("We don't have your email yet.");
   });
 
   it("says beside the leaderboard switch what is public and that it can be turned off", async () => {
-    const line = text(row(await page(), "leaderboard"));
+    const line = visibleText(row(await page(), "leaderboard"));
     expect(line).toContain("Shows everyone your name, avatar, supporter count and how much you received. On by default; turn it off any time.");
     expect(line).toContain("last day, week, month and all time");
   });
@@ -114,16 +113,16 @@ describe("account page", () => {
   it("offers the CSV and says what it covers", async () => {
     const html = await page();
     expect(html).toMatch(/<a [^>]*href="\/api\/creators\/lena\/payments\.csv"[^>]*>Download<\/a>/);
-    expect(text(html)).toContain("before fees");
-    expect(text(html)).toContain("payments made outside buymeatokens are not included");
+    expect(visibleText(html)).toContain("before fees");
+    expect(visibleText(html)).toContain("payments made outside buymeatokens are not included");
   });
 
   it("shows the accepted version, date and age, or that the Terms are still open", async () => {
     const accepted = await page();
-    expect(text(accepted)).toMatch(/Version 2026-07, accepted [^.]*2026\. You confirmed you're 18 or older\./);
+    expect(visibleText(accepted)).toMatch(/Version 2026-07, accepted [^.]*2026\. You confirmed you're 18 or older\./);
     for (const href of ["/terms", "/privacy", "/faq/taxes"]) expect(accepted).toContain(`href="${href}"`);
     mocks.accepted = false;
-    expect(text(await page())).toContain("You haven't accepted the current version. Your page stays online");
+    expect(visibleText(await page())).toContain("You haven't accepted the current version. Your page stays online");
   });
 });
 
@@ -132,13 +131,13 @@ describe("Discord row", () => {
     const html = row(await page(), "discord");
     expect(html).toContain('aria-label="Connect: Discord"');
     expect(html).toMatch(/<input[^>]*name="webhook"[^>]*type="password"|<input[^>]*type="password"[^>]*name="webhook"/);
-    expect(text(html)).toContain("We store it encrypted and never show it again.");
-    expect(text(html)).not.toContain("Disconnect");
+    expect(visibleText(html)).toContain("We store it encrypted and never show it again.");
+    expect(visibleText(html)).not.toContain("Disconnect");
   });
 
   it("shows the connection, its last four characters, and the test and disconnect buttons", async () => {
     mocks.hint = "a1b2";
-    const html = text(row(await page(), "discord"));
+    const html = visibleText(row(await page(), "discord"));
     expect(html).toContain("Discord Connected");
     expect(html).toContain("Webhook ending in a1b2");
     expect(html).toContain("Send test message");
@@ -152,7 +151,7 @@ describe("Discord row", () => {
     const alert = html.indexOf('role="alert"');
     expect(alert).toBeGreaterThan(0);
     expect(alert).toBeLessThan(html.indexOf('role="region"'));
-    expect(text(html)).toContain("Your webhook stopped working.");
+    expect(visibleText(html)).toContain("Your webhook stopped working.");
   });
 
   it("shows answers, and no longer says Connected after disconnecting", async () => {
@@ -173,15 +172,15 @@ describe("webhooks row", () => {
     const html = row(await page(), "webhooks");
     expect(html).toContain('aria-label="Set up: Webhooks"');
     expect(html).toContain('name="url"');
-    expect(text(html)).toContain("name (if given), message, amount and method. Never an email or a transaction id.");
-    expect(text(html)).toContain("HTTPS only, up to 3 endpoints.");
+    expect(visibleText(html)).toContain("name (if given), message, amount and method. Never an email or a transaction id.");
+    expect(visibleText(html)).toContain("HTTPS only, up to 3 endpoints.");
   });
 
   it("counts working endpoints and points out one that fails", async () => {
     mocks.endpoints = [hook("one")];
-    expect(text(row(await page(), "webhooks"))).toContain("Webhooks 1 of 3");
+    expect(visibleText(row(await page(), "webhooks"))).toContain("Webhooks 1 of 3");
     mocks.endpoints = [hook("one"), hook("two", { status: "failing", failStreak: 4 })];
-    const html = text(row(await page(), "webhooks"));
+    const html = visibleText(row(await page(), "webhooks"));
     expect(html).toContain("Needs attention");
     expect(html).toContain("Failing (4)");
   });
@@ -191,7 +190,7 @@ describe("webhooks row", () => {
     mocks.answers.set(addWebhookAction, { message: "Endpoint added.", secret: "whsec_test" });
     const html = row(await page(), "webhooks");
     expect(html).not.toContain('name="url"');
-    expect(text(html)).toContain("3 HTTPS endpoints is the most you can have.");
+    expect(visibleText(html)).toContain("3 HTTPS endpoints is the most you can have.");
     expect(html).toContain("whsec_test");
     expect(html).toContain('aria-label="Copy secret"');
   });
@@ -200,10 +199,10 @@ describe("webhooks row", () => {
 describe("webhook questions", () => {
   it("says what a new secret and a deletion do, for which endpoint, with Cancel first", () => {
     const ask = (kind: "rotate" | "delete") => renderToStaticMarkup(<ConfirmDialog question={{ kind, endpoint: hook("one") }} onAnswer={() => {}} />);
-    expect(text(ask("rotate"))).toContain("The old one keeps working for 24 hours.");
+    expect(visibleText(ask("rotate"))).toContain("The old one keeps working for 24 hours.");
     const gone = ask("delete");
-    expect(text(gone)).toContain("https://one.example.com/…");
-    expect(text(gone)).toContain("Events waiting for it are dropped.");
+    expect(visibleText(gone)).toContain("https://one.example.com/…");
+    expect(visibleText(gone)).toContain("Events waiting for it are dropped.");
     expect(gone.indexOf("Cancel")).toBeLessThan(gone.indexOf("Delete endpoint"));
   });
 });
@@ -220,7 +219,7 @@ describe("deleting the account", () => {
     const { props } = find(tree)!;
     expect(props.confirmName).toBe("Lena");
     const html = renderToStaticMarkup(<>{props.children}</>);
-    const said = text(html);
+    const said = visibleText(html);
     for (const fact of [
       "PayPal email, wallet address and the saved Stripe key",
       "support records",
