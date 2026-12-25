@@ -47,7 +47,7 @@ export function LegalReviewDialog({ title, children, onAccept, onClose }: {
         </button>
       </div>
       <div ref={viewport} tabIndex={0} role="region" aria-label={title} onScroll={checkEnd} className="min-h-0 max-h-[55dvh] overflow-y-auto overscroll-contain px-5 py-5 outline-offset-[-3px] sm:px-7">
-        <div ref={content} className="[&_.legal-prose_h1]:text-2xl">{children}</div>
+        <div ref={content}>{children}</div>
       </div>
       <div className="shrink-0 space-y-3 border-t border-line px-5 py-4 sm:px-7">
         <p id={`${id}-hint`} aria-live="polite" className="text-sm text-muted">

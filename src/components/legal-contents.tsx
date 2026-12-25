@@ -11,9 +11,17 @@ const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home
 const REACHED = 120;
 
 /**
- * The section being read: the last heading that has reached the top. One the reader picks stays marked until they
- * scroll themselves, because the last sections are too short to get to the top.
+ * The section being read: the last heading above the reading line. The line stays near the window's top, and moves down
+ * to its bottom while the last of the page scrolls by, because the last sections are too short to get to the top.
  */
+export function sectionBeingRead(headings: { id: string; top: number }[], { scrolled, scrollable, height }: { scrolled: number; scrollable: number; height: number }): string | null {
+  const range = Math.min(scrollable, height);
+  const end = range > 0 ? Math.min(Math.max(1 - (scrollable - scrolled) / range, 0), 1) : 0;
+  const line = REACHED + (height - REACHED) * end;
+  return headings.filter(({ top }) => top <= line).at(-1)?.id ?? null;
+}
+
+/** The section being read. One the reader picks stays marked until they scroll themselves. */
 function useCurrentSection(sections: LegalSection[]) {
   const [current, setCurrent] = useState<string | null>(null);
   const picked = useRef<string | null>(null);
@@ -23,8 +31,10 @@ function useCurrentSection(sections: LegalSection[]) {
     const known = (id: string) => (sections.some((section) => section.id === id) ? id : null);
     const update = () => {
       frame = 0;
-      const reached = sections.filter(({ id }) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= REACHED);
-      setCurrent(picked.current ?? reached.at(-1)?.id ?? null);
+      const page = document.documentElement;
+      const headings = sections.map(({ id }) => ({ id, top: document.getElementById(id)?.getBoundingClientRect().top ?? Infinity }));
+      const reading = sectionBeingRead(headings, { scrolled: window.scrollY, scrollable: page.scrollHeight - page.clientHeight, height: page.clientHeight });
+      setCurrent(picked.current ?? reading);
     };
     const schedule = () => {
       frame ||= requestAnimationFrame(update);
@@ -97,7 +107,7 @@ export function LegalContents({ sections }: { sections: LegalSection[] }) {
                 href={`#${id}`}
                 onClick={() => pick(id)}
                 aria-current={current === id ? "location" : undefined}
-                className={`-ml-px block border-l-2 py-1.5 pl-4 transition-colors ${current === id ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"}`}
+                className={`-ml-px block border-l-2 py-1.5 pl-4 transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${current === id ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"}`}
               >
                 {text}
               </a>

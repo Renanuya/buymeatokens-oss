@@ -104,19 +104,19 @@ export default async function BlogIndexPage() {
         )}
 
         <div className="mt-16 space-y-16 md:mt-24 md:space-y-24">
-          {CATEGORIES.map((category, index) => {
+          {CATEGORIES.map((category) => {
             const inCategory = posts.filter((post) => post.category === category.slug);
             if (inCategory.length === 0) return null;
             return (
               <section key={category.slug} id={category.slug} aria-labelledby={`${category.slug}-title`} className="scroll-mt-8 border-t border-line pt-8">
                 <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
                   <div>
-                    <p className="eyebrow">{String(index + 1).padStart(2, "0")} / {inCategory.length} guides</p>
+                    <p className="eyebrow">{inCategory.length} {inCategory.length === 1 ? "guide" : "guides"}</p>
                     <h2 id={`${category.slug}-title`} className="mt-3 font-display text-3xl font-semibold tracking-[-0.035em]">
                       {category.name}
                     </h2>
                   </div>
-                  <p className="max-w-md text-sm leading-relaxed text-muted md:text-right">{category.blurb}</p>
+                  <p className="max-w-lg text-balance text-sm leading-relaxed text-muted md:text-right">{category.blurb}</p>
                 </div>
                 <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {inCategory.map((post) => (

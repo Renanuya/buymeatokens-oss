@@ -485,11 +485,21 @@ html[data-auth="in"] .auth-in { display: contents; }
   font-size: 0.84em;
   color: var(--color-ink);
 }
-.blog-prose pre {
+/* Short code moves to the next line whole, and spaces that are the example stay visible. */
+.blog-prose :not(pre) > code { display: inline-block; max-width: 100%; white-space: break-spaces; }
+.blog-prose blockquote code { background: var(--color-surface); }
+/* The copy button sits beside the scrolling code, so it never covers it. */
+.blog-code {
+  display: flex;
+  align-items: flex-start;
   margin: 1.5em 0;
-  overflow-x: auto;
   border-radius: var(--radius-code-block);
   background: var(--color-code);
+}
+.blog-prose pre {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
   padding: 1.1em 1.25em;
   font-size: 14px;
   line-height: 1.65;
@@ -502,7 +512,14 @@ html[data-auth="in"] .auth-in { display: contents; }
   overflow-x: auto;
   border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: var(--color-surface);
+  /* A shade at an edge that has more table behind it. The two covers scroll along and hide it at the table's end. */
+  --shade: color-mix(in srgb, var(--color-ink) 18%, transparent);
+  background:
+    linear-gradient(to right, var(--color-surface) 40%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-surface) 40%, transparent) right / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, var(--shade), transparent) left / 1rem 100% no-repeat,
+    linear-gradient(to left, var(--shade), transparent) right / 1rem 100% no-repeat,
+    var(--color-surface);
 }
 .blog-table table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
 .blog-table :is(th, td) { padding: 0.7em 1em; text-align: left; vertical-align: top; }
@@ -511,7 +528,11 @@ html[data-auth="in"] .auth-in { display: contents; }
 @media (max-width: 640px) {
   .blog-prose { font-size: 16px; }
   .blog-prose h2 { font-size: 1.45em; }
-  .blog-prose pre { margin-left: -0.25rem; margin-right: -0.25rem; font-size: 13px; }
+  .blog-code { margin-left: -0.25rem; margin-right: -0.25rem; }
+  .blog-prose pre { font-size: 13px; }
+  .blog-table table { font-size: 14px; }
+  .blog-table :is(th, td) { padding: 0.6em 0.7em; }
+  .blog-table th { white-space: normal; }
 }
 
 /* Guided setup (src/app/onboarding). A step's blocks rise in one after another; the step icon pops and draws in. */
@@ -765,7 +786,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 }
 @media print {
   @page { margin: 18mm 16mm; }
-  html, body { color-scheme: light; background: #fff; }
+  html, html[data-theme], body { color-scheme: light; background: #fff; }
   main { padding: 0 !important; }
   .legal-meta { color: #444; }
   .legal-prose { max-width: none; font-size: 11pt; line-height: 1.5; color: #000; }
