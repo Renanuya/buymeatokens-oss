@@ -169,6 +169,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **Creator pages show no zeros.** Tokens received and the supporter count appear with the first support.
+- **Add to README** says that GitHub access is used once, for that README, and then revoked.
 - **USDC is inactive for now** because of legal uncertainty, with no confirmed date for turning it back on. It stays
   visible with that reason, but can't be used or connected. Saved addresses and past support are kept, and creators
   who connected a wallet get one email about it.

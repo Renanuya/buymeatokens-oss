@@ -146,9 +146,12 @@ export function CreatorPageBody({
             {edit ? edit("avatar", avatar) : avatar}
             <div className={`min-w-0 ${fontSize ? "@container flex-1" : ""}`}>
               {edit ? edit("name", name) : name}
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-                <TokenCount units={page.stats.units} label="AI tokens received" />
-                <ProfileStat icon="users" value={page.stats.supporters} label={page.stats.supporters === 1 ? "supporter" : "supporters"} />
+              {/* A new page shows no zeros; the supporters card below invites the first one. */}
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 empty:hidden">
+                {page.stats.units > 0 && <TokenCount units={page.stats.units} label="AI tokens received" />}
+                {page.stats.supporters > 0 && (
+                  <ProfileStat icon="users" value={page.stats.supporters} label={page.stats.supporters === 1 ? "supporter" : "supporters"} />
+                )}
               </div>
               <div className="mt-2.5 empty:hidden">
                 <CreatorBadges lifetimeFreeAt={page.lifetimeFreeAt} contributor={page.contributor} />
@@ -199,7 +202,7 @@ export function CreatorPageBody({
         {reveal(
           <section id="supporters" className="scroll-mt-8">
             <h2 className="text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]">
-              Supporters <span className="text-muted">{page.stats.supporters}</span>
+              Supporters{page.stats.supporters > 0 && <span className="text-muted"> {page.stats.supporters}</span>}
             </h2>
             <div className="card-inset mt-4 rounded-[18px] border border-line bg-surface">
               {/* No reveal of its own on the page: it shows with the supporters card around it. */}

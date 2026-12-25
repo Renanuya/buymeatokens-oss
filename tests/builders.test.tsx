@@ -5,6 +5,7 @@ vi.mock("../src/app/readme-badge-actions", () => ({ startReadmeBadgeAction: asyn
 vi.mock("../src/app/dashboard/badge-actions", () => ({ trackBadgeCopy: vi.fn() }));
 
 import { BadgeBuilder } from "../src/components/badge-builder";
+import { README_ACCESS_NOTE } from "../src/components/readme-quick-add";
 import { WallBuilder } from "../src/components/wall-builder";
 import { WebsiteBuilder } from "../src/components/website-builder";
 import { contrast, token } from "./fixtures/theme-colors";
@@ -16,6 +17,12 @@ const wall = renderToStaticMarkup(<WallBuilder {...props} />);
 const website = renderToStaticMarkup(<WebsiteBuilder {...props} />);
 
 describe("the badge, wall and website builders", () => {
+  it("says what GitHub access is for only where Add to README is offered", () => {
+    const adding = renderToStaticMarkup(<BadgeBuilder {...props} hasGoal={false} repo="maker/tool" back="/dashboard" />);
+    expect(adding).toContain(README_ACCESS_NOTE);
+    expect(badge).not.toContain(README_ACCESS_NOTE);
+  });
+
   // Without a container around it, the shape picker would stay in three columns on wide screens too.
   it.each([["badge", badge], ["wall", wall], ["website", website]])("lets the %s options follow the card, not the window", (_, html) => {
     expect(html).toMatch(/class="@container [^"]*"><div role="radiogroup" aria-label="[^"]*" class="grid w-full grid-cols-3 [^"]*@sm:flex/);

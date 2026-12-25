@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/app/readme-badge-actions", () => ({ startReadmeBadgeAction: async () => undefined }));
 
-import { ReadmeQuickAdd } from "../src/components/readme-quick-add";
+import { README_ACCESS_NOTE, ReadmeQuickAdd } from "../src/components/readme-quick-add";
 import { readmeBadgeNotice } from "../src/lib/readme-badge";
 import { mayAddAfterSave, withoutReadmeAnswer, type ReadmeCheck } from "../src/lib/readme-check";
 
@@ -18,6 +18,7 @@ describe("Add to README on the Page tab", () => {
     expect(html).toContain('name="style" value="button"');
     expect(html).toMatch(/<button type="submit"[^>]*>.*Add to README/);
     expect(html).not.toMatch(/<button[^>]*disabled/);
+    expect(html).toContain(README_ACCESS_NOTE);
   });
 
   it("offers to save first while the page has unsaved changes, and can be pressed", () => {

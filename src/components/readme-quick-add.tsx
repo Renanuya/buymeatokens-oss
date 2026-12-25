@@ -27,6 +27,9 @@ export function ReadmeBadgeMessage({ notice, className = "mt-2" }: { notice: Rea
   );
 }
 
+/** Said beside every "Add to README" button: GitHub's own screen asks for more than this one change needs. */
+export const README_ACCESS_NOTE = "We use GitHub access once, for this README, then revoke it.";
+
 /**
  * "Add to README" as a button: GitHub asks for access once, then the picked badge goes into the project's README (or a
  * pull request) and the creator comes back to `back`.
@@ -101,7 +104,7 @@ export function ReadmeQuickAdd({
         ) : (
           <>
             <p className="min-w-0 flex-1 basis-48 text-note leading-5 text-muted">
-              Add your badge to the README in <span className="font-semibold text-ink [overflow-wrap:anywhere]">{repo}</span>.
+              Add your badge to the README in <span className="font-semibold text-ink [overflow-wrap:anywhere]">{repo}</span>. {README_ACCESS_NOTE}
             </p>
             {unsaved || saving ? (
               <Button look="secondary" size="sm" type="button" onClick={onSaveAndAdd} disabled={saving} className="shrink-0">
