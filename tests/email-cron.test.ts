@@ -21,6 +21,7 @@ vi.mock("../src/lib/webhook-delivery", () => ({
   processWebhooks: async (now: number, { budgetMs = 20_000 } = {}) => slow("webhooks", 5000, 4)(now + budgetMs - 6000),
 }));
 vi.mock("../src/lib/discord-notifications", () => ({ processDiscordNotifications: async (_: number, deadline = Infinity) => slow("discord", 5000, 5)(deadline) }));
+vi.mock("../src/lib/badge-reminder-email", () => ({ processBadgeReminders: async (deadline = Infinity) => slow("badge", 8600, 1)(deadline) }));
 vi.mock("../src/lib/creator-readme-checks", () => ({ processCreatorReadmeChecks: async () => ({ checked: 0 }) }));
 vi.mock("../src/lib/ops", () => ({
   processOpsAlerts: async () => slow("alerts", 8000, 1)(Infinity),

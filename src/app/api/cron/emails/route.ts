@@ -1,4 +1,5 @@
 import { safeEqual } from "@/lib/crypto";
+import { processBadgeReminders } from "@/lib/badge-reminder-email";
 import { processCreatorEmails } from "@/lib/creator-emails";
 import { EMAIL_TIMEOUT_MS } from "@/lib/email";
 import { processOpsAlerts, recordOpsEvent, reportError } from "@/lib/ops";
@@ -16,14 +17,15 @@ export const maxDuration = 60;
  * so a slow provider in one can't use up everybody's time. What doesn't fit goes out on the next tick.
  */
 const LAST_START_MS = 40_000;
-const TURN_MS = { creator: 12_000, usdcPause: 8_000, support: 15_000, webhooks: 20_000, discord: 15_000 };
+const TURN_MS = { creator: 12_000, usdcPause: 8_000, support: 15_000, webhooks: 20_000, discord: 15_000, badge: 8_000 };
 
 /**
  * Called every minute by Supabase pg_cron; separate secret from the payments job.
  * Independent jobs so one failing doesn't stop the others: creator setup emails, the USDC pause notice, support emails to
  * creators (src/lib/support-emails.ts), signed webhooks to creators' endpoints (src/lib/webhook-delivery.ts), the same
- * news in the creator's Discord (src/lib/discord-notifications.ts), automatic README adoption checks and alerts to the
- * operator (src/lib/ops.ts). Alerts go last, so a problem in the first jobs is mailed in the same minute.
+ * news in the creator's Discord (src/lib/discord-notifications.ts), the README badge reminder
+ * (src/lib/badge-reminder-email.ts), automatic README adoption checks and alerts to the operator (src/lib/ops.ts).
+ * Alerts go last, so a problem in the first jobs is mailed in the same minute.
  */
 export async function POST(req: Request) {
   const startedAt = Date.now();
@@ -53,10 +55,12 @@ export async function POST(req: Request) {
   // Its budget is when it has to be done, not when it may start its last send.
   const webhooks = await run("[cron] webhooks", () => processWebhooks(Date.now(), { budgetMs: until(TURN_MS.webhooks) - Date.now() }));
   const discord = await run("[cron] discord", () => processDiscordNotifications(Date.now(), until(TURN_MS.discord)));
+  const badge = await run("[cron] badge reminders", () => processBadgeReminders(until(TURN_MS.badge)));
+  if ("failed" in badge) await recordOpsEvent("[email] badge reminder not sent", ["rejected by the provider"]);
   const readme = await readmeJob;
   // One email at most. After a very slow tick it waits for the next one instead of being cut off.
   const alerts = Date.now() < startedAt + maxDuration * 1000 - EMAIL_TIMEOUT_MS - 1000
     ? await run("[cron] alert emails", () => processOpsAlerts())
     : { sent: 0, groups: 0, reason: "no_time" };
-  return Response.json({ ...creator, usdcPause, support, webhooks, discord, readme, alerts }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ ...creator, usdcPause, support, webhooks, discord, badge, readme, alerts }, { headers: { "Cache-Control": "no-store" } });
 }

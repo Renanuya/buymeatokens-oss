@@ -1,7 +1,7 @@
 # Creator emails
 
-New creators get **one welcome** at their first GitHub login and **at most one reminder** an hour later. After that,
-the only automatic email to a creator is the **support email** when someone pays them, which they can turn off. The
+New creators get **one welcome** at their first GitHub login and **at most one reminder** an hour later. A creator whose
+README has no badge a week later gets **one badge reminder**. After that, the only automatic email to a creator is the **support email** when someone pays them, which they can turn off. The
 operator also gets **site alerts** about server errors and payment problems.
 
 ## The flow
@@ -10,12 +10,28 @@ operator also gets **site alerts** about server errors and payment problems.
 - **Reminder, one hour later:** at send time, missing payment settings take priority. Otherwise, a creator who has
   a payment method but hasn't copied a README badge gets the badge reminder. Completing both steps cancels it.
 - All reminder variants share **one delivery slot**, so connecting payments after a reminder never triggers
-  another email. Demo accounts are excluded. If the GitHub email is missing at first, it's picked up on a
+  another setup email. Demo accounts are excluded. If the GitHub email is missing at first, it's picked up on a
   later login.
 - Accounts created before the flow existed are never enrolled automatically. The operator script
   `scripts/backfill-creator-reminders.ts` (a dry run by default, `--apply` to schedule) can give each of them
   **one** reminder for their missing step, at 10:00 in their own time zone (taken from their GitHub location),
   and never a welcome.
+
+## README badge reminder
+
+`src/lib/badge-reminder-email.ts` (slot `creator-readme-badge-v1`) goes by what the
+[README check](readme-integrations.md#weekly-re-checks) found, not by whether the badge was copied. It is sent once, ever, when all
+of this is true at send time:
+
+- the saved GitHub project's README was read in the last six hours and has no link to the creator's page;
+- the page can take real money (PayPal or a live Stripe key; a test key or paused USDC doesn't count);
+- setup was finished at least seven days ago;
+- the setup reminder is over for good (sent, cancelled or given up) and at least seven days old. While it can still go out,
+  this one waits, and an account that got this one can't be enrolled by the backfill script;
+- the creator accepted the current Terms and hasn't turned emails off under Account (`users.support_emails`).
+
+It goes to creators from before it existed too. The limits are one per tick and ten in any 24 hours, and only fresh checks count, so
+a backlog goes out slowly, as the weekly checks reach each creator. Whoever doesn't fit that day waits for their next check.
 
 ## Delivery guarantees
 

@@ -13,6 +13,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **README badge reminder:** creators who can take payments but whose project README has no badge get one email about it, at
+  least a week after setup and after the setup reminder. README checks without a badge now repeat weekly.
 - **Color theme:** switch between light and dark with one button in the site header. Until you do, the site follows your
   device. The choice is remembered across visits.
 - **A note about names and messages:** the support form says they are public, where else a creator can share them and

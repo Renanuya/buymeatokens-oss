@@ -18,8 +18,17 @@ The two-hour window is frozen at the first attempt so resumed batches use the sa
 progress live in the RLS-protected `creator_readme_checks` table and cascade on account deletion. Each tick uses
 at most five steps (a README, repo-list page or phase transition) within an eight-second budget. Large accounts
 continue on later ticks; concurrent workers share the repository scanner's database lease. A failed request
-is retried after five minutes, or GitHub's longer cooldown. Failure is never presented as absence. A completed
-signup check runs once; the separate daily scan below continues checking tracked repositories for removals.
+is retried after five minutes, or GitHub's longer cooldown. After an hour of failures (a deleted or private repository) it
+waits for the weekly check. Failure is never presented as absence. The separate daily scan below continues checking tracked
+repositories for removals.
+
+### Weekly re-checks
+
+A creator without a badge is checked again seven days after their last finished check, until it is found. Only the currently
+saved project's README is read again (two GitHub requests), not the list of recent repositories. The same worker does it when no signup
+check is waiting, at most one creator every ten minutes and never during GitHub's cooldown, so it uses about 12 requests an hour
+of the 60 GitHub allows without a `GITHUB_TOKEN`. That covers about 1,000 creators a week; with more, each one waits longer.
+A fresh "not found" can lead to the [badge reminder](emails.md#readme-badge-reminder).
 
 **Admin → Registrations → README adoption** shows each creator's scheduled/pending/failed/found/not-found
 result and links to the repository where their integration was found. These are creator-specific signup results;
