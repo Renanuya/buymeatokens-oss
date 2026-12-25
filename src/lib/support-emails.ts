@@ -66,7 +66,7 @@ export function supportEmail(creator: { displayName: string; username: string },
     one
       ? `${who} supported your page with ${formatUsd(one.amountCents)} via ${METHOD_LABEL[one.method] ?? one.method}.`
       : `${counted.length} people supported your page, ${formatUsd(cents)} in all.`,
-    ...(test ? ["This was a test-mode payment, so no real money moved."] : []),
+    ...(test ? [one ? "This was a test-mode payment, so no real money moved." : "These were test-mode payments, so no real money moved."] : []),
     ...(!test && sim.length ? [`This batch also had ${sim.length} test-mode payment${sim.length === 1 ? "" : "s"} worth ${formatUsd(sim.reduce((sum, i) => sum + i.amountCents, 0))}. Test payments are not counted above and no real money moved.`] : []),
     "A thank-you goes a long way: reply to or like a message from your dashboard and it shows on your page.",
   ];
@@ -181,13 +181,13 @@ export async function sendSupportEmail(creatorId: string, now = Date.now()): Pro
   return status;
 }
 
-/** One tick of the worker: up to CREATORS_PER_TICK creators, a short pause between sends. */
-export async function processSupportEmails(now = Date.now()) {
+/** One tick of the worker: up to CREATORS_PER_TICK creators, a short pause between sends, and none started after `deadline`. */
+export async function processSupportEmails(now = Date.now(), deadline = Infinity) {
   if (!liveEmailEnabled()) return { testMode: true, sent: 0 };
   if (!emailConfigured()) return { configured: false, sent: 0 };
   const results: Record<string, number> = { sent: 0 };
   const creators = await dueCreators(now, CREATORS_PER_TICK);
-  for (let index = 0; index < creators.length; index++) {
+  for (let index = 0; index < creators.length && Date.now() < deadline; index++) {
     const result = await sendSupportEmail(creators[index], now);
     results[result] = (results[result] ?? 0) + 1;
     if (index + 1 < creators.length) await new Promise((resolve) => setTimeout(resolve, 400));

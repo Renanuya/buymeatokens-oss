@@ -13,6 +13,7 @@ import { IconTile } from "@/components/ui/icon-tile";
 import { Pill } from "@/components/ui/status";
 import { appUrl } from "@/lib/config";
 import { first, formatUsd } from "@/lib/format";
+import { pageMode } from "@/lib/page-mode";
 import { ANALYTICS_RANGES, pageAnalytics, type AnalyticsRange, type FunnelTotals, type SourceStats } from "@/lib/page-visits";
 import { requireCreator } from "@/lib/session";
 import { sourceLabel, type SourceKey } from "@/lib/visit-source";
@@ -35,7 +36,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
   const user = await requireCreator();
   const asked = first((await searchParams).range);
   const range: AnalyticsRange = ANALYTICS_RANGES.find((r) => r.key === asked)?.key ?? "30d";
-  const data = await pageAnalytics(user.id, user.stripeMode ?? "live", range);
+  const data = await pageAnalytics(user.id, pageMode(user), range);
 
   const base = appUrl();
   const host = new URL(base).host;

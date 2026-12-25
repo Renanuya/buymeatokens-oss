@@ -264,8 +264,11 @@ export async function sendCreatorEmailTest(userId: string, kind: CreatorEmailKin
   return user ? deliver(user, kind, true) : "skipped";
 }
 
-/** Called every minute; recovers missed immediate welcomes and processes reminders due after one hour. */
-export async function processCreatorEmails(limit = 5) {
+/**
+ * Called every minute; recovers missed immediate welcomes and processes reminders due after one hour. No email is started
+ * (so none is claimed) after `deadline`; the rest go out on the next tick.
+ */
+export async function processCreatorEmails(limit = 5, deadline = Infinity) {
   if (!liveEmailEnabled()) return { configured: emailConfigured(), testMode: true, sent: 0 };
   if (!emailConfigured()) return { configured: false, sent: 0 };
   const cap = Number.isFinite(limit) ? Math.min(5, Math.max(1, Math.floor(limit))) : 5;
@@ -287,7 +290,7 @@ export async function processCreatorEmails(limit = 5) {
     [WELCOME_TEMPLATE, MAX_ATTEMPTS, Date.now() - RETRY_DELAY, WELCOME_TEMPLATE, REMINDER_TEMPLATE,
       Date.now(), MAX_ATTEMPTS, Date.now() - RETRY_DELAY, cap],
   );
-  for (let index = 0; index < pending.rows.length; index++) {
+  for (let index = 0; index < pending.rows.length && Date.now() < deadline; index++) {
     const row = pending.rows[index];
     const result = await (row.stage === "welcome" ? sendCreatorWelcome(String(row.user_id)) : sendCreatorReminder(String(row.user_id)));
     results[result] = (results[result] ?? 0) + 1;

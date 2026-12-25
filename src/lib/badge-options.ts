@@ -6,6 +6,9 @@ export type BadgeStyle = (typeof BADGE_STYLES)[number];
 export const BADGE_THEMES = ["dark", "light", "iris", "lilac", "paper", "slate", "mist"] as const;
 export type BadgeTheme = (typeof BADGE_THEMES)[number];
 
+/** Goes before a total that is test support, wherever it leaves the site, so nobody reads it as real money. */
+export const TEST_MARK = "Test ";
+
 export const BADGE_BACKGROUNDS = {
   dark: "#1c1c1e",
   light: "#ffffff",

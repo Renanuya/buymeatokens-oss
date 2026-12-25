@@ -1,14 +1,17 @@
 import type { CreatorPageModel } from "@/components/creator-page";
 import { isContributor } from "./contributors";
+import { rememberRepoLanguage } from "./directory";
 import { getStats, goalReached, listRecentPaid } from "./donations";
 import { repoStats } from "./github";
+import { reportError } from "./ops";
+import { pageMode } from "./page-mode";
 import { githubRepo } from "./profile";
 import { USDC_PAUSED_REASON } from "./usdc-status";
 import { hasPaymentMethod, type User } from "./users";
 
 /** Everything the public page shows for `creator`, read from the database and GitHub. */
 export async function loadCreatorPage(creator: User): Promise<CreatorPageModel> {
-  const mode = creator.stripeMode ?? "live";
+  const mode = pageMode(creator);
   const hasGoal = creator.goalUnits !== null && creator.goalStartedAt !== null;
   const repo = creator.projectUrl ? githubRepo(creator.projectUrl) : null;
   const [stats, recent, reached, repoInfo, contributor] = await Promise.all([
@@ -18,6 +21,8 @@ export async function loadCreatorPage(creator: User): Promise<CreatorPageModel> 
     repo ? repoStats(repo) : Promise.resolve(null),
     isContributor(creator.login),
   ]);
+
+  await rememberRepoLanguage(creator, repoInfo?.language).catch((error) => reportError("[directory] repo language", error));
 
   const name = creator.displayName || creator.username || "";
   const disabledReason = hasPaymentMethod(creator)

@@ -353,6 +353,14 @@ describe("the numbers on the Analytics tab", () => {
     expect(await visitorsSince("maker", NOW - 29 * DAY_MS)).toBe(5);
   });
 
+  it("leaves out a source where nobody new came, started or paid", async () => {
+    await visit("view", "a", classifyVisit({ ref: "badge" }), NOW);
+    await visit("view", "a", classifyVisit({}), NOW); // the same person, back another way
+    const { sources, totals } = await pageAnalytics("maker", "live", "7d", NOW);
+    expect(sources.map((s) => sourceLabel(s))).toEqual(["README badge"]);
+    expect(totals).toMatchObject({ views: 2, visitors: 1 });
+  });
+
   it("starts empty", async () => {
     const empty = await pageAnalytics("maker", "live", "30d", NOW);
     expect(empty.buckets).toHaveLength(30);

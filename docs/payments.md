@@ -16,8 +16,9 @@ Provider and network fees still apply.
   confirmation was interrupted is still counted, dated at its checkout.
 - **Refunds and disputes on card payments aren't recorded.** The restricted key can't read them; the payment keeps
   counting.
-- Test-mode payments show on the creator's own dashboard and badge while their key is a test key (the badge says
-  "Test"), and never mix with live ones.
+- Test-mode payments show on the creator's page, dashboard, badge and wall while a test key is all they have (they are
+  marked "Test"), and never mix with live ones. Once PayPal is connected too, the page takes real money: it shows and
+  counts real support only, and its notice says that only cards are in test mode (`src/lib/page-mode.ts`).
 
 ## PayPal
 
@@ -25,6 +26,9 @@ Provider and network fees still apply.
   "Buy Now" link (`cmd=_xclick`), so the money goes straight to the creator and no platform PayPal account is needed.
 - The link carries a `notify_url`. PayPal posts an IPN to `/api/paypal/ipn`, and we post the message back with
   `_notify-validate`. A payment counts only if PayPal confirms it **and** the receiver email and USD amount match.
+- Each PayPal transaction counts once. If someone pays the same link again, that is a new transaction and is recorded as
+  its own support, with the name but without the message. A completed payment on a support that's already paid that isn't
+  an ordinary button payment isn't counted; the operator gets an alert.
 - Refunds and reversals arrive as IPNs too. The refunded amount comes off the support (`amount_cents`, with tokens in
   proportion; `refunded_cents` keeps what was taken off), and the support stops counting once nothing is left. Each
   refund counts once, also when it arrives before its payment. A refund whose amount can't be read removes the whole

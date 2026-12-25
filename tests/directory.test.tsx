@@ -156,7 +156,7 @@ describe("search", () => {
 
   it("leaves out a page in Stripe test mode", async () => {
     await creator({ username: "tester", project: "Engine test", bio: "x" });
-    await query("UPDATE users SET stripe_mode = 'test' WHERE username = 'tester'");
+    await query("UPDATE users SET stripe_mode = 'test', stripe_key_enc = 'x', paypal_email = NULL WHERE username = 'tester'");
     expect(await names({ q: "engine" })).not.toContain("tester");
     expect(await names({})).not.toContain("tester");
   });
@@ -317,7 +317,7 @@ describe("opting in", () => {
     await setDirectoryAction({ listed: true, category: "Data", language: "" });
     const again = (await query("SELECT listed_at, project_language FROM users WHERE id = ?", [id])).rows[0];
     expect(again.listed_at).toBe(first.listed_at);
-    expect(again.project_language).toBeNull();
+    expect(again.project_language).toBe(""); // chosen, unlike NULL
     await setDirectoryAction({ listed: false, category: "", language: "" });
     expect((await query("SELECT listed_at FROM users WHERE id = ?", [id])).rows[0].listed_at).toBeNull();
   });

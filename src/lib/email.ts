@@ -19,6 +19,9 @@ export function emailConfigured(): boolean {
     : Boolean(process.env.RESEND_API_KEY);
 }
 
+/** The longest one send can take. A job that sends emails in a row stops starting them this long before its time is up. */
+export const EMAIL_TIMEOUT_MS = 8000;
+
 type EmailInput = {
   to: string;
   subject: string;
@@ -72,7 +75,7 @@ export async function deliverEmail(input: EmailInput): Promise<EmailDeliveryResu
         text: input.text,
         ...(process.env.EMAIL_REPLY_TO ? { reply_to: process.env.EMAIL_REPLY_TO } : {}),
       }),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(EMAIL_TIMEOUT_MS),
       cache: "no-store",
     });
     if (!res.ok) {

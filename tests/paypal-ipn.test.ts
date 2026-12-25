@@ -234,6 +234,76 @@ describe("POST /api/paypal/ipn", () => {
     expect(await donationRow()).toMatchObject({ status: "failed" });
   });
 
+  describe("a second payment through the same link", () => {
+    const second = (overrides: Record<string, string> = {}) => ipnBody({ txn_id: "TXN-2", mc_gross: "7.00", txn_type: "web_accept", ...overrides });
+    const stats = () => getStats(CREATOR_ID, "live");
+
+    beforeEach(async () => {
+      await query(
+        `INSERT INTO webhook_endpoints (id, creator_id, slot, url, secret_enc, created_at)
+         VALUES ('ep1', ?, 1, 'https://example.com/hook', 'unused', ?)`,
+        [CREATOR_ID, NOW],
+      );
+      expect((await postIpn(ipnBody())).status).toBe(200);
+      mocks.revalidatePath.mockClear();
+    });
+
+    it("is recorded as its own support, with the name and without repeating the message", async () => {
+      expect((await postIpn(second())).status).toBe(200);
+      expect(await stats()).toEqual({ cents: 2200, units: 22, supporters: 2 });
+      const { rows } = await query("SELECT * FROM donations WHERE tx_hash = 'TXN-2'");
+      expect(rows[0]).toMatchObject({ status: "paid", method: "paypal", stripe_mode: "live", units: 7, amount_cents: 700, supporter_name: "Ada", message: "" });
+      expect(await donationRow()).toMatchObject({ tx_hash: TXN_ID, amount_cents: 1500 });
+      const events = await query("SELECT DISTINCT event_id FROM webhook_deliveries WHERE event_type = 'support.confirmed'");
+      expect(events.rows).toHaveLength(2);
+      expect(mocks.revalidatePath).toHaveBeenCalledWith("/maker");
+      expect(await alerts()).toEqual([]);
+    });
+
+    it("counts once however often, and however simultaneously, PayPal sends it", async () => {
+      await Promise.all([postIpn(second()), postIpn(second()), postIpn(second())]);
+      await postIpn(second());
+      await postIpn(ipnBody());
+      expect(await stats()).toEqual({ cents: 2200, units: 22, supporters: 2 });
+      expect(await alerts()).toEqual([]);
+    });
+
+    it("stays refunded when PayPal sends it again, and leaves the first payment alone", async () => {
+      await postIpn(second());
+      const refund = () => postIpn(ipnBody({ payment_status: "Refunded", txn_id: "REF-2", parent_txn_id: "TXN-2", mc_gross: "-7.00" }));
+      await refund();
+      await postIpn(second());
+      await refund();
+      expect(await stats()).toEqual({ cents: 1500, units: 15, supporters: 1 });
+    });
+
+    it("takes off a refund that came before it", async () => {
+      await postIpn(ipnBody({ payment_status: "Refunded", txn_id: "REF-2", parent_txn_id: "TXN-2", mc_gross: "-2.00" }));
+      await postIpn(second());
+      expect(await stats()).toEqual({ cents: 2000, units: 20, supporters: 2 });
+    });
+
+    it("counts after the first one was refunded, without bringing that one back", async () => {
+      await postIpn(ipnBody({ payment_status: "Refunded", txn_id: "REF-1", parent_txn_id: TXN_ID, mc_gross: "-15.00" }));
+      await postIpn(second());
+      await postIpn(ipnBody());
+      expect(await stats()).toEqual({ cents: 700, units: 7, supporters: 1 });
+    });
+
+    it("goes to a person instead when it isn't an ordinary button payment", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      await postIpn(second({ txn_type: "adjustment" }));
+      await postIpn(second({ parent_txn_id: TXN_ID }));
+      expect(await stats()).toMatchObject({ cents: 1500, supporters: 1 });
+      expect(await alerts()).toEqual(["[paypal ipn] completed payment not counted, its support is already paid"]);
+    });
+  });
+
+  it("counts two different payments of one link that arrive at the same time, each once", async () => {
+    await Promise.all([postIpn(ipnBody()), postIpn(ipnBody({ txn_id: "TXN-2" }))]);
+    expect(await getStats(CREATOR_ID, "live")).toEqual({ cents: 3000, units: 30, supporters: 2 });
+  });
+
   describe("tells the operator", () => {
     beforeEach(() => {
       vi.spyOn(console, "error").mockImplementation(() => {});

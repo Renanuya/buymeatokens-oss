@@ -1,5 +1,6 @@
 // The text on a creator's link preview card (src/app/[username]/opengraph-image.tsx), kept pure so it can be tested.
 
+import { TEST_MARK } from "./badge-options";
 import { formatTokens, oneLine } from "./format";
 
 /** The creator's name at a size that fits one line of the card: long names get smaller, very long ones are cut. */
@@ -10,14 +11,29 @@ export function cardName(name: string): { text: string; size: number } {
   return { text, size };
 }
 
-/** Markdown down to plain words: links keep their text, images and formatting marks go. */
+/**
+ * Markdown down to plain words: links keep their text, images, HTML tags and formatting marks go. A mark is only removed
+ * where it formats something, so "pg_stat_viewer", "x86_64", "~5 MB" and "< 20 ms" stay as the creator wrote them.
+ */
 export function plainText(markdown: string): string {
+  // Code is set aside first: what looks like a mark or a tag inside it is text.
+  const code: string[] = [];
   return markdown
+    .replace(/\uE000/g, "")
+    .replace(/`([^`\n]+)`/g, (_, text: string) => `\uE000${code.push(text) - 1}\uE000`)
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/<[^>]+>/g, " ")
+    .replace(/<(https?:\/\/[^\s>]+)>/gi, "$1")
+    .replace(/<(?:\/?[a-z][\w-]*(?:\s+[a-z_:][^>]*)?\s*\/?|!--[^>]*--)>/gi, " ")
     .replace(/^\s*(?:#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
-    .replace(/[*_`~|]/g, "");
+    .replace(/^\s*\|.*$/gm, (row) => row.replace(/\|/g, " "))
+    .replace(/\*\*(?=\S)([^\n]*?\S)\*\*/g, "$1")
+    .replace(/\*(?=[^\s*])([^\n]*?[^\s*])\*/g, "$1")
+    .replace(/~~(?=\S)([^\n]*?\S)~~/g, "$1")
+    // Underscores format only whole words, so a name that has them inside keeps them.
+    .replace(/(?<![\p{L}\p{N}_])(__?)(?=[^\s_])([^\n]*?[^\s_])\1(?![\p{L}\p{N}_])/gu, "$2")
+    .replace(/`/g, "")
+    .replace(/\uE000(\d+)\uE000/g, (_, index: string) => code[Number(index)] ?? "");
 }
 
 /**
@@ -54,14 +70,17 @@ export function cardStats(input: {
   units: number;
   supporters: number;
   goal: { units: number; reached: number } | null;
+  /** The numbers are test support; they are marked, as on the badge. */
+  test?: boolean;
 }): CardStats {
+  const mark = input.test ? TEST_MARK : "";
   if (input.goal && input.goal.units > 0) {
     const percent = Math.max(0, Math.min(100, Math.round((input.goal.reached / input.goal.units) * 100)));
-    return { kind: "goal", label: `${formatTokens(input.goal.reached)} of ${formatTokens(input.goal.units)} tokens`, percent };
+    return { kind: "goal", label: `${mark}${formatTokens(input.goal.reached)} of ${formatTokens(input.goal.units)} tokens`, percent };
   }
   if (input.units > 0) {
     const people = input.supporters === 1 ? "1 supporter" : `${input.supporters.toLocaleString("en-US")} supporters`;
-    return { kind: "totals", label: `${formatTokens(input.units)} tokens from ${people}` };
+    return { kind: "totals", label: `${mark}${formatTokens(input.units)} tokens from ${people}` };
   }
   return { kind: "first", label: "Be the first to buy me AI tokens" };
 }
