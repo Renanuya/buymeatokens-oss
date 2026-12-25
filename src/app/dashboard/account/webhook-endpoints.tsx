@@ -22,6 +22,10 @@ const QUESTIONS = {
   delete: { title: "Delete this endpoint?", body: "Events waiting for it are dropped.", yes: "Delete endpoint", look: "danger", action: deleteWebhookAction },
 } as const;
 
+/** Two endpoints on one host look the same, because the rest of the address can hold a token: this tells them apart. */
+const addedOn = (endpoint: EndpointView) =>
+  `${new Date(endpoint.createdAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" })} UTC`;
+
 type Question = { kind: keyof typeof QUESTIONS; endpoint: EndpointView };
 
 function Result({ result, box }: { result: WebhookResult; box: RefObject<HTMLDivElement | null> }) {
@@ -51,6 +55,7 @@ export function ConfirmDialog({ question, onAnswer }: { question: Question; onAn
         <h2 id={`${id}-title`} className="font-display text-xl font-semibold tracking-heading">{copy.title}</h2>
         <div id={`${id}-body`} className="mt-2 text-sm leading-relaxed text-muted">
           <p className="break-all font-mono text-note text-ink">{question.endpoint.maskedUrl}</p>
+          <p>Added {addedOn(question.endpoint)}</p>
           <p className="mt-1">{copy.body}</p>
         </div>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
@@ -110,6 +115,7 @@ export function WebhookEndpoints({ endpoints, max }: { endpoints: EndpointView[]
                   <Status state={STATES[e.status].dot} />
                   {STATES[e.status].text}
                   {e.status === "failing" && ` (${e.failStreak})`}
+                  <span id={`${e.id}-added`}>· added {addedOn(e)}</span>
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -119,6 +125,7 @@ export function WebhookEndpoints({ endpoints, max }: { endpoints: EndpointView[]
                   type="button"
                   disabled={pending}
                   aria-label={`Send test to ${e.maskedUrl}`}
+                  aria-describedby={`${e.id}-added`}
                   onClick={(event) => run(event.currentTarget, () => testWebhookAction(e.id))}
                 >
                   Send test
@@ -129,6 +136,7 @@ export function WebhookEndpoints({ endpoints, max }: { endpoints: EndpointView[]
                   type="button"
                   disabled={pending}
                   aria-label={`New secret for ${e.maskedUrl}`}
+                  aria-describedby={`${e.id}-added`}
                   onClick={(event) => setQuestion({ kind: "rotate", endpoint: e, trigger: event.currentTarget })}
                 >
                   New secret
@@ -139,11 +147,15 @@ export function WebhookEndpoints({ endpoints, max }: { endpoints: EndpointView[]
                   type="button"
                   disabled={pending}
                   aria-label={`Delete ${e.maskedUrl}`}
+                  aria-describedby={`${e.id}-added`}
                   onClick={(event) => setQuestion({ kind: "delete", endpoint: e, trigger: event.currentTarget })}
                 >
                   Delete
                 </Button>
               </div>
+              {e.status === "disabled" && (
+                <p className="basis-full">Turned off after too many failed attempts. It misses new events until you send a test that works.</p>
+              )}
             </li>
           ))}
         </ul>
