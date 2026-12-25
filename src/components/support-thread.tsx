@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { flushSync } from "react-dom";
 import { likeSupportAction, replyToSupportAction } from "@/app/dashboard/support-actions";
 import { Message } from "@/components/form-message";
 import { SolidGlyph, Spinner } from "@/components/glyph";
+import { Button } from "@/components/ui/button";
 import { timeAgo } from "@/lib/format";
 
 const REPLY_MAX = 500;
@@ -37,6 +39,8 @@ export function SupportThread({
   const [reply, setReply] = useState(savedReply);
   const [repliedAt, setRepliedAt] = useState(savedRepliedAt);
   const [editing, setEditing] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const deleteButton = useRef<HTMLButtonElement>(null);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -74,7 +78,14 @@ export function SupportThread({
       setReply(text.trim() || null);
       setRepliedAt(text.trim() ? Date.now() : null);
       setEditing(false);
+      setAsking(false);
     });
+  };
+
+  const keepReply = () => {
+    setError(null);
+    flushSync(() => setAsking(false));
+    deleteButton.current?.focus();
   };
 
   return (
@@ -87,7 +98,7 @@ export function SupportThread({
               onClick={toggleLike}
               aria-pressed={liked}
               disabled={pending}
-              className={`${action} ${liked ? "text-accent-text hover:bg-lilac-soft" : "text-muted hover:bg-tile hover:text-ink"}`}
+              className={`${action} ${liked ? "text-accent-text hover:bg-lilac-soft dark-theme:text-fuel-text" : "text-muted hover:bg-tile hover:text-ink"}`}
             >
               <span key={String(liked)} className={liked ? "setup-pop" : ""}>
                 <SolidGlyph name="heart" className="size-4" />
@@ -161,7 +172,26 @@ export function SupportThread({
           <p className="support-reply-message mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-ink/85 [overflow-wrap:anywhere]">
             {reply}
           </p>
-          {owner && (
+          {owner && asking && (
+            <div
+              role="group"
+              aria-label="Delete this reply?"
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && !pending) keepReply();
+              }}
+              className="mt-2 flex flex-wrap items-center gap-2"
+            >
+              <span className="mr-1 text-sm text-ink">Delete this reply?</span>
+              <Button look="danger" size="xs" type="button" disabled={pending} onClick={() => save("")}>
+                {pending && <Spinner className="size-3" />}
+                Delete
+              </Button>
+              <Button look="ghost" size="xs" type="button" autoFocus disabled={pending} onClick={keepReply}>
+                Cancel
+              </Button>
+            </div>
+          )}
+          {owner && !asking && (
             <div className="-ml-3 mt-1 flex flex-wrap items-center gap-1">
               <button
                 type="button"
@@ -174,9 +204,10 @@ export function SupportThread({
                 Edit
               </button>
               <button
+                ref={deleteButton}
                 type="button"
                 disabled={pending}
-                onClick={() => save("")}
+                onClick={() => setAsking(true)}
                 className={`${action} text-muted hover:bg-danger-surface hover:text-danger-text`}
               >
                 Delete

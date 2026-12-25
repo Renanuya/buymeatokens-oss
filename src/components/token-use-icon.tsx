@@ -1,11 +1,11 @@
 // The icon beside a line of "Where the tokens go": how it looks on the page, and the small set to pick from.
 
-import { Glyph, SolidGlyph } from "@/components/glyph";
+import { SolidGlyph } from "@/components/glyph";
 import { TOKEN_USE_ICONS, type TokenUseIcon } from "@/lib/profile";
 
 /** The picked icon, or the sparkles every line has without one. */
 export function TokenUseMark({ icon, className = "size-4" }: { icon: TokenUseIcon | null; className?: string }) {
-  return icon ? <SolidGlyph name={icon} className={className} /> : <Glyph name="sparkles" strokeWidth={2} className={className} />;
+  return <SolidGlyph name={icon ?? "sparkles"} className={className} />;
 }
 
 export const tokenUseIconLabel = (icon: TokenUseIcon | null) => TOKEN_USE_ICONS.find((i) => i.name === icon)?.label ?? "Sparkles";

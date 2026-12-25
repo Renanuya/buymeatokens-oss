@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
-import { CreatorPageBody } from "@/components/creator-page";
+import { CreatorPageBody, SUPPORTERS_MAX, SUPPORTERS_SHOWN } from "@/components/creator-page";
 import { CreatorPageCta } from "@/components/creator-page-cta";
 import { Message } from "@/components/form-message";
 import { SiteFooter } from "@/components/site-footer";
@@ -11,6 +11,7 @@ import { redirectOldHandle } from "@/lib/handle-redirect";
 import { pageMode } from "@/lib/page-mode";
 import { getCurrentUser } from "@/lib/session";
 import { getUserByUsername } from "@/lib/users";
+import { clampInt } from "@/lib/validation";
 import { VisitBeacon } from "./visit-beacon";
 
 type Props = {
@@ -47,7 +48,9 @@ export default async function CreatorPage({ params, searchParams }: Props) {
   const query = await searchParams;
   redirectOldHandle(requested, creator.username, "", query);
 
-  const [page, viewer] = await Promise.all([loadCreatorPage(creator), getCurrentUser().catch(() => null)]);
+  // "Show more" under the supporters asks for a longer list.
+  const supporters = clampInt(first(query.supporters), SUPPORTERS_SHOWN, SUPPORTERS_MAX, SUPPORTERS_SHOWN);
+  const [page, viewer] = await Promise.all([loadCreatorPage(creator, supporters), getCurrentUser().catch(() => null)]);
   const error = ERRORS[first(query.error) ?? ""];
   const paypalThanks = first(query.paid) === "paypal";
 

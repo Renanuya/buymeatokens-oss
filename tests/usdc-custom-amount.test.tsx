@@ -117,7 +117,7 @@ describe("SupportForm on the USDC tab", () => {
     h.custom = "1.5";
     const html = renderToStaticMarkup(<SupportForm {...formProps} />);
 
-    expect(html).toContain("Enter whole dollars");
+    expect(html).toContain("Enter a whole number from 1 to 500.");
     expect(walletButton(html).disabled).toBe(true);
     expect(html).toContain('id="tx"');
     expect(html).not.toContain("send exactly");

@@ -17,6 +17,8 @@ import { startCheckout, startPaypal } from "./actions";
 import { UsdcPay } from "./usdc-pay";
 
 type Method = "card" | "paypal" | "usdc";
+/** One more digit than the largest amount has, so a number that is too big can still be typed and gets its error. */
+const CUSTOM_DIGITS = String(MAX_SUPPORT_UNITS).length + 1;
 const LABELS: Record<Method, string> = { card: "Card", paypal: "PayPal", usdc: "USDC" };
 
 export function SupportForm({
@@ -91,7 +93,7 @@ export function SupportForm({
       <div className="flex items-center gap-3.5">
         <Avatar name={displayName} url={avatarUrl} className="size-11 text-sm" />
         <div className="min-w-0">
-          <p className="truncate font-display text-xl font-semibold leading-tight tracking-[-0.035em]">
+          <p className="text-balance font-display text-xl font-semibold leading-tight tracking-[-0.035em] [overflow-wrap:anywhere]">
             Buy {firstName} some AI tokens
           </p>
           <p className="mt-0.5 text-xs text-muted">1M AI tokens = {formatUsd(TOKEN_PRICE_CENTS)}</p>
@@ -120,19 +122,27 @@ export function SupportForm({
             </button>
           );
         })}
-        <label className={`${bundleTile("regular", Boolean(custom))} cursor-text`}>
-          <span className="flex items-baseline justify-center font-display text-lg font-semibold leading-none tracking-[-0.04em] max-[360px]:text-base">
-            <input
-              inputMode="numeric"
-              aria-label="Custom amount in millions of AI tokens"
-              placeholder="Other"
-              value={custom}
-              aria-invalid={amountError}
-              aria-describedby={amountError ? errorId : undefined}
-              onChange={(e) => setCustom(e.target.value)}
-              style={{ width: custom ? `${custom.length + 0.2}ch` : "4.6ch" }}
-              className="min-w-0 max-w-full bg-transparent text-center text-ink outline-none placeholder:font-sans placeholder:text-[13px] placeholder:font-semibold placeholder:tracking-normal placeholder:text-muted"
-            />
+        <label
+          className={`${bundleTile("regular", Boolean(custom), amountError)} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}
+        >
+          <span className="flex max-w-full items-baseline justify-center font-display text-lg font-semibold leading-none tracking-[-0.04em] max-[360px]:text-base">
+            {/* The same text, unseen, makes the field exactly as wide as what is typed. */}
+            <span className="relative min-w-0 overflow-hidden">
+              <span aria-hidden className={`invisible whitespace-pre ${custom ? "pr-px" : "font-sans text-note tracking-normal"}`}>
+                {custom || "Other"}
+              </span>
+              <input
+                inputMode="numeric"
+                maxLength={CUSTOM_DIGITS}
+                aria-label="Custom amount in millions of AI tokens"
+                placeholder="Other"
+                value={custom}
+                aria-invalid={amountError}
+                aria-describedby={amountError ? errorId : undefined}
+                onChange={(e) => setCustom(e.target.value)}
+                className="absolute inset-0 size-full bg-transparent text-center text-ink outline-none placeholder:font-sans placeholder:text-[13px] placeholder:font-semibold placeholder:tracking-normal placeholder:text-muted"
+              />
+            </span>
             {custom && "M"}
           </span>
           {custom && !amountError && (
@@ -143,7 +153,7 @@ export function SupportForm({
       <div aria-live="polite">
         {amountError && (
           <Message id={errorId} className="mt-2">
-            Enter whole dollars from {formatUsd(supportCents(1))} to {formatUsd(supportCents(MAX_SUPPORT_UNITS))}.
+            Enter a whole number from 1 to {MAX_SUPPORT_UNITS}.
           </Message>
         )}
       </div>
@@ -290,7 +300,9 @@ function SecureNote({ children }: { children: ReactNode }) {
     <>
       <p className="mt-3 text-balance text-center text-[13px] leading-relaxed text-muted">
         <Glyph name="lock" strokeWidth={2} className="mr-1 inline size-3.5 -translate-y-px align-middle text-ink" />
-        <span className="font-semibold text-ink">0% platform fee.</span> {children}
+        <span className="font-semibold text-ink">0% platform fee.</span>{" "}
+        {/* Moves to the next line as a whole when it doesn't fit. */}
+        <span className="inline-block">{children}</span>
       </p>
       <SupporterPaymentNotice className="mt-2" />
     </>

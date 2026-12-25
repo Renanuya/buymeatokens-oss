@@ -33,10 +33,11 @@ describe("support payment controls", () => {
   });
 
   it.each([
-    ["live form", live],
-    ["homepage demo", demo],
-  ])("limits the name and message on the %s to what the server keeps", (_, html) => {
-    expect([...html.matchAll(/maxLength="(\d+)"/gi)].map((m) => Number(m[1]))).toEqual([SUPPORTER_NAME_MAX, SUPPORT_MESSAGE_MAX]);
+    // The live form's amount comes first: one digit more than the largest has, so a number too big still gets its error.
+    ["live form", live, [String(MAX_SUPPORT_UNITS).length + 1]],
+    ["homepage demo", demo, []],
+  ])("limits the name and message on the %s to what the server keeps", (_, html, amount) => {
+    expect([...html.matchAll(/maxLength="(\d+)"/gi)].map((m) => Number(m[1]))).toEqual([...amount, SUPPORTER_NAME_MAX, SUPPORT_MESSAGE_MAX]);
   });
 
   it("caps the demo's custom amount like the real one", () => {

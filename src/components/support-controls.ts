@@ -3,10 +3,13 @@
 /** The demo card is denser than the live form; only the height differs. */
 const TILE_HEIGHT = { compact: "h-[50px]", regular: "h-[60px]" };
 
-/** A bundle, or the custom amount: lilac-soft with an iris edge when picked, like the setup's option tiles. */
-export const bundleTile = (size: keyof typeof TILE_HEIGHT, active: boolean) =>
-  `support-card-tile ${active ? "support-card-tile-selected" : ""} flex ${TILE_HEIGHT[size]} min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
-    active ? "border-focus bg-lilac-soft ring-4 ring-iris/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
+/**
+ * A bundle, or the custom amount: lilac-soft with an iris edge when picked, like the setup's option tiles. `invalid` is
+ * for an amount that can't be paid: the red edge of an invalid field.
+ */
+export const bundleTile = (size: keyof typeof TILE_HEIGHT, active: boolean, invalid = false) =>
+  `${invalid ? "" : `support-card-tile ${active ? "support-card-tile-selected" : ""}`} flex ${TILE_HEIGHT[size]} min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
+    invalid ? "border-danger-edge bg-surface ring-4 ring-danger-ring" : active ? "border-focus bg-lilac-soft ring-4 ring-iris/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
   }`;
 
 /** One payment method in the pill-shaped selector, at least 44px high for touch. */
