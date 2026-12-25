@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { Message } from "@/components/form-message";
+import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { setDirectoryAction } from "../actions";
 
@@ -50,17 +51,17 @@ export function DirectoryCard({ initial, ready, categories, languages, onChange 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor="dir-category" className="label">Category</label>
-            <select id="dir-category" value={shown.category} disabled={pending} onChange={(e) => save({ ...shown, category: e.target.value })} className="field h-11 py-0">
+            <Select id="dir-category" value={shown.category} disabled={pending} onChange={(e) => save({ ...shown, category: e.target.value })}>
               <option value="">None</option>
               {categories.map((c) => <option key={c}>{c}</option>)}
-            </select>
+            </Select>
           </div>
           <div>
             <label htmlFor="dir-language" className="label">Main language</label>
-            <select id="dir-language" value={shown.language} disabled={pending} onChange={(e) => save({ ...shown, language: e.target.value })} className="field h-11 py-0">
+            <Select id="dir-language" value={shown.language} disabled={pending} onChange={(e) => save({ ...shown, language: e.target.value })}>
               <option value="">None</option>
               {languages.map((l) => <option key={l}>{l}</option>)}
-            </select>
+            </Select>
           </div>
         </div>
         {failed && <Message role="alert" className="mt-2">Not saved. Try again.</Message>}

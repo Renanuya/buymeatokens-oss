@@ -10,11 +10,12 @@ import { formatTokens } from "@/lib/format";
 import { discoverCreators, topCreators, type Period } from "@/lib/leaderboard";
 import { reportError } from "@/lib/ops";
 
-const TABS: { period: Period; label: string; href: string; window: string }[] = [
+/** `window` reads after "in"; all time has none. */
+const TABS: { period: Period; label: string; href: string; window?: string }[] = [
   { period: "daily", label: "Daily", href: "/leaderboard/daily", window: "the last 24 hours" },
   { period: "weekly", label: "Weekly", href: "/leaderboard/weekly", window: "the last 7 days" },
   { period: "monthly", label: "Monthly", href: "/leaderboard/monthly", window: "the last 30 days" },
-  { period: "lifetime", label: "All time", href: "/leaderboard", window: "all time" },
+  { period: "lifetime", label: "All time", href: "/leaderboard" },
 ];
 
 /** The rows, or null when the query failed (reported): a failure must never look like zero rows. */
@@ -42,7 +43,9 @@ function Unavailable({ title, hint, href }: { title: string; hint: string; href:
 // rounded-2xl, so the first and last row fills round to that radius. The focus ring is drawn inside the row (negative
 // offset), so it follows those corners and is never cut off by the border.
 const LIST = "card divide-y divide-line [&>li:first-child>a]:rounded-t-[calc(var(--radius-2xl)-1px)] [&>li:last-child>a]:rounded-b-[calc(var(--radius-2xl)-1px)]";
-const ROW = "flex items-center gap-4 p-4 transition hover:bg-lilac-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-5";
+const ROW = "group flex items-center gap-3 p-4 transition hover:bg-lilac-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:gap-4 sm:px-5";
+// The dark theme's hovered row is almost the colour of the initials tile, so the tile gets lighter with it.
+const AVATAR = "size-11 text-sm transition dark-theme:group-hover:bg-tile-active";
 
 /** One leaderboard view. Pages render it statically and revalidate every few minutes (see their `revalidate`). */
 export async function Board({ period }: { period: Period }) {
@@ -51,14 +54,15 @@ export async function Board({ period }: { period: Period }) {
   // Nothing to rank: show some creators to discover instead of an empty card. Not asked when the ranking failed.
   const picks = entries?.length === 0 ? await load("[leaderboard] discover", period, discoverCreators()) : [];
   const tab = TABS.find((t) => t.period === period)!;
-  const noSupport = period === "lifetime" ? "No support on the board yet." : `No support in ${tab.window} yet.`;
+  const noSupport = tab.window ? `No support in ${tab.window} yet.` : "No support on the board yet.";
   return (
     <main className="wrap py-16 md:py-24">
       <div className="max-w-3xl">
         <PageTitle eyebrow="Leaderboard" title="Most supported.">
           <p>
-            Projects ranked by the AI tokens their supporters bought in {tab.window}. Only creators who chose to be listed are
-            ranked.
+            Projects ranked by{" "}
+            {tab.window ? `the AI tokens their supporters bought in ${tab.window}` : "all the AI tokens their supporters have bought"}.
+            Only creators who chose to be listed are ranked.
           </p>
         </PageTitle>
         <TabLinks
@@ -78,8 +82,8 @@ export async function Board({ period }: { period: Period }) {
             <ul className={`mt-4 ${LIST}`}>
               {picks.map((p) => (
                 <li key={p.username}>
-                  <Link href={`/${p.username}`} className={`group ${ROW}`}>
-                    <Avatar name={p.displayName || p.username} url={p.avatarUrl} className="size-11 text-sm" />
+                  <Link href={`/${p.username}`} className={ROW}>
+                    <Avatar name={p.displayName || p.username} url={p.avatarUrl} className={AVATAR} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold text-ink">{p.displayName || p.username}</span>
                       <span className="block truncate text-[13px] text-muted">{`${p.projectName ? `${p.projectName} · ` : ""}@${p.username}`}</span>
@@ -125,16 +129,19 @@ export async function Board({ period }: { period: Period }) {
             {entries.map((e) => (
               <li key={e.username}>
                 <Link href={`/${e.username}`} className={ROW}>
-                  <span className="w-7 shrink-0 text-right font-mono text-sm tabular-nums text-muted">{e.rank}</span>
-                  <Avatar name={e.displayName || e.username} url={e.avatarUrl} className="size-11 text-sm" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold text-ink">{e.displayName || e.username}</span>
-                    <span className="block truncate text-[13px] text-muted">@{e.username}</span>
-                  </span>
-                  <span className="shrink-0 text-right">
-                    <span className="block font-semibold tabular-nums text-ink">{formatTokens(e.units)} tokens</span>
-                    <span className="block text-[13px] text-muted">
-                      {e.supporters === 1 ? "1 supporter" : `${e.supporters.toLocaleString("en-US")} supporters`}
+                  <span className="w-5 shrink-0 text-center font-mono text-sm tabular-nums text-muted sm:w-7 sm:text-right">{e.rank}</span>
+                  <Avatar name={e.displayName || e.username} url={e.avatarUrl} className={AVATAR} />
+                  {/* Under 360px, or with much larger text, the total goes under the name. */}
+                  <span className="flex min-w-0 flex-1 items-center gap-3 max-xs:flex-col max-xs:items-stretch max-xs:gap-1 sm:gap-4">
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-2 font-semibold text-ink">{e.displayName || e.username}</span>
+                      <span className="block truncate text-[13px] text-muted">@{e.username}</span>
+                    </span>
+                    <span className="shrink-0 text-right max-xs:text-left">
+                      <span className="block font-semibold tabular-nums text-ink">{formatTokens(e.units)} tokens</span>
+                      <span className="block text-[13px] text-muted">
+                        {e.supporters === 1 ? "1 supporter" : `${e.supporters.toLocaleString("en-US")} supporters`}
+                      </span>
                     </span>
                   </span>
                 </Link>
@@ -142,11 +149,14 @@ export async function Board({ period }: { period: Period }) {
             ))}
           </ol>
         )}
-        <p className="mt-4 text-[13px] text-muted">
-          Ranked by recorded card and PayPal support, not verified popularity: payments aren't checked, so a creator could
-          pay themselves. Windows are rolling, not calendar days. Updated every
-          few minutes.
-        </p>
+        {/* About the ranking, so only under one: not under projects picked at random. */}
+        {!!entries?.length && (
+          <p className="mt-4 text-[13px] text-muted">
+            Ranked by recorded card and PayPal support, not verified popularity: payments aren't checked, so a creator could
+            pay themselves. Windows are rolling, not calendar days. Updated every
+            few minutes.
+          </p>
+        )}
       </div>
     </main>
   );

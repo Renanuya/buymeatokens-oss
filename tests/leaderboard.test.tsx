@@ -176,6 +176,13 @@ describe("leaderboard", () => {
     expect(html).not.toMatch(/\$|999|USD|cents/i);
     expect(html).toContain("not verified popularity");
   });
+
+  it("introduces each period in a correct sentence", async () => {
+    expect(renderToStaticMarkup(await Board({ period: "weekly" }))).toContain("the AI tokens their supporters bought in the last 7 days.");
+    const lifetime = renderToStaticMarkup(await Board({ period: "lifetime" }));
+    expect(lifetime).toContain("Projects ranked by all the AI tokens their supporters have bought.");
+    expect(lifetime).not.toContain("in all time");
+  });
 });
 
 describe("with nothing to rank", () => {
@@ -218,6 +225,7 @@ describe("with nothing to rank", () => {
     expect(daily).toContain("No support in the last 24 hours yet. Some projects to");
     expect(daily).toContain('href="/maker"');
     expect(daily).toContain("Picked at random, not ranked.");
+    expect(daily).not.toContain("Ranked by");
     expect(daily).not.toContain("tokens</span>");
     expect(daily).not.toContain("Nobody is on the board yet.");
     expect(renderToStaticMarkup(await Board({ period: "lifetime" }))).toContain("No support on the board yet.");
@@ -306,7 +314,7 @@ describe("with nothing to rank", () => {
       const row = html.match(/<a [^>]*href="\/one"[^>]*>/)?.[0].match(/class="([^"]*)"/)?.[1];
       expect(list).toBeTruthy();
       expect(row).toBeTruthy();
-      return [list!.replace(/mt-\d+ /, ""), row!.replace(/^group /, "")];
+      return [list!.replace(/mt-\d+ /, ""), row!];
     };
     expect(await classes("daily", "ul")).toEqual(await classes("lifetime", "ol"));
   });
