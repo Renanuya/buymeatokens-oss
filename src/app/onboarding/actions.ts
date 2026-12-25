@@ -8,7 +8,7 @@ import { assertConsent, CONSENT_FIELDS, consentFromForm, PRIVACY_CONSENT_FIELD }
 import { normalizeProjectUrl, resolveProjectName } from "@/lib/profile";
 import { canOpenStep, isSetupSlug, nextPath, resumePath, stepIndex, stepPath, type SetupSlug } from "@/lib/setup";
 import { requireCreator, requireUser } from "@/lib/session";
-import { advanceSetup, claimUsername, getUserByUsername, setDisplayName, setProject, type Creator } from "@/lib/users";
+import { advanceSetup, claimUsername, getUserByUsername, setDisplayName, setProject, usernameHeld, type Creator } from "@/lib/users";
 import { normalizeUsername, validateUsername } from "@/lib/validation";
 
 function refreshPages(username: string) {
@@ -43,7 +43,7 @@ export async function checkUsernameAction(input: string): Promise<{ available: b
   const invalid = validateUsername(username);
   if (invalid) return { available: false, message: invalid };
   const owner = await getUserByUsername(username);
-  if (owner && owner.id !== user.id) return { available: false, message: "That name is taken. Try another one." };
+  if ((owner && owner.id !== user.id) || (!owner && (await usernameHeld(username)))) return { available: false, message: "That name is taken. Try another one." };
   return { available: true, message: "Available" };
 }
 

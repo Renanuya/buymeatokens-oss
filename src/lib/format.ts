@@ -59,7 +59,7 @@ export function compactNumber(n: number): string {
   return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}m`;
 }
 
-const CONTROL_RE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g;
+const CONTROL_RE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\ufffe\uffff]|\p{Cs}/gu;
 
 /** Text someone typed, as one tidy line: no control characters or line breaks, spaces collapsed, at most `max` characters (by code point, with "…"). */
 export function oneLine(text: string, max = 40): string {

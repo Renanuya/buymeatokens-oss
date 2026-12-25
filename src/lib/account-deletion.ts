@@ -1,6 +1,7 @@
 import { newId } from "./crypto";
 import { num, query, str } from "./db";
 import { accountDeleteDays } from "./legal/config";
+import { USERNAME_REDIRECT_MS } from "./users";
 
 // Deleting an account removes, in one statement (all or nothing):
 //   - the users row: GitHub id, login, email, name, avatar, page content, payment details (PayPal email, wallet
@@ -14,6 +15,8 @@ import { accountDeleteDays } from "./legal/config";
 // Other people's applications that named this creator as referrer keep their row with the link cleared.
 // GitHub OAuth tokens are never stored, so there is nothing to revoke on our side.
 // What stays: one account_deletions row with the request time and nothing that points back to the person.
+// For 30 days also a SHA-256 of the page's handles, without a link to the row above, so nobody else can take them while
+// old links and README badges still lead there (usernameHeld in src/lib/users.ts).
 // Public blockchain transfers can't be deleted by anyone; the Privacy Policy says so.
 
 export type DeletionSource = "self_service" | "email_request";
@@ -78,13 +81,25 @@ export async function deleteAccount(userId: string, source: DeletionSource, now 
        DELETE FROM waitlist w USING target t WHERE t.email IS NOT NULL AND w.email = t.email RETURNING w.id
      ),
      removed_user AS (
-       DELETE FROM users WHERE id IN (SELECT id FROM target) RETURNING id
+       DELETE FROM users WHERE id IN (SELECT id FROM target) RETURNING id, username
+     ),
+     -- The current handle, and one left recently that still led here.
+     held AS (
+       INSERT INTO released_usernames (username_hash, released_at)
+       SELECT DISTINCT encode(sha256(convert_to(name, 'UTF8')), 'hex'), ?::bigint FROM (
+         SELECT username AS name FROM removed_user WHERE username IS NOT NULL
+         UNION
+         SELECT r.old_username FROM username_redirects r
+         WHERE r.user_id IN (SELECT id FROM removed_user) AND r.created_at > ?::bigint
+           AND NOT EXISTS (SELECT 1 FROM users u WHERE u.username = r.old_username AND u.id <> r.user_id)
+       ) names
+       ON CONFLICT (username_hash) DO UPDATE SET released_at = EXCLUDED.released_at
      )
      -- Data-modifying WITH parts always run to completion, whether or not this part reads them.
      INSERT INTO account_deletions (id, requested_at, completed_at, remove_by, source)
      SELECT ?, ?::bigint, ?::bigint, ?::bigint, ? FROM removed_user
      RETURNING id`,
-    [userId, newId(), now, now, now + accountDeleteDays() * DAY_MS, source],
+    [userId, now, now - USERNAME_REDIRECT_MS, newId(), now, now, now + accountDeleteDays() * DAY_MS, source],
   );
   return rs.rows.length > 0;
 }

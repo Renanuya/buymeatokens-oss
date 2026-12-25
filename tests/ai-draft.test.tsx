@@ -227,6 +227,20 @@ describe("reading the repo", () => {
     expect(seen).toContain("https://raw.githubusercontent.com/maker/tiny-llm/HEAD/README.md");
   });
 
+  it("stops reading a README once it has enough of it", async () => {
+    let sent = 0;
+    const endless = () => new ReadableStream<Uint8Array>({ pull: (c) => { sent += 50_000; if (sent > 5_000_000) c.close(); else c.enqueue(new Uint8Array(50_000).fill(97)); } });
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => url.endsWith("/readme") ? new Response(endless()) : Response.json({ full_name: "maker/big" })));
+    expect((await github.repoBrief("maker/big"))?.readme).toHaveLength(200_000);
+    expect(sent).toBeLessThan(500_000);
+  });
+
+  it("never takes a dot path for a repo", () => {
+    expect(github.repoFromUrl("https://github.com/../user")).toBeNull();
+    expect(github.repoFromUrl("https://github.com/maker/..")).toBeNull();
+    expect(github.repoFromUrl("https://github.com/maker/.github")).toBe("maker/.github");
+  });
+
   it("returns null for a repo GitHub doesn't know, and an empty README for one without", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 404 })));
     expect(await github.repoBrief("maker/missing")).toBeNull();
@@ -401,6 +415,20 @@ describe("Write with AI", () => {
     mocks.userId = "maker";
     vi.spyOn(Date, "now").mockReturnValue(NOW + 24 * 60 * 60 * 1000 + 1);
     expect(await draftWithAiAction("bio", "github.com/maker/tiny-llm")).toHaveProperty("text");
+  });
+
+  it("gives a draft back when requests at the same moment went past the limit together", async () => {
+    // What two parallel requests leave behind: both saw room for one more, so one row too many is stored.
+    for (let i = 0; i < DRAFTS_PER_CREATOR_PER_DAY - 1; i++) await draftWithAiAction("bio", "github.com/maker/tiny-llm");
+    await mocks.db.exec(`CREATE FUNCTION other_request() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+      IF pg_trigger_depth() = 1 THEN INSERT INTO ai_drafts (id, user_id, field, repo, created_at) VALUES (NEW.id - 1000000, 'maker', 'bio', 'x', ${NOW}); END IF; RETURN NEW; END $$;
+      CREATE TRIGGER other_request AFTER INSERT ON ai_drafts FOR EACH ROW EXECUTE FUNCTION other_request();`);
+    try {
+      expect(await draftWithAiAction("bio", "github.com/maker/tiny-llm")).toEqual({ error: expect.stringContaining("today's 10 AI drafts") });
+      expect(await drafts()).toBe(DRAFTS_PER_CREATOR_PER_DAY);
+    } finally {
+      await mocks.db.exec("DROP TRIGGER other_request ON ai_drafts; DROP FUNCTION other_request();");
+    }
   });
 
   it("stops everyone at the daily cap", async () => {

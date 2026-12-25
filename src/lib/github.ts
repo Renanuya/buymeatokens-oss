@@ -42,7 +42,8 @@ export function normalizeLogin(input: string): string | null {
 /** "https://github.com/owner/repo(/...)" -> "owner/repo" */
 export function repoFromUrl(url: string): string | null {
   const m = /^https?:\/\/(?:www\.)?github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/?#].*)?$/i.exec(url.trim());
-  return m ? `${m[1]}/${m[2]}` : null;
+  // "." and ".." are never names on GitHub, and in a request they would lead to another address of its API.
+  return m && !m.slice(1).some((part) => /^\.+$/.test(part)) ? `${m[1]}/${m[2]}` : null;
 }
 
 export async function repoStars(repo: string): Promise<number | null> {
@@ -202,7 +203,18 @@ const README_MAX_BYTES = 200_000;
 
 async function readmeText(res: Response): Promise<string | null> {
   try {
-    return (await res.text()).slice(0, README_MAX_BYTES);
+    if (!res.body) return "";
+    // Read only as much as is used: GitHub serves files of up to 100 MB.
+    const reader = res.body.getReader();
+    const chunks: Uint8Array[] = [];
+    for (let length = 0; length < README_MAX_BYTES; ) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      length += value.length;
+    }
+    await reader.cancel();
+    return Buffer.concat(chunks).toString("utf8").slice(0, README_MAX_BYTES);
   } catch {
     return null;
   }

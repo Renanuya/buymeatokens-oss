@@ -493,6 +493,13 @@ CREATE TABLE IF NOT EXISTS username_redirects (
 CREATE INDEX IF NOT EXISTS username_redirects_user ON username_redirects(user_id);
 ALTER TABLE username_redirects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS username_changed_at BIGINT;
+-- Handles of deleted accounts (src/lib/account-deletion.ts), kept from new owners for 30 days so that links and README
+-- badges still out there don't lead to someone else's payment page. Only a SHA-256 of the handle, deleted after that.
+CREATE TABLE IF NOT EXISTS released_usernames (
+  username_hash TEXT PRIMARY KEY,
+  released_at BIGINT NOT NULL
+);
+ALTER TABLE released_usernames ENABLE ROW LEVEL SECURITY;
 
 -- Discord role verification (src/lib/discord-roles.ts): the token of each private reply to the role message, kept so
 -- the reply can be deleted 10 seconds after its link is opened. The token is encrypted. Discord expires interaction
