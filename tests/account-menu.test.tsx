@@ -27,6 +27,12 @@ describe("dashboard account menu", () => {
     expect(admin.match(/href="\/admin"/g)).toHaveLength(1);
   });
 
+  it("has only filled icons in its rows, so none looks lighter than the Discord one", () => {
+    const rows = html.slice(html.indexOf('href="/lena"'));
+    expect(rows.match(/<svg/g)!.length).toBeGreaterThan(5);
+    expect(rows).not.toMatch(/<svg[^>]*stroke=/);
+  });
+
   it("has the theme switch", () => {
     expect(html).toContain('aria-label="Theme"');
   });

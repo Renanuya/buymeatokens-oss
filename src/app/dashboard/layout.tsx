@@ -12,7 +12,8 @@ import { requireCreator } from "@/lib/session";
 import { AccountMenu } from "./account-menu";
 import { DashboardNav } from "./dashboard-nav";
 
-export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
+// A layout's own title needs the template again, or the tabs below it lose the site's name.
+export const metadata: Metadata = { title: { default: "Dashboard", template: "%s · buymeatokens" }, robots: { index: false, follow: false } };
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const user = await requireCreator();

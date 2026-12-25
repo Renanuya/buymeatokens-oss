@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageTitle } from "@/components/page-title";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { TextLink } from "@/components/ui/text-link";
@@ -28,12 +29,10 @@ export default function AboutPage() {
       <SiteHeader />
       <main className="wrap py-16 md:py-24">
         <div className="max-w-3xl">
-          <p className="eyebrow">About &amp; transparency · Updated December 24, 2026</p>
-          <h1 className="display mt-7 text-[clamp(2.75rem,7vw,5.5rem)]">Know what<br />you&apos;re joining.</h1>
-          <p className="mt-7 max-w-2xl text-lg leading-relaxed text-muted">
+          <PageTitle eyebrow="About & transparency · Updated December 24, 2026" title={<>Know what<br />you&apos;re joining.</>}>
             A small, independently built way to support developers. Here is how it works today, what is planned,
             and what we commit to early creators.
-          </p>
+          </PageTitle>
           <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
             <a href="#payments" className="underline underline-offset-4">Payments</a>
             <a href="#pricing" className="underline underline-offset-4">Pricing</a>

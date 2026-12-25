@@ -18,10 +18,10 @@ export default async function DirectoryPage() {
   // With the database down (the build) the page still renders, as the unavailable state, not as an empty directory.
   const result = await loadDirectory({});
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <SiteHeader />
-      <DirectoryView result={result} />
+      <div className="flex-1"><DirectoryView result={result} /></div>
       <SiteFooter />
-    </>
+    </div>
   );
 }

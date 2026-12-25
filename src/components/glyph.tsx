@@ -372,6 +372,7 @@ const SOLID = {
   flag: <path d="M4 2h3v1h13l-3.5 5 3.5 5H7v9H4V2Z" />,
   home: <path d="M12 2 2 10v12h7v-7h6v7h7V10L12 2Z" />,
   grid: <path d="M3 3h8v8H3V3Zm10 0h8v8h-8V3ZM3 13h8v8H3v-8Zm10 0h8v8h-8v-8Z" />,
+  "log-out": <path d="M4 2h9v3H5.5v14H13v3H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm10 4 8 6-8 6v-4H8v-4h6V6Z" />,
 } satisfies Record<string, ReactNode>;
 
 export type SolidGlyphName = keyof typeof SOLID;

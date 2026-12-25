@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/icons";
 import { aiDraftEnabled } from "@/lib/ai-draft";
@@ -19,6 +20,8 @@ import {
 import { PageEditor } from "./page-editor";
 import { HiddenWhilePreviewing, PreviewScope } from "./preview-scope";
 import { PageSettings } from "./settings-list";
+
+export const metadata: Metadata = { title: "Page" };
 
 /**
  * The Page tab: the creator's real page, edited where each part sits (src/app/dashboard/settings/page-editor.tsx),

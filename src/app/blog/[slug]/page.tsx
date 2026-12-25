@@ -95,7 +95,7 @@ export default async function BlogPostPage({ params }: Props) {
 
         <article className="mt-8 md:mt-12">
           <header className="max-w-4xl">
-            <h1 className="display text-[clamp(2.4rem,6vw,4.75rem)]">{post.title}</h1>
+            <h1 className="display text-heading">{post.title}</h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{post.description}</p>
             <p className="mt-6 flex flex-wrap gap-x-3 gap-y-1 text-[13px] font-medium text-muted">
               <span>By the buymeatokens team</span>

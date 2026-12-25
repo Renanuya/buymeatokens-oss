@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/icons";
+import { PageTitle } from "@/components/page-title";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CATEGORIES, categoryOf, formatPostDate, type Post } from "@/lib/blog";
@@ -66,12 +67,10 @@ export default async function BlogIndexPage() {
       <main className="wrap py-16 md:py-24">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
         <div className="max-w-3xl">
-          <p className="eyebrow">Blog · {posts.length} guides</p>
-          <h1 className="display mt-6 text-[clamp(3rem,8vw,7rem)]">Fewer tokens.<br />Same work.</h1>
-          <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted">
+          <PageTitle eyebrow={`Blog · ${posts.length} guides`} title={<>Fewer tokens.<br />Same work.</>}>
             Practical guides to getting more out of every AI token: coding agents, API bills, prompts, and how
             open source maintainers can pay for it all.
-          </p>
+          </PageTitle>
           <nav aria-label="Blog categories" className="mt-9 flex flex-wrap gap-2">
             {CATEGORIES.map((category) => (
               <a
