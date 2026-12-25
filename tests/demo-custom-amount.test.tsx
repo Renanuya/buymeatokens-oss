@@ -42,6 +42,7 @@ describe("the homepage demo's custom amount", () => {
 
   it.each(["0", "1.5", "abc", String(MAX_SUPPORT_UNITS + 1)])("can't be paid at %s, like the real one", (custom) => {
     const { amount, pay, words } = render(custom);
+    expect(render(custom).html).toMatch(/<label class="[^"]*border-danger-edge/);
     expect(amount).toContain('aria-invalid="true"');
     expect(pay).toContain('disabled=""');
     expect(words).toBe("Pay with PayPal");

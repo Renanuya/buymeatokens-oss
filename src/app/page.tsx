@@ -122,7 +122,7 @@ export default async function Home() {
               <div className="flex flex-col justify-between gap-12">
                 <div>
                   <p className="eyebrow flex items-center gap-2 text-white/60">
-                    <span className="size-1.5 rounded-full bg-fuel" />
+                    <span className="size-1.5 rounded-full bg-fuel dark-theme:bg-muted" />
                     The support experience
                   </p>
                   <RevealLines

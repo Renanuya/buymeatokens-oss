@@ -38,13 +38,14 @@ import {
   tokenUseLineProblem,
   tokenUseText,
 } from "@/lib/profile";
+import { bundleTile } from "./support-controls";
 import { SOCIAL_NETWORKS, normalizeSocial, socialInputValue, type SocialKey, type Socials } from "@/lib/socials";
 
 /** One of a row of equal options (prices, goals): lilac-soft with an iris edge when picked, like the amounts above it. */
 const tile = (active: boolean) =>
   `support-card-tile ${active ? "support-card-tile-selected" : ""} grid h-12 min-w-0 place-items-center rounded-xl border text-[15px] font-semibold tabular-nums transition duration-200 ${
     active
-      ? "border-focus bg-lilac-soft text-ink ring-4 ring-iris/10"
+      ? "border-focus bg-lilac-soft text-ink ring-4 ring-focus/10"
       : "border-field-edge bg-surface text-ink/65 hover:border-field-hover-edge hover:text-ink"
   }`;
 
@@ -318,7 +319,7 @@ export function ProjectFields({
                 <label
                   key={r.url}
                   className={`relative flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
-                    active ? "border-focus bg-lilac-soft ring-4 ring-iris/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
+                    active ? "border-focus bg-lilac-soft ring-4 ring-focus/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
                   }`}
                 >
                   {/* Native radios: one Tab stop, arrows move and pick. `form` points at no form, so the group is
@@ -960,12 +961,6 @@ const GOAL_TILES = [10, 25, 50] as const;
 /** The goal a new one starts at. */
 export const GOAL_START_UNITS = 10;
 
-/** A goal amount as the support card shows one: the tokens, and under them what they come to in dollars. */
-const amountTile = (active: boolean) =>
-  `support-card-tile ${active ? "support-card-tile-selected" : ""} flex h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border text-center transition duration-200 ${
-    active ? "border-focus bg-lilac-soft ring-4 ring-focus/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
-  }`;
-
 /** What an amount typed in Other lacks before it can be a goal, or null when it's fine. */
 export function customGoalProblem(text: string): string | null {
   if (!text) return "Type an amount, or remove the goal.";
@@ -1047,13 +1042,13 @@ export function GoalField({
           {tiles.map((preset) => {
             const active = mode === "preset" && units === preset;
             return (
-              <button key={preset} type="button" aria-pressed={active} onClick={() => choose("preset", String(preset))} className={amountTile(active)}>
+              <button key={preset} type="button" aria-pressed={active} onClick={() => choose("preset", String(preset))} className={bundleTile("regular", active)}>
                 <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{formatTokens(preset)}</span>
-                <span className={`mt-1 text-[11px] font-medium ${active ? "text-accent-text" : "text-muted"}`}>{formatUsd(supportCents(preset))}</span>
+                <span className={`mt-1 text-sm font-medium ${active ? "text-iris-ink" : "text-muted"}`}>{formatUsd(supportCents(preset))}</span>
               </button>
             );
           })}
-          <label className={`${amountTile(isCustom)} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
+          <label className={`${bundleTile("regular", isCustom, Boolean(problem))} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
             <span className="flex items-baseline justify-center font-display text-lg font-semibold leading-none tracking-[-0.04em] max-[360px]:text-base">
               {/* As wide and as tall as its own text, which stands unseen behind the field. */}
               <span className="relative">
@@ -1078,12 +1073,12 @@ export function GoalField({
                   }}
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? errorId : undefined}
-                  className="absolute inset-0 size-full bg-transparent p-0 text-center text-ink outline-none placeholder:font-sans placeholder:text-[13px] placeholder:font-semibold placeholder:tracking-normal placeholder:text-muted"
+                  className="absolute inset-0 size-full bg-transparent p-0 text-center text-ink outline-none placeholder:font-sans placeholder:text-sm placeholder:font-semibold placeholder:tracking-normal placeholder:text-muted"
                 />
               </span>
               {isCustom && text && "M"}
             </span>
-            {isCustom && units && <span className="mt-1 text-[11px] font-medium text-accent-text">{formatUsd(supportCents(units))}</span>}
+            {isCustom && units && <span className="mt-1 text-sm font-medium text-iris-ink">{formatUsd(supportCents(units))}</span>}
           </label>
         </div>
         {error ? (

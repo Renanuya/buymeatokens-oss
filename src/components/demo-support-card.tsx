@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import Image from "next/image";
 import { SolidGlyph, PaymentMark } from "./glyph";
 import { TokenCoin } from "./icons";
-import { METHOD_CHOICE, METHOD_OFF, bundleTile } from "./support-controls";
+import { METHOD_CHOICE, METHOD_OFF, METHOD_SELECTED, bundleTile } from "./support-controls";
 import { Button } from "./ui/button";
 import { DEMO_BADGE_START, demoBadge } from "@/lib/demo-badge";
 import { SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS, parseCustomUnits } from "@/lib/pricing";
@@ -51,7 +51,7 @@ function Cursor({ at, visible, pressed }: { at: Point; visible: boolean; pressed
       className="pointer-events-none absolute left-0 top-0 z-20 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.45,0,0.2,1)]"
       style={{ transform: `translate(${at.x}px, ${at.y}px)`, opacity: visible ? 1 : 0 }}
     >
-      {pressed && <span className="absolute -left-3 -top-3 size-6 animate-ping rounded-full bg-iris/40" />}
+      {pressed && <span className="absolute -left-3 -top-3 size-6 animate-ping rounded-full bg-focus/40" />}
       <svg
         viewBox="0 0 24 24"
         className={`size-6 drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] transition-transform duration-150 ${pressed ? "scale-90" : ""}`}
@@ -316,7 +316,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
             );
           })}
           {/* Typed inside its tile, like the real form, so the card keeps its height. */}
-          <label className={`${bundleTile("compact", Boolean(custom))} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus`}>
+          <label className={`${bundleTile("compact", Boolean(custom), units === null)} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
             <span className="flex max-w-full items-baseline justify-center font-display text-base font-semibold leading-none tracking-heading">
               <input
                 inputMode="numeric"
@@ -331,7 +331,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
                 }}
                 // Digits set this tight take a little less than 1ch each; "500M" just fits the tile on a 320px screen.
                 style={{ width: custom ? `${custom.length * 0.95 + 0.15}ch` : "4.6ch" }}
-                className="min-w-0 max-w-full bg-transparent text-center text-ink outline-none placeholder:font-sans placeholder:text-sm placeholder:font-semibold placeholder:tracking-normal placeholder:text-ink aria-invalid:text-danger-text"
+                className="min-w-0 max-w-full bg-transparent text-center text-ink outline-none placeholder:font-sans placeholder:text-sm placeholder:font-semibold placeholder:tracking-normal placeholder:text-muted aria-invalid:text-danger-text"
               />
               {custom && "M"}
             </span>
@@ -362,7 +362,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
 
         <div role="group" aria-label="Demo payment method" className="support-card-methods mt-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
           {(["paypal", "usdc"] as const).map((option) => (
-            <button key={option} type="button" aria-pressed={method === option} disabled={busy || (USDC_PAUSED && option === "usdc")} title={USDC_PAUSED && option === "usdc" ? USDC_PAUSED_REASON : undefined} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`${METHOD_CHOICE} ${USDC_PAUSED && option === "usdc" ? METHOD_OFF : method === option ? "support-card-method-selected bg-raised text-ink shadow-sm inset-ring-1 inset-ring-active-tab-edge" : "text-muted enabled:hover:text-ink"}`}>
+            <button key={option} type="button" aria-pressed={method === option} disabled={busy || (USDC_PAUSED && option === "usdc")} title={USDC_PAUSED && option === "usdc" ? USDC_PAUSED_REASON : undefined} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`${METHOD_CHOICE} ${USDC_PAUSED && option === "usdc" ? METHOD_OFF : method === option ? METHOD_SELECTED : "text-muted enabled:hover:text-ink"}`}>
               <PaymentMark method={option} className="size-3.5" />
               {option === "paypal" ? "PayPal" : "USDC"}
             </button>
@@ -415,7 +415,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
               </>
             ) : busy ? (
               <>
-                <span className="size-3.5 animate-spin rounded-full border-2 border-on-primary/40 border-t-on-primary" />
+                <span className="size-3.5 animate-spin rounded-full border-2 border-current/40 border-t-current" />
                 Paying…
               </>
             ) : (

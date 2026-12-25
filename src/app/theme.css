@@ -51,7 +51,7 @@
   --color-button-edge: light-dark(#b3b1ac, #333333);
   --color-button-hover-edge: light-dark(#838388, #6a6a6a);
   --color-active-tab-edge: transparent;
-  --color-focus: #5b6cf2;
+  --color-focus: light-dark(#5b6cf2, #ffffff);
   /* A shade under the brand iris in the light theme, where its label is white. */
   --color-primary: #5465ee;
   --color-primary-hover: #4858cf;

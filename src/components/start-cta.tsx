@@ -76,7 +76,7 @@ function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; cl
           // eslint-disable-next-line @next/next/no-html-link-for-pages -- a route that leads to GitHub, not a page
           <a
             href="/api/auth/github"
-            className={`${OVERLAP} relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-iris bg-lilac-soft pl-3.5 pr-4 text-[14px] font-semibold tracking-[-0.01em] text-iris-ink ring-[3px] ring-paper transition-colors hover:border-iris-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus`}
+            className={`${OVERLAP} relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-focus bg-lilac-soft pl-3.5 pr-4 text-[14px] font-semibold tracking-[-0.01em] text-iris-ink ring-[3px] ring-paper transition-colors hover:border-iris-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus`}
           >
             <SolidGlyph name="plus" className="size-3.5" />
             Next spot is yours

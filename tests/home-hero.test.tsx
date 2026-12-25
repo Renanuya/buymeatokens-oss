@@ -3,8 +3,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { HERO_SLOGAN, HomeHero } from "../src/components/home-hero";
 
+import { bundleTile } from "../src/components/support-controls";
+
 const html = renderToStaticMarkup(<HomeHero creators={[]} />);
 const heading = html.match(/<h1\b[^>]*>/)?.[0] ?? "";
+
+it("uses the payment form styles for the selected amount and both alternatives", () => {
+  expect(html.split(bundleTile("preview", true))).toHaveLength(2);
+  expect(html.split(bundleTile("preview", false))).toHaveLength(3);
+});
 
 describe("homepage hero heading", () => {
   it("names the heading with the slogan only, not with the coin button inside it", () => {

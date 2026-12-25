@@ -8,7 +8,7 @@ import { Glyph, PaymentMark, SolidGlyph } from "@/components/glyph";
 import { ArrowUpRight } from "@/components/icons";
 import { SupporterPaymentNotice } from "@/components/payment-notices";
 import { SubmitButton } from "@/components/submit-button";
-import { METHOD_CHOICE, METHOD_OFF, bundleTile } from "@/components/support-controls";
+import { METHOD_CHOICE, METHOD_OFF, METHOD_SELECTED, bundleTile } from "@/components/support-controls";
 import { formatUsd, shortName } from "@/lib/format";
 import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS, parseCustomUnits, supportCents } from "@/lib/pricing";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
@@ -116,7 +116,7 @@ export function SupportForm({
               className={bundleTile("regular", active)}
             >
               <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{n}M</span>
-              <span className={`mt-1 text-2xs font-medium ${active ? "text-iris-ink" : "text-muted"}`}>
+              <span className={`mt-1 text-sm font-medium ${active ? "text-iris-ink" : "text-muted"}`}>
                 {formatUsd(supportCents(n))}
               </span>
             </button>
@@ -128,7 +128,7 @@ export function SupportForm({
           <span className="flex max-w-full items-baseline justify-center font-display text-lg font-semibold leading-none tracking-[-0.04em] max-[360px]:text-base">
             {/* The same text, unseen, makes the field exactly as wide as what is typed. */}
             <span className="relative min-w-0 overflow-hidden">
-              <span aria-hidden className={`invisible whitespace-pre ${custom ? "pr-px" : "font-sans text-note tracking-normal"}`}>
+              <span aria-hidden className={`invisible whitespace-pre ${custom ? "pr-px" : "font-sans text-sm tracking-normal"}`}>
                 {custom || "Other"}
               </span>
               <input
@@ -140,13 +140,13 @@ export function SupportForm({
                 aria-invalid={amountError}
                 aria-describedby={amountError ? errorId : undefined}
                 onChange={(e) => setCustom(e.target.value)}
-                className="absolute inset-0 size-full bg-transparent text-center text-ink outline-none placeholder:font-sans placeholder:text-[13px] placeholder:font-semibold placeholder:tracking-normal placeholder:text-muted"
+                className="absolute inset-0 size-full bg-transparent text-center text-ink outline-none placeholder:font-sans placeholder:text-sm placeholder:font-semibold placeholder:tracking-normal placeholder:text-muted"
               />
             </span>
             {custom && "M"}
           </span>
           {custom && !amountError && (
-            <span className="mt-1 text-2xs font-medium text-iris-ink">{formatUsd(amountCents)}</span>
+            <span className="mt-1 text-sm font-medium text-iris-ink">{formatUsd(amountCents)}</span>
           )}
         </label>
       </div>
@@ -214,7 +214,7 @@ export function SupportForm({
                 m === "usdc" && usdcPaused
                   ? METHOD_OFF
                   : method === m
-                    ? "support-card-method-selected cursor-pointer bg-raised text-ink shadow-[0_1px_3px_rgba(28,28,30,0.12)] inset-ring-1 inset-ring-active-tab-edge"
+                    ? `${METHOD_SELECTED} cursor-pointer`
                     : "cursor-pointer text-muted hover:text-ink"
               }`}
             >
