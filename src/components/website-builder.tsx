@@ -15,7 +15,7 @@ const KINDS: { key: Kind; label: string }[] = [
 ];
 
 const THEMES: { key: BadgeTheme; label: string; ring?: string }[] = [
-  { key: "dark", label: "Dark", ring: "dark-theme:ring-1 dark-theme:ring-inset dark-theme:ring-button-edge" },
+  { key: "dark", label: "Dark", ring: "dark-theme:ring-1 dark-theme:ring-inset dark-theme:ring-field-edge" },
   { key: "light", label: "Light", ring: "ring-1 ring-inset ring-ink/15" },
   { key: "iris", label: "Iris" },
   { key: "lilac", label: "Lilac" },

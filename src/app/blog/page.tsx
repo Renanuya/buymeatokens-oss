@@ -87,7 +87,7 @@ export default async function BlogIndexPage() {
         {featured && (
           <Link
             href={`/blog/${featured.slug}`}
-            className="group mt-14 grid grid-cols-1 gap-6 rounded-[18px] bg-lilac p-6 transition hover:brightness-[1.02] sm:p-10 md:mt-20 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-10 md:p-12"
+            className="group mt-14 grid grid-cols-1 gap-6 rounded-[18px] bg-lilac p-6 transition dark-theme:bg-tile hover:brightness-[1.02] sm:p-10 md:mt-20 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-10 md:p-12"
           >
             <div className="min-w-0">
               <p className="eyebrow text-section-label">Start here · {categoryOf(featured).name}</p>

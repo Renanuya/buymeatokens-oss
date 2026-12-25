@@ -1,80 +1,81 @@
 /* Resolve colors against the local scheme so embedded previews can choose their own appearance. */
 @theme {
   /* Surfaces and text. The light theme's page is a warm gray and its cards are a step lighter; nothing
-     large comes near white, which glares. */
-  --color-paper: light-dark(#e8e6e2, #050505);
-  --color-surface: light-dark(#f4f3f0, #080808);
-  --color-raised: light-dark(#faf9f7, #161616);
-  --color-raised-edge: light-dark(rgb(0 0 0 / 6%), #383838);
+     large comes near white, which glares. The dark theme is black and calm: a card is a step lighter than the page and has
+     barely a line around it, text is white or gray, and colour is kept for data and for what is on. */
+  --color-paper: light-dark(#e8e6e2, #090909);
+  --color-surface: light-dark(#f4f3f0, #111111);
+  --color-raised: light-dark(#faf9f7, #141414);
+  --color-raised-edge: light-dark(rgb(0 0 0 / 6%), #212121);
   /* Inside a card: a quiet box (an icon, a message, a track), and the piece on it that is picked or under the pointer. */
-  --color-tile: light-dark(#e8e6e2, #1e1e1e);
-  --color-tile-active: light-dark(#faf9f7, #4a4a4a);
+  --color-tile: light-dark(#e8e6e2, #1c1c1c);
+  --color-tile-active: light-dark(#faf9f7, #2c2c2c);
   /* The box around tabs. Darker than the page in the light theme, where a tile has the page's own colour. */
-  --color-track: light-dark(#d9d7d2, #1e1e1e);
-  --color-night: light-dark(#242427, #0e0e0e);
-  --color-coal: light-dark(#1d1e21, #080808);
-  --color-code: light-dark(#1d1e21, #161616);
+  --color-track: light-dark(#d9d7d2, #1c1c1c);
+  --color-night: light-dark(#242427, #111111);
+  --color-coal: light-dark(#1d1e21, #111111);
+  --color-code: light-dark(#1d1e21, #141414);
   /* Hairlines between things. The edge of something people use is a field-edge or a button-edge, which stand out more. */
-  --color-line: light-dark(#d3d1cc, #363636);
-  --color-ink: light-dark(#1c1c1e, #f8f8f8);
-  --color-muted: light-dark(#5a5a5f, #bcbcbc);
-  --color-placeholder: light-dark(#606065, #ababab);
-  --color-section-label: light-dark(#5a5a5f, #bcbcbc);
+  --color-line: light-dark(#d3d1cc, #1f1f1f);
+  --color-ink: light-dark(#1c1c1e, #ffffff);
+  --color-muted: light-dark(#5a5a5f, #919191);
+  --color-placeholder: light-dark(#606065, #8a8a8a);
+  --color-section-label: light-dark(#5a5a5f, #919191);
   --color-list-marker: light-dark(color-mix(in srgb, #5b6cf2 70%, transparent), #5b6cf2);
   /* Ink text under the pointer. The dark theme's accent text is as white as its ink, so there it dims instead. */
-  --color-link-hover: light-dark(#4150cf, #bcbcbc);
+  --color-link-hover: light-dark(#4150cf, #b5b5b5);
   --color-selection: light-dark(#cdd2fb, #3c4691);
 
   /* Brand and accents */
-  --color-lilac: light-dark(#cdd2fb, #292929);
-  --color-lilac-soft: light-dark(#e9ebfc, #242424);
+  --color-lilac: light-dark(#cdd2fb, #242424);
+  --color-lilac-soft: light-dark(#e9ebfc, #1b1b1b);
   /* For fills and shapes. As text it is too light on a light surface; that is accent-text. */
   --color-iris: #5b6cf2;
-  --color-iris-ink: light-dark(#4858cf, #f8f8f8);
-  --color-accent-text: light-dark(#4150cf, #f8f8f8);
-  --color-accent-subdued: light-dark(rgb(91 108 242 / 45%), #bcbcbc);
+  --color-iris-ink: light-dark(#4858cf, #ffffff);
+  --color-accent-text: light-dark(#4150cf, #ffffff);
+  --color-accent-subdued: light-dark(rgb(91 108 242 / 45%), #6a6a6a);
   --color-fuel: light-dark(#aeb8fa, #5b6cf2);
   --color-on-fuel: light-dark(#1c1c1e, #050505);
   /* Small text on cards that are dark in both themes, where the dark theme's fuel is too dim to read. */
   --color-fuel-text: #aeb8fa;
-  /* Around overlapping pictures: the hero's own colour in the light theme, a gray line in the dark one. */
-  --color-hero-avatar-ring: light-dark(#e8e6e2, #5e5e5e);
+  /* Around overlapping pictures: the hero's own colour, so they look cut out. */
+  --color-hero-avatar-ring: light-dark(#e8e6e2, #090909);
   --color-coin-rim: light-dark(#5b6cf2, #5e5e5e);
   --color-coin-face: light-dark(#dfe3fd, #eee);
-  --color-hero-goal-track: light-dark(var(--color-lilac-soft), #777);
+  --color-hero-goal-track: light-dark(var(--color-lilac-soft), #2c2c2c);
   --color-hero-goal-fill: var(--color-focus);
 
   /* Controls */
-  --color-field-edge: light-dark(#84827e, #777);
-  --color-field-hover-edge: light-dark(#77777b, #a0a0a0);
-  --color-button-edge: light-dark(#b3b1ac, #777);
-  --color-button-hover-edge: light-dark(#838388, #a0a0a0);
-  --color-active-tab-edge: light-dark(transparent, #383838);
+  --color-field-edge: light-dark(#84827e, #636363);
+  --color-field-hover-edge: light-dark(#77777b, #8a8a8a);
+  --color-button-edge: light-dark(#b3b1ac, #333333);
+  --color-button-hover-edge: light-dark(#838388, #6a6a6a);
+  --color-active-tab-edge: transparent;
   --color-focus: #5b6cf2;
   /* A shade under the brand iris in the light theme, where its label is white. */
-  --color-primary: light-dark(#5465ee, #5b6cf2);
-  --color-primary-hover: light-dark(#4858cf, #6477ff);
-  --color-on-primary: light-dark(#fff, #050505);
-  --color-action: light-dark(#1c1c1e, #fff);
-  --color-on-action: light-dark(#fff, #050505);
-  --color-action-hover: light-dark(#000, #e9e9ed);
-  --color-action-edge: light-dark(transparent, #777);
+  --color-primary: #5465ee;
+  --color-primary-hover: #4858cf;
+  --color-on-primary: #fff;
+  --color-action: light-dark(#1c1c1e, #ffffff);
+  --color-on-action: light-dark(#fff, #000000);
+  --color-action-hover: light-dark(#000, #e4e4e4);
+  --color-action-edge: transparent;
   --color-on-action-muted: light-dark(rgb(255 255 255 / 60%), #bcbcbc);
   --color-on-action-subtle: light-dark(rgb(255 255 255 / 55%), #bcbcbc);
   --color-on-action-success: light-dark(var(--color-emerald-400), #9de7c0);
   --color-night-control-edge: light-dark(#808085, #777);
   --color-switch-on: #5b6cf2;
-  --color-switch-on-thumb: light-dark(#fff, #050505);
-  --color-switch-off: light-dark(#838388, #686868);
+  --color-switch-on-thumb: #fff;
+  --color-switch-off: light-dark(#838388, #6a6a6a);
   --color-switch-thumb: light-dark(#fff, #f8f8f8);
   --color-scrim: light-dark(#1c1c1e, #000);
 
   /* Data and payment marks */
   --color-chart-fill: #5b6cf2;
   --color-chart-current: #aeb8fa;
-  --color-chart-planned: light-dark(var(--color-line), #777);
-  --color-chart-label: light-dark(#9c9c9e, #bcbcbc);
-  --color-goal-total: light-dark(rgb(255 255 255 / 40%), #bcbcbc);
+  --color-chart-planned: light-dark(var(--color-line), #3a3a3a);
+  --color-chart-label: light-dark(#9c9c9e, #919191);
+  --color-goal-total: light-dark(rgb(255 255 255 / 40%), #919191);
   --color-secondary-icon: light-dark(rgb(28 28 30 / 30%), #aaa);
   --color-progress-total: light-dark(rgb(28 28 30 / 25%), #aaa);
   --color-paypal-mark: light-dark(#003087, #9fc9ff);
@@ -155,35 +156,43 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
   }
 }
 
-/* Quiet, compact surfaces for payment cards and the amount controls inside them. */
+/* Payment cards and the amount controls inside them. An amount is a filled box with its text; only the picked one has
+   an edge. */
 .support-card-surface {
   @variant dark-theme {
-    border-color: #25262a;
-    background-color: #0d0e10;
+    border-color: #1f1f1f;
+    background-color: #111111;
+  }
+}
+/* The homepage demo sits on a card of its own, so it is one step lighter. */
+.bg-night .support-card-surface {
+  @variant dark-theme {
+    border-color: #262626;
+    background-color: #181818;
   }
 }
 .support-card-tile:not(.support-card-tile-selected) {
   @variant dark-theme {
-    border-color: #66686f;
-    background-color: #1a1b1e;
+    border-color: transparent;
+    background-color: #1f1f1f;
   }
 }
 .support-card-tile:not(.support-card-tile-selected):hover {
   @variant dark-theme {
-    background-color: #202125;
+    background-color: #272727;
   }
 }
 .support-card-tile-selected {
   @variant dark-theme {
-    border-color: #5b6cf2;
-    background-color: #25283b;
-    box-shadow: inset 0 0 0 1px #5b6cf2;
+    border-color: #ffffff;
+    background-color: #2a2a2a;
+    box-shadow: none;
   }
 }
 .support-card-field {
   @variant dark-theme {
-    border-color: #66686f;
-    background-color: #1b1c1f;
+    border-color: #666666;
+    background-color: #131313;
   }
 }
 /* .border-focus: the homepage demo draws the field it is typing into as focused. */
@@ -195,25 +204,25 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
 }
 .support-card-methods {
   @variant dark-theme {
-    background-color: #1a1b1e;
+    background-color: #1f1f1f;
   }
 }
 .support-card-method-selected {
   @variant dark-theme {
-    background-color: #3a3c42;
-    box-shadow: inset 0 0 0 1px #5c5f67;
+    background-color: #343434;
+    box-shadow: none;
     color: var(--color-ink);
   }
 }
 .support-card-pay {
   @variant dark-theme {
     background-color: #fff;
-    color: #050505;
+    color: #000000;
   }
 }
 .support-card-pay:not(:disabled):hover {
   @variant dark-theme {
-    background-color: #e9e9ed;
+    background-color: #e4e4e4;
   }
 }
 

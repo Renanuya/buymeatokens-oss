@@ -66,7 +66,7 @@ function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; cl
             name={c.displayName || c.username}
             url={c.avatarUrl}
             imageSize={44}
-            className="size-11 rounded-full! bg-raised! text-xs text-accent-text! ring-[3px] ring-hero-avatar-ring dark-theme:border-2 dark-theme:border-hero-avatar-ring dark-theme:ring-0"
+            className="size-11 rounded-full! bg-raised! text-xs text-accent-text! ring-[3px] ring-hero-avatar-ring"
           />
         </Link>
       ))}

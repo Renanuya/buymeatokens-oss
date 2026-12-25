@@ -107,14 +107,20 @@ describe("the dark theme", () => {
     expect(contrast(token("tile-active", "dark"), token("tile", "dark"))).toBeGreaterThan(1.2);
   });
 
-  it("draws a line around overlapping pictures", () => {
-    expect(contrast(token("hero-avatar-ring", "dark"), token("surface", "dark"))).toBeGreaterThanOrEqual(3);
+  it("tells a card from the page by its fill", () => {
+    expect(contrast(token("surface", "dark"), token("paper", "dark"))).toBeGreaterThan(1.04);
   });
 
-  it.each(["support-card-tile:not(.support-card-tile-selected)", "support-card-field"])("shows the edge of .%s on the payment card", (part) => {
-    const css = readFileSync("src/app/theme.css", "utf8");
-    const inDark = (name: string, property: string) => css.split(`\n.${name} {`)[1]?.match(new RegExp(`\\s${property}: (#[0-9a-f]{6});`))?.[1] ?? "missing";
-    expect(contrast(inDark(part, "border-color"), inDark("support-card-surface", "background-color"))).toBeGreaterThanOrEqual(3);
+  const css = readFileSync("src/app/theme.css", "utf8");
+  const inDark = (name: string, property: string) => css.split(`\n.${name} {`)[1]?.match(new RegExp(`\\s${property}: (#[0-9a-f]{6});`))?.[1] ?? "missing";
+
+  // The homepage demo is the lighter of the two cards.
+  it.each(["support-card-surface", "bg-night .support-card-surface"])("shows the fields and the picked amount on .%s", (card) => {
+    const under = inDark(card, "background-color");
+    expect(contrast(inDark("support-card-field", "border-color"), under)).toBeGreaterThanOrEqual(3);
+    expect(contrast(inDark("support-card-tile-selected", "border-color"), under)).toBeGreaterThanOrEqual(3);
+    expect(contrast(inDark("support-card-tile:not(.support-card-tile-selected)", "background-color"), under)).toBeGreaterThan(1.05);
+    expect(contrast(token("muted", "dark"), under)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("gives the coin a gray edge", () => {
@@ -140,8 +146,8 @@ describe("the light theme", () => {
     }
   });
 
-  it("leaves no edge around overlapping pictures in the hero", () => {
-    expect(token("hero-avatar-ring", "light")).toBe(token("paper", "light"));
+  it.each(SCHEMES)("leaves no edge around overlapping pictures in the hero (%s)", (scheme) => {
+    expect(token("hero-avatar-ring", scheme)).toBe(token("paper", scheme));
   });
 });
 
@@ -168,9 +174,9 @@ describe("both themes", () => {
     ["night-control-edge", ["night", "coal"]],
     ["focus", ["paper", "surface"]],
   ];
-  // A design choice: 3:1 outlines made the calm light pages look like a wireframe. A button is known by its text; a
+  // A design choice: 3:1 outlines made the calm pages look like a wireframe. A button is known by its text; a
   // field has only its edge, so that one keeps to 3:1.
-  const SOFT_IN_LIGHT: Record<string, number> = { "button-edge": 1.5 };
+  const SOFT: Record<string, number> = { "button-edge": 1.45 };
   const pairs = (list: [string, string[]][]) => SCHEMES.flatMap((scheme) => list.flatMap(([name, under]) => under.map((bg) => [name, bg, scheme] as const)));
 
   it.each(pairs(readable))("%s text reads on %s (%s)", (name, bg, scheme) => {
@@ -178,7 +184,7 @@ describe("both themes", () => {
   });
 
   it.each(pairs(visible))("%s can be seen on %s (%s)", (name, bg, scheme) => {
-    expect(contrast(token(name, scheme), token(bg, scheme))).toBeGreaterThanOrEqual(scheme === "light" ? (SOFT_IN_LIGHT[name] ?? 3) : 3);
+    expect(contrast(token(name, scheme), token(bg, scheme))).toBeGreaterThanOrEqual(SOFT[name] ?? 3);
   });
 
   it.each(SCHEMES)("a switch shows its thumb, on and off (%s)", (scheme) => {

@@ -139,7 +139,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               One last step
             </p>
             <p className="display mt-3 text-3xl">
-              Set up payments to start receiving <span className="text-fuel">fuel.</span>
+              Set up payments to start receiving <span className="text-fuel dark-theme:text-muted">fuel.</span>
             </p>
             <p className="mt-2 max-w-md text-sm text-white/60">
               {USDC_PAUSED ? "USDC is inactive for now. " : ""}Add PayPal and you&apos;re live in 30 seconds, or connect Stripe for cards.

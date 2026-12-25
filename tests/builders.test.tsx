@@ -23,8 +23,8 @@ describe("the badge, wall and website builders", () => {
 
   it.each([["badge", badge], ["website", website]])("draws an edge around the dark colour of the %s in the dark theme", (_, html) => {
     const dot = html.match(/aria-label="Dark"[^>]*><span class="([^"]*)"/)?.[1] ?? "";
-    expect(dot).toContain("dark-theme:ring-button-edge");
-    expect(contrast(token("button-edge", "dark"), token("surface", "dark"))).toBeGreaterThanOrEqual(3);
+    expect(dot).toContain("dark-theme:ring-field-edge");
+    expect(contrast(token("field-edge", "dark"), token("surface", "dark"))).toBeGreaterThanOrEqual(3);
     expect(contrast(BADGE_BACKGROUNDS.dark, token("surface", "dark"))).toBeLessThan(3);
   });
 
