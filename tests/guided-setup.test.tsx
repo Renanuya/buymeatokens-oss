@@ -607,7 +607,7 @@ describe("existing creators and goals", () => {
       socials: { youtube: "https://www.youtube.com/@maker" },
     });
     full.set("social_website", "javascript:alert(1)");
-    expect(await updateProfileAction({}, full)).toEqual({ error: expect.stringContaining("Website:") });
+    expect(await updateProfileAction({}, full)).toEqual({ error: expect.stringContaining("website address") });
     full.set("social_website", "");
     full.set("projectUrl", "");
     await updateProfileAction({}, full);
