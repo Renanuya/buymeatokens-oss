@@ -15,6 +15,17 @@ const nextConfig: NextConfig = {
     // directories and validators, some of them in the browser.
     return [
       {
+        // Not the API: its routes set their own, stricter where they serve uploaded photos.
+        source: "/((?!api/).*)",
+        headers: [
+          // Only this site may show its pages in a frame, so nobody can lay their own buttons over ours.
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+      {
         source: "/funding.json",
         headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
       },

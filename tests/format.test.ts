@@ -87,6 +87,11 @@ describe("oneLine", () => {
     expect(oneLine("a\tb\u0000c\u007fd e f")).toBe("a b c d e f");
   });
 
+  it("drops characters that would break an SVG or a feed, and keeps emoji", () => {
+    expect(oneLine("a\uffffb\ufffec\ud800d")).toBe("a b c d");
+    expect(oneLine("Ada 🚀")).toBe("Ada 🚀");
+  });
+
   it("keeps text at the limit and truncates longer text with an ellipsis", () => {
     expect(oneLine("x".repeat(40))).toBe("x".repeat(40));
     const cut = oneLine("x".repeat(50));
