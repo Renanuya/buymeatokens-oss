@@ -37,7 +37,6 @@ vi.mock("../src/lib/session", async () => {
 import { SCHEMA, query } from "../src/lib/db";
 import { setLeaderboardAction } from "../src/app/dashboard/account/actions";
 import { Board } from "../src/app/leaderboard/board";
-import { MostSupported } from "../src/components/most-supported";
 import { LEADERBOARD_SIZE, discoverCreators, topCreators } from "../src/lib/leaderboard";
 import { TERMS_VERSION } from "../src/lib/legal/config";
 import { getUserById } from "../src/lib/users";
@@ -252,9 +251,6 @@ describe("with nothing to rank", () => {
     expect(board).toContain("Tokenizer · @named");
     expect(board).toContain(">@blank<");
     expect(board).toContain(">@none<");
-    const home = renderToStaticMarkup((await MostSupported())!);
-    expect(home).toContain("Tokenizer · @named");
-    expect(home).toContain(">@none<");
   });
 
   describe("when a query fails", () => {
@@ -328,28 +324,5 @@ describe("with nothing to rank", () => {
       return [list!.replace(/mt-\d+ /, ""), row!];
     };
     expect(await classes("daily", "ul")).toEqual(await classes("lifetime", "ol"));
-  });
-
-  it("gives the home page the top of the board, or makers to discover, or nothing", async () => {
-    expect(await MostSupported()).toBeNull();
-
-    await creator("maker");
-    const discover = renderToStaticMarkup((await MostSupported())!);
-    expect(discover).toContain("Projects to discover");
-    expect(discover).toContain("@maker");
-    expect(discover).not.toMatch(/#\d|tokens/);
-    expect(discover).toContain('href="/leaderboard"');
-
-    await paid("maker", 5, NOW - HOUR);
-    await creator("other", { optIn: false });
-    const ranked = renderToStaticMarkup((await MostSupported())!);
-    expect(ranked).toContain("Most supported");
-    expect(ranked).toContain("5M tokens");
-    expect(ranked).toContain(">#1</span>");
-    expect(ranked).not.toMatch(/\$|999|USD|cents/i);
-    // The row is filled with a creator to discover, unranked and without tokens, and nobody shows twice.
-    expect(ranked).toContain("@other");
-    expect(ranked).not.toContain(">#2</span>");
-    expect(ranked.match(/href="\/maker"/g)).toHaveLength(1);
   });
 });

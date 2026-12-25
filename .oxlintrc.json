@@ -1,0 +1,23 @@
+{
+  // Mistakes only, no style rules. The type checker and check:ui cover the rest.
+  // oxlint and not ESLint: ESLint's TypeScript parser does not support the TypeScript 7 this project uses.
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "oxc", "react", "nextjs"],
+  "categories": { "correctness": "error" },
+  "options": { "reportUnusedDisableDirectives": "error" },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    // Advice for the React Compiler, which this project doesn't use.
+    "react/purity": "off",
+    "react/refs": "off",
+    "react/set-state-in-effect": "off",
+    // Matching control characters is what these patterns are for: they take them out of what people type.
+    "no-control-regex": "off",
+    "no-misleading-character-class": "off",
+    // Old browsers can't leave out the name in catch (e), and public/widget.js runs in them.
+    "no-unused-vars": ["error", { "caughtErrors": "none", "argsIgnorePattern": "^_" }]
+  },
+  "overrides": [{ "files": ["scripts/**"], "rules": { "react/rules-of-hooks": "off" } }],
+  "ignorePatterns": [".next*/**", "next-env.d.ts"]
+}

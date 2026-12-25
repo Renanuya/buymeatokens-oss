@@ -69,6 +69,7 @@ export function DeleteAccountRow({ confirmName, children }: { confirmName: strin
   // Opened from a link, there is no earlier focus to go back to; the row is where the visitor is.
   useEffect(() => {
     if (!open) return;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the button as it is when the dialog closes
     return () => trigger.current?.focus();
   }, [open]);
 
