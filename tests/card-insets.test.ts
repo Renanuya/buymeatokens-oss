@@ -32,7 +32,7 @@ describe("shared card insets", () => {
       ["src/app/apply/apply-form.tsx", '"form-card form-inset space-y-6"'],
       ["src/app/onboarding/setup-card.tsx", '"form-card relative'],
       ["src/app/onboarding/step-head.tsx", '"stagger form-inset form-inset-step"'],
-      ["src/app/onboarding/step-forms.tsx", '"flex w-full items-center gap-3.5 px-4 py-3.5 text-left"'],
+      ["src/app/onboarding/step-forms.tsx", '"flex w-full items-center gap-3.5 px-4 py-3.5 text-left outline-none"'],
       ["src/app/onboarding/step-forms.tsx", '"space-y-4 border-t border-line px-4 pb-5 pt-4"'],
     ]);
   });

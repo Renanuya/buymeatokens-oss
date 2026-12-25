@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,10 +9,12 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("react-dom", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-dom")>()),
   useFormStatus: () => ({ pending: mocks.pending }),
+  createPortal: (node: unknown) => node,
 }));
 
 import StripePage from "../src/app/dashboard/stripe/page";
-import { PaymentMethods, type StripeState } from "../src/app/dashboard/stripe/payment-methods";
+import { keepInPlace } from "../src/app/dashboard/stripe/keep-in-place";
+import { PaymentMethods, RemoveDialog, TurnOff, type StripeState } from "../src/app/dashboard/stripe/payment-methods";
 import { StripeGuide } from "../src/app/dashboard/stripe/stripe-guide";
 import { encrypt } from "../src/lib/crypto";
 import { legalCopy } from "../src/lib/legal/copy";
@@ -20,7 +23,7 @@ import { USDC_PAUSED_REASON } from "../src/lib/usdc-status";
 const WALLET = `0x${"ab".repeat(20)}`;
 const KEY = ["rk", "live", "exampleexample9876"].join("_");
 const text = (html: string) =>
-  html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/ ([.,])/g, "$1");
+  html.replace(/<wbr\/?>/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").replace(/ ([.,])/g, "$1");
 /** One method's row, from its id to the next one. */
 const row = (html: string, method: string) => html.split(/<li id="/).find((part) => part.startsWith(`${method}"`)) ?? "";
 const toggle = (html: string, method: string) => html.match(new RegExp(`<button[^>]*id="${method}-toggle"[^>]*>`))?.[0] ?? "";
@@ -123,7 +126,7 @@ describe("what has to be said", () => {
       "click Create restricted key, not the secret one",
       "How will you be using this key? Providing this key to a third-party application",
       "Name buymeatokens",
-      "Website, if asked https://buymeatokens.test",
+      "Website, if asked buymeatokens.test",
       "All other permissions None",
       "Stripe shows a live key only once",
       "sandbox (test mode)",
@@ -150,5 +153,122 @@ describe("what has to be said", () => {
 it("says what each form is doing while it works", () => {
   mocks.pending = true;
   const html = list({ paypalEmail: "maker@example.com", stripe: { mode: "live", last4: "9876" }, usdcAddress: WALLET });
-  for (const label of ["Saving…", "Checking with Stripe…", "Removing…", "Disconnecting…"]) expect(html).toContain(label);
+  for (const label of ["Saving…", "Checking…", "Removing…", "Disconnecting…"]) expect(html).toContain(label);
+});
+
+it("shows one main button: a row's while all are closed, else the open form's", () => {
+  const main = (html: string) => ["paypal", "stripe"].filter((method) => toggle(html, method).includes("btn-dark"));
+  expect(main(list())).toEqual(["paypal"]);
+  expect(main(list({ initialOpen: "stripe" }))).toEqual([]);
+  const test = { mode: "test", last4: "9876" } as const;
+  expect(main(list({ stripe: test }))).toEqual(["stripe"]);
+  expect(main(list({ stripe: test, initialOpen: "paypal" }))).toEqual([]);
+});
+
+it("lets a long email break before its @ and nowhere else first", () => {
+  expect(list({ paypalEmail: "alexandra.thompson@example.com" })).toContain("alexandra.thompson<wbr/>@example.com");
+});
+
+describe("removing what can't be typed in again", () => {
+  const question = { title: "Disconnect Stripe?", body: "You'll need a new key.", yes: "Disconnect" };
+  // The dialog goes into the page's body; createPortal above leaves it where it is.
+  beforeEach(() => vi.stubGlobal("document", { body: null }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("stops the first click on the key and the wallet to ask, and lets PayPal's through", () => {
+    /** Presses the button while it's first rendered, and returns the page after that. */
+    const press = (asks: boolean) => {
+      const preventDefault = vi.fn();
+      const Pressed = () => {
+        const pressed = useRef(false);
+        const node = TurnOff({ action: async () => {}, pendingText: "Removing…", question: asks ? question : undefined, children: "Remove" });
+        if (!pressed.current) {
+          pressed.current = true;
+          const [form] = (node.props as { children: [{ props: { onSubmit: (event: unknown) => void } }] }).children;
+          form.props.onSubmit({ preventDefault });
+        }
+        return node;
+      };
+      return { html: renderToStaticMarkup(<Pressed />), preventDefault };
+    };
+    const key = press(true);
+    expect(key.preventDefault).toHaveBeenCalledOnce();
+    expect(key.html).toContain("<dialog");
+    const paypal = press(false);
+    expect(paypal.preventDefault).not.toHaveBeenCalled();
+    expect(paypal.html).not.toContain("<dialog");
+  });
+
+  it("asks in a dialog, with Cancel first", () => {
+    const html = renderToStaticMarkup(<RemoveDialog question={question} onAnswer={() => {}} />);
+    expect(html).toMatch(/^<dialog[^>]*aria-labelledby/);
+    const buttons = html.match(/<button[^>]*>[^<]*/g) ?? [];
+    expect(buttons.map((button) => button.split(">")[1])).toEqual(["Cancel", "Disconnect"]);
+    expect(buttons[1]).toContain("btn-danger");
+    for (const button of buttons) expect(button).toContain('type="button"');
+  });
+
+  it("only goes ahead on a yes", () => {
+    const answers: boolean[] = [];
+    type Node = { props: { onClick?: () => void; onClose?: () => void; children?: unknown } };
+    const found: Node[] = [];
+    const walk = (node: unknown): void => {
+      if (Array.isArray(node)) return node.forEach(walk);
+      if (!node || typeof node !== "object" || !("props" in node)) return;
+      const el = node as Node;
+      if (el.props.onClick || el.props.onClose) found.push(el);
+      walk(el.props.children);
+    };
+    const Probe = () => {
+      walk(RemoveDialog({ question, onAnswer: (yes) => answers.push(yes) }));
+      return null;
+    };
+    renderToStaticMarkup(<Probe />);
+    const [dialog, cancel, yes] = found;
+    dialog.props.onClose!();
+    cancel.props.onClick!();
+    yes.props.onClick!();
+    expect(answers).toEqual([false, false, true]);
+  });
+});
+
+describe("keeping a tapped row in place", () => {
+  function screen() {
+    const frames: ((now: number) => void)[] = [];
+    const listeners = new Map<string, () => void>();
+    const row = { top: 420 };
+    const scrollBy = vi.fn(({ top }: { top: number }) => void (row.top -= top));
+    vi.stubGlobal("window", {
+      scrollBy,
+      addEventListener: (type: string, run: () => void) => listeners.set(type, run),
+      removeEventListener: (type: string) => listeners.delete(type),
+    });
+    vi.stubGlobal("performance", { now: () => 0 });
+    vi.stubGlobal("requestAnimationFrame", (run: (now: number) => void) => frames.push(run));
+    vi.stubGlobal("cancelAnimationFrame", () => void (frames.length = 0));
+    keepInPlace({ getBoundingClientRect: () => ({ top: row.top }) } as HTMLElement);
+    return { row, scrollBy, listeners, frame: (now: number) => frames.shift()?.(now), waiting: () => frames.length };
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("follows it while the row above folds, then lets go", () => {
+    const { row, frame, waiting, listeners } = screen();
+    for (const [now, moved] of [[16, 100], [200, 250], [450, 91]]) {
+      row.top -= moved;
+      frame(now);
+      expect(row.top).toBe(420);
+    }
+    frame(700);
+    expect(waiting()).toBe(0);
+    expect(listeners.size).toBe(0);
+  });
+
+  it("gives way to the reader's own scrolling", () => {
+    const { row, scrollBy, frame, listeners } = screen();
+    listeners.get("wheel")!();
+    row.top -= 100;
+    frame(16);
+    expect(scrollBy).not.toHaveBeenCalled();
+    expect(listeners.size).toBe(0);
+  });
 });

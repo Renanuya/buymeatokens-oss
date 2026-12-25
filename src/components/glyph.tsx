@@ -335,7 +335,9 @@ const SOLID = {
   card: <path d="M4 3h16a2 2 0 0 1 2 2v2H2V5a2 2 0 0 1 2-2ZM2 10h20v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9Zm3 5v3h6v-3H5Z" fillRule="evenodd" />,
   wallet: <path d="M4 3h15v3H5a1 1 0 0 0 0 2h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm12 11v3h3v-3h-3Z" fillRule="evenodd" />,
   lock: <path d="M6 10V8a6 6 0 0 1 12 0v2h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2Zm3 0h6V8a3 3 0 0 0-6 0v2Z" fillRule="evenodd" />,
-  link: <path d="m14 3 1-1a5 5 0 0 1 7 7l-5 5a5 5 0 0 1-7 0l2-2a2 2 0 0 0 3 0l5-5a2 2 0 0 0-3-3l-1 1-2-2Zm-4 18-1 1a5 5 0 0 1-7-7l5-5a5 5 0 0 1 7 0l-2 2a2 2 0 0 0-3 0l-5 5a2 2 0 0 0 3 3l1-1 2 2Z" />,
+  // Scaled about the middle, so the outer curves stay inside the 2 to 22 that SolidGlyph shows.
+  link: <path transform="translate(1.6 1.6) scale(.8667)" d="m14 3 1-1a5 5 0 0 1 7 7l-5 5a5 5 0 0 1-7 0l2-2a2 2 0 0 0 3 0l5-5a2 2 0 0 0-3-3l-1 1-2-2Zm-4 18-1 1a5 5 0 0 1-7-7l5-5a5 5 0 0 1 7 0l-2 2a2 2 0 0 0-3 0l-5 5a2 2 0 0 0 3 3l1-1 2 2Z" />,
+  "external-link": <path d="M5 2h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3Zm3.5 5v2.6h4.06l-6.1 6.1 1.84 1.84 6.1-6.1v4.06H17V7H8.5Z" fillRule="evenodd" />,
   code: <path d="m8 4 2 3-5 5 5 5-2 3-8-8 8-8Zm8 0 8 8-8 8-2-3 5-5-5-5 2-3Z" />,
   heart: LINE.heart,
   sparkles: (
@@ -360,6 +362,7 @@ const SOLID = {
       <path d="M2 21v-2a7 7 0 0 1 14 0v2H2ZM18 13a4 4 0 0 1 4 4v4h-4v-2a9 9 0 0 0-2.3-6H18Z" />
     </>
   ),
+  "at-sign": <path d="M18.43 19.66A10 10 0 1 1 22 12v1.2a3.8 3.8 0 0 1-7.6 0V7H17v6.2a1.2 1.2 0 0 0 2.4 0V12a7.4 7.4 0 1 0-2.64 5.67l1.67 1.99ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2.6a2.4 2.4 0 1 0 0 4.8 2.4 2.4 0 0 0 0-4.8Z" />,
   // The rows of the page settings (src/app/dashboard/settings/settings-list.tsx).
   user: (
     <>

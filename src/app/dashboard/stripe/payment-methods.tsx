@@ -1,15 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { PaymentMark } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Dialog } from "@/components/ui/dialog";
 import { Status } from "@/components/ui/status";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { disconnectStripeAction, removePaypalEmailAction, removeUsdcAddressAction } from "../actions";
-import { PaypalEmailForm } from "./paypal-form";
+import { keepInPlace } from "./keep-in-place";
+import { EmailAddress, PaypalEmailForm } from "./paypal-form";
 import { StripeKeyForm } from "./stripe-key-form";
 import { UsdcAddressForm } from "./usdc-form";
 
@@ -21,10 +23,10 @@ const isMethod = (value: string): value is Method => (METHODS as readonly string
 export type StripeState = { mode: "live" | "test" | "unreadable"; last4: string | null } | null;
 
 /** `detail` is a few words beside the button; `reason` is a sentence, so it gets the row's whole width. */
-type Look = { dot: "on" | "warning" | "off"; state: string; detail?: string; reason?: string };
+type Look = { dot: "on" | "warning" | "off"; state: string; detail?: ReactNode; reason?: string };
 
 function paypalLook(email: string | null): Look {
-  return email ? { dot: "on", state: "On", detail: email } : { dot: "off", state: "Off", detail: "PayPal balance and cards" };
+  return email ? { dot: "on", state: "On", detail: <EmailAddress email={email} /> } : { dot: "off", state: "Off", detail: "PayPal balance and cards" };
 }
 
 function stripeLook(stripe: StripeState): Look {
@@ -59,37 +61,39 @@ function MethodRow({
   look: Look;
   /** The button that opens the settings; a method with nothing to change has none. */
   action: string | null;
+  /** The page's one main button. */
   main?: boolean;
   open: boolean;
-  onToggle: () => void;
+  onToggle: (button: HTMLElement) => void;
   children?: ReactNode;
 }) {
   return (
     <li id={method} className="scroll-mt-6">
-      <div className="flex items-center gap-3.5 px-4 py-4 sm:px-5">
+      {/* On the narrowest phones the detail gets the row's whole width, under the button: an email needs it. */}
+      <div className="flex items-center gap-x-3.5 gap-y-2 px-4 py-4 max-xs:flex-wrap sm:px-5">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line">
           <PaymentMark method={method} className={`size-5 ${color}`} />
         </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2.5">
+        <div className="min-w-0 flex-1 max-xs:contents">
+          <div className="flex flex-wrap items-center gap-x-2.5 max-xs:min-w-0 max-xs:flex-1">
             <h2 className="text-lead font-semibold">{title}</h2>
             <span className="inline-flex items-center gap-1.5 text-xs text-muted">
               <Status state={look.dot} className="scale-75" />
               {look.state}
             </span>
           </div>
-          {look.detail && <p className="mt-0.5 text-note leading-snug text-muted wrap-anywhere">{look.detail}</p>}
+          {look.detail && <p className="mt-0.5 text-note leading-snug text-muted wrap-anywhere max-xs:order-1 max-xs:mt-0 max-xs:w-full">{look.detail}</p>}
         </div>
         {action && (
           <Button
             id={`${method}-toggle`}
-            look={main && !open ? "primary" : "secondary"}
+            look={main ? "primary" : "secondary"}
             size="sm"
             type="button"
             aria-label={`${open ? "Close" : action} ${title}`}
             aria-expanded={open}
             aria-controls={`${method}-settings`}
-            onClick={onToggle}
+            onClick={(event) => onToggle(event.currentTarget)}
             className="w-21 shrink-0"
           >
             {open ? "Close" : action}
@@ -109,13 +113,59 @@ function MethodRow({
   );
 }
 
-function TurnOff({ action, pendingText, children }: { action: () => Promise<void>; pendingText: string; children: string }) {
+type Question = { title: string; body: string; yes: string };
+
+/** Asks before something that can't be brought back is removed. Cancel comes first, so Enter on opening changes nothing. */
+export function RemoveDialog({ question, onAnswer }: { question: Question; onAnswer: (yes: boolean) => void }) {
+  const id = useId();
   return (
-    <form action={action}>
-      <SubmitButton look="secondary" size="xs" pendingText={pendingText}>
-        {children}
-      </SubmitButton>
-    </form>
+    <Dialog aria-labelledby={`${id}-title`} aria-describedby={`${id}-body`} onClose={() => onAnswer(false)} className="max-w-sm">
+      <div className="p-5 sm:p-6">
+        <h2 id={`${id}-title`} className="font-display text-xl font-semibold tracking-heading">{question.title}</h2>
+        <p id={`${id}-body`} className="mt-2 text-sm leading-relaxed text-muted">{question.body}</p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <Button look="ghost" size="sm" type="button" onClick={() => onAnswer(false)}>Cancel</Button>
+          <Button look="danger" size="sm" type="button" onClick={() => onAnswer(true)}>{question.yes}</Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+/** Turns a method off. With a `question` it asks first, for what the creator can't simply type in again. */
+export function TurnOff({ action, pendingText, question, children }: { action: () => Promise<void>; pendingText: string; question?: Question; children: string }) {
+  const form = useRef<HTMLFormElement>(null);
+  const sure = useRef(false);
+  const [asking, setAsking] = useState(false);
+  return (
+    <>
+      <form
+        ref={form}
+        action={action}
+        onSubmit={(event) => {
+          if (question && !sure.current) {
+            event.preventDefault();
+            setAsking(true);
+          }
+          sure.current = false;
+        }}
+      >
+        <SubmitButton look="secondary" size="xs" pendingText={pendingText}>
+          {children}
+        </SubmitButton>
+      </form>
+      {question && asking && (
+        <RemoveDialog
+          question={question}
+          onAnswer={(yes) => {
+            setAsking(false);
+            if (!yes) return;
+            sure.current = true;
+            form.current?.requestSubmit();
+          }}
+        />
+      )}
+    </>
   );
 }
 
@@ -140,7 +190,11 @@ function StripeSettings({ stripe, guide, onSaved, onActivity }: { stripe: Stripe
         <p className="mt-1.5 text-xs leading-relaxed text-muted">Availability and payout times depend on Stripe and your country.</p>
       </div>
       {stripe && (
-        <TurnOff action={disconnectStripeAction} pendingText="Disconnecting…">
+        <TurnOff
+          action={disconnectStripeAction}
+          pendingText="Disconnecting…"
+          question={{ title: "Disconnect Stripe?", body: "We delete your saved key. To take card payments again, you'll need a new one.", yes: "Disconnect" }}
+        >
           Disconnect Stripe
         </TurnOff>
       )}
@@ -182,7 +236,12 @@ export function PaymentMethods({
     },
     [startOver],
   );
-  const toggle = (method: Method) => () => (open === method ? setOpen(null) : show(method));
+  const toggle = (method: Method) => (button: HTMLElement) => {
+    // Opening one folds the one above it, which would carry this row up and away.
+    keepInPlace(button);
+    if (open === method) setOpen(null);
+    else show(method);
+  };
   const events = (method: Method) => ({
     onSaved: () => void saved.current.add(method),
     onActivity: () => void saved.current.delete(method),
@@ -215,13 +274,15 @@ export function PaymentMethods({
     }
   });
 
+  // While a method is open, its own form has the main button.
+  const allClosed = open === null;
   const nothingOn = !paypalEmail && !stripe && (USDC_PAUSED || !usdcAddress);
   const row = (method: Method) => ({ method, open: open === method, onToggle: toggle(method) });
 
   return (
     <Card inset="none">
       <ul className="divide-y divide-line">
-        <MethodRow {...row("paypal")} title="PayPal" color="text-paypal-mark" look={paypalLook(paypalEmail)} action={paypalEmail ? "Change" : "Set up"} main={nothingOn}>
+        <MethodRow {...row("paypal")} title="PayPal" color="text-paypal-mark" look={paypalLook(paypalEmail)} action={paypalEmail ? "Change" : "Set up"} main={allClosed && nothingOn}>
           <PaypalEmailForm key={starts.paypal} current={paypalEmail} {...events("paypal")} />
           <p className="text-note leading-relaxed text-muted">
             In PayPal, under Website payments, turn on{" "}
@@ -241,7 +302,7 @@ export function PaymentMethods({
           color="text-stripe-mark"
           look={stripeLook(stripe)}
           action={!stripe ? "Set up" : stripe.mode === "live" ? "Change" : stripe.mode === "test" ? "Go live" : "Fix"}
-          main={!paypalEmail && stripe !== null && stripe.mode !== "live"}
+          main={allClosed && !paypalEmail && stripe !== null && stripe.mode !== "live"}
         >
           <StripeSettings key={starts.stripe} stripe={stripe} guide={stripeGuide} {...events("stripe")} />
         </MethodRow>
@@ -268,7 +329,15 @@ export function PaymentMethods({
             </>
           )}
           {usdcAddress && (
-            <TurnOff action={removeUsdcAddressAction} pendingText="Removing…">
+            <TurnOff
+              action={removeUsdcAddressAction}
+              pendingText="Removing…"
+              question={{
+                title: "Remove your wallet address?",
+                body: USDC_PAUSED ? "You can't add it again while USDC is inactive." : "Supporters can't pay with USDC until you add one again.",
+                yes: "Remove",
+              }}
+            >
               {USDC_PAUSED ? "Remove saved address" : "Stop accepting USDC"}
             </TurnOff>
           )}
