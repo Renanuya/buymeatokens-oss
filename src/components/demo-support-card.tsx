@@ -329,7 +329,8 @@ export function DemoSupportCard({ badge = "", className = "" }: {
                   setCustom(event.target.value);
                   setStatus("idle");
                 }}
-                style={{ width: custom ? `${custom.length + 0.2}ch` : "4.6ch" }}
+                // Digits set this tight take a little less than 1ch each; "500M" just fits the tile on a 320px screen.
+                style={{ width: custom ? `${custom.length * 0.95 + 0.15}ch` : "4.6ch" }}
                 className="min-w-0 max-w-full bg-transparent text-center text-ink outline-none placeholder:font-sans placeholder:text-sm placeholder:font-semibold placeholder:tracking-normal placeholder:text-ink aria-invalid:text-danger-text"
               />
               {custom && "M"}

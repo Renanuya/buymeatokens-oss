@@ -154,7 +154,7 @@ export default async function Home() {
             time (details sharing a name close each other). On tablets some questions take two lines, so all of them get that
             height and the columns still end together. The space above is fixed, at half of what the closed list leaves on the screen, so it sits in
             the middle and an answer only pushes down what is below it. */}
-        <section id="faq" className="wrap min-h-svh scroll-mt-0 pb-16 pt-[max(4rem,calc(50svh-21.25rem))] md:pb-24 md:pt-[max(6rem,calc(50svh-17.75rem))] lg:pt-[max(6rem,calc(50svh-15.25rem))]">
+        <section id="faq" className="wrap min-h-svh scroll-mt-0 pb-16 pt-[max(4rem,calc(50svh-20.25rem))] md:pb-24 md:pt-[max(6rem,calc(50svh-17.75rem))] lg:pt-[max(6rem,calc(50svh-15.25rem))]">
           <div>
             <RevealLines className="display text-[clamp(2.25rem,9vw,2.75rem)] md:text-[clamp(2.5rem,5vw,4.5rem)]" lines={["Questions & answers"]} />
             <Reveal delay={150}>
