@@ -1023,6 +1023,8 @@ export function GoalField({
   const [text, setText] = useState(defaultValue === null ? "" : String(defaultValue));
   const [period, setPeriod] = useState<GoalPeriod>(defaultPeriod);
   const enabled = mode !== "none" && text !== "";
+  // The form stays open while a tile is picked, even with Other emptied to type a new amount.
+  const open = mode !== "none";
   const parsed = parseGoalUnits(text);
   const units = enabled && "units" in parsed ? parsed.units : null;
   const isCustom = mode === "custom";
@@ -1030,6 +1032,8 @@ export function GoalField({
   const choose = (next: "none" | "preset" | "custom", value: string) => {
     setMode(next);
     setText(value);
+    // An emptied Other keeps the goal's last amount in the page (its card stays), and is required, so Done and save stop there.
+    if (next !== "none" && value === "") return;
     const result = parseGoalUnits(value);
     onValueChange?.(next !== "none" && value !== "" && "units" in result ? result.units : null);
   };
@@ -1071,6 +1075,7 @@ export function GoalField({
                 pattern="[0-9]*"
                 maxLength={String(GOAL_MAX_UNITS).length}
                 autoComplete="off"
+                required={isCustom}
                 aria-label="Custom goal in millions of tokens"
                 placeholder="Other"
                 value={isCustom ? text : ""}
@@ -1089,7 +1094,7 @@ export function GoalField({
           <p className="mt-2 text-xs text-muted">In millions of AI tokens. Pick one or type your own.</p>
         )}
       </div>
-      {enabled && (
+      {open && (
         <div>
           <p id="goal-period-label" className="label">
             Resets
@@ -1117,7 +1122,7 @@ export function GoalField({
           </p>
         </div>
       )}
-      {enabled && (
+      {open && (
         <button
           type="button"
           onClick={() => {
