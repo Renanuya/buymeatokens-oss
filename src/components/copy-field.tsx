@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Glyph } from "@/components/glyph";
+import { SolidGlyph } from "@/components/glyph";
 import { CopyIconButton } from "@/components/ui/copy-button";
 
 // Moved to ui/copy-button as CopyIconButton; kept here for older imports.
@@ -13,7 +13,7 @@ const fieldIcon = "size-9 rounded-lg text-ink/60 hover:bg-tile-active hover:text
 export function LinkField({ href, children }: { href: string; children: ReactNode }) {
   return (
     <div className="flex h-12 min-w-0 items-center gap-2.5 rounded-xl border border-line bg-paper pl-3.5 pr-1.5 text-sm">
-      <Glyph name="link" className="size-4 shrink-0 text-muted" />
+      <SolidGlyph name="link" className="size-4 shrink-0 text-muted" />
       <span className="min-w-0 flex-1 truncate">{children}</span>
       <a
         href={href}
@@ -23,7 +23,7 @@ export function LinkField({ href, children }: { href: string; children: ReactNod
         aria-label="Open in a new tab"
         className={`grid shrink-0 place-items-center transition ${fieldIcon}`}
       >
-        <Glyph name="external-link" className="size-4" />
+        <SolidGlyph name="external-link" className="size-4" />
       </a>
       <CopyIconButton value={href} label="Copy link" className={fieldIcon} />
     </div>

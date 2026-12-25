@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
-import { PaypalEmailForm } from "@/app/dashboard/stripe/paypal-form";
+import { keepInPlace } from "@/app/dashboard/stripe/keep-in-place";
+import { EmailAddress, PaypalEmailForm } from "@/app/dashboard/stripe/paypal-form";
 import { StripeKeyForm } from "@/app/dashboard/stripe/stripe-key-form";
 import { UsdcAddressForm } from "@/app/dashboard/stripe/usdc-form";
 import { ConsentFields, type ConsentDocuments } from "@/components/consent-fields";
@@ -14,6 +15,7 @@ import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { Glyph, PaymentMark, SolidGlyph, Spinner } from "@/components/glyph";
 import { CheckDot } from "@/components/icons";
 import { ProjectFields } from "@/components/profile-fields";
+import { Status } from "@/components/ui/status";
 import type { RepoSuggestion } from "@/lib/github";
 import type { SetupSlug } from "@/lib/setup";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
@@ -189,6 +191,7 @@ export function NameStep({
               }`}
             >
               <span className="select-none whitespace-nowrap text-muted max-[360px]:basis-full max-[360px]:text-xs">{host}/</span>
+              {/* Links are saved in small letters, so the field shows what's typed that way. */}
               <input
                 ref={usernameInput}
                 id="username"
@@ -204,7 +207,7 @@ export function NameStep({
                 spellCheck={false}
                 aria-describedby="username-status"
                 aria-invalid={taken || undefined}
-                className="-ml-2 w-full min-w-0 bg-transparent font-semibold text-ink outline-none placeholder:font-normal placeholder:text-placeholder max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
+                className="-ml-2 w-full min-w-0 bg-transparent font-semibold lowercase text-ink outline-none placeholder:font-normal placeholder:text-placeholder max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
               />
               {/* The line under the field says how the check went; the field only shows that it's checking. */}
               <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
@@ -296,12 +299,19 @@ export function PaymentsStep({
   stripeGuide: ReactNode;
   nav: StepNav;
 }) {
-  const connected: Record<Method, string | null> = {
-    paypal: paypalEmail,
-    usdc: usdcAddress ? `${usdcAddress.slice(0, 6)}…${usdcAddress.slice(-4)}` : null,
-    stripe: stripeMode ? `${stripeMode} mode${stripeKeyLast4 ? ` · key ••••${stripeKeyLast4}` : ""}` : null,
+  // What people can pay with. A Stripe test key isn't one: no real money comes in with it.
+  const connected: Record<Method, boolean> = {
+    paypal: Boolean(paypalEmail),
+    usdc: !USDC_PAUSED && Boolean(usdcAddress),
+    stripe: stripeMode === "live",
   };
-  const anyConnected = Boolean(paypalEmail || (!USDC_PAUSED && usdcAddress) || stripeMode);
+  /** Which account it is. */
+  const account: Record<Method, ReactNode> = {
+    paypal: paypalEmail && <EmailAddress email={paypalEmail} />,
+    usdc: usdcAddress && `${usdcAddress.slice(0, 6)}…${usdcAddress.slice(-4)}`,
+    stripe: stripeKeyLast4 && `Key ending in ${stripeKeyLast4}`,
+  };
+  const anyConnected = Object.values(connected).some(Boolean);
   const [open, setOpen] = useState<Method | null>(null);
   // Bumped when a panel opens: its form remounts, without the last answer.
   const [opens, setOpens] = useState<Record<Method, number>>({ paypal: 0, usdc: 0, stripe: 0 });
@@ -360,11 +370,12 @@ export function PaymentsStep({
           const info = METHOD_INFO[key];
           const isOpen = open === key;
           const inactive = USDC_PAUSED && key === "usdc";
-          const on = inactive ? null : connected[key];
+          const on = connected[key];
+          const testing = key === "stripe" && stripeMode === "test";
           return (
             <div
               key={key}
-              className={`rounded-2xl border bg-surface transition duration-300 ${
+              className={`rounded-2xl border bg-surface transition duration-300 has-[>button:focus-visible]:outline-2 has-[>button:focus-visible]:outline-offset-2 has-[>button:focus-visible]:outline-focus ${
                 isOpen
                   ? "border-button-edge shadow-[0_18px_40px_-28px_rgba(28,28,30,0.45)]"
                   : on
@@ -377,23 +388,29 @@ export function PaymentsStep({
                 id={`method-toggle-${key}`}
                 aria-expanded={isOpen}
                 aria-controls={`method-${key}`}
-                onClick={() => {
+                onClick={(event) => {
                   cancelClose();
+                  keepInPlace(event.currentTarget);
                   if (!isOpen) setOpens((count) => ({ ...count, [key]: count[key] + 1 }));
                   setOpen(isOpen ? null : key);
                 }}
-                className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left"
+                className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left outline-none"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface">
                   <PaymentMark method={key} className={`size-5 ${inactive ? "text-muted" : info.color}`} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className={`block text-[15px] font-semibold leading-5 ${inactive ? "text-muted" : ""}`}>{info.title}</span>
-                  <span className="mt-0.5 block truncate text-xs text-muted">
+                  <span className="mt-0.5 block text-xs text-muted wrap-anywhere">
                     {on ? (
                       <>
-                        <span className="font-semibold text-accent-text">Connected</span> · {on}
+                        {/* On phones the tick says it, and the account gets the room. */}
+                        <span className={`font-semibold text-accent-text ${account[key] ? "max-sm:sr-only" : ""}`}>Connected</span>
+                        {account[key] && <span className="max-sm:hidden"> · </span>}
+                        {account[key]}
                       </>
+                    ) : testing ? (
+                      "Test mode, no real money yet"
                     ) : (
                       inactive ? "Not available right now" : info.meta
                     )}
@@ -401,6 +418,8 @@ export function PaymentsStep({
                 </span>
                 {on ? (
                   <CheckDot on className="setup-pop size-5" />
+                ) : testing ? (
+                  <Status state="warning" className="mx-1.25" />
                 ) : (
                   <span className="hidden rounded-full bg-tile px-2.5 py-1 text-[11px] font-semibold text-muted sm:inline">
                     {inactive ? "Inactive" : info.time}
@@ -422,11 +441,11 @@ export function PaymentsStep({
       </div>
       <CreatorPaymentNotice className="mt-5" />
       <form action={advanceStepAction}>
-        {/* Folds away once a method is connected, instead of vanishing in one frame. */}
+        {/* Folds away once people can pay, instead of vanishing in one frame. */}
         <div className={`expand ${paymentStyles.panel}`} data-open={anyConnected ? undefined : ""} aria-hidden={anyConnected || undefined}>
           <div>
             <p className="mt-5 flex items-start gap-2.5 text-xs leading-relaxed text-muted">
-              <Glyph name="info" className="mt-px size-4 shrink-0" />
+              <SolidGlyph name="info" className="mt-px size-4 shrink-0" />
               You can do this later. Your page goes up either way, but nobody can pay you until a method is connected.
             </p>
           </div>
