@@ -11,15 +11,17 @@ import { syncDonation } from "@/lib/reconcile";
 import { reportError } from "@/lib/ops";
 import { getUserByUsername } from "@/lib/users";
 
-export const metadata: Metadata = { title: "Thank you", robots: { index: false, follow: true } };
-
-export default async function ThanksPage({
-  params,
-  searchParams,
-}: {
+type Props = {
   params: Promise<{ username: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+};
+
+export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
+  const creator = await getUserByUsername((await params).username);
+  return { title: creator?.username ? "Thank you" : "Not found", robots: { index: false, follow: true } };
+}
+
+export default async function ThanksPage({ params, searchParams }: Props) {
   const requested = (await params).username;
   const creator = await getUserByUsername(requested);
   if (!creator?.username) notFound();

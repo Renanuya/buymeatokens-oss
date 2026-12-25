@@ -129,7 +129,8 @@ export async function takeTestSlot(creatorId: string, now: number): Promise<bool
   return rs.rows.length > 0;
 }
 
-export type TestOutcome = "delivered" | "limited" | "missing" | { failedStatus: number } | "could_not_connect";
+/** "back_on": delivered, and the endpoint was disabled until now. */
+export type TestOutcome = "delivered" | "back_on" | "limited" | "missing" | { failedStatus: number } | "could_not_connect";
 
 /**
  * Sends a sample `webhook.test` event through the same checks and limits as real deliveries. The answer is only
@@ -139,7 +140,7 @@ export type TestOutcome = "delivered" | "limited" | "missing" | { failedStatus: 
 export async function sendTestEvent(creatorId: string, id: string, deps: SendDeps & { now?: number } = {}): Promise<TestOutcome> {
   const now = deps.now ?? Date.now();
   const rs = await query(
-    "SELECT url, secret_enc, prev_secret_enc, prev_expires_at FROM webhook_endpoints WHERE id = ? AND creator_id = ?",
+    "SELECT url, enabled, secret_enc, prev_secret_enc, prev_expires_at FROM webhook_endpoints WHERE id = ? AND creator_id = ?",
     [id, creatorId],
   );
   const row = rs.rows[0];
@@ -166,7 +167,7 @@ export async function sendTestEvent(creatorId: string, id: string, deps: SendDep
       "UPDATE webhook_endpoints SET fail_streak = 0, enabled = true, disabled_at = NULL WHERE id = ? AND creator_id = ?",
       [id, creatorId],
     );
-    return "delivered";
+    return row.enabled ? "delivered" : "back_on";
   }
   return { failedStatus: result.status };
 }

@@ -29,27 +29,29 @@ export function shareLinks(url: string) {
   ] as const;
 }
 
-/** Three equal buttons with each network's logo. */
+/** Three equal buttons with each network's logo. In a narrow box the names get smaller, then only the logos show. */
 export function ShareButtons({ url, className = "" }: { url: string; className?: string }) {
   return (
-    <div className={`grid grid-cols-3 gap-2 ${className}`}>
-      {shareLinks(url).map((s) => (
-        <a
-          key={s.key}
-          href={s.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={`Share on ${s.label}`}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-button-edge bg-surface text-[13px] font-semibold text-ink max-[360px]:gap-1.5 max-[360px]:text-xs transition duration-200 hover:-translate-y-0.5 hover:border-button-hover-edge hover:shadow-[0_8px_18px_-12px_rgba(28,28,30,0.45)]"
-        >
-          {s.key === "threads" ? (
-            <ThreadsIcon className="size-3.5 shrink-0" />
-          ) : (
-            <SocialIcon network={s.key} className="size-3.5 shrink-0" />
-          )}
-          {s.label}
-        </a>
-      ))}
+    <div className={`@container ${className}`.trimEnd()}>
+      <div className="grid grid-cols-3 gap-2">
+        {shareLinks(url).map((s) => (
+          <a
+            key={s.key}
+            href={s.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`Share on ${s.label}`}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-button-edge bg-surface text-[13px] font-semibold text-ink @max-2xs:gap-1.5 @max-2xs:text-xs transition duration-200 hover:-translate-y-0.5 hover:border-button-hover-edge hover:shadow-[0_8px_18px_-12px_rgba(28,28,30,0.45)]"
+          >
+            {s.key === "threads" ? (
+              <ThreadsIcon className="size-3.5 shrink-0" />
+            ) : (
+              <SocialIcon network={s.key} className="size-3.5 shrink-0" />
+            )}
+            <span className="@max-3xs:sr-only">{s.label}</span>
+          </a>
+        ))}
+      </div>
     </div>
   );
 }

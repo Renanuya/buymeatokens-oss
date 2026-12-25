@@ -546,8 +546,11 @@ describe("signed webhooks", () => {
     it("puts a disabled endpoint back in service when a test is delivered", async () => {
       const ep = await endpoint();
       await query("UPDATE webhook_endpoints SET enabled = false, fail_streak = 20 WHERE id = ?", [ep.id]);
-      await sendTestEvent("maker", ep.id, deps(sent(200), { now: NOW }));
+      expect(await sendTestEvent("maker", ep.id, deps(sent(503), { now: NOW }))).toEqual({ failedStatus: 503 });
+      expect((await listEndpoints("maker"))[0].status).toBe("disabled");
+      expect(await sendTestEvent("maker", ep.id, deps(sent(200), { now: NOW }))).toBe("back_on");
       expect((await listEndpoints("maker"))[0]).toMatchObject({ status: "active", failStreak: 0 });
+      expect(await sendTestEvent("maker", ep.id, deps(sent(200), { now: NOW }))).toBe("delivered");
     });
   });
 

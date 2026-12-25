@@ -17,13 +17,14 @@ import { StepBody } from "../step-head";
 
 export const metadata: Metadata = { title: "Your page is ready", robots: { index: false, follow: false } };
 
-// Token tiles that hop out of the check mark, like the landing page demo after a payment.
+// Token tiles that hop out of the check mark, like the landing page demo after a payment. They fly to the sides: the
+// card ends 60px above the middle of the mark on phones, and cuts off what goes higher.
 const BURST = [
-  { jx: "-92px", jy: "-70px", rot: "-16deg", delay: 250 },
-  { jx: "-46px", jy: "-104px", rot: "10deg", delay: 330 },
-  { jx: "6px", jy: "-118px", rot: "-6deg", delay: 290 },
-  { jx: "54px", jy: "-100px", rot: "14deg", delay: 370 },
-  { jx: "96px", jy: "-64px", rot: "-12deg", delay: 310 },
+  { jx: "-116px", jy: "-26px", rot: "-16deg", delay: 250 },
+  { jx: "-72px", jy: "-44px", rot: "10deg", delay: 330 },
+  { jx: "8px", jy: "-46px", rot: "-6deg", delay: 290 },
+  { jx: "78px", jy: "-42px", rot: "14deg", delay: 370 },
+  { jx: "120px", jy: "-22px", rot: "-12deg", delay: 310 },
 ];
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };

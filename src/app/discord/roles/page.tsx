@@ -69,7 +69,7 @@ const OUTCOMES: Record<RoleResult | "start", Outcome> = {
   expired: {
     icon: "lock",
     title: "This link has expired",
-    body: "Verification links work for 10 minutes. Choose your role in Discord again to get a new one.",
+    body: "Verification links work for 10 minutes. Choose Get your roles in Discord again for a new one.",
     primary: BACK,
   },
   unavailable: {

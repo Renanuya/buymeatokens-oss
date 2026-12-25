@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import { BlogMarkdown } from "@/components/blog-markdown";
 import { ArrowUpRight } from "@/components/icons";
 import { SiteFooter } from "@/components/site-footer";
@@ -39,6 +40,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: { card: "summary_large_image", title: post.title, description: post.description },
   };
+}
+
+/** Short facts with a dot between them. The dot at the start of each line is clipped away, so none is left hanging when they wrap. */
+function DottedLine({ items, className }: { items: ReactNode[]; className: string }) {
+  return (
+    <div className={`overflow-hidden ${className}`}>
+      <p className="-ml-7 flex flex-wrap gap-y-1">
+        {items.map((item, i) => (
+          <span key={i} className="relative pl-7">
+            {i > 0 && <span aria-hidden className="absolute left-0 w-7 text-center">·</span>}
+            {item}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
 }
 
 export default async function BlogPostPage({ params }: Props) {
@@ -95,21 +112,17 @@ export default async function BlogPostPage({ params }: Props) {
 
         <article className="mt-8 md:mt-12">
           <header className="max-w-4xl">
-            <h1 className="display text-[clamp(2.4rem,6vw,4.75rem)]">{post.title}</h1>
+            <h1 className="display text-heading">{post.title}</h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{post.description}</p>
-            <p className="mt-6 flex flex-wrap gap-x-3 gap-y-1 text-[13px] font-medium text-muted">
-              <span>By the buymeatokens team</span>
-              <span aria-hidden>·</span>
-              <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-              {post.updated !== post.date && (
-                <>
-                  <span aria-hidden>·</span>
-                  <span>Updated <time dateTime={post.updated}>{formatPostDate(post.updated)}</time></span>
-                </>
-              )}
-              <span aria-hidden>·</span>
-              <span>{post.readingMinutes} min read</span>
-            </p>
+            <DottedLine
+              className="mt-6 text-[13px] font-medium text-muted"
+              items={[
+                "By the buymeatokens team",
+                <time key="date" dateTime={post.date}>{formatPostDate(post.date)}</time>,
+                ...(post.updated !== post.date ? [<>Updated <time dateTime={post.updated}>{formatPostDate(post.updated)}</time></>] : []),
+                `${post.readingMinutes} min read`,
+              ]}
+            />
           </header>
 
           <div className="mt-10 grid grid-cols-1 gap-10 border-t border-line pt-10 md:mt-14 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_300px]">

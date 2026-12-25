@@ -1,12 +1,15 @@
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { SubmitButton } from "../src/components/submit-button";
 import { Button, buttonClass, type ButtonLook, type ButtonSize } from "../src/components/ui/button";
 import { IconButton } from "../src/components/ui/icon-button";
 import { Chip } from "../src/components/ui/chip";
 import { TabLinks } from "../src/components/ui/tab-links";
 import { TextButton, TextLink } from "../src/components/ui/text-link";
+
+const form = vi.hoisted(() => ({ pending: false }));
+vi.mock("react-dom", async (importOriginal) => ({ ...(await importOriginal<typeof import("react-dom")>()), useFormStatus: () => form }));
 
 const html = (element: ReactElement) => renderToStaticMarkup(element);
 const classOf = (element: ReactElement) => html(element).match(/class="([^"]*)"/)?.[1];
@@ -82,6 +85,20 @@ describe("SubmitButton", () => {
     expect(classOf(<SubmitButton look="danger">Delete</SubmitButton>)).toBe("btn-danger btn-lg");
     expect(classOf(<SubmitButton size="md" className="w-full">Save</SubmitButton>)).toBe("btn-dark btn-md w-full");
     expect(html(<SubmitButton look="danger" disabled>Delete</SubmitButton>)).toMatch(/^<button type="submit" disabled=""/);
+  });
+});
+
+describe("SubmitButton while its form works", () => {
+  it("says so in one piece with a spinner, and is busy rather than only disabled", () => {
+    expect(html(<SubmitButton pendingText="Saving…">Save</SubmitButton>)).not.toContain("aria-busy");
+    form.pending = true;
+    try {
+      const markup = html(<SubmitButton pendingText="Saving…">Save</SubmitButton>);
+      expect(markup).toMatch(/^<button type="submit" disabled="" aria-busy="true"/);
+      expect(markup).toMatch(/><span class="inline-flex[^"]*"><span aria-hidden="true" class="[^"]*animate-spin[^"]*"><\/span>Saving…<\/span><\/button>$/);
+    } finally {
+      form.pending = false;
+    }
   });
 });
 

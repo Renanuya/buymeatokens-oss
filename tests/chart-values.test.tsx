@@ -169,6 +169,18 @@ describe.each(["7d", "30d", "12m"] as const)("the visitors chart without a point
   });
 });
 
+describe("the dates under 30 daily bars", () => {
+  const slots = (html: string) => html.match(/<div aria-hidden="true" class="mt-2 flex[^>]*>(.*?)<\/div>/)![1].split("</span></span>").join("</span>").match(/<span class="flex min-w-0[^>]*>(<span class="shrink-0">[^<]*)?/g)!;
+
+  it("have one slot per bar, so each date is under its own", () => {
+    const { buckets, html } = visits("30d");
+    const texts = slots(html).map((s) => s.match(/shrink-0">(.*)/)?.[1] ?? null);
+    expect(texts).toHaveLength(buckets.length);
+    const day = (i: number) => new Date(buckets[i].start).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+    expect(texts.flatMap((t, i) => (t === null ? [] : [[i, t]]))).toEqual([[0, day(0)], [10, day(10)], [20, day(20)], [29, "Today"]]);
+  });
+});
+
 describe("the visitors chart with nothing to show", () => {
   const { buckets, html } = visits("30d", () => 0);
 

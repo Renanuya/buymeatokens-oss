@@ -87,6 +87,10 @@ describe("calls to action", () => {
     // Old links to the early access block still land on the call to action.
     expect(html).toContain('id="early-access"');
     expect(html).toContain("Visit lin&#x27;s page");
+    // Each piece overlaps the one before it by its own margin. A gap set on the row would count the hidden open spot
+    // as its last piece and push the pictures off centre for signed-in visitors.
+    expect(html).not.toContain("-space-x");
+    expect(html.split("-ml-2.5")).toHaveLength(1 + creators.length);
     // No creators yet: just the button.
     expect(renderToStaticMarkup(<HeroCta creators={[]} />)).not.toContain("Next spot");
   });

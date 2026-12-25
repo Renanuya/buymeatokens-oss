@@ -4,20 +4,20 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { logout } from "@/app/actions/auth";
 import { Avatar } from "@/components/avatar";
-import { Glyph, type GlyphName } from "@/components/glyph";
+import { Glyph, SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import { SocialIcon } from "@/components/social-icons";
 import { forgetSignedIn } from "@/components/signed-in";
 import { ThemePicker } from "@/components/theme-picker";
 import { DISCORD_URL } from "@/lib/config";
 
-function Item({ href, icon, children, onPick }: { href: string; icon: GlyphName; children: ReactNode; onPick: () => void }) {
+function Item({ href, icon, children, onPick }: { href: string; icon: SolidGlyphName; children: ReactNode; onPick: () => void }) {
   return (
     <Link
       href={href}
       onClick={onPick}
       className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-tile"
     >
-      <Glyph name={icon} className="size-4 text-ink/60" />
+      <SolidGlyph name={icon} className="size-4 text-ink/60" />
       {children}
     </Link>
   );
@@ -100,10 +100,10 @@ export function AccountMenu({
         </div>
         <div className="mx-1.5 h-px bg-line" />
         <div className="py-1">
-          <Item href={`/${username}`} icon="external-link" onPick={close}>
+          <Item href={`/${username}`} icon="arrow-up-right" onPick={close}>
             View my page
           </Item>
-          <Item href="/dashboard/settings" icon="sliders" onPick={close}>
+          <Item href="/dashboard/settings" icon="pencil" onPick={close}>
             Edit page
           </Item>
           <Item href="/dashboard/account" icon="user" onPick={close}>
@@ -135,7 +135,7 @@ export function AccountMenu({
             type="submit"
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-tile"
           >
-            <Glyph name="log-out" className="size-4 text-ink/60" />
+            <SolidGlyph name="log-out" className="size-4 text-ink/60" />
             Log out
           </button>
         </form>

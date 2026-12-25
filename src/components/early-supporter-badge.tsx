@@ -7,7 +7,7 @@ export function EarlySupporterBadge({ grantedAt }: { grantedAt: number | null })
     <Link
       href="/about#lifetime-free"
       title="Joined as a creator during early access. Lifetime free access."
-      className="early-supporter-badge inline-flex shrink-0 items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 font-sans text-xs font-semibold tracking-normal"
+      className="early-supporter-badge inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 font-sans text-xs font-semibold tracking-normal"
     >
       <svg aria-hidden viewBox="0 0 20 20" fill="none" className="size-4 shrink-0">
         <path d="m10 2 2.25 5.75L18 10l-5.75 2.25L10 18l-2.25-5.75L2 10l5.75-2.25L10 2Z" fill="currentColor" />
@@ -23,7 +23,7 @@ export function ContributorBadge({ show }: { show: boolean }) {
   return (
     <span
       title="Helped build buymeatokens with code in the open-source repo."
-      className="contributor-badge inline-flex shrink-0 cursor-default items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 font-sans text-xs font-semibold tracking-normal"
+      className="contributor-badge inline-flex cursor-default items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 font-sans text-xs font-semibold tracking-normal"
     >
       <svg aria-hidden viewBox="0 0 20 20" fill="none" className="size-4 shrink-0">
         <circle cx="10" cy="10" r="3" stroke="currentColor" strokeWidth="2" />

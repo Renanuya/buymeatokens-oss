@@ -271,6 +271,10 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **A check of every page:** the site has its own error pages; the pay button on a creator page can always be reached; price
+  tables fit on phones; removing a Stripe key, a wallet or a reply asks first; the menu marks the current page; keyboard focus
+  shows everywhere; and text follows the browser's size setting, up to 200%
+  ([#400](https://github.com/Renanuya/buymeatokens-oss/issues/400) to [#408](https://github.com/Renanuya/buymeatokens-oss/issues/408)).
 - **Test mode only where it is true:** a page with a Stripe test key and PayPal connected shows real support and says that
   only cards are in test mode. The supporter wall and link preview mark test support, and the README goal badge counts monthly
   goals like the page does. A second PayPal payment through one link is recorded as its own support

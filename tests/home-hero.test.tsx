@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { HERO_SLOGAN, HomeHero } from "../src/components/home-hero";
@@ -24,5 +25,10 @@ describe("homepage hero heading", () => {
     expect(button).not.toContain("tabindex");
     expect(button).not.toContain("aria-hidden");
     expect(button).not.toMatch(/ disabled/);
+  });
+
+  it("lifts the line's mask for the coin's focus ring, which is taller than the line", () => {
+    const css = readFileSync("src/components/flippable-token.module.css", "utf8");
+    expect(css).toMatch(/\.headline:has\([^{]*\.button:focus-visible\) :global\(\.reveal-line\) \{ overflow: visible; \}/);
   });
 });

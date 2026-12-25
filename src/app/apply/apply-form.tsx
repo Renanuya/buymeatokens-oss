@@ -1,13 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useFreshAnswer } from "@/components/use-fresh-answer";
-import { FormMessage } from "@/components/form-message";
 import { ArrowUpRight } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import type { RepoSuggestion } from "@/lib/github";
-import { submitApplicationAction, type ApplyState } from "./actions";
+import { submitApplicationAction, type ApplyField, type ApplyState } from "./actions";
 
 type Defaults = {
   githubLogin?: string;
@@ -40,70 +39,78 @@ export function ApplyForm({
   // React resets a form after its action runs. On an error the action sends back what was typed,
   // and the fields use it as their default, so nothing gets wiped.
   const v = { ...defaults, ...state.values };
+  const errorOf = (field: ApplyField) => (state.field === field ? answer.error : undefined);
+  // The form is long: take the person to the field the answer is about, which can be off screen.
+  useEffect(() => {
+    if (state.field) document.getElementById(state.field)?.focus();
+  }, [state]);
 
   return (
     <form action={action} onInput={onInput} className="form-card form-inset space-y-6">
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
       {askGithub && (
-        <div>
-          <label htmlFor="githubLogin" className="label">
-            Your GitHub username
-          </label>
-          <div className="relative">
-            <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm text-muted">@</span>
-            <input
-              id="githubLogin"
-              name="githubLogin"
-              required
-              maxLength={100}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              defaultValue={v.githubLogin}
-              placeholder="octocat"
-              className="field pl-8"
-            />
-          </div>
-          <p className="mt-1.5 text-xs text-muted">No sign-up now. Once you&apos;re in, you log in with this account.</p>
-        </div>
+        <Field
+          id="githubLogin"
+          label="Your GitHub username"
+          hint="No sign-up now. Once you're in, you log in with this account."
+          error={errorOf("githubLogin")}
+        >
+          {(control) => (
+            <div className="relative">
+              <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-sm text-muted">@</span>
+              <Input
+                {...control}
+                name="githubLogin"
+                required
+                maxLength={100}
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                defaultValue={v.githubLogin}
+                placeholder="octocat"
+                className="pl-8"
+              />
+            </div>
+          )}
+        </Field>
       )}
 
-      <div>
-        <label htmlFor="projectUrl" className="label">
-          Project link
-        </label>
-        {repos.length > 0 && (
-          <div className="mb-3 flex flex-wrap gap-2">
-            {repos.map((r) => (
-              <button
-                key={r.url}
-                type="button"
-                onClick={() => {
-                  setProjectUrl(r.url);
-                  if (!projectName) setProjectName(r.name);
-                }}
-                className={`max-w-full rounded-full border px-3 py-1.5 text-left text-xs font-medium transition [overflow-wrap:anywhere] ${
-                  projectUrl === r.url ? "border-iris bg-lilac-soft text-ink" : "border-button-edge bg-surface text-muted hover:text-ink"
-                }`}
-              >
-                {r.name}
-                {r.stars > 0 && <span className="ml-1.5 text-muted">★ {r.stars.toLocaleString("en-US")}</span>}
-              </button>
-            ))}
-          </div>
+      <Field id="projectUrl" label="Project link" error={errorOf("projectUrl")}>
+        {(control) => (
+          <>
+            {repos.length > 0 && (
+              <div className="mb-3 flex flex-wrap gap-2">
+                {repos.map((r) => (
+                  <button
+                    key={r.url}
+                    type="button"
+                    onClick={() => {
+                      setProjectUrl(r.url);
+                      if (!projectName) setProjectName(r.name);
+                    }}
+                    className={`max-w-full rounded-full border px-3 py-1.5 text-left text-xs font-medium transition [overflow-wrap:anywhere] ${
+                      projectUrl === r.url ? "border-iris bg-lilac-soft text-ink" : "border-button-edge bg-surface text-muted hover:text-ink"
+                    }`}
+                  >
+                    {r.name}
+                    {r.stars > 0 && <span className="ml-1.5 text-muted">★ {r.stars.toLocaleString("en-US")}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+            <Input
+              {...control}
+              name="projectUrl"
+              required
+              value={projectUrl}
+              onChange={(e) => setProjectUrl(e.target.value)}
+              placeholder="https://github.com/you/your-project"
+            />
+          </>
         )}
-        <input
-          id="projectUrl"
-          name="projectUrl"
-          required
-          value={projectUrl}
-          onChange={(e) => setProjectUrl(e.target.value)}
-          placeholder="https://github.com/you/your-project"
-          className="field"
-        />
-      </div>
+      </Field>
 
-      <Field id="projectName" label="Project name">
+      <Field id="projectName" label="Project name" error={errorOf("projectName")}>
         {(control) => (
           <Input
             {...control}
@@ -116,7 +123,7 @@ export function ApplyForm({
         )}
       </Field>
 
-      <Field id="description" label="What are you building?">
+      <Field id="description" label="What are you building?" error={errorOf("description")}>
         {(control) => (
           <Textarea
             {...control}
@@ -163,16 +170,13 @@ export function ApplyForm({
         </div>
       </fieldset>
 
-      <div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
-          <Field id="email" label="Email">
-            {(control) => <Input {...control} name="email" type="email" required defaultValue={v.email} />}
-          </Field>
-          <Field id="country" label="Country" optional>
-            {(control) => <Input {...control} name="country" maxLength={60} defaultValue={v.country} />}
-          </Field>
-        </div>
-        <FormMessage state={answer} className="mt-2" />
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+        <Field id="email" label="Email" error={errorOf("email")}>
+          {(control) => <Input {...control} name="email" type="email" required defaultValue={v.email} />}
+        </Field>
+        <Field id="country" label="Country" optional>
+          {(control) => <Input {...control} name="country" maxLength={60} defaultValue={v.country} />}
+        </Field>
       </div>
       <SubmitButton pendingText="Sending…" className="btn-dark w-full justify-between py-4 pl-6 pr-5">
         Send application <ArrowUpRight />

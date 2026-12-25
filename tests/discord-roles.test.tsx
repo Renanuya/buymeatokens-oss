@@ -432,6 +432,12 @@ describe("the result page", () => {
     }
   });
 
+  it("sends someone with an expired link to the one button there is", async () => {
+    const html = await page("expired");
+    expect(html).toContain("Choose Get your roles in Discord again");
+    expect(html).not.toMatch(/choose your role/i);
+  });
+
   it("falls back to the start for no or unknown outcomes", async () => {
     for (const result of [undefined, "start", "toString", "__proto__", "<script>", "no-account"]) {
       const html = await page(result);

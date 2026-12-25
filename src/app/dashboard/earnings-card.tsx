@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import type { Bucket, EarningsHistory } from "@/lib/donations";
 import { formatTokens, formatUsd } from "@/lib/format";
+import { ChartAxis, isLabelledDay } from "./chart-axis";
 import { moveBarFocus } from "./chart-keys";
 
 type Range = "30d" | "12m";
@@ -94,7 +95,7 @@ export function EarningsCard({
   ];
 
   return (
-    <div className="card-inset relative h-full overflow-hidden rounded-[18px] bg-night text-white">
+    <div className="card-inset relative flex-1 overflow-hidden rounded-[18px] bg-night text-white">
       <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-32 size-[420px] rounded-full border border-white/[0.06]" />
       <div aria-hidden className="pointer-events-none absolute -bottom-56 -left-10 size-[420px] rounded-full border border-white/[0.04]" />
 
@@ -126,7 +127,9 @@ export function EarningsCard({
         </div>
       </div>
 
-      <div className="relative mt-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      {/* On phones the figures always have their own row: beside the amount, the bars would jump when a picked bar's
+          shorter date makes room for them. */}
+      <div className="relative mt-5 flex flex-col gap-x-8 gap-y-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="display text-[clamp(2.75rem,5vw,4rem)] tabular-nums">{formatUsd(shown.cents)}</p>
           <p className="mt-2 flex items-center gap-2 text-sm text-white/55">
@@ -193,17 +196,11 @@ export function EarningsCard({
           ))}
         </div>
         <div aria-hidden className="mt-2 flex gap-1 text-[10px] font-medium text-chart-label max-[360px]:gap-0.5 max-[360px]:text-[9px]">
-          {range === "12m"
-            ? buckets.map((b) => (
-                <span key={b.start} className="flex-1 whitespace-nowrap text-center">
-                  {monthShort(b.start)}
-                </span>
-              ))
-            : [0, 10, 20, 29].map((i) => (
-                <span key={i} className={`flex-1 ${i === 29 ? "text-right" : i === 0 ? "" : "text-center"}`}>
-                  {i === 29 ? "Today" : dayLabel(buckets[i].start)}
-                </span>
-              ))}
+          {range === "12m" ? (
+            <ChartAxis labels={buckets.map((b) => monthShort(b.start))} />
+          ) : (
+            <ChartAxis edges labels={buckets.map((b, i) => (!isLabelledDay(i) ? null : i === 29 ? "Today" : dayLabel(b.start)))} />
+          )}
         </div>
         {current.cents === 0 && (
           <p id={emptyId} className="absolute inset-x-0 top-9 text-center text-sm text-chart-label">No support in this range yet</p>

@@ -10,19 +10,20 @@ function Strong({ children }: { children: ReactNode }) {
   return <span className="font-semibold text-ink">{children}</span>;
 }
 
-/** One thing Stripe asks for, and what to answer. `copy` puts a copy button beside the answer. */
-function Answer({ asks, note, copy, children }: { asks: string; note?: string; copy?: string; children: string }) {
+/** One thing Stripe asks for, and what to answer. `copy` puts a copy button beside the answer, for `value` when that is longer than what shows. */
+function Answer({ asks, note, copy, value, children }: { asks: string; note?: string; copy?: string; value?: string; children: string }) {
   return (
     <div className="flex min-h-11 items-center justify-between gap-4 py-2">
       <dt className="min-w-0 text-muted">
         {asks}
         {note && <span className="block text-xs">{note}</span>}
       </dt>
-      <dd className="flex min-w-0 items-center gap-1 text-right font-semibold text-ink">
-        <span className="min-w-0 wrap-anywhere">{children}</span>
+      {/* Never narrower than its longest word: the question wraps instead. */}
+      <dd className="flex items-center gap-1 text-right font-semibold text-ink">
+        <span>{children}</span>
         {copy && (
           <CopyIconButton
-            value={children}
+            value={value ?? children}
             label={copy}
             className="-mr-2 size-8 rounded-lg hover:bg-tile"
           />
@@ -49,8 +50,8 @@ export function StripeGuide() {
         <Answer asks="Name" copy="Copy name">
           {KEY_NAME}
         </Answer>
-        <Answer asks="Website, if asked" copy="Copy website">
-          {appUrl()}
+        <Answer asks="Website, if asked" copy="Copy website" value={appUrl()}>
+          {new URL(appUrl()).host}
         </Answer>
         <Answer asks="Checkout Sessions" note="Search for it in the permissions list">
           Write

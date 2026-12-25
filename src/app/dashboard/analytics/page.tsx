@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { Glyph, type GlyphName } from "@/components/glyph";
@@ -11,10 +10,11 @@ import { SocialIcon } from "@/components/social-icons";
 import { Card, CardHead } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Pill } from "@/components/ui/status";
+import { TabLinks } from "@/components/ui/tab-links";
 import { appUrl } from "@/lib/config";
 import { first, formatUsd } from "@/lib/format";
 import { pageMode } from "@/lib/page-mode";
-import { ANALYTICS_RANGES, pageAnalytics, type AnalyticsRange, type FunnelTotals, type SourceStats } from "@/lib/page-visits";
+import { ANALYTICS_RANGES, pageAnalytics, visitorsSince, type AnalyticsRange, type FunnelTotals, type SourceStats } from "@/lib/page-visits";
 import { requireCreator } from "@/lib/session";
 import { sourceLabel, type SourceKey } from "@/lib/visit-source";
 import { ShareLinks } from "./share-links";
@@ -37,6 +37,8 @@ export default async function AnalyticsPage({ searchParams }: Props) {
   const asked = first((await searchParams).range);
   const range: AnalyticsRange = ANALYTICS_RANGES.find((r) => r.key === asked)?.key ?? "30d";
   const data = await pageAnalytics(user.id, pageMode(user), range);
+  // An empty range isn't an empty page: only a creator who never had a visitor is told so.
+  const quiet = data.sources.length === 0 && (await visitorsSince(user.id, 0)) > 0;
 
   const base = appUrl();
   const host = new URL(base).host;
@@ -44,26 +46,21 @@ export default async function AnalyticsPage({ searchParams }: Props) {
 
   return (
     <div className="space-y-4">
-      <Reveal className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+      <Reveal className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
           <p className="eyebrow">Analytics</p>
           <h1 className="display mt-2 text-[clamp(2.25rem,4vw,3.25rem)]">Who visits your page.</h1>
         </div>
-        <nav aria-label="Range" className="flex self-start rounded-full border border-line bg-surface p-1 sm:self-auto">
-          {ANALYTICS_RANGES.map((r) => (
-            <Link
-              key={r.key}
-              href={r.key === "30d" ? "/dashboard/analytics" : `/dashboard/analytics?range=${r.key}`}
-              aria-current={r.key === range ? "page" : undefined}
-              scroll={false}
-              className={`inline-flex h-9 items-center rounded-full px-4 text-[13px] font-semibold transition ${
-                r.key === range ? "bg-action text-on-action inset-ring-1 inset-ring-action-edge" : "text-muted hover:text-ink"
-              }`}
-            >
-              {r.label}
-            </Link>
-          ))}
-        </nav>
+        <TabLinks
+          label="Range"
+          scroll={false}
+          className="shrink-0"
+          items={ANALYTICS_RANGES.map((r) => ({
+            href: r.key === "30d" ? "/dashboard/analytics" : `/dashboard/analytics?range=${r.key}`,
+            label: r.label,
+            current: r.key === range,
+          }))}
+        />
       </Reveal>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -75,7 +72,11 @@ export default async function AnalyticsPage({ searchParams }: Props) {
         </Reveal>
 
         <Reveal delay={120} className="lg:col-span-7">
-          <Sources sources={data.sources} pageUrl={pageUrl} />
+          <Sources
+            sources={data.sources}
+            pageUrl={pageUrl}
+            emptyTitle={quiet ? `No visits in the last ${ANALYTICS_RANGES.find((r) => r.key === range)!.label}` : "No visits yet"}
+          />
         </Reveal>
         <Reveal delay={150} className="lg:col-span-5">
           <Card inset="standard" className="h-full">
@@ -144,12 +145,14 @@ function Funnel({ totals, converted, previous, previousConverted }: {
               <IconTile size="sm" tone="soft">
                 <Glyph name={step.icon} className="size-4" strokeWidth={2} />
               </IconTile>
-              <span className="min-w-0 flex-1 text-sm font-semibold">{step.label}</span>
-              {step.note && <span className="text-xs font-medium text-muted">{step.note}</span>}
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold leading-5">{step.label}</span>
+                {step.note && <span className="block text-xs font-medium text-muted">{step.note}</span>}
+              </span>
               {i > 0 && totals.visitors > 0 && (
-                <span className="w-12 text-right text-xs tabular-nums text-muted">{percent(step.reached, totals.visitors)}</span>
+                <span className="w-9 text-right text-xs tabular-nums text-muted">{percent(step.reached, totals.visitors)}</span>
               )}
-              <span className="w-12 text-right font-display text-lg font-semibold tracking-[-0.03em] tabular-nums">
+              <span className="min-w-12 whitespace-nowrap text-right font-display text-lg font-semibold tracking-[-0.03em] tabular-nums">
                 {count(step.value)}
               </span>
             </div>
@@ -232,7 +235,7 @@ function SourceRow({ row, max, index }: { row: SourceStats; max: number; index: 
   );
 }
 
-function Sources({ sources, pageUrl }: { sources: SourceStats[]; pageUrl: string }) {
+function Sources({ sources, pageUrl, emptyTitle }: { sources: SourceStats[]; pageUrl: string; emptyTitle: string }) {
   const max = Math.max(0, ...sources.map((s) => s.visitors));
   const shown = sources.slice(0, SOURCES_SHOWN);
   const more = sources.slice(SOURCES_SHOWN);
@@ -244,7 +247,7 @@ function Sources({ sources, pageUrl }: { sources: SourceStats[]; pageUrl: string
         <EmptyState
           variant="inline"
           icon={<Glyph name="chart" strokeWidth={2} className="size-5" />}
-          title="No visits yet"
+          title={emptyTitle}
           hint="Share your page or add the README badge. Each visit shows up here within a minute, with where it came from."
         >
           <ShareButtons url={pageUrl} className="mt-5 w-full max-w-sm" />

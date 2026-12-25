@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Message } from "@/components/form-message";
 import { TextLink } from "@/components/ui/text-link";
 import { first } from "@/lib/format";
@@ -7,6 +8,8 @@ import { requireCreator } from "@/lib/session";
 import { USDC_PAUSED } from "@/lib/usdc-status";
 import { PaymentMethods, type StripeState } from "./payment-methods";
 import { StripeGuide } from "./stripe-guide";
+
+export const metadata: Metadata = { title: "Payments" };
 
 /** The one line under the title: what supporters can use right now, or what's missing. */
 function summary(methods: string[], stripe: StripeState): string {
@@ -40,7 +43,7 @@ export default async function StripePage({
         </Message>
       )}
 
-      <h1 className="font-display text-title font-semibold tracking-heading">Payments</h1>
+      <h1 className="font-display text-title font-semibold leading-tight tracking-heading">Payments</h1>
       <p className="mt-1 text-lead text-muted">{summary(methods, stripe)}</p>
 
       <div className="mt-6">

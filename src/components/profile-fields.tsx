@@ -40,17 +40,18 @@ import {
 } from "@/lib/profile";
 import { SOCIAL_NETWORKS, normalizeSocial, socialInputValue, type SocialKey, type Socials } from "@/lib/socials";
 
-/** One of a row of equal options (prices, goals): lilac-soft with an iris edge when picked. */
+/** One of a row of equal options (prices, goals): lilac-soft with an iris edge when picked, like the amounts above it. */
 const tile = (active: boolean) =>
-  `grid h-12 min-w-0 place-items-center rounded-xl border text-[15px] font-semibold tabular-nums transition duration-200 ${
+  `support-card-tile ${active ? "support-card-tile-selected" : ""} grid h-12 min-w-0 place-items-center rounded-xl border text-[15px] font-semibold tabular-nums transition duration-200 ${
     active
       ? "border-focus bg-lilac-soft text-ink ring-4 ring-iris/10"
       : "border-field-edge bg-surface text-ink/65 hover:border-field-hover-edge hover:text-ink"
   }`;
 
 function Counter({ id, length, max }: { id: string; length: number; max: number }) {
+  const look = length > max ? "font-semibold text-danger-text" : length === max ? "font-semibold text-accent-text" : "";
   return (
-    <p id={id} className={`shrink-0 tabular-nums ${length >= max ? "font-semibold text-accent-text" : ""}`}>
+    <p id={id} className={`shrink-0 tabular-nums ${look}`}>
       {length.toLocaleString("en-US")} / {max.toLocaleString("en-US")}
     </p>
   );
@@ -182,7 +183,8 @@ function AiDraftButton({ ai, onStart }: { ai: AiDraft; onStart?: () => void }) {
         void ai.run();
       }}
       title="Drafts this from your repo's README, or from your project details"
-      className="group inline-flex h-7 shrink-0 items-center gap-1.5 rounded-lg bg-lilac-soft px-2.5 text-xs font-semibold text-accent-text transition duration-200 hover:bg-lilac/70 hover:text-ink disabled:cursor-default disabled:hover:bg-lilac-soft disabled:hover:text-accent-text"
+      // As wide as its resting label, so a shorter one never moves it to another line on a phone.
+      className="group inline-flex h-7 min-w-29 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-lilac-soft px-2.5 text-xs font-semibold text-accent-text transition duration-200 hover:bg-lilac/70 hover:text-ink disabled:cursor-default disabled:hover:bg-lilac-soft disabled:hover:text-accent-text"
     >
       {ai.status === "reading" ? (
         <Spinner className="size-3.5" />
@@ -193,7 +195,17 @@ function AiDraftButton({ ai, onStart }: { ai: AiDraft; onStart?: () => void }) {
           className={`size-3.5 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110 ${ai.status === "writing" ? "animate-pulse" : ""}`}
         />
       )}
-      <span aria-live="polite">{ai.status === "reading" ? "Reading your project…" : ai.status === "writing" ? "Writing…" : "Write with AI"}</span>
+      <span aria-live="polite">
+        {ai.status === "reading" ? (
+          <>
+            Reading<span className="max-sm:hidden"> your project</span>…
+          </>
+        ) : ai.status === "writing" ? (
+          "Writing…"
+        ) : (
+          "Write with AI"
+        )}
+      </span>
     </button>
   );
 }
@@ -545,7 +557,7 @@ export function DescriptionField({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-[28px]">{heading}</h2>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <div role="toolbar" aria-label="Formatting" className="flex items-center">
             {MARKDOWN_TOOLS.map((tool, i) => (
               <span key={tool.name} className="flex items-center">
@@ -998,6 +1010,13 @@ const amountTile = (active: boolean) =>
     active ? "border-focus bg-lilac-soft ring-4 ring-focus/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
   }`;
 
+/** What an amount typed in Other lacks before it can be a goal, or null when it's fine. */
+export function customGoalProblem(text: string): string | null {
+  if (!text) return "Type an amount, or remove the goal.";
+  const parsed = parseGoalUnits(text);
+  return "error" in parsed ? parsed.error : null;
+}
+
 export function GoalField({
   defaultValue,
   defaultPeriod = "one-time",
@@ -1022,16 +1041,31 @@ export function GoalField({
   );
   const [text, setText] = useState(defaultValue === null ? "" : String(defaultValue));
   const [period, setPeriod] = useState<GoalPeriod>(defaultPeriod);
-  const enabled = mode !== "none" && text !== "";
+  const enabled = mode !== "none";
   const parsed = parseGoalUnits(text);
   const units = enabled && "units" in parsed ? parsed.units : null;
   const isCustom = mode === "custom";
+  // An empty Other holds back Done and Save, but only asks for an amount once one of them is pressed: it's empty for a
+  // moment whenever a new amount is typed.
+  const problem = isCustom ? customGoalProblem(text) : null;
+  const [asked, setAsked] = useState(false);
+  const error = text || asked ? problem : null;
+  const errorId = useId();
+  const other = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    other.current?.setCustomValidity(problem ?? "");
+  }, [problem]);
+  // The last amount that can be a goal, which the page keeps showing while Other holds none.
+  const lastUnits = useRef(defaultValue);
 
   const choose = (next: "none" | "preset" | "custom", value: string) => {
     setMode(next);
     setText(value);
+    setAsked(false);
     const result = parseGoalUnits(value);
-    onValueChange?.(next !== "none" && value !== "" && "units" in result ? result.units : null);
+    if (next === "none") lastUnits.current = null;
+    else if ("units" in result && result.units !== null) lastUnits.current = result.units;
+    onValueChange?.(lastUnits.current);
   };
 
   // A new goal starts at an amount rather than at nothing. Picked after the first render, so the form first reads
@@ -1063,28 +1097,43 @@ export function GoalField({
               </button>
             );
           })}
-          <label className={`${amountTile(isCustom)} cursor-text`}>
+          <label className={`${amountTile(isCustom)} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
             <span className="flex items-baseline justify-center font-display text-lg font-semibold leading-none tracking-[-0.04em] max-[360px]:text-base">
-              <input
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                maxLength={String(GOAL_MAX_UNITS).length}
-                autoComplete="off"
-                aria-label="Custom goal in millions of tokens"
-                placeholder="Other"
-                value={isCustom ? text : ""}
-                onChange={(e) => choose("custom", e.target.value.replace(/\D/g, ""))}
-                style={{ width: isCustom && text ? `${text.length + 0.2}ch` : "4.6ch" }}
-                className="min-w-0 bg-transparent text-center text-ink outline-none placeholder:font-sans placeholder:text-[13px] placeholder:font-semibold placeholder:tracking-normal placeholder:text-muted"
-              />
+              {/* As wide and as tall as its own text, which stands unseen behind the field. */}
+              <span className="relative">
+                <span aria-hidden className="invisible whitespace-pre">
+                  {(isCustom && text) || "Other"}
+                </span>
+                <input
+                  ref={other}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={String(GOAL_MAX_UNITS).length}
+                  autoComplete="off"
+                  aria-label="Custom goal in millions of tokens"
+                  placeholder="Other"
+                  value={isCustom ? text : ""}
+                  onChange={(e) => choose("custom", e.target.value.replace(/\D/g, ""))}
+                  onInvalid={(e) => {
+                    // The message under the tiles says what's missing; no browser bubble on top of it.
+                    e.preventDefault();
+                    setAsked(true);
+                  }}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? errorId : undefined}
+                  className="absolute inset-0 size-full bg-transparent p-0 text-center text-ink outline-none placeholder:font-sans placeholder:text-[13px] placeholder:font-semibold placeholder:tracking-normal placeholder:text-muted"
+                />
+              </span>
               {isCustom && text && "M"}
             </span>
             {isCustom && units && <span className="mt-1 text-[11px] font-medium text-accent-text">{formatUsd(supportCents(units))}</span>}
           </label>
         </div>
-        {enabled && "error" in parsed && text !== "" ? (
-          <Message className="mt-2">{parsed.error}</Message>
+        {error ? (
+          <Message id={errorId} className="mt-2">
+            {error}
+          </Message>
         ) : (
           <p className="mt-2 text-xs text-muted">In millions of AI tokens. Pick one or type your own.</p>
         )}
@@ -1165,7 +1214,8 @@ export function SocialFields({
       {SOCIAL_NETWORKS.map((n) => {
         const value = draft[n.key] ?? "";
         const result = normalizeSocial(n.key, value);
-        const error = checked[n.key] && "error" in result ? result.error : null;
+        const problem = "error" in result ? result.error : null;
+        const error = checked[n.key] ? problem : null;
         const filled = value.trim() !== "" && !error;
         const inputId = `${id}-${n.key}`;
         return (
@@ -1180,12 +1230,19 @@ export function SocialFields({
                   <SocialIcon network={n.key} className="size-4" />
                 </span>
                 {n.prefix && (
-                  <span className="select-none whitespace-nowrap pl-3 text-sm text-muted max-[360px]:pl-2 max-[360px]:text-xs">
+                  // In the size of the field beside it, which is 16px on phones and touch screens (see globals.css).
+                  <span className="select-none whitespace-nowrap pl-3 text-sm text-muted max-md:text-base pointer-coarse:text-base max-[360px]:pl-2">
                     {n.prefix}
                   </span>
                 )}
                 <input
                   {...control}
+                  // A wrong link holds back Done and Save, which show its message here, under the field.
+                  ref={(input) => input?.setCustomValidity(problem ?? "")}
+                  onInvalid={(e) => {
+                    e.preventDefault();
+                    setChecked((c) => ({ ...c, [n.key]: true }));
+                  }}
                   name={`social_${n.key}`}
                   value={value}
                   maxLength={200}
