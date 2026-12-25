@@ -64,7 +64,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           </div>
         </div>
 
-        <div style={{ display: "flex", fontSize, fontWeight: 700, letterSpacing: "-0.035em", lineHeight: 1.02, maxWidth: 1040, textWrap: "balance" }}>
+        <div style={{ display: "flex", fontSize, fontWeight: 700, letterSpacing: "-0.025em", lineHeight: 1.02, maxWidth: 1040, textWrap: "balance" }}>
           {title}
         </div>
 
