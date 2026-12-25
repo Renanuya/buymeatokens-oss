@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { SolidGlyph } from "./glyph";
-import { CopyButton } from "./copy-field";
+import { CopyIconButton } from "@/components/ui/copy-button";
 import { HeroDepth } from "./hero-depth";
 import { FlippableToken } from "./flippable-token";
 import tokenStyles from "./flippable-token.module.css";
@@ -76,10 +76,9 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
                     <span className="font-semibold text-ink group-hover:underline">ataturk</span>
                   </span>
                 </Link>
-                <CopyButton
+                <CopyIconButton
                   value="https://buymeatokens.com/ataturk"
                   label="Copy Atatürk page link"
-                  filled
                   className="size-10 rounded-lg text-muted hover:bg-tile hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 />
               </div>
