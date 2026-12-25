@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { loadCreatorPage } from "@/lib/creator-page-data";
 import { first } from "@/lib/format";
 import { redirectOldHandle } from "@/lib/handle-redirect";
+import { NOT_FOUND_METADATA } from "@/lib/seo";
 import { pageMode } from "@/lib/page-mode";
 import { getCurrentUser } from "@/lib/session";
 import { pageCreator } from "@/lib/page-creator";
@@ -26,7 +27,7 @@ const ERRORS: Record<string, string> = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const creator = await pageCreator((await params).username);
-  if (!creator?.username) return { title: "Not found" };
+  if (!creator?.username) return NOT_FOUND_METADATA;
   const title = `Buy ${creator.displayName || creator.username} some AI tokens`;
   const description =
     creator.bio ||

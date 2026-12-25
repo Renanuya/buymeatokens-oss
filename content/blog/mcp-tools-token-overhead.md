@@ -1,15 +1,18 @@
 ---
 title: "The Hidden Token Cost of MCP Servers and Tool Definitions"
 description: "Every MCP server and tool adds its definition to every request. How much context tools really use, how to measure it, and how to keep your tool list lean."
-answer: "Every connected MCP server adds its tool names, descriptions and schemas to every request, so a large setup can use tens of thousands of tokens before you type anything. Measure it with /context, enable servers per project, disable unused ones between sessions, prefer CLIs the agent already knows and use lazy tool loading."
+answer: "When an agent loads every tool up front, each MCP server adds its tool names, descriptions and schemas to every request. Claude Code now defers most of that by default and fetches a definition when it needs one. Measure your setup with /context, enable servers per project, and prefer CLIs the agent already knows."
 date: 2026-11-24
+updated: 2026-12-25
 category: coding-agents
 keywords: mcp token usage, mcp server context, tool definitions tokens, claude code mcp, function calling cost, too many mcp servers
 ---
 
 The Model Context Protocol (MCP) makes it easy to connect a coding agent to GitHub, databases, browsers, issue trackers, docs and more. Each connection adds a few tools. Install a handful of servers and your agent might have 80 tools available.
 
-What many people don't realize: **the model has to be told about every tool on every request.** Tool names, descriptions and input schemas are part of the prompt. Before you've typed a word, a big tool list can occupy tens of thousands of tokens.
+What many people don't realize: **a model can only call a tool it has been told about.** In the classic setup, every tool's name, description and input schema is part of every request, before you've typed a word.
+
+Claude Code has moved away from that. By default it loads the tool names and each server's instructions, and looks up a full definition only when it needs one. Some older models and cloud setups still load everything up front, and so do many other agents and your own API calls. The advice below matters most there.
 
 ## Why tools cost tokens
 
@@ -54,7 +57,7 @@ A database server is useful in the backend repo and pointless in your docs site.
 
 ### Disable servers you're not using right now
 
-Working on CSS for the next hour? You don't need the database, the error tracker and the cloud provider servers. Disable them, and enable them again when needed. Do it **between sessions**, since changing tools mid-session breaks the cache.
+Working on CSS for the next hour? You don't need the database, the error tracker and the cloud provider servers. Disable them, and enable them again when needed. Where tools are loaded up front, do it **between sessions**, since changing the tool list breaks the cache.
 
 ### Prefer CLIs the agent already knows
 
@@ -66,7 +69,7 @@ Some servers expose dozens of tools to cover an entire API. If you only use thre
 
 ### Let the tool layer load lazily
 
-Newer agents and APIs can defer tool definitions: the model sees a short index and searches for a tool's full definition only when it needs one. Claude Code can do this automatically when MCP tools would otherwise take a large share of the context, and Anthropic's API offers a tool search tool for the same purpose. Skills work the same way: only a one-line description sits in context until the skill is used.
+Newer agents and APIs can defer tool definitions: the model sees a short index and searches for a tool's full definition only when it needs one. Claude Code does this by default for MCP tools, and Anthropic's API offers a tool search tool for the same purpose. Skills work the same way: only a one-line description sits in context until the skill is used.
 
 ## If you build MCP servers or tools
 
@@ -87,7 +90,7 @@ It depends on how many tools it exposes and how detailed their descriptions and 
 
 ### Should I remove MCP servers mid-session?
 
-Better between sessions. Tool definitions sit at the very start of the prompt, so changing them invalidates the prompt cache.
+Better between sessions if your agent loads all tools up front, because changing them invalidates the prompt cache. Claude Code's default, which defers MCP tools, makes this much less of a problem.
 
 ### Are tool results also part of the context?
 
@@ -95,7 +98,7 @@ Yes. Tool results stay in the conversation and are re-sent on later turns, so to
 
 ## The short version
 
-- Tool definitions are part of every request, so big MCP setups can use tens of thousands of tokens before you start.
+- Where tools are loaded up front, their definitions are part of every request. Claude Code defers them by default.
 - Measure with `/context` (Claude Code) or by counting the definitions.
 - Enable servers per project, disable unused ones between sessions, prefer standard CLIs, and choose focused servers.
 - Use lazy tool loading where your agent supports it.

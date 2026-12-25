@@ -3,6 +3,25 @@ import { BLOG_SLUG_RE, readBundledPosts, withPostMetrics, type CategorySlug, typ
 import { query, type Row } from "./db";
 
 const IMPORT_ID = "blog-markdown-import-v1";
+/**
+ * Bundled posts written or updated after the first import, copied into the table once. A changed post only replaces
+ * text that is still one of the versions we shipped (`from`: md5 of the old bodies), so an editor's changes stay.
+ * To ship another round, edit the Markdown and add an entry with a new id. Never edit an old one.
+ */
+export const REFRESHES = [
+  {
+    id: "blog-refresh-2026-12-25",
+    slugs: [
+      "what-1-million-tokens-buys", "reduce-claude-code-token-usage", "how-to-fund-open-source-project",
+      "claude-md-agents-md-token-efficient", "mcp-tools-token-overhead", "prompt-caching-explained",
+    ],
+    from: [
+      "9b39aaa2e73d6731abb5bb4555fcf5b7", "53599ac3403205e806c86a84d46c43a7", "35e387b8091a0e1a0002622c0d4c7c01",
+      "c7eb4647bc1c6ad4c7adbc59122202e2", "828346a8ae02787cbb9c11b75dde175b", "94ae797439480309aa09600513db8d32",
+      "c56ee1cd30c0e823ac2d12c69b1c2e44", "c0c5ce5deae6f50bd8f27e6787c306e0",
+    ],
+  },
+];
 const UTC_TODAY = "(now() AT TIME ZONE 'UTC')::date";
 const COLUMNS = `slug, title, description, answer, published_on, updated_on, category, keywords, featured, draft, body`;
 const SELECT_POST = `SELECT ${COLUMNS}, published_on::text AS date,
@@ -40,13 +59,49 @@ function fromRow(row: Row): Post {
   });
 }
 
+const RECORDS = `FROM jsonb_to_recordset(?::text::jsonb) AS posts (
+        slug text, title text, description text, answer text, published_on date, updated_on date,
+        category text, keywords text, featured boolean, draft boolean, body text
+      )`;
+
+/** The posts already in the table are fine to serve, so a refresh that fails is only logged. The next server start tries again. */
+async function applyRefreshes(): Promise<void> {
+  try {
+    await runRefreshes();
+  } catch (error) {
+    console.error("Updating the bundled blog posts failed", error);
+  }
+}
+
+async function runRefreshes(): Promise<void> {
+  const applied = await query("SELECT id FROM schema_migrations WHERE id LIKE 'blog-refresh-%'");
+  const done = new Set(applied.rows.map((row) => String(row.id)));
+  for (const { id, slugs, from } of REFRESHES) {
+    if (done.has(id)) continue;
+    const posts = readBundledPosts().filter((post) => slugs.includes(post.slug)).map(toRecord);
+    if (posts.length !== slugs.length) throw new Error(`${id}: a bundled post is missing`);
+    await query(`WITH first_run AS (
+        INSERT INTO schema_migrations (id, applied_at) VALUES (?, ?)
+        ON CONFLICT (id) DO NOTHING RETURNING id
+      )
+      INSERT INTO blog_posts (${COLUMNS})
+      SELECT ${COLUMNS}
+      ${RECORDS}
+      WHERE EXISTS (SELECT 1 FROM first_run)
+      ON CONFLICT (slug) DO UPDATE SET title = excluded.title, description = excluded.description,
+        answer = excluded.answer, updated_on = excluded.updated_on, keywords = excluded.keywords, body = excluded.body
+      WHERE md5(blog_posts.body) = ANY(string_to_array(?::text, ','))`,
+      [id, Date.now(), JSON.stringify(posts), from.join(",")]);
+  }
+}
+
 let importPromise: Promise<void> | undefined;
 
 function ensureBlogImported(): Promise<void> {
   if (!importPromise) {
     importPromise = (async () => {
       const imported = await query("SELECT 1 FROM schema_migrations WHERE id = ?", [IMPORT_ID]);
-      if (imported.rows.length) return;
+      if (imported.rows.length) return applyRefreshes();
 
       const posts = readBundledPosts().map(toRecord);
       if (!posts.length) throw new Error("The bundled blog import is empty");
@@ -57,12 +112,10 @@ function ensureBlogImported(): Promise<void> {
       )
       INSERT INTO blog_posts (${COLUMNS})
       SELECT ${COLUMNS}
-      FROM jsonb_to_recordset(?::text::jsonb) AS posts (
-        slug text, title text, description text, answer text, published_on date, updated_on date,
-        category text, keywords text, featured boolean, draft boolean, body text
-      )
+      ${RECORDS}
       WHERE EXISTS (SELECT 1 FROM first_run)
       ON CONFLICT (slug) DO NOTHING`, [IMPORT_ID, Date.now(), JSON.stringify(posts)]);
+      await applyRefreshes();
     })().catch((error) => {
       importPromise = undefined;
       throw error;
