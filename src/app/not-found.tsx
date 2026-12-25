@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { AppHeader } from "@/components/app-header";
 import { ArrowUpRight } from "@/components/icons";
 import { LegalFooter } from "@/components/legal-footer";
+import { NOT_FOUND_METADATA } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Not found" };
+export const metadata = NOT_FOUND_METADATA;
 
 export default function NotFound() {
   return (

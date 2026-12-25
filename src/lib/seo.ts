@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { accessCopy } from "./access-copy";
 import { appUrl, devLoginEnabled, DISCORD_URL, SOURCE_URL } from "./config";
 import { query, str } from "./db";
@@ -13,6 +14,13 @@ export const SITE_SUMMARY =
   "Buy Me a Tokens (buymeatokens) is an open-source support platform for developers and makers: supporters send them AI tokens " +
   "(5M, 10M or 25M, at 1M tokens = $1) to help cover the AI tools behind their work. Payments go directly to the " +
   "creator's own Stripe or PayPal account, and buymeatokens takes a 0% platform commission.";
+
+/** For addresses with nothing behind them: no "index, follow" and no canonical link beside Next's own noindex. */
+export const NOT_FOUND_METADATA: Metadata = {
+  title: "Not found",
+  robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
+  alternates: { canonical: null },
+};
 
 /** Plain facts for llms.txt. Access and pricing follow the same switches as the rest of the site. */
 export function siteFacts(): string[] {
