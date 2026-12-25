@@ -4,6 +4,7 @@ import { isValidElement } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { slugify } from "@/lib/blog";
+import { CopyIconButton } from "./ui/copy-button";
 
 /** The plain text inside rendered Markdown children, for heading anchors. */
 export function textOf(node: ReactNode): string {
@@ -34,6 +35,16 @@ export function BlogMarkdown({ children }: { children: string }) {
           table: ({ children }) => (
             <div className="blog-table">
               <table>{children}</table>
+            </div>
+          ),
+          pre: ({ children }) => (
+            <div className="blog-code">
+              <pre>{children}</pre>
+              <CopyIconButton
+                value={textOf(children).replace(/\n$/, "")}
+                label="Copy code"
+                className="m-2 size-9 rounded-lg bg-white/10 text-white! hover:bg-white/20"
+              />
             </div>
           ),
           img: ({ alt }) => <span>{alt}</span>,

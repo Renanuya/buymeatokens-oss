@@ -59,6 +59,7 @@ export async function testWebhookAction(id: string): Promise<WebhookResult> {
 /** What the creator reads after "Send a test event". A 4xx means the receiver turned the event down, so say so. */
 function testAnswer(outcome: Awaited<ReturnType<typeof sendTestEvent>>): WebhookResult {
   if (outcome === "delivered") return { message: "Test event delivered." };
+  if (outcome === "back_on") return { message: "Test delivered. The endpoint is on again." };
   if (outcome === "limited") return { error: "Too many tests. Try again in a few minutes." };
   if (outcome === "missing") return { error: SAVE_FAILED };
   if (outcome === "could_not_connect") return { error: "Test failed: could not connect." };

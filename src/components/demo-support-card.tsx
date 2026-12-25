@@ -5,8 +5,9 @@ import Image from "next/image";
 import { SolidGlyph, PaymentMark } from "./glyph";
 import { TokenCoin } from "./icons";
 import { METHOD_CHOICE, METHOD_OFF, bundleTile } from "./support-controls";
+import { Button } from "./ui/button";
 import { DEMO_BADGE_START, demoBadge } from "@/lib/demo-badge";
-import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS } from "@/lib/pricing";
+import { SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS, parseCustomUnits } from "@/lib/pricing";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 
 type Status = "idle" | "pressing" | "processing" | "done";
@@ -97,8 +98,10 @@ export function DemoSupportCard({ badge = "", className = "" }: {
   badge?: string;
   className?: string;
 }) {
-  const [units, setUnits] = useState<number>(FIRST);
-  const [custom, setCustom] = useState(false);
+  const [preset, setPreset] = useState<number>(FIRST);
+  const [custom, setCustom] = useState("");
+  // As in the real form: null while the custom amount isn't a whole number in range, and nothing can be paid then.
+  const units = custom ? parseCustomUnits(custom) : preset;
   const [method, setMethod] = useState<"paypal" | "usdc">("paypal");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
@@ -198,8 +201,8 @@ export function DemoSupportCard({ badge = "", className = "" }: {
 
     const loop = (t0: number) => {
       at(t0, () => {
-        setUnits(FIRST);
-        setCustom(false);
+        setPreset(FIRST);
+        setCustom("");
         setMethod("paypal");
         setName("");
         setMessage("");
@@ -211,12 +214,12 @@ export function DemoSupportCard({ badge = "", className = "" }: {
       at(t0 + 500, () => moveTo(target(`[data-units="${SECOND}"]`, 0.62)));
       at(t0 + 1350, () => {
         press();
-        setUnits(SECOND);
+        setPreset(SECOND);
       });
       at(t0 + 2100, () => moveTo(target(`[data-units="${THIRD}"]`, 0.62)));
       at(t0 + 2950, () => {
         press();
-        setUnits(AUTOPLAY_UNITS);
+        setPreset(AUTOPLAY_UNITS);
       });
       at(t0 + 3600, () => moveTo(target("[data-demo-name]", 0.3)));
       at(t0 + 4350, () => {
@@ -262,7 +265,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
 
   const done = status === "done";
   const busy = status === "processing";
-  const payable = Number.isInteger(units) && units >= 1 && units <= MAX_SUPPORT_UNITS;
+  const amount = units === null ? "" : `$${units * PRICE} `;
 
   return (
     <div className={`w-full max-w-[380px] ${className}`}>
@@ -291,7 +294,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
 
         <div role="group" aria-label="How many AI tokens" className="mt-4 grid grid-cols-4 gap-1.5">
           {SUPPORT_BUNDLES.map((n) => {
-            const active = !custom && units === n;
+            const active = !custom && preset === n;
             return (
               <button
                 key={n}
@@ -301,8 +304,8 @@ export function DemoSupportCard({ badge = "", className = "" }: {
                 aria-pressed={active}
                 onClick={() => {
                   takeOver();
-                  setCustom(false);
-                  setUnits(n);
+                  setCustom("");
+                  setPreset(n);
                   setStatus("idle");
                 }}
                 className={bundleTile("compact", active)}
@@ -312,15 +315,30 @@ export function DemoSupportCard({ badge = "", className = "" }: {
               </button>
             );
           })}
-          <button type="button" aria-pressed={custom} disabled={busy} onClick={() => { takeOver(); setCustom(true); setStatus("idle"); }} className={`${bundleTile("compact", custom)} text-sm font-semibold text-ink`}>Other</button>
+          {/* Typed inside its tile, like the real form, so the card keeps its height. */}
+          <label className={`${bundleTile("compact", Boolean(custom))} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus`}>
+            <span className="flex max-w-full items-baseline justify-center font-display text-base font-semibold leading-none tracking-heading">
+              <input
+                inputMode="numeric"
+                aria-label="Custom amount in millions of AI tokens"
+                aria-invalid={units === null}
+                placeholder="Other"
+                value={custom}
+                disabled={busy}
+                onChange={(event) => {
+                  setCustom(event.target.value);
+                  setStatus("idle");
+                }}
+                // Digits set this tight take a little less than 1ch each; "500M" just fits the tile on a 320px screen.
+                style={{ width: custom ? `${custom.length * 0.95 + 0.15}ch` : "4.6ch" }}
+                className="min-w-0 max-w-full bg-transparent text-center text-ink outline-none placeholder:font-sans placeholder:text-sm placeholder:font-semibold placeholder:tracking-normal placeholder:text-ink aria-invalid:text-danger-text"
+              />
+              {custom && "M"}
+            </span>
+            {custom && units !== null && <span className="mt-1 text-sm font-medium leading-none text-iris-ink">${units * PRICE}</span>}
+          </label>
         </div>
 
-        {custom && (
-          <label className="mt-3 block text-sm font-medium">
-            Millions of AI tokens
-            <input type="number" min={1} max={MAX_SUPPORT_UNITS} step={1} value={units || ""} disabled={busy} onChange={(event) => { setUnits(Number(event.target.value)); setStatus("idle"); }} className="support-card-field field mt-2 w-full" />
-          </label>
-        )}
         <div className="mt-3 space-y-2">
           <input
             data-demo-name
@@ -374,26 +392,25 @@ export function DemoSupportCard({ badge = "", className = "" }: {
               ))}
             </div>
           )}
-          <button
+          <Button
+            look={done ? "primary" : "brand"}
             type="button"
             data-demo-pay
             title="This is a demo"
-            disabled={busy || !payable}
+            disabled={busy || units === null}
             onClick={() => {
-              if (!busy) {
+              if (!busy && units !== null) {
                 takeOver();
                 manualTimers.current.forEach(clearTimeout);
                 manualTimers.current = [];
                 pay(units, manualTimers.current);
               }
             }}
-            className={`inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition duration-200 ${
-              done ? "bg-action text-on-action" : "bg-iris-ink text-on-primary hover:brightness-110"
-            } ${status === "pressing" ? "scale-[0.97]" : ""} ${payable ? "disabled:opacity-100" : "disabled:cursor-not-allowed disabled:opacity-40"}`}
+            className={`support-card-pay w-full text-lead max-xs:px-3 ${status === "pressing" ? "scale-[0.97]" : ""} ${busy ? "disabled:opacity-100" : ""}`}
           >
             {done ? (
               <>
-                <SolidGlyph name="check" className="size-4" />
+                <SolidGlyph name="check" className="size-4 shrink-0" />
                 {units}M AI tokens funded for renanuya
               </>
             ) : busy ? (
@@ -403,10 +420,10 @@ export function DemoSupportCard({ badge = "", className = "" }: {
               </>
             ) : (
               <>
-                {method === "paypal" ? `Pay $${units * PRICE} with PayPal` : `Support with $${units * PRICE} USDC`} <SolidGlyph name="arrow-up-right" />
+                {method === "paypal" ? `Pay ${amount}with PayPal` : `Support with ${amount}USDC`} <SolidGlyph name="arrow-up-right" className="size-3.5 shrink-0" />
               </>
             )}
-          </button>
+          </Button>
         </div>
         <p className="mt-2.5 text-center text-[14px] leading-snug text-muted">
           <SolidGlyph name="lock" className="mr-1 inline size-3.5 -translate-y-px align-middle text-ink" />
@@ -420,7 +437,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
       {/* The README badge on the creator's repo, ticking up with every payment. `relative` keeps it above the card's shadow. */}
       <span
         ref={badgeRef}
-        className={`relative mt-4 block w-fit transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] [&>svg]:block ${
+        className={`relative mt-4 block w-fit max-w-full transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] [&>svg]:block [&>svg]:h-auto [&>svg]:max-w-full ${
           pop ? "scale-[1.06]" : ""
         }`}
         dangerouslySetInnerHTML={{ __html: draw ? draw(...demoBadge(shownCount)) : badge }}

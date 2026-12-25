@@ -1,5 +1,4 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../src/app/[username]/actions", () => ({ confirmUsdcPayment: vi.fn(), startCheckout: vi.fn(), startPaypal: vi.fn() }));
@@ -19,7 +18,7 @@ const count = (html: string, part: string) => html.split(part).length - 1;
 describe("support payment controls", () => {
   it("gives the two tile variants the same shape and only a different height", () => {
     for (const active of [true, false]) {
-      expect(bundleTile("compact", active).replace("h-[50px]", "h-[60px]")).toBe(bundleTile("regular", active));
+      expect(bundleTile("compact", active).replace("min-h-12.5", "min-h-15")).toBe(bundleTile("regular", active));
     }
     expect(bundleTile("compact", false)).toContain("rounded-xl");
   });
@@ -33,18 +32,20 @@ describe("support payment controls", () => {
   });
 
   it.each([
-    ["live form", live],
-    ["homepage demo", demo],
-  ])("limits the name and message on the %s to what the server keeps", (_, html) => {
-    expect([...html.matchAll(/maxLength="(\d+)"/gi)].map((m) => Number(m[1]))).toEqual([SUPPORTER_NAME_MAX, SUPPORT_MESSAGE_MAX]);
+    // The live form's amount comes first: one digit more than the largest has, so a number too big still gets its error.
+    ["live form", live, [String(MAX_SUPPORT_UNITS).length + 1]],
+    ["homepage demo", demo, []],
+  ])("limits the name and message on the %s to what the server keeps", (_, html, amount) => {
+    expect([...html.matchAll(/maxLength="(\d+)"/gi)].map((m) => Number(m[1]))).toEqual([...amount, SUPPORTER_NAME_MAX, SUPPORT_MESSAGE_MAX]);
   });
 
-  it("caps the demo's custom amount like the real one", () => {
-    // The field appears after a click, which static rendering can't do, so check the source.
-    const source = readFileSync("src/components/demo-support-card.tsx", "utf8");
+  // What each of them accepts: demo-custom-amount.test.tsx and custom-amount.test.ts.
+  it.each([
+    ["live form", live],
+    ["homepage demo", demo],
+  ])("takes the custom amount inside the last tile on the %s", (_, html) => {
     expect(MAX_SUPPORT_UNITS).toBe(500);
-    expect(source).toContain("max={MAX_SUPPORT_UNITS}");
-    expect(source).toContain("units <= MAX_SUPPORT_UNITS");
+    expect(html).toMatch(/<label class="support-card-tile [^>]*>(?:(?!<\/label>).)*<input[^>]*aria-label="Custom amount in millions of AI tokens"/);
   });
 
   it.each([

@@ -165,7 +165,7 @@ describe("the save bar's one save", () => {
     expect(parseProfileForm(form({ displayName: "  " }))).toEqual({ error: "Display name can't be empty." });
     expect(parseProfileForm(form({ projectUrl: "gitlab.com/x/y", projectName: "" }))).toMatchObject({ error: expect.any(String) });
     expect(parseProfileForm(form({ goal: "abc", goalPeriod: "monthly" }))).toMatchObject({ error: expect.stringContaining("whole number") });
-    expect(parseProfileForm(form({ social_website: "javascript:alert(1)" }))).toMatchObject({ error: expect.stringContaining("Website:") });
+    expect(parseProfileForm(form({ social_website: "javascript:alert(1)" }))).toMatchObject({ error: expect.stringContaining("website address") });
     expect(parseProfileForm(form({ tokenUse: line(101) }))).toMatchObject({ error: expect.stringContaining("100 characters") });
     expect(parseProfileForm(form({}))).toEqual({ update: {} });
   });

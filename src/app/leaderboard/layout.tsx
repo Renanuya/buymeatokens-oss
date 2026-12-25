@@ -4,10 +4,10 @@ import { SiteHeader } from "@/components/site-header";
 
 export default function LeaderboardLayout({ children }: { children: ReactNode }) {
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <SiteHeader />
-      {children}
+      <div className="flex-1">{children}</div>
       <SiteFooter />
-    </>
+    </div>
   );
 }

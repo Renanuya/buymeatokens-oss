@@ -42,38 +42,50 @@ export default async function LoginPage({
       <SignedInHint signedIn={false} />
       <main className="wrap grid flex-1 grid-cols-1 items-center gap-12 py-16 md:grid-cols-2 md:gap-10 lg:grid-cols-[1fr_400px] lg:gap-20">
         <div>
-          <p className="eyebrow">Early access</p>
-          <h1 className="display mt-6 text-[clamp(3rem,7vw,6.5rem)]">
-            Welcome
-            <br />
-            back.
-          </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/75">
-            Sign in to your page, payments and README badge.{" "}
-            {signupsGated() ? (
-              <>
-                New here?{" "}
-                <Link href="/apply" className="font-semibold text-ink underline decoration-line underline-offset-4">
-                  Apply for early access
-                </Link>
-                .
-              </>
-            ) : (
-              "New here? Just continue with GitHub, you'll pick your page name next."
-            )}
-          </p>
+          {error && (
+            <Message role="alert" className="mb-6">
+              {error}
+            </Message>
+          )}
+          {deleted ? (
+            // The answer to "Delete my account" (src/app/dashboard/account/actions.ts), so it takes the headline.
+            <>
+              <h1 className="display text-display">
+                Account
+                <br />
+                deleted.
+              </h1>
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/75">
+                Your page is gone too. You can start again with GitHub any time.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="eyebrow">Early access</p>
+              <h1 className="display mt-6 text-display">
+                Welcome
+                <br />
+                back.
+              </h1>
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/75">
+                Sign in to your page, payments and README badge.{" "}
+                {signupsGated() ? (
+                  <>
+                    New here?{" "}
+                    <Link href="/apply" className="font-semibold text-ink underline decoration-line underline-offset-4">
+                      Apply for early access
+                    </Link>
+                    .
+                  </>
+                ) : (
+                  "New here? Just continue with GitHub, you'll pick your page name next."
+                )}
+              </p>
+            </>
+          )}
         </div>
 
         <div className="space-y-3">
-          {deleted && (
-            <Message tone="success" role="status">
-              Your account and your page were deleted.
-            </Message>
-          )}
-          {error && (
-            <Message role="alert">{error}</Message>
-          )}
-
           {github ? (
             <div className="space-y-3">
               <GithubSignInNote />

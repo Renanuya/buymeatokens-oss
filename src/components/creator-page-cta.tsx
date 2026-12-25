@@ -3,7 +3,7 @@ import { homePathFor } from "@/lib/access";
 import type { User } from "@/lib/users";
 import { ArrowUpRight } from "./icons";
 
-const LINK = "link-arrow whitespace-nowrap";
+const LINK = "link-arrow whitespace-nowrap big-text:whitespace-normal";
 
 /**
  * The link in a creator page's header, for whoever is looking at it: the owner edits it, another creator goes to

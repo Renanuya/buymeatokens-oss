@@ -9,12 +9,13 @@ type Props = {
 
 /**
  * What a list shows when it has nothing: a title, one muted line and the way out (`children`). "card" stands on the
- * page by itself; "inline" is the dashed box with an icon inside a card, where `children` bring their own top margin.
+ * page by itself; "inline" is the dashed box with an icon inside a card, where `children` bring their own top margin. In
+ * a flex column it fills the card.
  */
 export function EmptyState({ title, hint, children, variant = "card", icon }: Props) {
   if (variant === "inline") {
     return (
-      <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-10 text-center">
+      <div className="mt-6 flex grow flex-col items-center justify-center rounded-2xl border border-dashed border-line px-3 py-10 text-center sm:px-6">
         <IconTile size="lg" tone="strong">
           {icon}
         </IconTile>

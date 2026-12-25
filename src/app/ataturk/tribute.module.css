@@ -44,6 +44,10 @@
 .credits { position: relative; }
 .credits summary { width: fit-content; cursor: pointer; }
 .credits > div { position: absolute; z-index: 10; bottom: calc(100% + 8px); left: 0; width: min(320px, calc(100vw - 48px)); display: flex; flex-direction: column; gap: 16px; padding: 20px; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-raised); box-shadow: 0 8px 32px #1c1c1e12; }
+@media (max-width: 639px) {
+  /* The credits have the footer's last line to themselves here (site-footer.tsx) and open in the page, covering nothing. */
+  .credits > div { position: static; width: auto; margin-top: 12px; padding: 0; border: 0; background: none; box-shadow: none; }
+}
 .credits a:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 4px; }
 
 @keyframes write-signature { to { stroke-dashoffset: 0; } }

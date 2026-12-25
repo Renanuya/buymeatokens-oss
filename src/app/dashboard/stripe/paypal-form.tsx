@@ -6,6 +6,18 @@ import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/field";
 import { savePaypalEmailAction } from "../actions";
 
+/** An address that breaks before its @ when it needs two lines, not in the middle of a word. */
+export function EmailAddress({ email }: { email: string }) {
+  const at = email.lastIndexOf("@");
+  return (
+    <>
+      {email.slice(0, at)}
+      <wbr />
+      {email.slice(at)}
+    </>
+  );
+}
+
 export function PaypalEmailForm({ current, submitLabel, onSaved, onActivity }: { current: string | null; submitLabel?: string } & PaymentFormEvents) {
   const { state, action, formProps, inputProps, feedbackId } = usePaymentForm(savePaypalEmailAction, { onSaved, onActivity, initialValue: current ?? "", requiredMessage: "Enter your PayPal email address." });
 

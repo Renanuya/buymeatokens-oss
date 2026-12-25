@@ -38,7 +38,7 @@ export function WallBuilder({ username, pageUrl, base }: { username: string; pag
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="@container flex flex-wrap items-center justify-between gap-3">
         <Segmented label="Wall colours" value={look} options={LOOKS} onChange={setLook} />
       </div>
       <ReadmePreview

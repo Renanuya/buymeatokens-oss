@@ -45,6 +45,7 @@ import { metadata as searchMetadata } from "../src/app/directory/search/page";
 import sitemap from "../src/app/sitemap";
 import { SCHEMA, query } from "../src/lib/db";
 import { CATEGORIES, LANGUAGES, MAX_PAGE, PAGE_SIZE, QUERY_MIN, languageFromGitHub, lastPage, listDirectory, loadDirectory, parseFilters, searchQuery } from "../src/lib/directory";
+import { visibleText } from "./visible-text";
 
 type Seed = Partial<{
   username: string; displayName: string; project: string | null; bio: string; listedAt: number | null; category: string | null;
@@ -450,6 +451,10 @@ describe("the page", () => {
     expect(input).toContain('aria-invalid="true"');
     expect(input).toContain('aria-describedby="directory-q-error"');
     expect(html).toMatch(new RegExp(`id="directory-q-error"[^>]*>.*Type at least ${QUERY_MIN} characters to search\\.`));
+    // Right under its field, not after the dropdowns and the button.
+    expect(html.indexOf('id="directory-q-error"')).toBeLessThan(html.indexOf("<select"));
+    // The word was not searched for, so the line above the results names only the filter.
+    expect(html).toContain("1 project in Web<");
     expect(html).toContain('<option selected="">Web</option>');
     expect(html).toContain('href="/web"');
     expect(html).not.toContain('href="/ml"');
@@ -469,6 +474,32 @@ describe("the page", () => {
       expect(html).not.toContain("aria-invalid");
       expect(html).not.toContain(`at least ${QUERY_MIN} characters`);
     }
+  });
+
+  it("says above the results what a search or filter found, with a way to clear it", async () => {
+    await creator({ username: "one", project: "Engine one", category: "Web", language: "Go" });
+    await creator({ username: "two", project: "Engine two", category: "Web" });
+    const text = async (input: Parameters<typeof listDirectory>[0]) =>
+      visibleText(renderToStaticMarkup(<DirectoryView result={await listDirectory(input)} />));
+    expect(await text({ q: "engine" })).toContain("2 projects for “engine”Clear search");
+    expect(await text({ q: "engine", category: "Web", language: "Go" })).toContain("1 project for “engine” in Web, GoClear search");
+    expect(await text({ language: "Go" })).toContain("1 project in GoClear filters");
+    expect(await text({})).not.toMatch(/\d projects?|Clear/);
+    // No number while there are more pages; the last page knows it.
+    for (let i = 0; i < PAGE_SIZE; i++) await creator({ username: `more${i}`, category: "Web" });
+    expect(await text({ category: "Web" })).toContain("Projects in WebClear filters");
+    expect(await text({ category: "Web", page: "2" })).toContain(`${PAGE_SIZE + 2} projects in WebClear filters`);
+  });
+
+  it("speaks of a word in the empty state only when one was searched for", async () => {
+    const html = async (input: Parameters<typeof listDirectory>[0]) => renderToStaticMarkup(<DirectoryView result={await listDirectory(input)} />);
+    const filter = await html({ category: "Games" });
+    expect(filter).toContain("Try another category or language.");
+    expect(filter).toContain(">Clear filters</a>");
+    expect(filter).not.toMatch(/different word|Clear search/);
+    const word = await html({ q: "nothing-like-this", category: "Games" });
+    expect(word).toContain("Try a different word, or clear the filters.");
+    expect(word).toContain(">Clear search</a>");
   });
 
   it("keeps searches out of search engines and the directory in the sitemap", async () => {

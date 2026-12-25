@@ -32,7 +32,7 @@ const GROUPS = [
 /**
  * The footer of every page: the logo and the payments notice beside three groups of links, then the copyright line with
  * the theme switch. The notice and the legal links must be on every page. `lead` is something only this page has to
- * say, such as picture credits; it goes into the last line.
+ * say, such as picture credits; it goes into the last line, and on phones into a line of its own under it.
  */
 export function SiteFooter({ lead }: { lead?: ReactNode }) {
   return (
@@ -62,12 +62,12 @@ export function SiteFooter({ lead }: { lead?: ReactNode }) {
           </div>
           <p className="max-w-lg text-xs leading-relaxed text-muted">{copy.footerNotice}</p>
         </div>
-        <div className="flex min-h-16 items-center justify-between gap-4 border-t border-line py-3 text-xs text-muted">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            <p>© {new Date().getFullYear()} buymeatokens. Made for builders.</p>
-            {lead}
+        <div className="flex min-h-16 flex-wrap items-center gap-x-5 gap-y-1 border-t border-line py-3 text-xs text-muted">
+          <p className="max-sm:flex-1">© {new Date().getFullYear()} buymeatokens. Made for builders.</p>
+          {lead && <div className="max-sm:order-last max-sm:w-full">{lead}</div>}
+          <div className="ml-auto">
+            <ThemePicker />
           </div>
-          <ThemePicker />
         </div>
       </div>
     </footer>
