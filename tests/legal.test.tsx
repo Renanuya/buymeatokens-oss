@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
-import { LegalMarkdown } from "../src/components/legal-document";
+import { sectionBeingRead } from "../src/components/legal-contents";
+import { LegalMarkdown, legalPageParts } from "../src/components/legal-document";
 import { LegalFooter } from "../src/components/legal-footer";
 import { CreatorPaymentNotice, SupporterPaymentNotice, UsdcNetworkWarning } from "../src/components/payment-notices";
 import { SiteFooter } from "../src/components/site-footer";
@@ -118,7 +119,7 @@ describe("/terms and /privacy", () => {
     expect(doc.markdown).not.toContain("analytics providers");
     const html = renderToStaticMarkup(<LegalMarkdown>{doc.markdown}</LegalMarkdown>);
     expect(html).toContain("<h1");
-    expect(html).toContain("<table>");
+    expect(html).toContain("<table");
     expect(html).toContain('href="mailto:privacy@buymeatokens.com"');
     expect(html).not.toMatch(/\[[A-Z_]+\]/);
     const unset = Object.fromEntries(PLACEHOLDERS.map((name) => [name, null])) as unknown as LegalConfig;
@@ -201,13 +202,58 @@ describe("the layout of the legal pages", () => {
     }
   });
 
-  it("names the column of every cell in the Privacy table, and leaves the dialog's text as it was", () => {
-    const cells = [...pages[1].html.matchAll(/<td[^>]*data-label="([^"]+)"/g)].map((match) => match[1]);
-    expect(cells).toHaveLength(18);
-    expect(cells.slice(0, 3)).toEqual(["Who", "Data", "Why"]);
-    const dialog = renderToStaticMarkup(<LegalMarkdown newTabLinks>{getLegalDocument("privacy").markdown}</LegalMarkdown>);
-    expect(dialog).not.toMatch(/data-label|role=|href="#/);
-    expect(dialog).toContain('<div class="legal-prose"><h1');
+  // A phone stacks the rows, so each cell has to say which column it is from.
+  it("names the column of every cell in the Privacy table, on the page and in the consent dialog", () => {
+    const dialog = renderToStaticMarkup(<LegalMarkdown newTabLinks>{legalPageParts(getLegalDocument("privacy")).body}</LegalMarkdown>);
+    for (const html of [pages[1].html, dialog]) {
+      const cells = [...html.matchAll(/<td[^>]*data-label="([^"]+)"/g)].map((match) => match[1]);
+      expect(cells).toHaveLength(18);
+      expect(cells.slice(0, 3)).toEqual(["Who", "Data", "Why"]);
+      expect(html).toContain('<table role="table">');
+    }
+    expect(dialog).not.toMatch(/href="#/);
+  });
+
+  it("stacks the table on a phone wherever the text is shown", () => {
+    const css = readFileSync(join(ROOT, "src/components/legal-document.module.css"), "utf8");
+    const phone = css.slice(css.indexOf("@media screen and (max-width: 640px)"), css.indexOf("@media (prefers-reduced-motion"));
+    expect(phone).toContain(".tables.tables td { display: block; }");
+    expect(phone).not.toContain(".prose");
+    for (const page of [true, false]) expect(renderToStaticMarkup(<LegalMarkdown page={page}>text</LegalMarkdown>)).toMatch(/^<div class="legal-prose [^"]*tables/);
+  });
+
+  it("shows the consent dialog the text without its title, which the dialog's bar already has", () => {
+    const step = readFileSync(join(ROOT, "src/app/onboarding/[step]/page.tsx"), "utf8");
+    for (const kind of ["terms", "privacy"] as const) {
+      expect(step).toContain(`{legalPageParts(getLegalDocument("${kind}")).body}`);
+      const doc = getLegalDocument(kind);
+      expect(legalPageParts(doc).body.trim()).toBe(doc.markdown.replace(`# ${doc.title}`, "").trim());
+    }
+  });
+});
+
+describe("the section marked in the contents list", () => {
+  /** What is marked at each scroll position, for headings at these places on the page. */
+  const marks = (places: number[], scrollable: number, height = 900) =>
+    Array.from({ length: scrollable + 1 }, (_, scrolled) =>
+      sectionBeingRead(places.map((place, i) => ({ id: String(i + 1), top: place - scrolled })), { scrolled, scrollable, height }));
+
+  it("is each one in turn, up to the last, when the last sections can't reach the top", () => {
+    // About the Taxes FAQ at 1440x900.
+    const seen = marks([380, 520, 700, 840, 980], 540);
+    expect(seen[0]).toBeNull();
+    expect([...new Set(seen)]).toEqual([null, "1", "2", "3", "4", "5"]);
+    expect(seen.at(-1)).toBe("5");
+  });
+
+  it("is the one at the top of the window in the rest of a long page", () => {
+    const seen = marks([400, 1400, 2400, 5000, 5200, 5300], 4600);
+    expect([seen[279], seen[280], seen[1279], seen[1280], seen[2280]]).toEqual([null, "1", "1", "2", "3"]);
+    expect(seen.at(-1)).toBe("6");
+  });
+
+  it("is none on a page that doesn't scroll and has no heading near the top", () => {
+    expect(marks([300, 500], 0)).toEqual([null]);
   });
 });
 

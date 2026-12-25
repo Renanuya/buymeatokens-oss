@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { StripeGuide } from "@/app/dashboard/stripe/stripe-guide";
-import { LegalMarkdown } from "@/components/legal-document";
+import { LegalMarkdown, legalPageParts } from "@/components/legal-document";
 import { hasAccess } from "@/lib/access";
 import { getApplicationForUser } from "@/lib/applications";
 import { appUrl } from "@/lib/config";
@@ -48,8 +48,8 @@ async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string)
           suggestions={suggestions}
           displayName={user.displayName}
           legalDocuments={user.username ? null : {
-            terms: <LegalMarkdown newTabLinks>{getLegalDocument("terms").markdown}</LegalMarkdown>,
-            privacy: <LegalMarkdown newTabLinks>{getLegalDocument("privacy").markdown}</LegalMarkdown>,
+            terms: <LegalMarkdown newTabLinks>{legalPageParts(getLegalDocument("terms")).body}</LegalMarkdown>,
+            privacy: <LegalMarkdown newTabLinks>{legalPageParts(getLegalDocument("privacy")).body}</LegalMarkdown>,
           }}
           nav={nav}
         />
