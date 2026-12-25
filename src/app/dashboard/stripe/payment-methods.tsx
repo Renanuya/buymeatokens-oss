@@ -69,19 +69,20 @@ function MethodRow({
 }) {
   return (
     <li id={method} className="scroll-mt-6">
-      <div className="flex items-center gap-3.5 px-4 py-4 sm:px-5">
+      {/* On the narrowest phones the detail gets the row's whole width, under the button: an email needs it. */}
+      <div className="flex items-center gap-x-3.5 gap-y-2 px-4 py-4 max-xs:flex-wrap sm:px-5">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line">
           <PaymentMark method={method} className={`size-5 ${color}`} />
         </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2.5">
+        <div className="min-w-0 flex-1 max-xs:contents">
+          <div className="flex flex-wrap items-center gap-x-2.5 max-xs:min-w-0 max-xs:flex-1">
             <h2 className="text-lead font-semibold">{title}</h2>
             <span className="inline-flex items-center gap-1.5 text-xs text-muted">
               <Status state={look.dot} className="scale-75" />
               {look.state}
             </span>
           </div>
-          {look.detail && <p className="mt-0.5 text-note leading-snug text-muted wrap-anywhere">{look.detail}</p>}
+          {look.detail && <p className="mt-0.5 text-note leading-snug text-muted wrap-anywhere max-xs:order-1 max-xs:mt-0 max-xs:w-full">{look.detail}</p>}
         </div>
         {action && (
           <Button

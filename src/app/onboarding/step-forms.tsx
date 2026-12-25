@@ -410,7 +410,7 @@ export function PaymentsStep({
                         {account[key]}
                       </>
                     ) : testing ? (
-                      "Test mode, no real money yet"
+                      "Test mode, no real money"
                     ) : (
                       inactive ? "Not available right now" : info.meta
                     )}

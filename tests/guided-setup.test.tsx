@@ -430,7 +430,7 @@ describe("the payments step", () => {
 
   it("doesn't call a Stripe test key connected, and keeps saying nobody can pay yet", () => {
     const html = step({ stripeMode: "test", stripeKeyLast4: "9876" });
-    expect(words(row(html, "stripe"))).toContain("Test mode, no real money yet");
+    expect(words(row(html, "stripe"))).toContain("Test mode, no real money");
     expect(row(html, "stripe")).not.toContain("Connected");
     expect(row(html, "stripe")).not.toContain("setup-pop");
     expect(html).toMatch(/data-open=""><div><p[^>]*>.*?nobody can pay you until a method is connected/);
