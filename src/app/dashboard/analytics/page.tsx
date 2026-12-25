@@ -149,7 +149,7 @@ function Funnel({ totals, converted, previous, previousConverted }: {
                 {step.note && <span className="block text-xs font-medium text-muted">{step.note}</span>}
               </span>
               {i > 0 && totals.visitors > 0 && (
-                <span className="w-12 text-right text-xs tabular-nums text-muted">{percent(step.reached, totals.visitors)}</span>
+                <span className="w-9 text-right text-xs tabular-nums text-muted">{percent(step.reached, totals.visitors)}</span>
               )}
               <span className="min-w-12 whitespace-nowrap text-right font-display text-lg font-semibold tracking-[-0.03em] tabular-nums">
                 {count(step.value)}

@@ -14,7 +14,7 @@ const fieldIcon = "size-9 rounded-lg text-ink/60 hover:bg-tile-active hover:text
  * no room, the first is cut and the second stays whole.
  */
 export function LinkText({ className = "", children }: { className?: string; children: ReactNode }) {
-  return <span className={`flex min-w-0 *:min-w-0 *:truncate *:first:shrink-999 ${className}`.trimEnd()}>{children}</span>;
+  return <span className={`flex min-w-0 *:truncate *:first:min-w-0 *:last:max-w-full *:last:shrink-0 ${className}`.trimEnd()}>{children}</span>;
 }
 
 /** A link shown as a field (its text as in LinkText), with "open" and "copy" icon buttons inside its right edge. */
