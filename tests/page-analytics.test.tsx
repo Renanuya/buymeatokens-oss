@@ -172,8 +172,9 @@ describe("share links", () => {
 
   it("offers a ready link for Discord, YouTube and a newsletter", () => {
     const html = renderToStaticMarkup(<ShareLinks pageUrl="https://buymeatokens.com/maker" display="buymeatokens.com/maker" />);
-    for (const tag of ["discord", "youtube", "newsletter"]) expect(html).toContain(`buymeatokens.com/maker?ref=${tag}`);
-    expect(html).toContain("Somewhere else? Name it");
+    // The address and the tag are apart, so on a phone the address is cut and the tag stays readable.
+    for (const tag of ["discord", "youtube", "newsletter"]) expect(html).toContain(`<span>buymeatokens.com/maker</span><span>?ref=${tag}</span>`);
+    expect(html).toContain('placeholder="Name another place"');
   });
 });
 
@@ -426,5 +427,14 @@ describe("the Analytics tab", () => {
     const html = renderToStaticMarkup(await AnalyticsPage({ searchParams: Promise.resolve({ range: "bogus" }) }));
     expect(html).toContain("Last 30 days");
     expect(html).toContain("No visits yet");
+  });
+
+  it("says that the range is empty, not the page, when the visits are older", async () => {
+    mocks.viewerId = "maker";
+    await visit("view", "a", classifyVisit({ ref: "badge" }), Date.now() - 10 * DAY_MS);
+    const title = async (range: string) =>
+      renderToStaticMarkup(await AnalyticsPage({ searchParams: Promise.resolve({ range }) })).match(/No visits (yet|in the last [^<]+)</)?.[1];
+    expect(await title("7d")).toBe("in the last 7 days");
+    expect(await title("30d")).toBeUndefined();
   });
 });

@@ -1,14 +1,21 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
-import { likeSupportAction, replyToSupportAction } from "@/app/dashboard/support-actions";
+import { likeSupportAction, replyToSupportAction, type ThreadResult } from "@/app/dashboard/support-actions";
 import { Message } from "@/components/form-message";
 import { SolidGlyph, Spinner } from "@/components/glyph";
 import { Button } from "@/components/ui/button";
 import { timeAgo } from "@/lib/format";
 
 const REPLY_MAX = 500;
+
+/** A lost connection rejects the call instead of answering it. A redirect does too, and has to go on. */
+const lost = (error: unknown): ThreadResult => {
+  unstable_rethrow(error);
+  return { ok: false, error: "Not saved. Try again." };
+};
 
 export type ThreadCreator = { name: string; avatarUrl: string | null };
 
@@ -59,7 +66,7 @@ export function SupportThread({
     setLiked(next);
     setError(null);
     startTransition(async () => {
-      const result = await likeSupportAction(donationId, next);
+      const result = await likeSupportAction(donationId, next).catch(lost);
       if (!result.ok) {
         setLiked(!next);
         setError(result.error);
@@ -70,7 +77,7 @@ export function SupportThread({
   const save = (text: string) => {
     setError(null);
     startTransition(async () => {
-      const result = await replyToSupportAction(donationId, text);
+      const result = await replyToSupportAction(donationId, text).catch(lost);
       if (!result.ok) {
         setError(result.error);
         return;

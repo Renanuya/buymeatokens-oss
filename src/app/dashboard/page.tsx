@@ -6,6 +6,7 @@ import { LinkField } from "@/components/copy-field";
 import { SupportItem, goalPercent } from "@/components/creator-profile";
 import { ReadmeTools } from "@/components/readme-tools";
 import { CreatorBadges } from "@/components/early-supporter-badge";
+import { EmptyState } from "@/components/empty-state";
 import { EarningsCard } from "./earnings-card";
 import { AlertsCard } from "./alerts-card";
 import { Glyph, PaymentMark } from "@/components/glyph";
@@ -33,6 +34,7 @@ import { USDC_PAUSED } from "@/lib/usdc-status";
 import { getUserById, hasPaymentMethod } from "@/lib/users";
 
 const DASHBOARD_SYNC_BUDGET_MS = 3_000;
+const RECENT_SHOWN = 5;
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sessionUser = await requireCreator();
@@ -48,7 +50,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const hasGoal = user.goalUnits !== null && user.goalStartedAt !== null;
   const [stats, recent, goalReached, history, referrals, contributor, visitors] = await Promise.all([
     getStats(user.id, mode),
-    listRecentPaid(user.id, null, 5),
+    listRecentPaid(user.id, null, RECENT_SHOWN),
     progressOf(user),
     earningsHistory(user.id, mode),
     referralStats(user.id),
@@ -80,6 +82,17 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     },
   ];
 
+  // Few supporters make a short list: Stream alerts goes under it, so the card isn't a tall empty box beside the stack.
+  const shortList = recent.length < RECENT_SHOWN;
+  const alerts = (
+    <Reveal delay={285} className={shortList ? "lg:col-span-7 lg:col-start-1 lg:row-start-3" : ""}>
+      <div className="card card-inset h-full">
+        <CardHead title="Stream alerts" />
+        <AlertsCard enabled={user.alertsEnabled} />
+      </div>
+    </Reveal>
+  );
+
   return (
     <div className="space-y-4">
       {/* The creator's badges sit under their name, as on their page. */}
@@ -97,7 +110,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {!setupDone && (
         <Reveal className="flex flex-col gap-6 card-inset rounded-[18px] bg-lilac md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
-            <p className="eyebrow flex items-center gap-2 text-ink/60">
+            <p className="eyebrow flex items-center gap-2 text-ink/70">
               <span className="size-1.5 rounded-full bg-primary" />
               Setup · {stepsDone} of {SETUP_STEPS.length} done
             </p>
@@ -141,10 +154,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <BillingBanner state={planState(user)} />
 
-      {/* Two rows. In each, the card on the left and the stack on the right end on the same line: the stack's
-          last card grows to match. */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Reveal delay={60} className="lg:col-span-7">
+      {/* Two rows. In each, the cards on the left and the stack on the right end on the same line: the stack's last card
+          grows to match, or the Recent support card above Stream alerts. A full Recent support list keeps its own height. */}
+      <div className={`grid grid-cols-1 gap-4 lg:grid-cols-12 ${shortList ? "lg:grid-rows-[auto_1fr_auto]" : ""}`}>
+        <Reveal delay={60} className="flex flex-col lg:col-span-7">
           <EarningsCard history={history} lifetime={stats} now={Date.now()} />
           {mode === "test" && user.stripeKeyEnc && (
             <p className="mt-2 text-xs text-accent-text">Showing test-mode numbers. Switch to a live key to go public.</p>
@@ -218,23 +231,21 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
 
         <Reveal delay={120} className="lg:col-span-7">
-          <div className="card card-inset h-full">
+          <div className={`card card-inset flex flex-col ${shortList ? "h-full" : ""}`}>
             <CardHead title="Recent support" id="recent-support">
               <Link href={`/${username}#supporters`} className="link-arrow text-[13px]">
                 See on your page <ArrowUpRight className="size-3" />
               </Link>
             </CardHead>
             {recent.length === 0 ? (
-              <div className="mt-6 flex flex-col items-center rounded-2xl border border-dashed border-line px-6 py-10 text-center">
-                <span className="grid size-12 place-items-center rounded-[14px] bg-lilac text-ink">
-                  <Glyph name="heart" strokeWidth={2} className="size-5" />
-                </span>
-                <p className="mt-4 font-semibold">No support yet</p>
-                <p className="mt-1 max-w-xs text-sm text-muted">
-                  Share your page or add the badge to your README to get the first tokens rolling in.
-                </p>
+              <EmptyState
+                variant="inline"
+                icon={<Glyph name="heart" strokeWidth={2} className="size-5" />}
+                title="No support yet"
+                hint="Share your page or add the badge to your README to get the first tokens rolling in."
+              >
                 <ShareButtons url={pageUrl} className="mt-5 w-full max-w-sm" />
-              </div>
+              </EmptyState>
             ) : (
               <ul className="mt-2 divide-y divide-line">
                 {recent.map((d) => (
@@ -261,7 +272,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             )}
           </div>
         </Reveal>
-        <div className="flex flex-col gap-4 lg:col-span-5 [&>:last-child]:flex-1">
+        <div className={`flex flex-col gap-4 lg:col-span-5 [&>:last-child]:flex-1 ${shortList ? "lg:row-span-2" : ""}`}>
           <Reveal delay={210}>
             <div className="card card-inset">
               <CardHead title="Payments">
@@ -270,28 +281,36 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 </Link>
               </CardHead>
               <ul className="mt-4 space-y-2">
-                {payments.map((m) => (
-                  <li key={m.method} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-surface">
-                      <PaymentMark method={m.method} className={`size-4 ${m.color}`} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold leading-5">{m.title}</span>
-                      <span className="block truncate text-xs text-muted">{USDC_PAUSED && m.method === "usdc" ? "Inactive for now" : (m.detail ?? "Not set up")}</span>
-                    </span>
-                    {USDC_PAUSED && m.method === "usdc" ? (
-                      <Link href="/dashboard/stripe#usdc" className="text-xs font-semibold text-accent-text transition hover:text-ink">
-                        Why?
-                      </Link>
-                    ) : m.detail ? (
-                      <CheckDot on className="size-[18px]" />
-                    ) : (
-                      <Link href={`/dashboard/stripe#${m.method}`} className="text-xs font-semibold text-accent-text transition hover:text-ink">
-                        Set up
-                      </Link>
-                    )}
-                  </li>
-                ))}
+                {payments.map((m) => {
+                  const paused = USDC_PAUSED && m.method === "usdc";
+                  const row = "flex items-center gap-3 rounded-xl border border-line px-3 py-2.5";
+                  const about = (
+                    <>
+                      <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-surface">
+                        <PaymentMark method={m.method} className={`size-4 ${m.color}`} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold leading-5">{m.title}</span>
+                        <span className="block truncate text-xs text-muted">{paused ? "Inactive for now" : (m.detail ?? "Not set up")}</span>
+                      </span>
+                    </>
+                  );
+                  return (
+                    <li key={m.method}>
+                      {m.detail && !paused ? (
+                        <div className={row}>
+                          {about}
+                          <CheckDot on className="size-[18px]" />
+                        </div>
+                      ) : (
+                        <Link href={`/dashboard/stripe#${m.method}`} className={`${row} group transition hover:border-button-hover-edge`}>
+                          {about}
+                          <span className="text-xs font-semibold text-accent-text transition group-hover:text-ink">{paused ? "Why?" : "Set up"}</span>
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </Reveal>
@@ -309,12 +328,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </div>
           </Reveal>
 
-          <Reveal delay={285}>
-            <div className="card card-inset h-full">
-              <CardHead title="Stream alerts" />
-              <AlertsCard enabled={user.alertsEnabled} />
-            </div>
-          </Reveal>
+          {!shortList && alerts}
 
           {signupsGated() && (
             <Reveal delay={300}>
@@ -338,6 +352,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </Reveal>
           )}
         </div>
+        {shortList && alerts}
       </div>
     </div>
   );
@@ -354,6 +369,12 @@ function CardHead({ title, id, children }: { title: string; id?: string; childre
   );
 }
 
+// The ring's round ends reach this far past the arc, together, in percent of the circle: 11 of its 314 units.
+const RING_ENDS = 3.5;
+
+/** The arc to draw for a goal, so that it looks as long as it says. Under 100% a gap always stays visible. */
+const ringArc = (percent: number) => (percent >= 100 ? 100 : Math.max(0.1, Math.min(percent, 97) - RING_ENDS));
+
 /** A progress ring in iris, filling in on load. Without a goal (`null`) it is the empty track with the goal mark. */
 function GoalRing({ percent }: { percent: number | null }) {
   return (
@@ -369,7 +390,8 @@ function GoalRing({ percent }: { percent: number | null }) {
             strokeWidth="11"
             strokeLinecap="round"
             pathLength={100}
-            strokeDasharray={`${percent} 100`}
+            strokeDasharray={`${ringArc(percent)} 100`}
+            strokeDashoffset={-RING_ENDS / 2}
             className="ring-fill stroke-iris"
           />
         )}
