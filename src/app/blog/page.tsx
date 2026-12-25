@@ -5,7 +5,7 @@ import { PageTitle } from "@/components/page-title";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CATEGORIES, categoryOf, formatPostDate, type Post } from "@/lib/blog";
-import { getPublishedPosts } from "@/lib/blog-store";
+import { cachedPosts } from "@/lib/blog-cache";
 import { appUrl } from "@/lib/config";
 import { jsonLdScript } from "@/lib/seo";
 
@@ -42,7 +42,7 @@ function PostMeta({ post }: { post: Post }) {
 }
 
 export default async function BlogIndexPage() {
-  const posts = await getPublishedPosts();
+  const posts = await cachedPosts();
   const featured = posts.find((post) => post.featured) ?? posts[0];
   const base = appUrl();
   const jsonLd = {

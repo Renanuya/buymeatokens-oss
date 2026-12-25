@@ -155,6 +155,8 @@ export async function pruneReleasedUsernames(now = Date.now()): Promise<void> {
  */
 export function getUserByUsername(username: string, now = Date.now()) {
   const name = username.toLowerCase();
+  // An address like /%00: Postgres refuses the character, and nobody has it in their name.
+  if (name.includes("\0")) return Promise.resolve(null);
   return findOne(
     `SELECT * FROM users
      WHERE username = ? OR id = (SELECT user_id FROM username_redirects WHERE old_username = ? AND created_at > ?)

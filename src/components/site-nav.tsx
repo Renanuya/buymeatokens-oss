@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 /** For aria-current: "page" when this link leads to the page on screen, or to the section it is in (a blog post). */
@@ -13,14 +14,14 @@ export function SiteNav({ links }: { links: { href: string; label: string }[] })
   return (
     <nav className="hidden items-center gap-6 whitespace-nowrap text-note font-medium lg:flex xl:gap-10">
       {links.map((link) => (
-        <a
+        <Link
           key={link.href}
           href={link.href}
           aria-current={currentPage(pathname, link.href)}
           className="decoration-2 underline-offset-8 transition hover:opacity-60 aria-[current=page]:underline"
         >
           {link.label}
-        </a>
+        </Link>
       ))}
     </nav>
   );

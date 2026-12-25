@@ -3,14 +3,16 @@ import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 import { categoryOf } from "@/lib/blog";
-import { getPublishedPost } from "@/lib/blog-store";
+import { cachedPost } from "@/lib/blog-cache";
 
 // Link preview for a blog post: the post title on the site's paper background.
 
 export const alt = "buymeatokens blog";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const dynamic = "force-dynamic";
+// Built on the first visit, then kept until a post is published or five minutes pass.
+export const revalidate = 300;
+export const generateStaticParams = () => [];
 
 const INK = "#1c1c1e";
 const PAPER = "#f6f6f1";
@@ -19,7 +21,7 @@ const IRIS = "#5b6cf2";
 const MUTED = "#66666b";
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
-  const post = await getPublishedPost((await params).slug);
+  const post = await cachedPost((await params).slug);
   if (!post) notFound();
   const title = post.title;
   const fontSize = title.length > 70 ? 62 : title.length > 48 ? 72 : 84;

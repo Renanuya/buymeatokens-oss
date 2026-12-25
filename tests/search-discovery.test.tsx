@@ -14,6 +14,7 @@ import { homepageJsonLd, organizationJsonLd, PRODUCT_IMAGE, SITE_SUMMARY, softwa
 import { nameRule } from "@/lib/username-rules";
 
 vi.mock("@/lib/db", () => ({ query: vi.fn().mockRejectedValue(new Error("Database unavailable")), str: (value: unknown) => String(value ?? "") }));
+vi.mock("next/cache", () => ({ unstable_cache: (load: unknown) => load }));
 vi.mock("@/lib/blog-store", async () => {
   const { getBundledPublishedPosts } = await import("@/lib/blog");
   return { getPublishedPosts: async () => getBundledPublishedPosts() };

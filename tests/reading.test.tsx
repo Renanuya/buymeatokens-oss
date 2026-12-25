@@ -7,6 +7,7 @@ import { visibleText } from "./visible-text";
 const store = vi.hoisted(() => ({ posts: [] as unknown[] }));
 vi.mock("../src/app/dashboard/badge-actions", () => ({ trackBadgeCopy: vi.fn() }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/blog", notFound: () => { throw new Error("not found"); } }));
+vi.mock("next/cache", () => ({ unstable_cache: (load: unknown) => load }));
 vi.mock("../src/lib/blog-store", () => ({
   getPublishedPosts: async () => store.posts,
   getPublishedPost: async (slug: string) => (store.posts as Post[]).find((post) => post.slug === slug) ?? null,
