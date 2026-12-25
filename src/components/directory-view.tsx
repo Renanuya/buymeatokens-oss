@@ -83,9 +83,8 @@ export function DirectoryView({ result }: { result: DirectoryResult | DirectoryU
         Projects whose creators chose to be listed. Search by name or description, or filter by category and language.
       </PageTitle>
 
-      <div className="mt-10">
       {/* The search field has its own row until all four fit beside each other. The dropdowns share a row when both fit in it. */}
-      <form action="/directory/search" role="search" className="flex flex-wrap items-start gap-3 md:flex-nowrap">
+      <form action="/directory/search" role="search" className="mt-10 flex flex-wrap items-start gap-3 md:flex-nowrap">
         <div className="w-full min-w-0 md:w-auto md:flex-1">
           <Field
             id="directory-q"
@@ -116,7 +115,6 @@ export function DirectoryView({ result }: { result: DirectoryResult | DirectoryU
         </Select>
         <button type="submit" className="btn-dark h-11 w-full py-0 sm:w-auto">Search</button>
       </form>
-      </div>
 
       {unavailable ? (
         <EmptyState title="The directory is unavailable." hint="We couldn't load projects. Try again in a moment.">
