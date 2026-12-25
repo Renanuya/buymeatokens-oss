@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Inter, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import { HtmlFlags, InlineScript } from "@/components/inline-script";
 import { INTRO_SCRIPT } from "@/lib/intro";
 import { SIGNED_IN_SCRIPT } from "@/lib/signed-in-hint";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-// Inter for running text and UI, Inter Tight only for big display headlines.
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-jb" });
 
 // Search engine ownership tags, set per environment so no verification code lives in the repo.
 const verification: Metadata["verification"] = {
@@ -50,7 +45,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${interTight.variable} ${mono.variable}`}
+      className={fontVariables}
       suppressHydrationWarning
     >
       <head>
