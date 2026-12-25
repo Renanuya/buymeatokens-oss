@@ -177,6 +177,17 @@ describe("leaderboard", () => {
     expect(html).toContain("not verified popularity");
   });
 
+  it("wraps a ranked name instead of cutting it, and keeps the initials tile apart from a hovered dark row", async () => {
+    await creator("ok");
+    await paid("ok", 3, NOW - HOUR);
+    const html = renderToStaticMarkup(await Board({ period: "lifetime" }));
+    const name = html.match(/<span class="([^"]*)">OK<\/span><span[^>]*>@ok</)?.[1];
+    expect(name).toContain("line-clamp-2");
+    expect(name).not.toContain("truncate");
+    expect(html).toMatch(/<a class="group [^"]*hover:bg-lilac-soft/);
+    expect(html).toMatch(/<span aria-hidden="true" class="[^"]*dark-theme:group-hover:bg-tile-active/);
+  });
+
   it("introduces each period in a correct sentence", async () => {
     expect(renderToStaticMarkup(await Board({ period: "weekly" }))).toContain("the AI tokens their supporters bought in the last 7 days.");
     const lifetime = renderToStaticMarkup(await Board({ period: "lifetime" }));
