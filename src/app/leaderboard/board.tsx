@@ -131,13 +131,14 @@ export async function Board({ period }: { period: Period }) {
                 <Link href={`/${e.username}`} className={ROW}>
                   <span className="w-5 shrink-0 text-center font-mono text-sm tabular-nums text-muted sm:w-7 sm:text-right">{e.rank}</span>
                   <Avatar name={e.displayName || e.username} url={e.avatarUrl} className={AVATAR} />
-                  {/* Under 360px, or with much larger text, the total goes under the name. */}
-                  <span className="flex min-w-0 flex-1 items-center gap-3 max-xs:flex-col max-xs:items-stretch max-xs:gap-1 sm:gap-4">
-                    <span className="min-w-0 flex-1">
+                  {/* A name wraps between its words. When its longest word has no room beside the total, the total goes under it. */}
+                  <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-4">
+                    <span className="min-w-0 grow basis-[min-content]">
                       <span className="line-clamp-2 font-semibold text-ink">{e.displayName || e.username}</span>
-                      <span className="block truncate text-[13px] text-muted">@{e.username}</span>
+                      {/* No width of its own, so a long username is cut instead of taking the total's place. */}
+                      <span className="block w-0 min-w-full truncate text-[13px] text-muted">@{e.username}</span>
                     </span>
-                    <span className="shrink-0 text-right max-xs:text-left">
+                    <span className="ml-auto shrink-0 text-right">
                       <span className="block font-semibold tabular-nums text-ink">{formatTokens(e.units)} tokens</span>
                       <span className="block text-[13px] text-muted">
                         {e.supporters === 1 ? "1 supporter" : `${e.supporters.toLocaleString("en-US")} supporters`}
