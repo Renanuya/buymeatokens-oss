@@ -109,7 +109,7 @@ export default async function Home() {
           <div className="mb-8 md:mb-12">
             <RevealLines className="display text-[clamp(2.5rem,5vw,4.5rem)]" lines={["See it in action."]} />
           </div>
-          <div className="relative overflow-hidden rounded-[18px] bg-night px-[clamp(1rem,calc(1rem+(100vw-360px)/3),1.5rem)] py-12 text-white sm:px-12 md:px-20 md:py-16">
+          <div className="relative overflow-clip rounded-[18px] bg-night px-[clamp(1rem,calc(1rem+(100vw-360px)/3),1.5rem)] py-12 text-white sm:px-12 md:px-20 md:py-16">
             <div
               aria-hidden
               className="pointer-events-none absolute -bottom-72 -left-52 size-[560px] rounded-full border border-white/[0.06]"
@@ -152,8 +152,9 @@ export default async function Home() {
 
         {/* Questions: the title with where to ask beside it, then the questions in two columns. One answer is open at a
             time (details sharing a name close each other). On tablets some questions take two lines, so all of them get that
-            height and the columns still end together. */}
-        <section id="faq" className="wrap flex min-h-svh scroll-mt-0 flex-col justify-center py-16 md:py-24">
+            height and the columns still end together. The space above is fixed, at half of what the closed list leaves on the screen, so it sits in
+            the middle and an answer only pushes down what is below it. */}
+        <section id="faq" className="wrap min-h-svh scroll-mt-0 pb-16 pt-[max(4rem,calc(50svh-21.25rem))] md:pb-24 md:pt-[max(6rem,calc(50svh-17.75rem))] lg:pt-[max(6rem,calc(50svh-15.25rem))]">
           <div>
             <RevealLines className="display text-[clamp(2.25rem,9vw,2.75rem)] md:text-[clamp(2.5rem,5vw,4.5rem)]" lines={["Questions & answers"]} />
             <Reveal delay={150}>
@@ -167,7 +168,7 @@ export default async function Home() {
               <div key={c} className={c === 0 ? "border-line md:border-b" : "border-b border-line"}>
                 {column.map((faq) => (
                   <details key={faq.q} name="home-faq" className="faq-item group border-t border-line">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-3.5 text-lead font-semibold leading-snug tracking-[-0.01em] text-ink transition-colors hover:text-link-hover focus-visible:text-link-hover focus-visible:outline-none md:py-4.5 md:text-base md:leading-snug md:max-lg:min-h-20 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-3.5 text-lead font-semibold leading-snug tracking-[-0.01em] text-ink transition-colors hover:text-link-hover focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:py-4.5 md:text-base md:leading-snug md:max-lg:min-h-20 [&::-webkit-details-marker]:hidden">
                       {faq.q}
                       <SolidGlyph name="plus" className="size-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45 group-open:text-ink" />
                     </summary>

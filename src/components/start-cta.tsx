@@ -46,23 +46,26 @@ export function HeroCta({ creators }: { creators: CreatorChip[] }) {
   );
 }
 
+/** Each piece of the row sits a little over the one before it. On the pieces, not the row: signed in, the last one is hidden. */
+const OVERLAP = "-ml-2.5";
+
 /** Up to four real creators who already have a page, each linking to it, and the next spot: sign-up. */
 function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; className?: string }) {
   return (
-    <div className={`isolate flex items-center -space-x-2.5 ${className}`}>
+    <div className={`isolate flex items-center ${className}`}>
       {creators.slice(0, 4).map((c, i) => (
         <Link
           key={c.username}
           href={`/${c.username}`}
           title={c.displayName || c.username}
           aria-label={`Visit ${c.displayName || c.username}'s page`}
-          className={`relative rounded-full transition-transform duration-200 hover:z-10 hover:-translate-y-1 focus-visible:z-10 focus-visible:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus motion-reduce:transform-none motion-reduce:transition-none ${i === 3 ? "max-[359px]:hidden" : ""}`}
+          className={`relative rounded-full transition-transform duration-200 hover:z-10 hover:-translate-y-1 focus-visible:z-10 focus-visible:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus motion-reduce:transform-none motion-reduce:transition-none ${i > 0 ? OVERLAP : ""} ${i === 3 ? "max-[359px]:hidden" : ""}`}
         >
           <Avatar
             name={c.displayName || c.username}
             url={c.avatarUrl}
             imageSize={44}
-            className="size-11 rounded-full! bg-raised! text-xs text-accent-text! ring-[3px] ring-hero-avatar-ring dark-theme:ring-2"
+            className="size-11 rounded-full! bg-raised! text-xs text-accent-text! ring-[3px] ring-hero-avatar-ring dark-theme:border-2 dark-theme:border-hero-avatar-ring dark-theme:ring-0"
           />
         </Link>
       ))}
@@ -71,7 +74,7 @@ function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; cl
         signedOut={
           <a
             href="/api/auth/github"
-            className="relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-iris bg-lilac-soft pl-3.5 pr-4 text-[14px] font-semibold tracking-[-0.01em] text-iris-ink ring-[3px] ring-paper transition-colors hover:border-iris-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+            className={`${OVERLAP} relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-iris bg-lilac-soft pl-3.5 pr-4 text-[14px] font-semibold tracking-[-0.01em] text-iris-ink ring-[3px] ring-paper transition-colors hover:border-iris-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus`}
           >
             <SolidGlyph name="plus" className="size-3.5" />
             Next spot is yours
