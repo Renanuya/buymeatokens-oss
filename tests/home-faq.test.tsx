@@ -18,7 +18,7 @@ async function home(earlyAccess: "true" | "false") {
   );
   const jsonLd = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)![1]) as Record<string, unknown>[];
   const faq = jsonLd.find((entry) => entry["@type"] === "FAQPage") as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] };
-  return { section, columns, structured: faq.mainEntity.map((item) => ({ q: item.name, a: item.acceptedAnswer.text })) };
+  return { html, section, columns, structured: faq.mainEntity.map((item) => ({ q: item.name, a: item.acceptedAnswer.text })) };
 }
 
 afterEach(() => vi.unstubAllEnvs());
@@ -35,5 +35,33 @@ describe.each(["true", "false"] as const)("homepage questions, early access open
   it("gives search engines exactly the questions and answers it shows", async () => {
     const { columns, structured } = await home(earlyAccess);
     expect(structured).toEqual(columns.flat());
+  });
+});
+
+describe("homepage sections", () => {
+  it("opens an answer without moving the questions above it", async () => {
+    const { html } = await home("true");
+    // Centred content moves up by half of what an answer adds.
+    expect(html.match(/<section id="faq"[^>]*>/)![0]).not.toMatch(/justify-center|content-center|place-content/);
+  });
+
+  it("shows keyboard focus on every question", async () => {
+    const { section } = await home("true");
+    for (const [summary] of section.matchAll(/<summary[^>]*>/g)) {
+      expect(summary).toContain("focus-visible:outline-focus");
+      expect(summary).not.toContain("outline-none");
+    }
+  });
+
+  it("clips the demo's dark panel instead of making it a box a link to its text can scroll", async () => {
+    const { html } = await home("true");
+    const panel = html.match(/<div class="([^"]*bg-night[^"]*)"/)![1];
+    expect(panel).toContain("overflow-clip");
+    expect(panel).not.toContain("overflow-hidden");
+  });
+
+  it("keeps the Discord card's main button white in both themes", async () => {
+    const { html } = await home("true");
+    expect(html).toMatch(/<a class="preview-light btn-on-dark [^"]*"[^>]*>Join the Discord/);
   });
 });
