@@ -45,7 +45,7 @@ export function MobileMenu({ links }: { links: { href: string; label: string; cl
             href={link.href}
             onClick={close}
             aria-current={currentPage(pathname, link.href)}
-            className={`block rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-tile aria-[current=page]:bg-tile ${link.className ?? ""}`}
+            className={`block rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-tile aria-[current=page]:bg-lilac-soft ${link.className ?? ""}`}
           >
             {link.label}
           </a>
