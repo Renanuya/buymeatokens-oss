@@ -23,6 +23,7 @@ import {
   setStripeKey,
   setUsdcAddress,
   updateProfile,
+  usernameHeld,
   USERNAME_CHANGE_COOLDOWN_DAYS,
   USERNAME_REDIRECT_MS,
   type Creator,
@@ -73,7 +74,7 @@ async function handleProblem(user: Creator, username: string): Promise<string | 
   if (invalid) return invalid;
   // A handle someone left in the last 10 days still resolves to them, so it counts as taken until it's free.
   const owner = await getUserByUsername(username);
-  if (owner && owner.id !== user.id) return "That name is taken. Try another one.";
+  if ((owner && owner.id !== user.id) || (!owner && (await usernameHeld(username)))) return "That name is taken. Try another one.";
   const next = nextUsernameChangeAt(user);
   if (next !== null) {
     return `You can change your address once every ${USERNAME_CHANGE_COOLDOWN_DAYS} days. Next change: ${formatDate(next)}.`;
