@@ -57,50 +57,6 @@ function Counter({ id, length, max }: { id: string; length: number; max: number 
   );
 }
 
-/**
- * The last tile in a row of options: type your own number. Shows "Other" until something is typed, then the
- * number with its unit, centered like the preset tiles beside it.
- */
-function CustomTile({
-  active,
-  value,
-  onChange,
-  maxLength,
-  before,
-  after,
-  label,
-}: {
-  active: boolean;
-  value: string;
-  onChange: (digits: string) => void;
-  maxLength: number;
-  before?: string;
-  after?: string;
-  label: string;
-}) {
-  return (
-    <label className={`${tile(active)} cursor-text`}>
-      <span className="flex items-baseline justify-center">
-        {value && before}
-        <input
-          type="text"
-          inputMode="numeric"
-          pattern="[0-9]*"
-          maxLength={maxLength}
-          autoComplete="off"
-          aria-label={label}
-          value={value}
-          onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
-          placeholder="Other"
-          style={{ width: value ? `${value.length + 0.15}ch` : "5ch" }}
-          className="min-w-0 bg-transparent text-center text-[15px] font-semibold text-ink outline-none placeholder:font-medium placeholder:text-ink/65"
-        />
-        {value && after}
-      </span>
-    </label>
-  );
-}
-
 /** Where "Write with AI" reads from. Leave it out to hide the button (AI drafts off). `projectUrl` can be empty or not GitHub: the server then writes from the saved project details. */
 export type AiDraftSource = { projectUrl: string };
 

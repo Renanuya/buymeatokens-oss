@@ -6,7 +6,6 @@ import { creatorJsonLd, faqJsonLd, jsonLdScript } from "@/lib/seo";
 
 const files = readdirSync(BLOG_DIR).filter((file) => file.endsWith(".md"));
 const posts = files.map((file) => parsePost(file.slice(0, -3), readFileSync(join(BLOG_DIR, file), "utf8")));
-const slugs = new Set(posts.map((post) => post.slug));
 // Links must point at posts that are live today, not drafts or future-dated ones.
 const publishedSlugs = new Set(getBundledPublishedPosts().map((post) => post.slug));
 

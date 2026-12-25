@@ -3,7 +3,6 @@ import { pageModeSql } from "./page-mode";
 import { indexableSql } from "./seo";
 
 export type Period = "daily" | "weekly" | "monthly" | "lifetime";
-export const PERIODS: Period[] = ["daily", "weekly", "monthly", "lifetime"];
 export const LEADERBOARD_SIZE = 50;
 
 const HOUR_MS = 3_600_000;

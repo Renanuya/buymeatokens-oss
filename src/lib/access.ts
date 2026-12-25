@@ -2,7 +2,7 @@ import { resumePath } from "./setup";
 import type { User } from "./users";
 
 // Who can claim a page. Signups are open by default: anyone who signs in with GitHub goes straight to
-// onboarding. Set GATED_SIGNUPS=true to bring back the early access gate (apply at /apply, approve in /admin).
+// onboarding. Set GATED_SIGNUPS=true to bring back the early access gate (apply at /apply; approving needs a screen, there is none now).
 
 export function signupsGated(): boolean {
   return process.env.GATED_SIGNUPS === "true";

@@ -262,6 +262,7 @@ export function PaymentMethods({
   // Turning a method off closes it. Its "turn off" button is gone by then, so the focus goes to the row's own button.
   const connected = { paypal: paypalEmail !== null, stripe: stripe !== null, usdc: usdcAddress !== null };
   const before = useRef(connected);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- after every render on purpose; `before` stops it from repeating
   useEffect(() => {
     const off = METHODS.filter((method) => before.current[method] && !connected[method]);
     before.current = connected;

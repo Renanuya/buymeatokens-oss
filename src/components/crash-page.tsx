@@ -21,6 +21,7 @@ export function CrashPage({ footer }: { footer?: ReactNode }) {
           <Button look="primary" size="xl" type="button" onClick={() => window.location.reload()}>
             Try again
           </Button>
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/" className={buttonClass("secondary", "xl")}>
             Back home
           </a>

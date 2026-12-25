@@ -54,7 +54,7 @@ import { SETUP_STEPS, canOpenStep, resumePath, setupProgress } from "../src/lib/
 import { CreatorPageBody } from "../src/components/creator-page";
 import { loadCreatorPage } from "../src/lib/creator-page-data";
 import { normalizeSocial, parseSocials, socialEntries, socialInputValue } from "../src/lib/socials";
-import { getUserById, setGoal } from "../src/lib/users";
+import { getUserById, updateProfile } from "../src/lib/users";
 import { advanceStepAction, checkUsernameAction, claimUsernameAction, saveProjectAction } from "../src/app/onboarding/actions";
 import SetupStepPage from "../src/app/onboarding/[step]/page";
 import SetupDonePage from "../src/app/onboarding/done/page";
@@ -713,7 +713,7 @@ describe("goal periods", () => {
 
   it("counts a late confirmation in the month it was confirmed, and skips pending, failed and other modes", async () => {
     await maker();
-    await setGoal("maker", 50, "monthly");
+    await updateProfile("maker", { goalUnits: 50, goalPeriod: "monthly" });
     await pay("late", 5, MAY + 5, { created: MAY - 5000 });
     await pay("pending", 1, MAY + 6, { status: "pending" });
     await pay("failed", 2, MAY + 7, { status: "failed" });

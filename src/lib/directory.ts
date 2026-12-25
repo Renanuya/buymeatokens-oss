@@ -89,8 +89,14 @@ export async function listDirectory(input: Parameters<typeof parseFilters>[0]): 
   const args: (string | number)[] = [];
   const order: string[] = [];
   const orderArgs: string[] = [];
-  if (filters.category) (where.push("project_category = ?"), args.push(filters.category));
-  if (filters.language) (where.push("project_language = ?"), args.push(filters.language));
+  if (filters.category) {
+    where.push("project_category = ?");
+    args.push(filters.category);
+  }
+  if (filters.language) {
+    where.push("project_language = ?");
+    args.push(filters.language);
+  }
   if (filters.q) {
     const terms = searchQuery(filters.q);
     // A search with no word in it ("%%") finds nothing rather than everything.

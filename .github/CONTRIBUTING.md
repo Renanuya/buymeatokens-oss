@@ -52,7 +52,7 @@ Follow [docs/development.md](../docs/development.md). The one rule that matters 
 7. Run the same checks CI runs:
 
    ```bash
-   npm run check:typography && npm run check:ui && npm run typecheck && npm test && npm run build
+   npm run check:typography && npm run check:ui && npm run lint && npm run typecheck && npm test && npm run build
    ```
 
 ### Commit and PR titles
