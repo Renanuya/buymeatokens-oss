@@ -45,6 +45,7 @@ import { metadata as searchMetadata } from "../src/app/directory/search/page";
 import sitemap from "../src/app/sitemap";
 import { SCHEMA, query } from "../src/lib/db";
 import { CATEGORIES, LANGUAGES, MAX_PAGE, PAGE_SIZE, QUERY_MIN, languageFromGitHub, lastPage, listDirectory, loadDirectory, parseFilters, searchQuery } from "../src/lib/directory";
+import { visibleText } from "./visible-text";
 
 type Seed = Partial<{
   username: string; displayName: string; project: string | null; bio: string; listedAt: number | null; category: string | null;
@@ -479,7 +480,7 @@ describe("the page", () => {
     await creator({ username: "one", project: "Engine one", category: "Web", language: "Go" });
     await creator({ username: "two", project: "Engine two", category: "Web" });
     const text = async (input: Parameters<typeof listDirectory>[0]) =>
-      renderToStaticMarkup(<DirectoryView result={await listDirectory(input)} />).replace(/<[^>]*>/g, "");
+      visibleText(renderToStaticMarkup(<DirectoryView result={await listDirectory(input)} />));
     expect(await text({ q: "engine" })).toContain("2 projects for “engine”Clear search");
     expect(await text({ q: "engine", category: "Web", language: "Go" })).toContain("1 project for “engine” in Web, GoClear search");
     expect(await text({ language: "Go" })).toContain("1 project in GoClear filters");

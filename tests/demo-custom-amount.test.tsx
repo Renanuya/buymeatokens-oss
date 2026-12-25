@@ -17,12 +17,13 @@ vi.mock("react", async (importOriginal) => {
 
 import { DemoSupportCard } from "../src/components/demo-support-card";
 import { MAX_SUPPORT_UNITS } from "../src/lib/pricing";
+import { visibleText } from "./visible-text";
 
 function render(custom: string, status = "idle") {
   Object.assign(h, { custom, status, calls: 0 });
   const html = renderToStaticMarkup(<DemoSupportCard />);
   const pay = html.match(/<button[^>]*data-demo-pay[^>]*>.*?<\/button>/)![0];
-  return { html, amount: html.match(/<input[^>]*aria-label="Custom amount[^>]*>/)![0], pay, words: pay.replace(/<[^>]+>/g, "").trim() };
+  return { html, amount: html.match(/<input[^>]*aria-label="Custom amount[^>]*>/)![0], pay, words: visibleText(pay) };
 }
 
 describe("the homepage demo's custom amount", () => {
