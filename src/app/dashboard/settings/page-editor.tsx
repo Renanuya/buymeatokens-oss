@@ -940,7 +940,7 @@ export function PageEditor({
     fromHash();
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
-  }, []);
+  }, [setPreviewing]);
 
   // GitHub's numbers for a newly typed project, a moment after typing stops.
   const link = draft.project ? normalizeProjectUrl(draft.project.url) : null;
@@ -1114,6 +1114,7 @@ export function PageEditor({
     const timer = setTimeout(settle, 5000);
     return () => clearTimeout(timer);
     // `draft` and `photo` too, so a late settle merges with what was typed or picked while waiting, not with older ones.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- startOver is new on every render but only calls setters
   }, [saved, landing, sending, draft, photo]);
 
   const save = (thenAddTo: string | null = null) => {

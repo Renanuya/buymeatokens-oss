@@ -94,7 +94,7 @@ describe("what counts as hand-written", () => {
   });
 
   it("lets a counted exception through only that many times", () => {
-    const file = "src/components/bundle-options.tsx";
+    const file = "src/app/[username]/support-form.tsx";
     expect(rules("<button />", file)).toEqual([]);
     expect(rules("<p>\n<button />\n<button />\n</p>", file)).toEqual(["raw-button"]);
     // Every file starts its own count.

@@ -8,14 +8,6 @@ export function ArrowUpRight({ className = "size-3.5" }: IconProps) {
   );
 }
 
-export function PlusIcon({ className = "size-4" }: IconProps) {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden className={className}>
-      <path d="M8 2.5v11M2.5 8h11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export function MenuIcon({ className = "size-5" }: IconProps) {
   return (
     <svg viewBox="0 0 20 20" fill="none" aria-hidden className={className}>
@@ -51,14 +43,6 @@ export function LinkIcon({ className = "size-4" }: IconProps) {
     <svg viewBox="0 0 16 16" fill="none" aria-hidden className={className}>
       <path d="M6.75 9.25a2.75 2.75 0 0 0 3.9.05l2-2a2.75 2.75 0 0 0-3.9-3.9l-.75.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       <path d="M9.25 6.75a2.75 2.75 0 0 0-3.9-.05l-2 2a2.75 2.75 0 0 0 3.9 3.9l.75-.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export function CheckIcon({ className = "size-3.5" }: IconProps) {
-  return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden className={className}>
-      <path d="m3.5 8.5 3 3 6-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

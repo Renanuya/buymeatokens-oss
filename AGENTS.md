@@ -18,6 +18,7 @@ has the long version.
 Run these before you say a change is done:
 
 ```bash
+npm run lint
 npm run typecheck
 npm test                                                     # in-memory PGlite; no database needed
 POSTGRES_URL=postgres://x:y@127.0.0.1:9/none npm run build   # an unreachable URL keeps the build away from real data

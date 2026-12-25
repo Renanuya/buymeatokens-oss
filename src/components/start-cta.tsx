@@ -14,6 +14,7 @@ export function StartButton() {
   return (
     <SignedInSwitch
       signedOut={
+        // eslint-disable-next-line @next/next/no-html-link-for-pages -- a route that leads to GitHub, not a page
         <a href="/api/auth/github" className={BUTTON}>
           <span className="inline-flex items-center gap-3">
             <GitHubIcon className="size-5 shrink-0" />
@@ -24,10 +25,10 @@ export function StartButton() {
         </a>
       }
       signedIn={
-        <a href="/dashboard" className={BUTTON}>
+        <Link href="/dashboard" className={BUTTON}>
           <span>Go to your dashboard</span>
           <SolidGlyph name="arrow-up-right" className="size-3.5 shrink-0 max-[360px]:hidden" />
-        </a>
+        </Link>
       }
     />
   );
@@ -72,6 +73,7 @@ function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; cl
       {/* Signed-in visitors already have their spot. */}
       <SignedInSwitch
         signedOut={
+          // eslint-disable-next-line @next/next/no-html-link-for-pages -- a route that leads to GitHub, not a page
           <a
             href="/api/auth/github"
             className={`${OVERLAP} relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-iris bg-lilac-soft pl-3.5 pr-4 text-[14px] font-semibold tracking-[-0.01em] text-iris-ink ring-[3px] ring-paper transition-colors hover:border-iris-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus`}

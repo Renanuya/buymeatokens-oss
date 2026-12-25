@@ -12,7 +12,6 @@ export const THANK_YOU_MAX_LENGTH = 280;
 export const PROJECT_NAME_MAX_LENGTH = 80;
 /** Goals are in units of 1M tokens; 100,000 units is 100B tokens. */
 export const GOAL_MAX_UNITS = 100_000;
-export const GOAL_PRESETS = [10, 25, 50, 100];
 
 export function validateBio(bio: string): string | null {
   return bio.length > BIO_MAX_LENGTH
