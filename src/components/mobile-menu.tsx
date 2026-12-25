@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { MenuIcon } from "./icons";
@@ -40,7 +41,7 @@ export function MobileMenu({ links }: { links: { href: string; label: string; cl
       </summary>
       <div className="absolute right-2.5 top-11 z-20 w-56 rounded-2xl border border-line bg-raised p-2 shadow-xl shadow-black/5">
         {links.map((link) => (
-          <a
+          <Link
             key={link.href + link.label}
             href={link.href}
             onClick={close}
@@ -48,7 +49,7 @@ export function MobileMenu({ links }: { links: { href: string; label: string; cl
             className={`block rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-tile aria-[current=page]:bg-lilac-soft ${link.className ?? ""}`}
           >
             {link.label}
-          </a>
+          </Link>
         ))}
         <div className="mx-1.5 my-1 h-px bg-line" />
         <div className="flex items-center justify-between py-1 pl-3 pr-1.5 text-sm font-medium">

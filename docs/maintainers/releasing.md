@@ -45,8 +45,8 @@ changes. The old files are the import source.
 
 In the Supabase Table Editor, set the article's slug, title, description, category and Markdown body. Set
 `published_on` to today (UTC) or an earlier date and set `draft` to false to publish. Set `updated_on` when you
-make a substantive update. The post page, social cards, blog index, RSS and sitemap read those changes without a
-deployment. The home page refreshes its guide links on its existing five-minute interval.
+make a substantive update. The post page, social cards, blog index, RSS, sitemap and home page show those changes
+within five minutes, without a deployment. A post sent through the publish route below shows at once.
 
 For automation, configure a dedicated `BLOG_PUBLISH_TOKEN` in the GitHub production environment. The Deploy
 workflow passes it to Vercel at runtime. Send `POST /api/blog/publish` with a bearer token and a JSON object

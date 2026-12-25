@@ -21,7 +21,7 @@ vi.mock("../src/lib/db", async (importOriginal) => {
     },
   };
 });
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({ unstable_cache: (load: unknown) => load, revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
   redirect: (to: string) => {

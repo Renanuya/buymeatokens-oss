@@ -337,6 +337,11 @@ html[data-auth="in"] .auth-in { display: contents; }
   opacity: 1;
   transform: none;
 }
+/* The same without a script, for what is on screen first (Rise). */
+[data-rise] { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms) backwards; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(28px); }
+}
 .reveal-line {
   display: block;
   overflow: hidden;
@@ -426,6 +431,7 @@ html[data-auth="in"] .auth-in { display: contents; }
     transform: none;
     transition: none;
   }
+  [data-rise] { animation: none; }
   .preloader {
     display: none;
   }

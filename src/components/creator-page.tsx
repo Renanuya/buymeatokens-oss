@@ -11,7 +11,7 @@ import { CreatorBadges } from "@/components/early-supporter-badge";
 import { SolidGlyph } from "@/components/glyph";
 import { PinnedColumn } from "@/components/pinned-column";
 import { ProfileMarkdown } from "@/components/profile-markdown";
-import { Reveal } from "@/components/reveal";
+import { Rise } from "@/components/reveal";
 import { buttonClass } from "@/components/ui/button";
 import { shortName } from "@/lib/format";
 import type { RepoStats } from "@/lib/github";
@@ -99,7 +99,7 @@ export function CreatorPageBody({
   const repo =
     page.repo && page.bio.trim() && page.repo.description.trim() === page.bio.trim() ? { ...page.repo, description: "" } : page.repo;
   const creator = { name: page.name, avatarUrl: page.avatarUrl };
-  const reveal = (node: ReactNode, delay = 0) => (edit ? node : <Reveal delay={delay}>{node}</Reveal>);
+  const reveal = (node: ReactNode, delay = 0) => (edit ? node : <Rise delay={delay}>{node}</Rise>);
   // A part: in the editor always (empty or not), on the page only when it has something to show.
   const part = (id: EditablePart, content: ReactNode | null, delay = 0) => (edit ? edit(id, content) : content ? reveal(content, delay) : null);
   // On the Page tab the tab has its own title, so there the name isn't the document's first heading.

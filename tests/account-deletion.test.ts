@@ -130,6 +130,8 @@ describe("delete my account", () => {
     wrong.set("confirm", "maker");
     expect(await deleteAccountAction({}, wrong)).toEqual({ error: "Type MakerPerson to confirm. Nothing was deleted." });
     expect(await getUserByUsername("maker")).not.toBeNull();
+    // Postgres refuses this character; the page has to answer "not found", not break.
+    expect(await getUserByUsername("maker\0")).toBeNull();
   });
 
   it("removes the page, payment details, keys and linked personal data, then signs the creator out", async () => {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { jsonLdScript, creatorJsonLd } from "@/lib/seo";
-import { getUserByUsername } from "@/lib/users";
+import { pageCreator } from "@/lib/page-creator";
 import { normalizeUsername } from "@/lib/validation";
 
 // Search-facing extras for creator pages, kept out of the page itself: one canonical URL per creator
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
 }
 
 export default async function CreatorLayout({ children, params }: Props) {
-  const creator = await getUserByUsername((await params).username).catch(() => null);
+  const creator = await pageCreator((await params).username).catch(() => null);
   return (
     <>
       {creator?.username && (
