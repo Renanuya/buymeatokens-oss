@@ -10,16 +10,18 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/text-link";
 import { categoryOf, formatPostDate, relatedPosts } from "@/lib/blog";
-import { getPublishedPost, getPublishedPosts } from "@/lib/blog-store";
+import { cachedPost, cachedPosts } from "@/lib/blog-cache";
 import { appUrl } from "@/lib/config";
 import { faqJsonLd, jsonLdScript } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamic = "force-dynamic";
+// Built on the first visit, then kept until a post is published or five minutes pass.
+export const revalidate = 300;
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await getPublishedPost((await params).slug);
+  const post = await cachedPost((await params).slug);
   if (!post) return { title: "Not found" };
   const url = `/blog/${post.slug}`;
   return {
@@ -59,10 +61,10 @@ function DottedLine({ items, className }: { items: ReactNode[]; className: strin
 }
 
 export default async function BlogPostPage({ params }: Props) {
-  const post = await getPublishedPost((await params).slug);
+  const post = await cachedPost((await params).slug);
   if (!post) notFound();
   const category = categoryOf(post);
-  const related = relatedPosts(post, await getPublishedPosts());
+  const related = relatedPosts(post, await cachedPosts());
   const base = appUrl();
   const url = `${base}/blog/${post.slug}`;
 

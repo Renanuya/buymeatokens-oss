@@ -41,6 +41,18 @@ function useReveal(afterLoad = false) {
 
 const delayStyle = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
 
+/**
+ * The same movement for the first things on a page, in CSS alone: it starts with the first paint, so they never wait for
+ * the scripts and still show if one fails to load.
+ */
+export function Rise({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+  return (
+    <div data-rise="" style={delayStyle(delay)}>
+      {children}
+    </div>
+  );
+}
+
 /** Fades and lifts a block into place. */
 export function Reveal({
   children,

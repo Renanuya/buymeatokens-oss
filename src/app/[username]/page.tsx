@@ -10,7 +10,7 @@ import { first } from "@/lib/format";
 import { redirectOldHandle } from "@/lib/handle-redirect";
 import { pageMode } from "@/lib/page-mode";
 import { getCurrentUser } from "@/lib/session";
-import { getUserByUsername } from "@/lib/users";
+import { pageCreator } from "@/lib/page-creator";
 import { clampInt } from "@/lib/validation";
 import { VisitBeacon } from "./visit-beacon";
 
@@ -25,7 +25,7 @@ const ERRORS: Record<string, string> = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const creator = await getUserByUsername((await params).username);
+  const creator = await pageCreator((await params).username);
   if (!creator?.username) return { title: "Not found" };
   const title = `Buy ${creator.displayName || creator.username} some AI tokens`;
   const description =
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CreatorPage({ params, searchParams }: Props) {
   const requested = (await params).username;
-  const creator = await getUserByUsername(requested);
+  const creator = await pageCreator(requested);
   if (!creator?.username) notFound();
   const query = await searchParams;
   redirectOldHandle(requested, creator.username, "", query);

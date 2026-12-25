@@ -1,4 +1,6 @@
+import { revalidateTag } from "next/cache";
 import { parsePost, type Post } from "@/lib/blog";
+import { BLOG_TAG } from "@/lib/blog-cache";
 import { publishBlogPost } from "@/lib/blog-store";
 import { safeEqual } from "@/lib/crypto";
 
@@ -41,5 +43,7 @@ export async function POST(request: Request) {
 
   const result = await publishBlogPost(post);
   if (result === "conflict") return response({ error: "This slug already has different content" }, 409);
+  // At once, not on the visit after the next one: a published post must be there when its link is shared.
+  if (result === "created") revalidateTag(BLOG_TAG, { expire: 0 });
   return response({ path: `/blog/${post.slug}` }, result === "created" ? 201 : 200);
 }

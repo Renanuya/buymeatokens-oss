@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -173,5 +174,16 @@ describe("deleting a reply", () => {
     press("Delete");
     press("Delete");
     expect(h.reply).toHaveBeenCalledExactlyOnceWith("d1", "");
+  });
+});
+
+describe("the first things on a creator page", () => {
+  it("show without waiting for a script", () => {
+    const source = readFileSync(new URL("../src/components/creator-page.tsx", import.meta.url), "utf8");
+    expect(source).not.toMatch(/<Reveal\b/);
+    const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+    // Hidden only as the animation's first frame, so it always ends visible.
+    expect(css).toMatch(/\[data-rise\] \{ animation: rise [^}]* backwards; \}/);
+    expect(css).not.toMatch(/\.js \[data-rise\]/);
   });
 });

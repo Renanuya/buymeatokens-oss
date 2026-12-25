@@ -1,5 +1,5 @@
 import { CATEGORIES } from "@/lib/blog";
-import { getPublishedPosts } from "@/lib/blog-store";
+import { cachedPosts } from "@/lib/blog-cache";
 import { appUrl, DISCORD_URL } from "@/lib/config";
 import { SITE_SUMMARY, siteFacts } from "@/lib/seo";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const base = appUrl();
-  const posts = await getPublishedPosts();
+  const posts = await cachedPosts();
   const guides = CATEGORIES.map((category) => {
     const items = posts.filter((post) => post.category === category.slug);
     if (items.length === 0) return "";
