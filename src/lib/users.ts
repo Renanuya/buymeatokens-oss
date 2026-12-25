@@ -130,6 +130,25 @@ export const USERNAME_CHANGE_COOLDOWN_MS = USERNAME_CHANGE_COOLDOWN_DAYS * DAY_M
 export const USERNAME_REDIRECT_DAYS = 10;
 export const USERNAME_REDIRECT_MS = USERNAME_REDIRECT_DAYS * DAY_MS;
 
+/** A deleted account's handle goes to nobody else for this many days (see released_usernames in src/lib/db.ts). */
+export const RELEASED_USERNAME_MS = 30 * DAY_MS;
+
+/** SQL that is true while the handle in the first argument is held; the second is the oldest release that still counts. */
+const HELD_SQL = `EXISTS (
+  SELECT 1 FROM released_usernames WHERE username_hash = encode(sha256(convert_to(?, 'UTF8')), 'hex') AND released_at > ?
+)`;
+
+/** Whether a deleted account had this handle less than 30 days ago. */
+export async function usernameHeld(username: string, now = Date.now()): Promise<boolean> {
+  const rs = await query(`SELECT ${HELD_SQL} AS held`, [username.toLowerCase(), now - RELEASED_USERNAME_MS]);
+  return rs.rows[0]?.held === true;
+}
+
+/** Forgets the handles whose 30 days are over. */
+export async function pruneReleasedUsernames(now = Date.now()): Promise<void> {
+  await run("DELETE FROM released_usernames WHERE released_at <= ?", [now - RELEASED_USERNAME_MS]);
+}
+
 /**
  * Finds a creator by their current handle, or by a handle they left in the last 10 days (see changeUsername). The
  * current one wins.
@@ -176,6 +195,7 @@ export async function changeUsername(id: string, username: string, now = Date.no
            AND NOT EXISTS (
              SELECT 1 FROM username_redirects WHERE old_username = ? AND user_id <> ? AND created_at > ?
            )
+           AND NOT ${HELD_SQL}
          FOR UPDATE
        ),
        moved AS (
@@ -187,7 +207,8 @@ export async function changeUsername(id: string, username: string, now = Date.no
          ON CONFLICT (old_username) DO UPDATE SET user_id = EXCLUDED.user_id, created_at = EXCLUDED.created_at
        )
        SELECT old FROM moved`,
-      [id, username, now - USERNAME_CHANGE_COOLDOWN_MS, username, id, now - USERNAME_REDIRECT_MS, username, now, id, now],
+      [id, username, now - USERNAME_CHANGE_COOLDOWN_MS, username, id, now - USERNAME_REDIRECT_MS,
+        username, now - RELEASED_USERNAME_MS, username, now, id, now],
     );
     return str(rs.rows[0]?.old);
   } catch (error) {
@@ -252,7 +273,8 @@ export async function claimUsername(id: string, username: string, displayName: s
        terms_accepted_at = ?, terms_version = ?, age_confirmed_at = ?,
        leaderboard_opt_in = true, listed_at = COALESCE(listed_at, ?::bigint)
        WHERE id = ? AND username IS NULL
-         AND NOT EXISTS (SELECT 1 FROM username_redirects WHERE old_username = ? AND created_at > ?)`,
+         AND NOT EXISTS (SELECT 1 FROM username_redirects WHERE old_username = ? AND created_at > ?)
+         AND NOT ${HELD_SQL}`,
       [
         username,
         displayName,
@@ -264,6 +286,8 @@ export async function claimUsername(id: string, username: string, displayName: s
         id,
         username,
         Date.now() - USERNAME_REDIRECT_MS,
+        username,
+        Date.now() - RELEASED_USERNAME_MS,
       ],
     );
     return changed > 0;

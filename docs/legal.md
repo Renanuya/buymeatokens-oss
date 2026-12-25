@@ -41,6 +41,8 @@ recorded: Stripe and PayPal payments confirmed through the page and USDC transfe
 - **Self-service:** Dashboard → Account → "Delete my account", confirmed by typing the GitHub username. One SQL
   statement removes the user, the page, payment settings, the encrypted Stripe key, recorded support, applications,
   waitlist entries, badge stats and email flows. `account_deletions` keeps only when it was requested and completed.
+  `released_usernames` keeps a hash of the page's name for 30 days, so nobody else can take it while old links still
+  lead there. The daily cron deletes it after that.
 - **By email:** check that the request comes from the account owner, then run
   `scripts/delete-account.ts <github-login | page-name>` (a dry run) and again with `--apply`
   ([operator scripts](maintainers/releasing.md#operator-scripts)).

@@ -3,6 +3,7 @@ import { pruneVisitorMarks } from "@/lib/page-visits";
 import { syncAll } from "@/lib/reconcile";
 import { recheckUsdcPayments } from "@/lib/usdc-payments";
 import { pruneOpsEvents, reportError } from "@/lib/ops";
+import { pruneReleasedUsernames } from "@/lib/users";
 import { pruneWebhookDeliveries } from "@/lib/webhook-delivery";
 
 export const maxDuration = 60;
@@ -12,7 +13,7 @@ export const maxDuration = 60;
  * The existing daily Vercel Cron calls this with "Authorization: Bearer <CRON_SECRET>".
  * Creator onboarding emails use their own minute worker at /api/cron/emails.
  * It also deletes the page analytics' visitor marks from earlier days, in case no visit did that today, and operator
- * alert groups not seen for 30 days, and webhook deliveries finished more than 30 days ago.
+ * alert groups not seen for 30 days, webhook deliveries finished more than 30 days ago, and the held names of accounts deleted more than 30 days ago.
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -24,6 +25,7 @@ export async function GET(req: Request) {
   await pruneVisitorMarks().catch((error) => reportError("[cron] visitor marks", error));
   await pruneOpsEvents().catch((error) => reportError("[cron] prune alerts", error));
   await pruneWebhookDeliveries().catch((error) => reportError("[cron] prune webhooks", error));
+  await pruneReleasedUsernames().catch((error) => reportError("[cron] prune released names", error));
   // A Stripe outage must not use up the whole function; what's left is picked up on the next run or dashboard visit.
   const stripe = await syncAll(AbortSignal.timeout(30_000));
   // After Stripe, so slow RPCs can't starve the Stripe reconciliation, and with what is left of the function's time.

@@ -50,7 +50,7 @@ import { matchesConfirmation } from "../src/app/dashboard/account/confirm";
 import { deleteAccount, deletionPreview } from "../src/lib/account-deletion";
 import { homePathFor } from "../src/lib/access";
 import { TERMS_VERSION } from "../src/lib/legal/config";
-import { getUserByUsername, upsertAuthUser } from "../src/lib/users";
+import { changeUsername, claimUsername, getUserByUsername, pruneReleasedUsernames, upsertAuthUser, usernameHeld } from "../src/lib/users";
 
 const NOW = Date.UTC(2026, 10, 25, 12, 0, 0);
 const GITHUB_ID = "github:4242";
@@ -110,7 +110,7 @@ beforeAll(async () => {
   await mocks.db.exec(SCHEMA);
 });
 beforeEach(async () => {
-  await mocks.db.exec("TRUNCATE users, account_deletions, waitlist, applications CASCADE");
+  await mocks.db.exec("TRUNCATE users, account_deletions, released_usernames, waitlist, applications CASCADE");
   mocks.userId = "maker";
   mocks.deletedCookies = [];
   mocks.revalidatePath.mockReset();
@@ -176,5 +176,30 @@ describe("delete my account", () => {
     expect(back.newlyCreated).toBe(true);
     expect(back).toMatchObject({ username: null, stripeKeyEnc: null, termsAcceptedAt: null });
     expect(homePathFor(back)).toBe("/onboarding");
+  });
+
+  it("keeps the page's names from anyone else for 30 days", async () => {
+    const DAY = 86_400_000;
+    const consent = { version: TERMS_VERSION, acceptedAt: NOW };
+    expect(await changeUsername("maker", "maker-new", NOW)).toBe("maker");
+    await deleteAccount("maker", "self_service", NOW);
+    await query("INSERT INTO users (id, auth_id, login, display_name, created_at) VALUES ('new', 'github:9', 'new', 'New', ?)", [NOW]);
+
+    // The address of the page and the one it left just before; other names are as free as ever.
+    for (const name of ["maker-new", "maker"]) {
+      expect(await usernameHeld(name)).toBe(true);
+      expect(await claimUsername("new", name, "New", consent)).toBe(false);
+      expect(await changeUsername("friend", name, NOW)).toBeNull();
+    }
+    expect(await usernameHeld("another")).toBe(false);
+    expect(JSON.stringify((await query("SELECT * FROM released_usernames")).rows)).not.toContain("maker");
+
+    vi.mocked(Date.now).mockReturnValue(NOW + 30 * DAY - 1);
+    await pruneReleasedUsernames();
+    expect(await claimUsername("new", "maker", "New", consent)).toBe(false);
+    vi.mocked(Date.now).mockReturnValue(NOW + 30 * DAY);
+    await pruneReleasedUsernames();
+    expect((await query("SELECT * FROM released_usernames")).rows).toEqual([]);
+    expect(await claimUsername("new", "maker", "New", consent)).toBe(true);
   });
 });
