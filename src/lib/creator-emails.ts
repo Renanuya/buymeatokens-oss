@@ -7,6 +7,8 @@ import { USDC_PAUSED } from "./usdc-status";
 
 export const WELCOME_TEMPLATE = "creator-welcome-v2";
 export const REMINDER_TEMPLATE = "creator-followup-v2";
+/** The later, separate reminder for a README without a badge (src/lib/badge-reminder-email.ts). */
+export const BADGE_REMINDER_TEMPLATE = "creator-readme-badge-v1";
 /** Part of preview-test slot names, so each new design can be test-sent once more. Live slots never change with it. */
 const EMAIL_DESIGN = "letter-v2";
 export const REMINDER_DELAY = 60 * 60 * 1000;
@@ -91,16 +93,18 @@ export async function backfillCandidates(): Promise<{ id: string; login: string;
 /**
  * Operator backfill for an account that registered before the flow existed: one reminder for its
  * missing step at `dueAt` (the creator's local morning), never a welcome. The step is re-checked
- * at send time, so finishing setup first cancels it. Returns false if the account is already enrolled.
+ * at send time, so finishing setup first cancels it. Returns false if the account is already enrolled or already got
+ * the README badge reminder.
  */
 export async function backfillCreatorReminder(userId: string, dueAt: number): Promise<boolean> {
   const result = await query(
     `INSERT INTO creator_email_flows (user_id, registered_at, reminder_due_at, source)
      SELECT id, created_at, ?, 'backfill' FROM users
      WHERE id = ? AND auth_id LIKE 'github:%' AND NULLIF(email, '') IS NOT NULL
+       AND NOT EXISTS (SELECT 1 FROM creator_email_deliveries WHERE user_id = users.id AND template = ?)
      ON CONFLICT (user_id) DO NOTHING
      RETURNING user_id`,
-    [dueAt, userId],
+    [dueAt, userId, BADGE_REMINDER_TEMPLATE],
   );
   return result.rows.length > 0;
 }

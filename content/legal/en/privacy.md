@@ -10,7 +10,7 @@ buymeatokens.com is operated by Ali Renan Uyanık, an individual based in Turkey
 
 | Who | Data | Why |
 | --- | --- | --- |
-| Creators | GitHub username, profile name, avatar and email from GitHub login | To sign you in, show your page and send you account emails: a welcome, at most one setup reminder, and an email when someone supports you (you can turn that one off under Account) |
+| Creators | GitHub username, profile name, avatar and email from GitHub login | To sign you in, show your page and send you account emails: a welcome, at most one setup reminder, at most one reminder if your project's README doesn't have your badge, and an email when someone supports you (you can turn that one off under Account) |
 | Creators | Page content you enter: project description, links, payment method details you choose to publish (for example a PayPal link or wallet address) | To display your page and let supporters pay you |
 | Creators | Payment provider connection data you give us, such as a restricted API key | To show and check your payment options |
 | Everyone | Technical data: IP address, browser, device, pages visited, error logs | To run, secure and fix the site |

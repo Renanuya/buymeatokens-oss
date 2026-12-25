@@ -10,7 +10,7 @@ buymeatokens (Buy Me a Tokens) is a support platform for developers and makers. 
 | **PayPal** | Classic "Buy Now" links straight to the creator, confirmed through verified IPN messages. See [payments](payments.md#paypal). |
 | **USDC on Base** | **Inactive for now** because of legal uncertainty, with no confirmed date for turning it back on. Wallet-to-wallet payments verified from on-chain `Transfer` logs. *Experimental:* see [known limitations](payments.md#usdc-on-base-experimental). |
 | **README badges** | `/api/badge/<username>` renders an SVG with the tokens raised, in five styles and seven themes, drawn from glyph outlines so it needs no web fonts. |
-| **Creator emails** | One welcome and at most one setup reminder, sent by a minute worker with atomic delivery claims. After that, support emails that a creator can turn off. See [emails](emails.md). |
+| **Creator emails** | One welcome, at most one setup reminder and at most one README badge reminder, sent by a minute worker with atomic delivery claims. After that, support emails that a creator can turn off. See [emails](emails.md). |
 | **Fair pricing** | Free today, with no subscriptions. Pages created during early access keep lifetime free access. |
 | **Creators' data** | Terms and privacy consent with versioning, a payment history CSV, one-click account deletion, and logs that redact anything shaped like a key. See [legal pages and creators' data](legal.md). |
 

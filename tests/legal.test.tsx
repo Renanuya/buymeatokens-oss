@@ -105,7 +105,7 @@ describe("/terms and /privacy", () => {
     expect(unfilledPlaceholders(doc.markdown)).toEqual([]);
     expect(doc.markdown).toContain("then remove it within 30 days");
     expect(doc.markdown).toContain("Technical logs are kept for 90 days.");
-    expect(doc.markdown).toContain("Last updated: December 24, 2026.");
+    expect(doc.markdown).toContain("Last updated: December 25, 2026.");
     expect(doc.markdown).toContain(
       "Hosting, database and email providers process data for us under their own terms: Vercel (hosting), Supabase (database) and Mailjet (email delivery).",
     );
@@ -113,7 +113,7 @@ describe("/terms and /privacy", () => {
       "are sent to Groq to draft their project description. Without a GitHub repository, the project name, link and " +
         "token use they saved for their public page are sent instead. No account data is sent with it.",
     );
-    expect(doc.markdown).toContain("send you account emails: a welcome, at most one setup reminder, and an email when someone supports you");
+    expect(doc.markdown).toContain("send you account emails: a welcome, at most one setup reminder, at most one reminder if your project's README doesn't have your badge, and an email when someone supports you");
     expect(doc.markdown).toContain("- We do not use third-party analytics or advertising tools.");
     expect(doc.markdown).toContain("No cookies are used and no IP address is stored");
     expect(doc.markdown).not.toContain("analytics providers");
