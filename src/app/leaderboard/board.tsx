@@ -42,7 +42,7 @@ function Unavailable({ title, hint, href }: { title: string; hint: string; href:
 // rounded-2xl, so the first and last row fills round to that radius. The focus ring is drawn inside the row (negative
 // offset), so it follows those corners and is never cut off by the border.
 const LIST = "card divide-y divide-line [&>li:first-child>a]:rounded-t-[calc(var(--radius-2xl)-1px)] [&>li:last-child>a]:rounded-b-[calc(var(--radius-2xl)-1px)]";
-const ROW = "flex items-center gap-4 p-4 transition hover:bg-lilac-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-5";
+const ROW = "flex items-center gap-4 p-4 transition hover:bg-lilac-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-5 big-text:flex-wrap";
 
 /** One leaderboard view. Pages render it statically and revalidate every few minutes (see their `revalidate`). */
 export async function Board({ period }: { period: Period }) {
@@ -127,11 +127,11 @@ export async function Board({ period }: { period: Period }) {
                 <Link href={`/${e.username}`} className={ROW}>
                   <span className="w-7 shrink-0 text-right font-mono text-sm tabular-nums text-muted">{e.rank}</span>
                   <Avatar name={e.displayName || e.username} url={e.avatarUrl} className="size-11 text-sm" />
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-0 flex-1 big-text:basis-full">
                     <span className="block truncate font-semibold text-ink">{e.displayName || e.username}</span>
                     <span className="block truncate text-[13px] text-muted">@{e.username}</span>
                   </span>
-                  <span className="shrink-0 text-right">
+                  <span className="shrink-0 text-right big-text:text-left">
                     <span className="block font-semibold tabular-nums text-ink">{formatTokens(e.units)} tokens</span>
                     <span className="block text-[13px] text-muted">
                       {e.supporters === 1 ? "1 supporter" : `${e.supporters.toLocaleString("en-US")} supporters`}

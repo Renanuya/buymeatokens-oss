@@ -29,7 +29,7 @@ describe("selected bundle tile subtitle", () => {
 
   it.each([
     ["BundleOptions", colorOf(bundles, /class="block text-\[11px\][^"]*? text-([a-z-]+)">AI tokens/)],
-    ["SupportForm", colorOf(form, /class="mt-1 text-\[11px\] font-medium text-([a-z-]+)"/)],
+    ["SupportForm", colorOf(form, /class="mt-1 text-2xs font-medium text-([a-z-]+)"/)],
   ])("%s subtitle reads at 4.5:1 on the selected tile", (_, color) => {
     for (const scheme of SCHEMES) expect(contrast(token(color, scheme), token("lilac-soft", scheme)), scheme).toBeGreaterThanOrEqual(4.5);
     expect(contrast(token(color, "dark"), darkCardBackground("support-card-tile-selected"))).toBeGreaterThanOrEqual(4.5);

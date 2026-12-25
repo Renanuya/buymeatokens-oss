@@ -163,7 +163,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               {/* Both states share one layout, so the card keeps its height and the Your page card below doesn't
                   stretch into an empty block when there is no goal. */}
               {hasGoal ? (
-                <div className="mt-5 flex items-center gap-5 max-[360px]:gap-3.5">
+                <div className="mt-5 flex items-center gap-5 max-[360px]:gap-3.5 big-text:flex-col big-text:items-start">
                   <GoalRing percent={goalPercent(goalReached, user.goalUnits!)} />
                   <div className="min-w-0">
                     <p className="font-display text-2xl font-semibold tracking-[-0.03em] tabular-nums">

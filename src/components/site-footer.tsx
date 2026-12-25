@@ -62,7 +62,7 @@ export function SiteFooter({ lead }: { lead?: ReactNode }) {
           </div>
           <p className="max-w-lg text-xs leading-relaxed text-muted">{copy.footerNotice}</p>
         </div>
-        <div className="flex min-h-16 items-center justify-between gap-4 border-t border-line py-3 text-xs text-muted">
+        <div className="flex min-h-16 items-center justify-between gap-4 big-text:flex-wrap border-t border-line py-3 text-xs text-muted">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <p>© {new Date().getFullYear()} buymeatokens. Made for builders.</p>
             {lead}

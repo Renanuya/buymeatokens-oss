@@ -83,8 +83,8 @@ export function SupportForm({
     (fields.namedItem("visit_referrer") as HTMLInputElement).value = visit.referrer;
     reportVisit(username, "start");
   };
-  const payClass = "support-card-pay btn-iris group mt-5 w-full py-4 text-[15px]";
-  const arrow = <ArrowUpRight className="size-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />;
+  const payClass = "support-card-pay btn-iris group mt-5 w-full py-4 text-lead";
+  const arrow = <ArrowUpRight className="size-3.5 transition-transform duration-300 group-enabled:group-hover:-translate-y-0.5 group-enabled:group-hover:translate-x-0.5" />;
 
   return (
     <div className="support-card-surface card-inset rounded-[18px] border border-line bg-surface shadow-[0_30px_70px_-40px_rgba(28,28,30,0.45)]">
@@ -98,7 +98,7 @@ export function SupportForm({
         </div>
       </div>
 
-      <div role="group" aria-label="How many AI tokens" className="mt-6 grid grid-cols-4 gap-2">
+      <div role="group" aria-label="How many AI tokens" className="mt-6 grid grid-cols-4 gap-2 big-text:grid-cols-2">
         {SUPPORT_BUNDLES.map((n) => {
           const active = !custom && preset === n;
           return (
@@ -114,7 +114,7 @@ export function SupportForm({
               className={bundleTile("regular", active)}
             >
               <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{n}M</span>
-              <span className={`mt-1 text-[11px] font-medium ${active ? "text-iris-ink" : "text-muted"}`}>
+              <span className={`mt-1 text-2xs font-medium ${active ? "text-iris-ink" : "text-muted"}`}>
                 {formatUsd(supportCents(n))}
               </span>
             </button>
@@ -136,7 +136,7 @@ export function SupportForm({
             {custom && "M"}
           </span>
           {custom && !amountError && (
-            <span className="mt-1 text-[11px] font-medium text-iris-ink">{formatUsd(amountCents)}</span>
+            <span className="mt-1 text-2xs font-medium text-iris-ink">{formatUsd(amountCents)}</span>
           )}
         </label>
       </div>
@@ -194,7 +194,7 @@ export function SupportForm({
         <div
           role="radiogroup"
           aria-label="Payment method"
-          className="support-card-methods mt-5 grid gap-1 rounded-full bg-paper p-1"
+          className="support-card-methods mt-5 grid gap-1 rounded-full bg-paper p-1 big-text:grid-cols-1! big-text:rounded-3xl"
           style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}
         >
           {shown.map((m) => (

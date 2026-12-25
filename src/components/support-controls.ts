@@ -1,7 +1,7 @@
 // Amount tiles and payment-method choices, shared by the live support form and the homepage demo.
 
-/** The demo card is denser than the live form; only the height differs. */
-const TILE_HEIGHT = { compact: "h-[50px]", regular: "h-[60px]" };
+/** The demo card is denser than the live form (50 and 60px); only the height differs. Larger text makes a tile taller. */
+const TILE_HEIGHT = { compact: "min-h-12.5", regular: "min-h-15" };
 
 /** A bundle, or the custom amount: lilac-soft with an iris edge when picked, like the setup's option tiles. */
 export const bundleTile = (size: keyof typeof TILE_HEIGHT, active: boolean) =>

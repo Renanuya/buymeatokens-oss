@@ -19,7 +19,7 @@ const count = (html: string, part: string) => html.split(part).length - 1;
 describe("support payment controls", () => {
   it("gives the two tile variants the same shape and only a different height", () => {
     for (const active of [true, false]) {
-      expect(bundleTile("compact", active).replace("h-[50px]", "h-[60px]")).toBe(bundleTile("regular", active));
+      expect(bundleTile("compact", active).replace("min-h-12.5", "min-h-15")).toBe(bundleTile("regular", active));
     }
     expect(bundleTile("compact", false)).toContain("rounded-xl");
   });
