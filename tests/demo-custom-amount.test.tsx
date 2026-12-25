@@ -28,7 +28,7 @@ function render(custom: string, status = "idle") {
 describe("the homepage demo's custom amount", () => {
   it("is typed inside its tile, so picking it adds nothing that moves the card", () => {
     const fields = (html: string) => html.match(/<(input|label)\b/g);
-    expect(render("7").html).toMatch(/<label class="support-card-tile support-card-tile-selected [^"]*h-\[50px\][^>]*>(?:(?!<\/label>).)*<input/);
+    expect(render("7").html).toMatch(/<label class="support-card-tile support-card-tile-selected [^"]*min-h-12\.5[^>]*>(?:(?!<\/label>).)*<input/);
     expect(fields(render("7").html)).toEqual(fields(render("").html));
   });
 
