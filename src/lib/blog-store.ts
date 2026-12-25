@@ -11,10 +11,14 @@ const IMPORT_ID = "blog-markdown-import-v1";
 export const REFRESHES = [
   {
     id: "blog-refresh-2026-12-25",
-    slugs: ["what-1-million-tokens-buys", "reduce-claude-code-token-usage", "how-to-fund-open-source-project"],
+    slugs: [
+      "what-1-million-tokens-buys", "reduce-claude-code-token-usage", "how-to-fund-open-source-project",
+      "claude-md-agents-md-token-efficient", "mcp-tools-token-overhead", "prompt-caching-explained",
+    ],
     from: [
       "9b39aaa2e73d6731abb5bb4555fcf5b7", "53599ac3403205e806c86a84d46c43a7", "35e387b8091a0e1a0002622c0d4c7c01",
-      "c7eb4647bc1c6ad4c7adbc59122202e2", "828346a8ae02787cbb9c11b75dde175b",
+      "c7eb4647bc1c6ad4c7adbc59122202e2", "828346a8ae02787cbb9c11b75dde175b", "94ae797439480309aa09600513db8d32",
+      "c56ee1cd30c0e823ac2d12c69b1c2e44", "c0c5ce5deae6f50bd8f27e6787c306e0",
     ],
   },
 ];
@@ -60,7 +64,16 @@ const RECORDS = `FROM jsonb_to_recordset(?::text::jsonb) AS posts (
         category text, keywords text, featured boolean, draft boolean, body text
       )`;
 
+/** The posts already in the table are fine to serve, so a refresh that fails is only logged. The next server start tries again. */
 async function applyRefreshes(): Promise<void> {
+  try {
+    await runRefreshes();
+  } catch (error) {
+    console.error("Updating the bundled blog posts failed", error);
+  }
+}
+
+async function runRefreshes(): Promise<void> {
   const applied = await query("SELECT id FROM schema_migrations WHERE id LIKE 'blog-refresh-%'");
   const done = new Set(applied.rows.map((row) => String(row.id)));
   for (const { id, slugs, from } of REFRESHES) {

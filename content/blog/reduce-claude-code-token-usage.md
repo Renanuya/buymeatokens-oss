@@ -98,7 +98,7 @@ Vague prompts cause exploration and back-and-forth. Include the goal, the constr
 
 ## 13. Don't switch model or effort in the middle of a task
 
-Claude Code keeps the start of your session in the [prompt cache](/blog/prompt-caching-explained), which makes re-sending it much cheaper. Changing the model or the effort level throws that cache away, so the next turn reads the whole session again at the full price. Choose both at the start of a task, or switch right after `/clear`.
+Claude Code keeps the start of your session in the [prompt cache](/blog/prompt-caching-explained), which makes re-sending it much cheaper. Changing the model throws that cache away, and so does changing the effort level on most models, so the next turn reads the whole session again at the full price. Choose both at the start of a task, or switch right after `/clear`.
 
 Editing `CLAUDE.md` during a session doesn't have that cost, although older guides warn about it. The change simply isn't used until you run `/clear` or `/compact`, or restart.
 

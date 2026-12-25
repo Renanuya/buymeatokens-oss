@@ -129,4 +129,14 @@ describe("posts updated after the first import", () => {
     const next = await import("@/lib/blog-store");
     expect((await next.getPublishedPost(untouched))?.title).toBe("Changed later");
   });
+
+  it("keeps the blog up when an update can't run", async () => {
+    vi.resetModules();
+    const broken = await import("@/lib/blog-store");
+    broken.REFRESHES.push({ id: "blog-refresh-test-broken", slugs: ["not-a-bundled-post"], from: [] });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await broken.getPublishedPosts()).length).toBeGreaterThan(30);
+    expect(log).toHaveBeenCalledOnce();
+    log.mockRestore();
+  });
 });

@@ -13,8 +13,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
-- **Token cost calculator** in the blog post about 1 million tokens, with current Claude prices. The Claude Code guide is
-  corrected against the December 2026 docs, and there is a new guide to funding an open source project. Blog titles no
+- **Token cost calculator** in the blog post about 1 million tokens, with current Claude prices. The Claude Code guide
+  and three related posts are corrected against the December 2026 docs, and there is a new guide to funding an open source project. Blog titles no
   longer end with the site's name in search results.
 - **Color theme:** switch between light and dark with one button in the site header. Until you do, the site follows your
   device. The choice is remembered across visits.
