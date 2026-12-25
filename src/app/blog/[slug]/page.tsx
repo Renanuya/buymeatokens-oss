@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import { BlogMarkdown } from "@/components/blog-markdown";
 import { ArrowUpRight } from "@/components/icons";
 import { SiteFooter } from "@/components/site-footer";
@@ -9,16 +10,18 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/text-link";
 import { categoryOf, formatPostDate, relatedPosts } from "@/lib/blog";
-import { getPublishedPost, getPublishedPosts } from "@/lib/blog-store";
+import { cachedPost, cachedPosts } from "@/lib/blog-cache";
 import { appUrl } from "@/lib/config";
 import { faqJsonLd, jsonLdScript } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamic = "force-dynamic";
+// Built on the first visit, then kept until a post is published or five minutes pass.
+export const revalidate = 300;
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await getPublishedPost((await params).slug);
+  const post = await cachedPost((await params).slug);
   if (!post) return { title: "Not found" };
   const url = `/blog/${post.slug}`;
   return {
@@ -41,11 +44,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/** Short facts with a dot between them. The dot at the start of each line is clipped away, so none is left hanging when they wrap. */
+function DottedLine({ items, className }: { items: ReactNode[]; className: string }) {
+  return (
+    <div className={`overflow-hidden ${className}`}>
+      <p className="-ml-7 flex flex-wrap gap-y-1">
+        {items.map((item, i) => (
+          <span key={i} className="relative pl-7">
+            {i > 0 && <span aria-hidden className="absolute left-0 w-7 text-center">·</span>}
+            {item}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
 export default async function BlogPostPage({ params }: Props) {
-  const post = await getPublishedPost((await params).slug);
+  const post = await cachedPost((await params).slug);
   if (!post) notFound();
   const category = categoryOf(post);
-  const related = relatedPosts(post, await getPublishedPosts());
+  const related = relatedPosts(post, await cachedPosts());
   const base = appUrl();
   const url = `${base}/blog/${post.slug}`;
 
@@ -95,21 +114,17 @@ export default async function BlogPostPage({ params }: Props) {
 
         <article className="mt-8 md:mt-12">
           <header className="max-w-4xl">
-            <h1 className="display text-[clamp(2.4rem,6vw,4.75rem)]">{post.title}</h1>
+            <h1 className="display text-heading">{post.title}</h1>
             <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{post.description}</p>
-            <p className="mt-6 flex flex-wrap gap-x-3 gap-y-1 text-[13px] font-medium text-muted">
-              <span>By the buymeatokens team</span>
-              <span aria-hidden>·</span>
-              <time dateTime={post.date}>{formatPostDate(post.date)}</time>
-              {post.updated !== post.date && (
-                <>
-                  <span aria-hidden>·</span>
-                  <span>Updated <time dateTime={post.updated}>{formatPostDate(post.updated)}</time></span>
-                </>
-              )}
-              <span aria-hidden>·</span>
-              <span>{post.readingMinutes} min read</span>
-            </p>
+            <DottedLine
+              className="mt-6 text-[13px] font-medium text-muted"
+              items={[
+                "By the buymeatokens team",
+                <time key="date" dateTime={post.date}>{formatPostDate(post.date)}</time>,
+                ...(post.updated !== post.date ? [<>Updated <time dateTime={post.updated}>{formatPostDate(post.updated)}</time></>] : []),
+                `${post.readingMinutes} min read`,
+              ]}
+            />
           </header>
 
           <div className="mt-10 grid grid-cols-1 gap-10 border-t border-line pt-10 md:mt-14 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_300px]">

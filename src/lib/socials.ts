@@ -44,12 +44,13 @@ function websiteUrl(input: string): string | null {
   return text.length <= 200 ? text : null;
 }
 
+// Each names its network, so it reads on its own away from the field too.
 const ERRORS: Record<SocialKey, string> = {
   github: "That GitHub username doesn't look right.",
   x: "X handles are up to 15 letters, numbers or underscores.",
   bluesky: "Use your Bluesky handle, like you.bsky.social.",
   linkedin: "Paste your LinkedIn profile link, like linkedin.com/in/your-name.",
-  youtube: "Use your channel handle, like @channel.",
+  youtube: "Use your YouTube handle, like @channel.",
   discord: "Paste a Discord invite link, like discord.gg/abc123.",
   website: "Add a full website address, like https://your-site.dev.",
 };
@@ -165,12 +166,12 @@ export function socialEntries(socials: Socials): { key: SocialKey; label: string
   });
 }
 
-/** Reads `social_<network>` form fields. Returns the first problem, labelled with its network. */
+/** Reads `social_<network>` form fields. Returns the first problem. */
 export function socialsFromForm(formData: FormData): { socials: Socials } | { error: string } {
   const socials: Socials = {};
   for (const network of SOCIAL_NETWORKS) {
     const result = normalizeSocial(network.key, String(formData.get(`social_${network.key}`) ?? "").slice(0, 300));
-    if ("error" in result) return { error: `${network.label}: ${result.error}` };
+    if ("error" in result) return result;
     if (result.url) socials[network.key] = result.url;
   }
   return { socials };

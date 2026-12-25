@@ -168,8 +168,9 @@ describe("both themes", () => {
     ["night-control-edge", ["night", "coal"]],
     ["focus", ["paper", "surface"]],
   ];
-  // A design choice: 3:1 outlines made the calm light pages look like a wireframe. These controls also have a label.
-  const SOFT_IN_LIGHT: Record<string, number> = { "field-edge": 2, "button-edge": 1.5 };
+  // A design choice: 3:1 outlines made the calm light pages look like a wireframe. A button is known by its text; a
+  // field has only its edge, so that one keeps to 3:1.
+  const SOFT_IN_LIGHT: Record<string, number> = { "button-edge": 1.5 };
   const pairs = (list: [string, string[]][]) => SCHEMES.flatMap((scheme) => list.flatMap(([name, under]) => under.map((bg) => [name, bg, scheme] as const)));
 
   it.each(pairs(readable))("%s text reads on %s (%s)", (name, bg, scheme) => {

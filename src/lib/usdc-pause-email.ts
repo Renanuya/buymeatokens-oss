@@ -40,8 +40,8 @@ export function usdcPausedEmail(creator: { name: string; username: string | null
   return { subject: content.subject, preheader: content.preheader, text, html };
 }
 
-/** Called every minute by the email worker. Mails up to `limit` creators who haven't been told yet. */
-export async function processUsdcPauseEmails(limit = 5): Promise<Partial<Record<CreatorEmailResult, number>>> {
+/** Called every minute by the email worker. Mails up to `limit` creators who haven't been told yet, none after `deadline`. */
+export async function processUsdcPauseEmails(limit = 5, deadline = Infinity): Promise<Partial<Record<CreatorEmailResult, number>>> {
   if (!USDC_PAUSED || !liveEmailEnabled() || !emailConfigured()) return {};
   const pending = await query(
     `SELECT u.id, u.display_name, u.username, u.email, NULLIF(u.paypal_email, '') IS NOT NULL AS has_paypal,
@@ -55,6 +55,7 @@ export async function processUsdcPauseEmails(limit = 5): Promise<Partial<Record<
   const results: Partial<Record<CreatorEmailResult, number>> = {};
   for (const [index, r] of pending.rows.entries()) {
     if (index > 0) await new Promise((resolve) => setTimeout(resolve, 600));
+    if (Date.now() >= deadline) break;
     const message = usdcPausedEmail({
       name: String(r.display_name),
       username: str(r.username),

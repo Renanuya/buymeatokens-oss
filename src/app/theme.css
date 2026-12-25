@@ -45,7 +45,7 @@
   --color-hero-goal-fill: var(--color-focus);
 
   /* Controls */
-  --color-field-edge: light-dark(#a09e9a, #777);
+  --color-field-edge: light-dark(#84827e, #777);
   --color-field-hover-edge: light-dark(#77777b, #a0a0a0);
   --color-button-edge: light-dark(#b3b1ac, #777);
   --color-button-hover-edge: light-dark(#838388, #a0a0a0);
@@ -211,7 +211,7 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
     color: #050505;
   }
 }
-.support-card-pay:hover {
+.support-card-pay:not(:disabled):hover {
   @variant dark-theme {
     background-color: #e9e9ed;
   }

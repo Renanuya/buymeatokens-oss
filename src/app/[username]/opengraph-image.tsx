@@ -6,6 +6,7 @@ import { appUrl } from "@/lib/config";
 import { cardLines, cardName, cardStats } from "@/lib/creator-card";
 import { getStats, goalReached } from "@/lib/donations";
 import { initials } from "@/lib/format";
+import { pageMode } from "@/lib/page-mode";
 import { getUserByUsername } from "@/lib/users";
 
 // A creator's own link preview (X, LinkedIn, Discord, Slack, iMessage...): their avatar, name and project, the goal or
@@ -52,7 +53,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
   const creator = await getUserByUsername((await params).username);
   if (!creator?.username) notFound();
 
-  const mode = creator.stripeMode ?? "live";
+  const mode = pageMode(creator);
   const hasGoal = creator.goalUnits !== null && creator.goalStartedAt !== null;
   const font = (name: string) => readFile(join(process.cwd(), "assets/fonts", name));
   const [stats, reached, avatar, bold, semibold, boldExt, semiboldExt] = await Promise.all([
@@ -68,7 +69,12 @@ export default async function Image({ params }: { params: Promise<{ username: st
   const displayName = creator.displayName || creator.username;
   const name = cardName(displayName);
   const lines = cardLines({ projectName: creator.projectName, bio: creator.bio });
-  const bottom = cardStats({ units: stats.units, supporters: stats.supporters, goal: hasGoal ? { units: creator.goalUnits!, reached } : null });
+  const bottom = cardStats({
+    units: stats.units,
+    supporters: stats.supporters,
+    goal: hasGoal ? { units: creator.goalUnits!, reached } : null,
+    test: mode === "test",
+  });
   const address = `${new URL(appUrl()).host}/${creator.username}`;
 
   return new ImageResponse(

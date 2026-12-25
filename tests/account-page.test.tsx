@@ -185,6 +185,23 @@ describe("webhooks row", () => {
     expect(html).toContain("Failing (4)");
   });
 
+  it("tells two endpoints on one host apart by when they were added", async () => {
+    const same = { maskedUrl: "https://example.com/…" };
+    mocks.endpoints = [hook("a", { ...same, createdAt: Date.UTC(2026, 11, 3, 14, 5) }), hook("b", { ...same, createdAt: Date.UTC(2026, 11, 3, 14, 9) })];
+    const html = row(await page(), "webhooks");
+    expect(visibleText(html)).toContain("added Dec 3, 14:05 UTC");
+    expect(html).toMatch(/<button[^>]*aria-label="Delete https:\/\/example.com\/…"[^>]*aria-describedby="b-added"/);
+    expect(html).toMatch(/id="b-added">[^<]*added [^<]*14:09 UTC/);
+  });
+
+  it("says why an endpoint is off and how to turn it back on, only when it is", async () => {
+    const why = "Turned off after too many failed attempts. It misses new events until you send a test that works.";
+    mocks.endpoints = [hook("one", { status: "failing", failStreak: 4 })];
+    expect(visibleText(row(await page(), "webhooks"))).not.toContain(why);
+    mocks.endpoints = [hook("one", { status: "disabled", failStreak: 20 })];
+    expect(visibleText(row(await page(), "webhooks"))).toContain(why);
+  });
+
   it("still shows the new secret when the third endpoint takes the form away", async () => {
     mocks.endpoints = [hook("one"), hook("two"), hook("three", { status: "disabled" })];
     mocks.answers.set(addWebhookAction, { message: "Endpoint added.", secret: "whsec_test" });
@@ -202,6 +219,7 @@ describe("webhook questions", () => {
     expect(visibleText(ask("rotate"))).toContain("The old one keeps working for 24 hours.");
     const gone = ask("delete");
     expect(visibleText(gone)).toContain("https://one.example.com/…");
+    expect(visibleText(gone)).toContain("Added Jan 1, 00:00 UTC");
     expect(visibleText(gone)).toContain("Events waiting for it are dropped.");
     expect(gone.indexOf("Cancel")).toBeLessThan(gone.indexOf("Delete endpoint"));
   });

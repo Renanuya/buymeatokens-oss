@@ -1,8 +1,8 @@
 import { num, query, str } from "./db";
+import { pageModeSql } from "./page-mode";
 import { indexableSql } from "./seo";
 
 export type Period = "daily" | "weekly" | "monthly" | "lifetime";
-export const PERIODS: Period[] = ["daily", "weekly", "monthly", "lifetime"];
 export const LEADERBOARD_SIZE = 50;
 
 const HOUR_MS = 3_600_000;
@@ -41,7 +41,7 @@ export async function topCreators(period: Period, now = Date.now()): Promise<Lea
      FROM donations d
      JOIN (
        SELECT id, username, display_name, avatar_url FROM users
-       WHERE leaderboard_opt_in AND stripe_mode IS DISTINCT FROM 'test' AND ${indexableSql()}
+       WHERE leaderboard_opt_in AND ${pageModeSql()} = 'live' AND ${indexableSql()}
      ) u ON u.id = d.creator_id
      WHERE d.status = 'paid' AND d.stripe_mode = 'live' AND d.method <> 'usdc' AND (?::bigint IS NULL OR d.paid_at >= ?::bigint)
      GROUP BY u.id, u.username, u.display_name, u.avatar_url
@@ -73,13 +73,13 @@ export const DISCOVER_SIZE = 8;
 /**
  * Random public creators for a board with nothing to rank, so it never shows an empty card. Creators who turned the
  * leaderboard on come first; other listed pages fill the rest, as the home page already shows recent creators. They are
- * shown as projects to discover, never ranked and never with tokens. Pages in Stripe test mode are left out, like on
+ * shown as projects to discover, never ranked and never with tokens. Pages in test mode are left out, like on
  * the board itself.
  */
 export async function discoverCreators(limit = DISCOVER_SIZE): Promise<DiscoverEntry[]> {
   const rs = await query(
     `SELECT username, display_name, avatar_url, project_name FROM users
-     WHERE ${indexableSql()} AND stripe_mode IS DISTINCT FROM 'test'
+     WHERE ${indexableSql()} AND ${pageModeSql()} = 'live'
      ORDER BY leaderboard_opt_in DESC, random()
      LIMIT ?::int`,
     [limit],

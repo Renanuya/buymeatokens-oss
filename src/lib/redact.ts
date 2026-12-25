@@ -20,9 +20,22 @@ export function redactSecrets(text: string): string {
   return SECRET_PATTERNS.reduce((out, pattern) => out.replace(pattern, "[redacted]"), text);
 }
 
-/** An error or value as one redacted line: "Name: message". Stacks are left out on purpose. */
+/** How many causes of causes are written out. */
+const CAUSES_MAX = 3;
+
+/** "Name: message", then why: fetch says only "fetch failed" and keeps the reason in `cause`. */
+function errorLine(error: Error, depth = 0): string {
+  const { code } = error as { code?: unknown };
+  const line = `${error.name}: ${error.message}`;
+  const own = typeof code === "string" && depth > 0 && !line.includes(code) ? `${line.trimEnd()} ${code}` : line;
+  const cause = error.cause;
+  if (depth >= CAUSES_MAX || cause === error || !(cause instanceof Error || typeof cause === "string")) return own;
+  return `${own} (cause: ${typeof cause === "string" ? cause : errorLine(cause, depth + 1)})`;
+}
+
+/** An error or value as one redacted line, an error with its causes. Stacks are left out on purpose. */
 export function describeForLog(value: unknown): string {
-  if (value instanceof Error) return redactSecrets(`${value.name}: ${value.message}`);
+  if (value instanceof Error) return redactSecrets(errorLine(value));
   if (typeof value === "string") return redactSecrets(value);
   try {
     return redactSecrets(JSON.stringify(value) ?? String(value));

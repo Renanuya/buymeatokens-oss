@@ -186,7 +186,7 @@ function AddOnCard({ label, ...button }: AddButtonProps) {
  * shows with the outline on hover or keyboard focus; on touch screens, which can't hover, it stays, quietly.
  */
 const EDIT_CHIP =
-  "z-10 inline-flex h-7 items-center gap-1.5 rounded-full border border-focus/25 bg-surface px-2.5 text-[12px] font-semibold text-accent-text shadow-[0_4px_12px_-6px_rgba(28,28,30,0.25)] transition-[opacity,border-color] duration-200 hover:border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/part:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/part:opacity-100";
+  "z-10 inline-flex h-7 items-center gap-1.5 rounded-full border border-focus/25 bg-surface px-2.5 text-[12px] font-semibold text-accent-text shadow-[0_4px_12px_-6px_rgba(28,28,30,0.25)] transition-[opacity,border-color] duration-200 hover:border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/part:opacity-100 [@media(hover:hover)]:group-focus-visible/part:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/part:opacity-100";
 
 /**
  * A part of the page as the editor shows it, in the brand's iris. Filled: the part inside a dashed outline with room
@@ -217,7 +217,7 @@ function EditFrame({
   children: ReactNode;
   /** Shown under the fields, outside their form (the project's "Add to README"). */
   after?: ReactNode;
-  /** The part sits inside a card (the thank-you note): its outline stays close and its Edit label inside it. */
+  /** The part sits inside a card (the thank-you note): its outline stays close, its Edit label sits on its top edge and there's room under it. */
   inCard?: boolean;
   /** Written where it shows (About, the thank-you note): the fields take the part's place instead of opening under it. */
   inline?: boolean;
@@ -372,7 +372,7 @@ function EditFrame({
       onClick={(e) => {
         if (idle && !(e.target as Element).closest("a, button, input, textarea, select, label")) startEdit();
       }}
-      className={`group/part relative scroll-mt-28 scroll-mb-32 before:pointer-events-none before:absolute before:-inset-[12px] before:rounded-[16px] before:transition-colors before:duration-300 before:content-[''] ${inCard ? "" : "sm:before:-inset-[24px] sm:before:rounded-[20px]"} ${outline}`}
+      className={`group/part relative scroll-mt-28 scroll-mb-32 before:pointer-events-none before:absolute before:-inset-[12px] before:rounded-[16px] before:transition-colors before:duration-300 before:content-[''] ${inCard ? "mb-3" : "sm:before:-inset-[24px] sm:before:rounded-[20px]"} ${outline}`}
     >
       <Smooth>
         {inline ? (
@@ -407,8 +407,9 @@ function EditFrame({
           id={`edit-${part}`}
           onClick={startEdit}
           aria-label={`Edit ${TITLES[part].toLowerCase()}`}
-          // On the outline's straight top line, clear of its rounded corner; inside the corner for the thank-you note.
-          className={`absolute ${EDIT_CHIP} ${inCard ? "right-3 top-3" : "-top-[27px] right-5 sm:-top-[39px] sm:right-6"}`}
+          // On the outline's straight top line, clear of its rounded corner; on the thank-you note's own top edge, clear
+          // of the name in it.
+          className={`absolute ${EDIT_CHIP} ${inCard ? "-top-3.5 right-4" : "-top-[27px] right-5 sm:-top-[39px] sm:right-6"}`}
         >
           <SolidGlyph name="pencil" className="size-3" />
           Edit
@@ -416,7 +417,8 @@ function EditFrame({
       )}
       {!inline && (
         <div className={`expand ${styles.panel}`} data-open={editing ? "" : undefined} inert={!editing}>
-          <div>
+          {/* It clips what it holds, so it reaches 4px past the fields on each side, for the glow around them. */}
+          <div className="-mx-1 px-1">
             {live && (
               // Under the part as it will look (or its faint heading), after a hairline.
               <div className={content || title.real ? "mt-6 border-t border-iris/15 pt-6 sm:mt-8 sm:pt-8" : ""}>
@@ -514,11 +516,11 @@ function PartForm({
  * The display name, edited where it is: a click turns it into a field set in the same type. Enter or clicking away
  * keeps what was typed for the save bar, Escape puts back what was there.
  */
-function NameEditor({ saved, current, content, onDraft }: { saved: string; current: string; content: ReactNode; onDraft: (draft: PageDraft) => void }) {
+export function NameEditor({ saved, current, content, onDraft }: { saved: string; current: string; content: ReactNode; onDraft: (draft: PageDraft) => void }) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(current);
   const before = useRef(current);
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (!editing) return;
@@ -560,11 +562,11 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
             }
           }}
           title="Click to change your name"
-          className="group/part relative inline-block max-w-full cursor-pointer rounded-[2px] text-left outline outline-[1.5px] outline-offset-[10px] outline-transparent transition-[outline-color] duration-300 hover:outline-focus/30 focus-visible:outline-focus/40"
+          className="group/part relative inline-block max-w-full cursor-pointer rounded-[2px] text-left outline outline-[1.5px] outline-offset-[10px] outline-transparent transition-[outline-color] duration-300 hover:outline-focus/30 focus-visible:outline-2 focus-visible:outline-focus"
         >
           {content}
           <span className="sr-only">Change your display name</span>
-          <span aria-hidden className={`absolute -top-[25px] right-3.5 ${EDIT_CHIP.replace("group-has-[:focus-visible]/part", "group-focus-visible/part")}`}>
+          <span aria-hidden className={`absolute -top-[25px] right-3.5 ${EDIT_CHIP}`}>
             <SolidGlyph name="pencil" className="size-3" />
             Edit
           </span>
@@ -573,22 +575,29 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
     );
   }
   return (
-    <div id="name" className="scroll-mt-28">
-      <h2 className="display inline-block max-w-full rounded-[2px] text-[clamp(2rem,3vw,3rem)] outline-2 outline-offset-[10px] outline outline-focus">
-        {/* As wide as its text (size=1 drops the input's own default width), so the period stays right after it. */}
-        <span className="inline-grid max-w-full align-baseline">
-          <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-pre">
-            {value || " "}
+    <div id="name" className="scroll-mt-28 pb-3">
+      <div className="relative inline-block max-w-full rounded-[2px] outline-2 outline-offset-[10px] outline outline-focus">
+        {/* The field wraps exactly like the unseen copy of the name behind it, which gives the box its size and ends in the
+            page's period. The period takes no width of its own, only the room both keep for it on the right. */}
+        <h2 className="display relative pr-[0.24em] text-[clamp(2rem,3vw,3rem)] [overflow-wrap:anywhere]">
+          <span className="whitespace-pre-wrap">
+            <span aria-hidden className="invisible">
+              {value || " "}
+            </span>
+            <span className="inline-block w-0">.</span>
           </span>
-          <input
+          <textarea
             ref={input}
+            rows={1}
             value={value}
-            size={1}
             maxLength={DISPLAY_NAME_MAX_LENGTH}
             aria-label="Display name"
+            enterKeyHint="done"
             onChange={(e) => {
-              setValue(e.target.value);
-              keep(e.target.value);
+              // One line of text, however it wraps: pasted line breaks become spaces.
+              const name = e.target.value.replace(/\s*[\r\n]+\s*/g, " ");
+              setValue(name);
+              keep(name);
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -601,12 +610,15 @@ function NameEditor({ saved, current, content, onDraft }: { saved: string; curre
               }
             }}
             onBlur={finish}
-            className="col-start-1 row-start-1 w-full min-w-[1ch] bg-transparent p-0 outline-none"
+            className="absolute inset-0 block size-full resize-none overflow-hidden bg-transparent p-0 pr-[inherit] outline-none [overflow-wrap:anywhere]"
           />
-        </span>
-        .
-      </h2>
-      <p className="mt-4 text-[13px] leading-5 text-muted">Enter to finish, Esc to undo.</p>
+        </h2>
+        {/* On the outline's top line, where the Edit label was, so nothing on the page moves. Not on touch screens, which
+            have neither key. */}
+        <p className="absolute -top-[21px] left-0 hidden whitespace-nowrap bg-paper px-2 text-xs leading-5 text-muted [@media(hover:hover)]:block">
+          Enter to finish, Esc to undo.
+        </p>
+      </div>
     </div>
   );
 }
@@ -634,19 +646,22 @@ function AvatarEditor({
   };
 
   return (
-    <div id="avatar" className="relative shrink-0 scroll-mt-28">
-      {content}
-      <button
-        type="button"
-        id="edit-avatar"
-        onClick={() => picker.current?.click()}
-        disabled={saving}
-        aria-label="Change your photo"
-        title="Change your photo"
-        className="absolute -bottom-2 -right-2 grid size-9 place-items-center rounded-full bg-primary text-on-primary shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] ring-4 ring-paper transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
-      >
-        <SolidGlyph name="camera" className="size-4" />
-      </button>
+    // As tall as the row it's in, so a problem with the photo shows under the whole row, never over the badges in it.
+    <div id="avatar" className="relative flex shrink-0 scroll-mt-28 items-center self-stretch">
+      <div className="relative">
+        {content}
+        <button
+          type="button"
+          id="edit-avatar"
+          onClick={() => picker.current?.click()}
+          disabled={saving}
+          aria-label="Change your photo"
+          title="Change your photo"
+          className="absolute -bottom-2 -right-2 grid size-9 place-items-center rounded-full bg-primary text-on-primary shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] ring-4 ring-paper transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+        >
+          <SolidGlyph name="camera" className="size-4" />
+        </button>
+      </div>
       <input
         ref={picker}
         type="file"
@@ -674,7 +689,7 @@ function AvatarEditor({
         />
       )}
       {error && (
-        <Message role="alert" className="absolute left-0 top-full z-10 mt-2 w-64">
+        <Message role="alert" className="absolute left-0 top-full z-10 mt-4 w-max max-w-[calc(100vw-3rem)]">
           {error}
         </Message>
       )}
@@ -925,7 +940,7 @@ export function PageEditor({
     fromHash();
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
-  }, []);
+  }, [setPreviewing]);
 
   // GitHub's numbers for a newly typed project, a moment after typing stops.
   const link = draft.project ? normalizeProjectUrl(draft.project.url) : null;
@@ -1099,6 +1114,7 @@ export function PageEditor({
     const timer = setTimeout(settle, 5000);
     return () => clearTimeout(timer);
     // `draft` and `photo` too, so a late settle merges with what was typed or picked while waiting, not with older ones.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- startOver is new on every render but only calls setters
   }, [saved, landing, sending, draft, photo]);
 
   const save = (thenAddTo: string | null = null) => {
@@ -1117,7 +1133,7 @@ export function PageEditor({
         openPart(part);
         setError(part, problem || null);
       }
-      setNote(problems.length === 1 ? `Check ${TITLES[problems[0].part].toLowerCase()} first.` : "Check the open parts first.");
+      setNote(problems.length === 1 ? "Fix the part marked in red, then save." : "Fix the parts marked in red, then save.");
       return;
     }
     const profile = new FormData();

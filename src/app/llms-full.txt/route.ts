@@ -1,5 +1,5 @@
 import { categoryOf } from "@/lib/blog";
-import { getPublishedPosts } from "@/lib/blog-store";
+import { cachedPosts } from "@/lib/blog-cache";
 import { appUrl } from "@/lib/config";
 import { SITE_SUMMARY, siteFacts } from "@/lib/seo";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const base = appUrl();
-  const posts = await getPublishedPosts();
+  const posts = await cachedPosts();
   const sections = posts.map((post) =>
     [
       `# ${post.title}`,

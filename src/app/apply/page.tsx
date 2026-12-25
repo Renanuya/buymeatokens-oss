@@ -27,11 +27,13 @@ import { getCurrentUser } from "@/lib/session";
 import type { User } from "@/lib/users";
 import { ApplyForm } from "./apply-form";
 
-export const metadata: Metadata = {
-  title: "Apply for early access",
-  description: "Create your buymeatokens support page, connect a payment method and let your project's users contribute toward your AI tools.",
-  alternates: { canonical: "/apply" },
-};
+export function generateMetadata(): Metadata {
+  return {
+    title: signupsGated() ? "Apply for early access" : "Create your page",
+    description: "Create your buymeatokens support page, connect a payment method and let your project's users contribute toward your AI tools.",
+    alternates: { canonical: "/apply" },
+  };
+}
 export const dynamic = "force-dynamic";
 
 function InvitedBy({ referrer, priority = true }: { referrer: User | null; priority?: boolean }) {
@@ -84,14 +86,9 @@ function defaultsFrom(application: Application | null, fallbackEmail = "") {
   };
 }
 
-/** While signups are open: what happens next, and the GitHub button. */
+/** While signups are open: the GitHub button, which has to be on a phone's first screen, and what happens next. */
 function StartPage({ referrer }: { referrer: User | null }) {
   const copy = accessCopy();
-  const steps = [
-    "Continue with GitHub.",
-    "Pick your page name and the project people will support.",
-    "Choose how you get paid. The rest of your page can wait.",
-  ];
   return (
     <div className="flex min-h-dvh flex-col">
       <AppHeader>
@@ -99,35 +96,32 @@ function StartPage({ referrer }: { referrer: User | null }) {
           <span className="hidden sm:inline">Have a page?</span> Log in <ArrowUpRight className="size-3" />
         </Link>
       </AppHeader>
-      <main className="wrap grid flex-1 grid-cols-1 items-center gap-12 py-16 md:grid-cols-2 md:gap-10 lg:grid-cols-[1fr_440px] lg:gap-20">
-        <div>
+      {/* One column on phones, with the card before the offer. From md the offer sits under the introduction, and the
+          two are centred together beside the card by the empty rows around them. */}
+      <main className="wrap grid flex-1 grid-cols-1 content-start py-8 md:grid-cols-2 md:grid-rows-[1fr_auto_auto_1fr] md:content-stretch md:gap-x-10 md:py-16 lg:grid-cols-[1fr_440px] lg:gap-x-20">
+        <div className="md:row-start-2">
           <InvitedBy referrer={referrer} priority={false} />
           <p className="eyebrow">{copy.label}</p>
-          <h1 className="display mt-6 text-[clamp(3rem,7vw,6.5rem)]">
+          <h1 className="display mt-4 text-display md:mt-6">
             Create your
             <br />
             page.
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/75">
-            People buy you AI tokens, the money goes straight to you. No platform fee. We walk you through setup step by step, in about three minutes.
-          </p>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-muted">
-            {copy.offer}{" "}
-            <Link href="/about#lifetime-free" className="text-ink underline underline-offset-4">Read the commitment</Link>.
+          <p className="mt-4 max-w-md text-lg leading-relaxed text-ink/75 md:mt-6">
+            People buy you AI tokens, the money goes straight to you. No platform fee. Setup takes about three minutes.
           </p>
         </div>
-        <div className="card space-y-6 p-6 sm:p-8">
-          <ol className="space-y-3 text-[15px]">
-            {steps.map((step, i) => (
-              <li key={step} className="flex gap-3">
-                <span className="w-5 shrink-0 pt-0.5 font-mono text-xs font-semibold text-muted">0{i + 1}</span>
-                <span className="leading-relaxed">{step}</span>
-              </li>
-            ))}
-          </ol>
+        <div className="card mt-6 space-y-5 p-6 sm:p-8 md:col-start-2 md:row-span-full md:mt-0 md:self-center">
           <GithubSignInNote />
           <GithubSignInButton href={githubConfigured() ? "/api/auth/github" : "/login"} />
+          <p className="text-sm leading-relaxed text-muted">
+            Next, pick your page name and project, then choose how you get paid. The rest of your page can wait.
+          </p>
         </div>
+        <p className="mt-6 max-w-md text-sm leading-relaxed text-muted md:row-start-3 md:mt-5">
+          {copy.offer}{" "}
+          <Link href="/about#lifetime-free" className="text-ink underline underline-offset-4">Read the commitment</Link>.
+        </p>
       </main>
       <LegalFooter />
     </div>

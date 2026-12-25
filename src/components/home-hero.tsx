@@ -1,4 +1,5 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
+import Link from "next/link";
 import { SolidGlyph } from "./glyph";
 import { CopyButton } from "./copy-field";
 import { HeroDepth } from "./hero-depth";
@@ -66,7 +67,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
             </Piece>
             <Piece className="mb-5 max-lg:hidden" depth={0.8} rotate={4} delay={200} decorative={false}>
               <div className="flex items-center gap-1 text-[14px]">
-                <a href="/ataturk" className="group inline-flex min-h-10 items-center gap-2.5 rounded-lg pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                <Link href="/ataturk" className="group inline-flex min-h-10 items-center gap-2.5 rounded-lg pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                   <span className="grid size-8 place-items-center rounded-lg bg-tile text-ink">
                     <SolidGlyph name="link" className="size-3.5" />
                   </span>
@@ -74,7 +75,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
                     <span className="text-muted">buymeatokens.com/</span>
                     <span className="font-semibold text-ink group-hover:underline">ataturk</span>
                   </span>
-                </a>
+                </Link>
                 <CopyButton
                   value="https://buymeatokens.com/ataturk"
                   label="Copy Atatürk page link"

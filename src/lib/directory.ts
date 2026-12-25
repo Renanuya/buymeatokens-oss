@@ -4,6 +4,7 @@
 import { query, str } from "./db";
 import { first, oneLine } from "./format";
 import { reportError } from "./ops";
+import { pageModeSql } from "./page-mode";
 import { indexableSql } from "./seo";
 
 export const CATEGORIES = ["Developer tools", "AI & ML", "Web", "Mobile", "Data", "Infrastructure", "Security", "Games", "Education", "Other"];
@@ -81,15 +82,21 @@ export async function listDirectory(input: Parameters<typeof parseFilters>[0]): 
   const where = [
     "listed_at IS NOT NULL",
     indexableSql(),
-    // The public page's rule: a page in Stripe test mode takes no real support, so it isn't listed.
-    "stripe_mode IS DISTINCT FROM 'test'",
+    // The public page's rule: a page that only takes test cards takes no real support, so it isn't listed.
+    `${pageModeSql()} = 'live'`,
     "(btrim(COALESCE(project_name, '')) <> '' OR btrim(bio) <> '')",
   ];
   const args: (string | number)[] = [];
   const order: string[] = [];
   const orderArgs: string[] = [];
-  if (filters.category) (where.push("project_category = ?"), args.push(filters.category));
-  if (filters.language) (where.push("project_language = ?"), args.push(filters.language));
+  if (filters.category) {
+    where.push("project_category = ?");
+    args.push(filters.category);
+  }
+  if (filters.language) {
+    where.push("project_language = ?");
+    args.push(filters.language);
+  }
   if (filters.q) {
     const terms = searchQuery(filters.q);
     // A search with no word in it ("%%") finds nothing rather than everything.
@@ -121,7 +128,7 @@ export async function listDirectory(input: Parameters<typeof parseFilters>[0]): 
     projectName: str(r.project_name),
     bio: str(r.bio) ?? "",
     category: str(r.project_category),
-    language: str(r.project_language),
+    language: str(r.project_language) || null,
   }));
   return { filters: { ...filters, page }, entries, hasNext: rs.rows.length > PAGE_SIZE && page < MAX_PAGE };
 }
@@ -145,15 +152,37 @@ export function languageFromGitHub(language: string | null | undefined): string 
   return LANGUAGES.find((l) => l.toLowerCase() === language.toLowerCase()) ?? "Other";
 }
 
-/** Lists or unlists a creator and stores their picks; the first listing time is kept when only a pick changes. */
+/**
+ * Stores the linked repository's language for a creator who never chose one. The directory filters on the stored column
+ * and new pages are listed without it, so this is what keeps the directory and Settings saying the same. A choice, "None"
+ * included (stored as ""), is never replaced.
+ */
+export async function rememberRepoLanguage(
+  creator: { id: string; projectUrl: string | null; projectLanguage: string | null },
+  repoLanguage: string | null | undefined,
+): Promise<void> {
+  const language = languageFromGitHub(repoLanguage);
+  if (!language || creator.projectLanguage !== null) return;
+  await query("UPDATE users SET project_language = ? WHERE id = ? AND project_language IS NULL AND project_url = ?", [
+    language,
+    creator.id,
+    creator.projectUrl,
+  ]);
+}
+
+/**
+ * Lists or unlists a creator and stores their picks; the first listing time is kept when only a pick changes. No language
+ * is stored as "" once they had one, so it stays their choice; before that it stays NULL, never chosen.
+ */
 export async function setListing(id: string, input: { listed: unknown; category: unknown; language: unknown }): Promise<boolean> {
   const { listed, category, language } = input;
   if (typeof listed !== "boolean" || typeof category !== "string" || typeof language !== "string") return false;
   if ((category && !CATEGORIES.includes(category)) || (language && !LANGUAGES.includes(language))) return false;
   await query(
     `UPDATE users SET listed_at = CASE WHEN ?::int = 1 THEN COALESCE(listed_at, ?::bigint) ELSE NULL END,
-     project_category = ?, project_language = ? WHERE id = ?`,
-    [listed ? 1 : 0, Date.now(), category || null, language || null, id],
+     project_category = ?, project_language = COALESCE(NULLIF(?::text, ''), CASE WHEN project_language IS NULL THEN NULL ELSE '' END)
+     WHERE id = ?`,
+    [listed ? 1 : 0, Date.now(), category || null, language, id],
   );
   return true;
 }

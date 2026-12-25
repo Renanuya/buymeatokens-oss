@@ -37,7 +37,6 @@ vi.mock("../src/lib/session", async () => {
 import { SCHEMA, query } from "../src/lib/db";
 import { setLeaderboardAction } from "../src/app/dashboard/account/actions";
 import { Board } from "../src/app/leaderboard/board";
-import { MostSupported } from "../src/components/most-supported";
 import { LEADERBOARD_SIZE, discoverCreators, topCreators } from "../src/lib/leaderboard";
 import { TERMS_VERSION } from "../src/lib/legal/config";
 import { getUserById } from "../src/lib/users";
@@ -48,9 +47,9 @@ let seq = 0;
 
 async function creator(id: string, extra: { optIn?: boolean; auth?: string; payout?: boolean; mode?: string | null; project?: string | null } = {}) {
   await query(
-    `INSERT INTO users (id, auth_id, username, display_name, paypal_email, stripe_mode, leaderboard_opt_in, project_name, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ${extra.optIn ?? true}, ?, 0)`,
-    [id, extra.auth ?? `github:${id}`, id, id.toUpperCase(), extra.payout === false ? null : `${id}@example.com`, extra.mode ?? null, extra.project ?? null],
+    `INSERT INTO users (id, auth_id, username, display_name, paypal_email, stripe_key_enc, stripe_mode, leaderboard_opt_in, project_name, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ${extra.optIn ?? true}, ?, 0)`,
+    [id, extra.auth ?? `github:${id}`, id, id.toUpperCase(), extra.payout === false ? null : `${id}@example.com`, extra.mode ? "key" : null, extra.mode ?? null, extra.project ?? null],
   );
 }
 
@@ -87,7 +86,7 @@ describe("leaderboard", () => {
     await creator("off", { optIn: false });
     await creator("dev", { auth: "dev:1" });
     await creator("nopay", { payout: false });
-    await creator("testmode", { mode: "test" });
+    await creator("testmode", { mode: "test", payout: false });
     await creator("pending");
     for (const id of ["ok", "off", "dev", "nopay", "testmode"]) await paid(id, 5, NOW - HOUR);
     await paid("ok", 50, NOW - HOUR, { mode: "test" });
@@ -176,6 +175,24 @@ describe("leaderboard", () => {
     expect(html).not.toMatch(/\$|999|USD|cents/i);
     expect(html).toContain("not verified popularity");
   });
+
+  it("wraps a ranked name instead of cutting it, and keeps the initials tile apart from a hovered dark row", async () => {
+    await creator("ok");
+    await paid("ok", 3, NOW - HOUR);
+    const html = renderToStaticMarkup(await Board({ period: "lifetime" }));
+    const name = html.match(/<span class="([^"]*)">OK<\/span><span[^>]*>@ok</)?.[1];
+    expect(name).toContain("line-clamp-2");
+    expect(name).not.toContain("truncate");
+    expect(html).toMatch(/<a class="group [^"]*hover:bg-lilac-soft/);
+    expect(html).toMatch(/<span aria-hidden="true" class="[^"]*dark-theme:group-hover:bg-tile-active/);
+  });
+
+  it("introduces each period in a correct sentence", async () => {
+    expect(renderToStaticMarkup(await Board({ period: "weekly" }))).toContain("the AI tokens their supporters bought in the last 7 days.");
+    const lifetime = renderToStaticMarkup(await Board({ period: "lifetime" }));
+    expect(lifetime).toContain("Projects ranked by all the AI tokens their supporters have bought.");
+    expect(lifetime).not.toContain("in all time");
+  });
 });
 
 describe("with nothing to rank", () => {
@@ -205,7 +222,7 @@ describe("with nothing to rank", () => {
   it("never picks a page that isn't listed, is in test mode, or belongs to a dev login", async () => {
     await creator("shown", { optIn: false });
     await creator("nopay", { payout: false });
-    await creator("testmode", { mode: "test" });
+    await creator("testmode", { mode: "test", payout: false });
     await creator("devacct", { auth: "dev:x" });
     expect(usernames(await discoverCreators(10))).toEqual(["shown"]);
   });
@@ -218,6 +235,7 @@ describe("with nothing to rank", () => {
     expect(daily).toContain("No support in the last 24 hours yet. Some projects to");
     expect(daily).toContain('href="/maker"');
     expect(daily).toContain("Picked at random, not ranked.");
+    expect(daily).not.toContain("Ranked by");
     expect(daily).not.toContain("tokens</span>");
     expect(daily).not.toContain("Nobody is on the board yet.");
     expect(renderToStaticMarkup(await Board({ period: "lifetime" }))).toContain("No support on the board yet.");
@@ -233,9 +251,6 @@ describe("with nothing to rank", () => {
     expect(board).toContain("Tokenizer · @named");
     expect(board).toContain(">@blank<");
     expect(board).toContain(">@none<");
-    const home = renderToStaticMarkup((await MostSupported())!);
-    expect(home).toContain("Tokenizer · @named");
-    expect(home).toContain(">@none<");
   });
 
   describe("when a query fails", () => {
@@ -306,31 +321,8 @@ describe("with nothing to rank", () => {
       const row = html.match(/<a [^>]*href="\/one"[^>]*>/)?.[0].match(/class="([^"]*)"/)?.[1];
       expect(list).toBeTruthy();
       expect(row).toBeTruthy();
-      return [list!.replace(/mt-\d+ /, ""), row!.replace(/^group /, "")];
+      return [list!.replace(/mt-\d+ /, ""), row!];
     };
     expect(await classes("daily", "ul")).toEqual(await classes("lifetime", "ol"));
-  });
-
-  it("gives the home page the top of the board, or makers to discover, or nothing", async () => {
-    expect(await MostSupported()).toBeNull();
-
-    await creator("maker");
-    const discover = renderToStaticMarkup((await MostSupported())!);
-    expect(discover).toContain("Projects to discover");
-    expect(discover).toContain("@maker");
-    expect(discover).not.toMatch(/#\d|tokens/);
-    expect(discover).toContain('href="/leaderboard"');
-
-    await paid("maker", 5, NOW - HOUR);
-    await creator("other", { optIn: false });
-    const ranked = renderToStaticMarkup((await MostSupported())!);
-    expect(ranked).toContain("Most supported");
-    expect(ranked).toContain("5M tokens");
-    expect(ranked).toContain(">#1</span>");
-    expect(ranked).not.toMatch(/\$|999|USD|cents/i);
-    // The row is filled with a creator to discover, unranked and without tokens, and nobody shows twice.
-    expect(ranked).toContain("@other");
-    expect(ranked).not.toContain(">#2</span>");
-    expect(ranked.match(/href="\/maker"/g)).toHaveLength(1);
   });
 });

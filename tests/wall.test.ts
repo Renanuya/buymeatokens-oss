@@ -73,6 +73,16 @@ describe("renderWall", () => {
     expect(titleOf(svg)).toBe("Supported by 1 person: Grace Hopper");
   });
 
+  it("marks a total of test support, and only where there is a total", () => {
+    const data = { people: 2, units: 8, names: ["Ada"] };
+    const marked = renderWall(data, "light", "buymeatokens.com/maya", true);
+    expect(titleOf(marked)).toBe("Test mode. Supported by 2 people: Ada, 1 more");
+    // Everything but the title and the token chip is the same.
+    expect(marked.length).toBeGreaterThan(renderWall(data, "light", "buymeatokens.com/maya").length + 100);
+    const none = { people: 0, units: 0, names: [] };
+    expect(renderWall(none, "light", "x", true)).toBe(renderWall(none, "light", "x"));
+  });
+
   it("has a light and a dark look", () => {
     expect(renderWall({ people: 0, units: 0, names: [] }, "light")).toContain('fill="#ffffff"/>');
     expect(renderWall({ people: 0, units: 0, names: [] }, "dark")).toContain('rx="16" fill="#1c1c1e"');

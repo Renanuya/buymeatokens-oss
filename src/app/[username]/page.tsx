@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
-import { CreatorPageBody } from "@/components/creator-page";
+import { CreatorPageBody, SUPPORTERS_MAX, SUPPORTERS_SHOWN } from "@/components/creator-page";
 import { CreatorPageCta } from "@/components/creator-page-cta";
 import { Message } from "@/components/form-message";
 import { SiteFooter } from "@/components/site-footer";
 import { loadCreatorPage } from "@/lib/creator-page-data";
 import { first } from "@/lib/format";
 import { redirectOldHandle } from "@/lib/handle-redirect";
+import { pageMode } from "@/lib/page-mode";
 import { getCurrentUser } from "@/lib/session";
-import { getUserByUsername } from "@/lib/users";
+import { pageCreator } from "@/lib/page-creator";
+import { clampInt } from "@/lib/validation";
 import { VisitBeacon } from "./visit-beacon";
 
 type Props = {
@@ -23,7 +25,7 @@ const ERRORS: Record<string, string> = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const creator = await getUserByUsername((await params).username);
+  const creator = await pageCreator((await params).username);
   if (!creator?.username) return { title: "Not found" };
   const title = `Buy ${creator.displayName || creator.username} some AI tokens`;
   const description =
@@ -41,13 +43,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CreatorPage({ params, searchParams }: Props) {
   const requested = (await params).username;
-  const creator = await getUserByUsername(requested);
+  const creator = await pageCreator(requested);
   if (!creator?.username) notFound();
   const query = await searchParams;
   redirectOldHandle(requested, creator.username, "", query);
 
-  const [page, viewer] = await Promise.all([loadCreatorPage(creator), getCurrentUser().catch(() => null)]);
-  const mode = creator.stripeMode ?? "live";
+  // "Show more" under the supporters asks for a longer list.
+  const supporters = clampInt(first(query.supporters), SUPPORTERS_SHOWN, SUPPORTERS_MAX, SUPPORTERS_SHOWN);
+  const [page, viewer] = await Promise.all([loadCreatorPage(creator, supporters), getCurrentUser().catch(() => null)]);
   const error = ERRORS[first(query.error) ?? ""];
   const paypalThanks = first(query.paid) === "paypal";
 
@@ -58,9 +61,18 @@ export default async function CreatorPage({ params, searchParams }: Props) {
       </AppHeader>
 
       <main className="wrap flex-1 pb-24">
-        {creator.stripeKeyEnc && mode === "test" && (
+        {/* A test key makes only cards a test: with PayPal connected, the page still takes real money. */}
+        {creator.stripeKeyEnc && creator.stripeMode === "test" && (
           <p className="mt-6 rounded-xl border border-iris/25 bg-lilac-soft px-4 py-3 text-sm text-ink">
-            <span className="font-semibold">Test mode:</span> no real money moves. Pay with card{" "}
+            {pageMode(creator) === "test" ? (
+              <>
+                <span className="font-semibold">Test mode:</span> no real money moves. Pay with card{" "}
+              </>
+            ) : (
+              <>
+                <span className="font-semibold">Cards are in test mode.</span> Other payments are real. To test, pay with card{" "}
+              </>
+            )}
             <span className="font-mono">4242 4242 4242 4242</span>, any future date and any CVC.
           </p>
         )}

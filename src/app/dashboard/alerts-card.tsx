@@ -1,8 +1,35 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { CopyButton } from "@/components/copy-field";
+import { Message } from "@/components/form-message";
+import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { disableAlertsAction, enableAlertsAction } from "./actions";
+
+const QUESTIONS = {
+  regenerate: { title: "Make a new URL?", body: "The current one stops working.", yes: "Make a new URL", look: "primary" },
+  disable: { title: "Disable stream alerts?", body: "They stop showing on your stream.", yes: "Disable", look: "danger" },
+} as const;
+
+/** Asks before the URL stops working. Cancel comes first, so Enter on opening changes nothing. */
+export function AlertsQuestion({ kind, onAnswer }: { kind: keyof typeof QUESTIONS; onAnswer: (yes: boolean) => void }) {
+  const id = useId();
+  const copy = QUESTIONS[kind];
+  return (
+    <Dialog aria-labelledby={`${id}-title`} aria-describedby={`${id}-body`} onClose={() => onAnswer(false)} className="max-w-sm">
+      <div className="p-5 sm:p-6">
+        <h2 id={`${id}-title`} className="font-display text-xl font-semibold tracking-heading">{copy.title}</h2>
+        <p id={`${id}-body`} className="mt-2 text-sm leading-relaxed text-muted">{copy.body}</p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <Button look="ghost" size="sm" type="button" onClick={() => onAnswer(false)}>Cancel</Button>
+          <Button look={copy.look} size="sm" type="button" onClick={() => onAnswer(true)}>{copy.yes}</Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
 
 /**
  * Stream alerts: a private URL for an OBS or Streamlabs browser source. Only a hash of it is stored, so the URL is
@@ -10,13 +37,37 @@ import { disableAlertsAction, enableAlertsAction } from "./actions";
  */
 export function AlertsCard({ enabled }: { enabled: boolean }) {
   const [url, setUrl] = useState<string | null>(null);
+  const [question, setQuestion] = useState<keyof typeof QUESTIONS | null>(null);
+  const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
-  const make = () => start(async () => setUrl((await enableAlertsAction()).url));
-  const turnOff = () =>
+  const buttons = useRef<HTMLDivElement>(null);
+  const asked = useRef(false);
+
+  const run = (job: () => Promise<string | null>) => {
+    asked.current = true;
+    setFailed(false);
     start(async () => {
-      await disableAlertsAction();
-      setUrl(null);
+      try {
+        setUrl(await job());
+      } catch (error) {
+        unstable_rethrow(error); // a redirect, such as to the login page
+        setFailed(true);
+      }
     });
+  };
+  const make = () => run(async () => (await enableAlertsAction()).url);
+  const turnOff = () =>
+    run(async () => {
+      await disableAlertsAction();
+      return null;
+    });
+
+  // The buttons are disabled while one works, or replaced after it, which drops the keyboard's place. Give it back.
+  useEffect(() => {
+    if (pending || !asked.current) return;
+    asked.current = false;
+    if (document.activeElement === document.body) buttons.current?.querySelector("button")?.focus();
+  }, [pending]);
 
   return (
     <div className="mt-2 space-y-4">
@@ -36,39 +87,42 @@ export function AlertsCard({ enabled }: { enabled: boolean }) {
       {enabled && !url && (
         <p className="text-sm">Alerts are on. The URL can&apos;t be shown again, so regenerate it if you lost it.</p>
       )}
-      <div className="flex flex-wrap gap-2">
-        {enabled ? (
-          <>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => confirm("The current URL will stop working. Continue?") && make()}
-              className="btn-line"
-            >
-              Regenerate
+      <div>
+        <div ref={buttons} className="flex flex-wrap gap-2">
+          {enabled ? (
+            <>
+              <button type="button" disabled={pending} onClick={() => setQuestion("regenerate")} className="btn-line">
+                Regenerate
+              </button>
+              <button type="button" disabled={pending} onClick={() => setQuestion("disable")} className="btn-line">
+                Disable
+              </button>
+              {/* No options, like the URL the creator gets, so the preview is what viewers see. */}
+              <a href="/alerts/preview?test=1" target="_blank" rel="noopener noreferrer" className="btn-line">
+                Preview a test alert
+              </a>
+            </>
+          ) : (
+            <button type="button" disabled={pending} onClick={make} className="btn-dark">
+              Turn on
             </button>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => confirm("Alerts will stop on your stream. Continue?") && turnOff()}
-              className="btn-line"
-            >
-              Disable
-            </button>
-            <a href="/alerts/preview?test=1&amount=1" target="_blank" rel="noopener noreferrer" className="btn-line">
-              Preview a test alert
-            </a>
-          </>
-        ) : (
-          <button type="button" disabled={pending} onClick={make} className="btn-dark">
-            Turn on
-          </button>
-        )}
+          )}
+        </div>
+        {failed && <Message role="alert" className="mt-2">Not saved. Try again.</Message>}
       </div>
       <p className="text-xs text-muted">
         Options, added to the URL: <code>duration=10</code> seconds, <code>sound=1</code>, <code>amount=1</code>,{" "}
         <code>message=0</code>, <code>theme=light</code>.
       </p>
+      {question && (
+        <AlertsQuestion
+          kind={question}
+          onAnswer={(yes) => {
+            setQuestion(null);
+            if (yes) (question === "disable" ? turnOff : make)();
+          }}
+        />
+      )}
     </div>
   );
 }

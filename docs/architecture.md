@@ -39,7 +39,8 @@ flowchart LR
 - **Idempotent everything.** Duplicate webhooks, double clicks, retries and concurrent cold starts must not
   double-count support or send an email twice. Unique constraints and atomic claims do that work.
 - **Flags over branches.** Risky behavior ships off and is turned on with an environment flag:
-  `EMAIL_LIVE_ENABLED`, `GATED_SIGNUPS`, `EARLY_ACCESS_OPEN`.
+  `EMAIL_LIVE_ENABLED`, `GATED_SIGNUPS`, `EARLY_ACCESS_OPEN`. No screen can approve an application at the moment, so with
+  `GATED_SIGNUPS=true` nobody new gets in until one is built.
 
 ## Code layout
 
@@ -53,7 +54,7 @@ src/
     admin/                   registrations and email previews (ADMIN_GITHUB_LOGINS only)
     apply/, r/[code]/        gated signups and referral links
     leaderboard/             most-supported projects: all time, plus daily/weekly/monthly (opt-in)
-    blog/, about/, roadmap/  marketing pages; posts live in content/blog/*.md
+    blog/, about/, roadmap/  marketing pages; posts live in the `blog_posts` table
     directory/               project directory: static listing (5 min) and dynamic, noindex search at directory/search
     terms/, privacy/, faq/   legal pages; the texts live in content/legal/en/*.md
     llms.txt/, sitemap.ts    search engine and AI assistant entry points
@@ -70,7 +71,7 @@ src/
   components/                shared React components
   lib/                       domain logic, with no React; see below
 public/widget.js             the website button creators embed on their sites (plain script, no dependencies)
-content/blog/                blog posts (Markdown + frontmatter)
+content/blog/                the first blog posts, imported into the database once; new posts go in the table
 content/legal/               Terms of Service and Privacy Policy
 scripts/                     operator scripts (run with `npx tsx`; dry runs unless given --apply)
 tests/                       Vitest suites, running on in-memory PGlite
@@ -95,7 +96,9 @@ Key modules in `src/lib`:
 | `setup.ts`, `profile.ts`, `socials.ts`, `validation.ts` | Guided setup, profile fields, reserved usernames |
 | `directory.ts` | Opt-in project directory: fixed category and language lists, word-prefix full-text search on a partial GIN index, 24 per page up to page 20 |
 | `leaderboard.ts` | The leaderboard query: opted-in (`users.leaderboard_opt_in`), listable (`LISTABLE_SQL` in `seo.ts`), live-mode creators ranked by tokens of confirmed live support over rolling 24h / 7d / 30d / all-time windows, top 50, one grouped query per period served by `donations_paid_at`. Pages revalidate every 5 minutes. It shows only what the creator's page already shows (name, avatar, tokens, supporter count), never dollars. It ranks recorded support, not verified popularity: payers are not verified, so self-support can't be prevented |
-| `seo.ts`, `blog.ts` | Structured data, sitemap inputs and blog loading |
+| `seo.ts` | Structured data and sitemap inputs |
+| `blog.ts`, `blog-store.ts`, `blog-cache.ts` | Blog format, the `blog_posts` table, and the 5-minute cache the pages read, refreshed when a post is published |
+| `page-creator.ts` | The creator in a page's address, read once per request |
 | `legal/`, `consent.ts` | Legal values and copy, Terms acceptance and its version ([legal.md](legal.md)) |
 | `webhooks.ts`, `webhook-events.ts`, `webhook-url.ts`, `webhook-sign.ts`, `webhook-send.ts`, `webhook-delivery.ts` | Signed webhooks to creators' endpoints: enqueued by the confirming statement, SSRF-checked, sent by the minute worker ([webhooks.md](webhooks.md)) |
 | `account-deletion.ts`, `payment-export.ts` | Self-service account deletion and the payment history CSV |
@@ -116,8 +119,8 @@ These rules are part of a public promise, so changes to them need an [ADR](adr/)
 
 ## Deployment
 
-- Production runs on Vercel and the database on Supabase. Maintainers deploy manually from `main`, and pushing
-  does not deploy anything. See [maintainers/releasing.md](maintainers/releasing.md).
+- Production runs on Vercel and the database on Supabase. A merge to `main` deploys by itself
+  once CI passes. See [maintainers/releasing.md](maintainers/releasing.md).
 - Vercel Cron calls `/api/cron/reconcile` daily, authenticated with `CRON_SECRET`.
 - Supabase `pg_cron` + `pg_net` call `/api/cron/emails` every minute with `EMAIL_CRON_SECRET`. That secret lives in
   Supabase Vault, not in the cron command.

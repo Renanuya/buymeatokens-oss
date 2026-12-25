@@ -11,7 +11,7 @@ export function SwatchPicker<T extends string>({ label, value, options, colors, 
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex items-center gap-2">
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-2 max-xs:gap-1">
       {options.map((o) => (
         <button
           key={o.key}

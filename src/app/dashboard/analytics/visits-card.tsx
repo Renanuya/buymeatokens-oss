@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import type { AnalyticsRange, FunnelTotals, VisitBucket } from "@/lib/page-visits";
+import { ChartAxis, isLabelledDay } from "../chart-axis";
 import { moveBarFocus } from "../chart-keys";
 
 // Dates are UTC on both server and browser, so the labels render the same in both.
@@ -71,10 +72,10 @@ export function VisitsCard({
     `${label(b)}: ${count(b.visitors)} ${b.visitors === 1 ? "visitor" : "visitors"}, ${count(b.views)} ${b.views === 1 ? "page view" : "page views"}, ${count(b.starts)} started support`;
   const max = Math.max(1, ...buckets.map((b) => b.visitors));
   const axis = monthly
-    ? buckets.map((b, i) => ({ i, text: monthShort(b.start) }))
-    : range === "7d"
-      ? buckets.map((b, i) => ({ i, text: i === buckets.length - 1 ? "Today" : weekday(b.start) }))
-      : [0, 10, 20, 29].map((i) => ({ i, text: i === 29 ? "Today" : dayLabel(buckets[i].start) }));
+    ? buckets.map((b) => monthShort(b.start))
+    : buckets.map((b, i) =>
+        i === buckets.length - 1 ? "Today" : range === "7d" ? weekday(b.start) : isLabelledDay(i) ? dayLabel(b.start) : null,
+      );
 
   return (
     <div className="card-inset relative h-full overflow-hidden rounded-[18px] bg-night text-white">
@@ -86,7 +87,9 @@ export function VisitsCard({
         Visitors
       </p>
 
-      <div className="relative mt-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      {/* On phones the figures always have their own row: beside the amount, the bars would jump when a picked bar's
+          shorter date makes room for them. */}
+      <div className="relative mt-5 flex flex-col gap-x-8 gap-y-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="display text-[clamp(2.75rem,5vw,4rem)] tabular-nums">{count(shown.visitors)}</p>
           <p className="mt-2 flex items-center gap-2 text-sm text-white/55">
@@ -153,16 +156,7 @@ export function VisitsCard({
           ))}
         </div>
         <div aria-hidden className="mt-2 flex gap-1 text-[10px] font-medium text-chart-label max-[360px]:gap-0.5 max-[360px]:text-[9px]">
-          {axis.map(({ i, text }, n) => (
-            <span
-              key={i}
-              className={`flex-1 whitespace-nowrap ${
-                range === "30d" ? (n === axis.length - 1 ? "text-right" : n === 0 ? "" : "text-center") : "text-center"
-              }`}
-            >
-              {text}
-            </span>
-          ))}
+          <ChartAxis labels={axis} edges={range === "30d"} />
         </div>
         {totals.visitors === 0 && (
           <p id={emptyId} className="absolute inset-x-0 top-10 text-center text-sm text-chart-label">No visits in this range yet</p>

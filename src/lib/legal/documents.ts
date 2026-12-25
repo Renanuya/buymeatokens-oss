@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { LEGAL, type LegalConfig, type LegalPlaceholder, legalValue } from "./config";
-import { DEFAULT_LOCALE, LOCALES, type Locale } from "./copy";
+import { DEFAULT_LOCALE, type Locale } from "./copy";
 
 // The Terms of Service and Privacy Policy are Markdown files in content/legal/<language>/, published as written.
 // Placeholders such as [CONTACT_EMAIL] are filled from src/lib/legal/config.ts; unset ones stay visible.
@@ -26,10 +26,6 @@ export function fillPlaceholders(markdown: string, config: LegalConfig = LEGAL):
 /** Placeholders still visible in a text, in order of appearance, without repeats. */
 export function unfilledPlaceholders(text: string): string[] {
   return [...new Set([...text.matchAll(PLACEHOLDER_RE)].map((m) => m[1]))];
-}
-
-export function availableLocales(kind: LegalDocumentKind): Locale[] {
-  return LOCALES.filter((locale) => existsSync(join(LEGAL_DIR, locale, `${kind}.md`)));
 }
 
 export type LegalDocument = { kind: LegalDocumentKind; locale: Locale; title: string; markdown: string };

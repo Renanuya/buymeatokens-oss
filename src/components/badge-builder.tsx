@@ -19,7 +19,7 @@ const STYLES: { key: BadgeStyle; label: string }[] = [
 ];
 
 const THEMES: { key: BadgeTheme; label: string; ring?: string }[] = [
-  { key: "dark", label: "Dark" },
+  { key: "dark", label: "Dark", ring: "dark-theme:ring-1 dark-theme:ring-inset dark-theme:ring-button-edge" },
   { key: "light", label: "Light", ring: "ring-1 ring-inset ring-ink/15" },
   { key: "iris", label: "Iris" },
   { key: "lilac", label: "Lilac" },
@@ -66,7 +66,7 @@ export function BadgeBuilder({
 
   return (
     <div className={className}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="@container flex flex-wrap items-center justify-between gap-3">
         <Segmented label="Badge shape" value={style} options={STYLES} onChange={setStyle} />
         <SwatchPicker label="Badge colours" value={theme} options={THEMES} colors={BADGE_BACKGROUNDS} onChange={setTheme} />
       </div>

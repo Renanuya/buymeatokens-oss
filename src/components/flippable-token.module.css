@@ -102,8 +102,8 @@
   animation: spin var(--toss-duration) cubic-bezier(.18, .55, .4, 1) both;
 }
 
-/* Let the coin leave the headline's entrance mask during a toss. */
-.headline:has([data-flipping="true"]) :global(.reveal-line) { overflow: visible; }
+/* Let the coin leave the headline's entrance mask during a toss, and its focus ring show whole. */
+.headline:has([data-flipping="true"], .button:focus-visible) :global(.reveal-line) { overflow: visible; }
 
 @keyframes toss {
   0% { transform: translate(0, 0) rotate(0); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }

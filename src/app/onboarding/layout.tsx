@@ -25,8 +25,8 @@ export default async function OnboardingLayout({ children }: { children: ReactNo
           </form>
         )}
       </AppHeader>
-      {/* Centered a little above the middle, so short and tall steps both sit balanced on the page. */}
-      <main className="flex flex-1 items-start justify-center px-4 pb-10 pt-6 sm:items-center sm:px-6 sm:pb-16 sm:pt-10">
+      {/* A fixed place, lower on tall windows, instead of centered: the card doesn't slide away when a part of it opens. */}
+      <main className="flex flex-1 items-start justify-center px-4 pb-10 pt-6 sm:px-6 sm:pb-16 sm:pt-[max(2.5rem,calc(50dvh-33rem))]">
         <SetupCard>{children}</SetupCard>
       </main>
       <LegalFooter />

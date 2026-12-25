@@ -51,11 +51,12 @@ export function HeaderTabs({ label, items, inline }: { label: string; items: { h
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`-mb-px flex items-center whitespace-nowrap border-b-2 text-[13px] font-semibold transition ${
+            className={`group -mb-px flex items-center whitespace-nowrap border-b-2 text-[13px] font-semibold outline-none transition ${
               inline ? "" : "py-3.5"
             } ${active ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"}`}
           >
-            {item.label}
+            {/* The ring is on the text: around the whole tab, the scrolling row would cut it off. */}
+            <span className="rounded-sm outline-offset-4 outline-focus group-focus-visible:outline-2">{item.label}</span>
           </Link>
         );
       })}

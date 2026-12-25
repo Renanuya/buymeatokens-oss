@@ -2,6 +2,7 @@ import { devLoginEnabled } from "./config";
 import { encrypt } from "./crypto";
 import { isLocalDatabaseHost, query, type Arg } from "./db";
 import { TERMS_VERSION } from "./legal/config";
+import { supportCents } from "./pricing";
 import { SETUP_STEPS } from "./setup";
 import type { User } from "./users";
 
@@ -218,10 +219,8 @@ export async function seedDemoData(now = Date.now(), only?: string): Promise<See
   const skipped = selected.filter((c) => !available.includes(c)).map((c) => c.name);
 
   let supports = 0;
-  const price = new Map(available.map((c) => [c.name, Number(c.columns.unit_price_cents ?? 500)]));
   for (const s of demoSupport(now)) {
-    const unitPrice = price.get(s.creator);
-    if (unitPrice === undefined) continue;
+    if (!available.some((c) => c.name === s.creator)) continue;
     const creatorId = seedCreatorId(s.creator);
     const paid = s.status === "paid";
     // Write the notification marker with the donation so a worker never sees an unmarked paid fixture.
@@ -248,7 +247,7 @@ export async function seedDemoData(now = Date.now(), only?: string): Promise<See
         s.method,
         s.txHash ?? null,
         s.units,
-        s.units * unitPrice,
+        supportCents(s.units),
         s.supporterName ?? "",
         s.message ?? "",
         s.status,

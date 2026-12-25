@@ -29,7 +29,8 @@ export function StripeKeyForm({ connected, submitLabel, onSaved, onActivity }: {
           placeholder="rk_live_… or rk_test_…"
           className="field-fixed min-w-0 shrink-0 font-mono sm:flex-1"
         />
-        <SubmitButton look="primary" size="md" className="shrink-0" pendingText="Checking with Stripe…">
+        {/* It keeps its width while it checks, and only fades a little, so the one sign of work stays readable. */}
+        <SubmitButton look="primary" size="md" className="shrink-0 disabled:opacity-75 sm:min-w-33" pendingText="Checking…">
           {submitLabel ?? "Verify & save"}
         </SubmitButton>
       </div>

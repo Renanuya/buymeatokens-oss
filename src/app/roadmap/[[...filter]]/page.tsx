@@ -27,7 +27,7 @@ const TITLES = { planned: "Roadmap", "in-progress": "In progress", shipped: "Shi
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const filter = parseFilter((await params).filter);
-  if (!filter) return {};
+  if (!filter) return { title: "Not found" };
   return {
     title: TITLES[filter.stage],
     description: "What's planned for buymeatokens, what's being built now and what has shipped, straight from the project's open source issues.",
@@ -106,9 +106,9 @@ export default async function RoadmapPage({ params }: Props) {
   if (!filter) notFound();
   const roadmap = await loadRoadmap();
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <SiteHeader />
-      <main className="wrap py-14 md:py-20">
+      <main className="wrap flex-1 py-14 md:py-20">
         <div className="mx-auto max-w-4xl">
           <h1 className="display text-heading">Roadmap</h1>
           <p className="mt-4 leading-relaxed text-muted">
@@ -131,6 +131,6 @@ export default async function RoadmapPage({ params }: Props) {
         </div>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

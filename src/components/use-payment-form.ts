@@ -7,7 +7,7 @@ export type PaymentFormEvents = { onSaved?: () => void; onActivity?: () => void 
 
 /** Shared payment-field validation and feedback. The server remains responsible for accepting each change. */
 export function usePaymentForm(action: (previous: ActionState, data: FormData) => Promise<ActionState>, options: PaymentFormEvents & { requiredMessage: string; initialValue?: string; clearOnSuccess?: boolean }) {
-  const [result, submit, pending] = useActionState<ActionState, FormData>(action, {});
+  const [result, submit] = useActionState<ActionState, FormData>(action, {});
   const [validationError, setValidationError] = useState<string | null>(null);
   const [edited, setEdited] = useState(false);
   const [value, setValue] = useState(options.initialValue ?? "");

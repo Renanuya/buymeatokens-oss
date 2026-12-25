@@ -43,7 +43,7 @@ export function SocialLinks({ socials, className = "", appear = false }: { socia
 
 function RepoStat({ icon, value, label }: { icon: GlyphName; value: string; label: string }) {
   return (
-    <div className="sm:px-5 sm:first:pl-0">
+    <div className="@xl:px-5 @xl:first:pl-0">
       <p className="flex items-center gap-1.5 text-xs text-muted">
         <Glyph name={icon} className="size-3.5" />
         {label}
@@ -89,15 +89,18 @@ export function ProjectCard({
       </div>
       {stats?.description && <p className="mt-4 text-[15px] leading-relaxed text-ink/75">{stats.description}</p>}
       {stats && (
-        <div className="mt-5 grid grid-cols-2 gap-y-5 border-t border-line pt-5 sm:grid-cols-4 sm:divide-x sm:divide-line">
-          <RepoStat icon="star" value={compactNumber(stats.stars)} label={stats.stars === 1 ? "Star" : "Stars"} />
-          <RepoStat icon="fork" value={compactNumber(stats.forks)} label={stats.forks === 1 ? "Fork" : "Forks"} />
-          <RepoStat icon="issue" value={compactNumber(stats.openIssues)} label="Open issues" />
-          <RepoStat
-            icon="pull-request"
-            value={stats.openPulls === null ? "–" : compactNumber(stats.openPulls)}
-            label="Pull requests"
-          />
+        // Four in a row only when the card itself is wide enough for the longest label on one line.
+        <div className="@container mt-5 border-t border-line pt-5">
+          <div className="grid grid-cols-2 gap-y-5 @xl:grid-cols-4 @xl:divide-x @xl:divide-line">
+            <RepoStat icon="star" value={compactNumber(stats.stars)} label={stats.stars === 1 ? "Star" : "Stars"} />
+            <RepoStat icon="fork" value={compactNumber(stats.forks)} label={stats.forks === 1 ? "Fork" : "Forks"} />
+            <RepoStat icon="issue" value={compactNumber(stats.openIssues)} label="Open issues" />
+            <RepoStat
+              icon="pull-request"
+              value={stats.openPulls === null ? "–" : compactNumber(stats.openPulls)}
+              label="Pull requests"
+            />
+          </div>
         </div>
       )}
       <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
@@ -225,7 +228,7 @@ export function SupporterAvatar({ name, className = "size-10 text-[13px]" }: { n
   const color = name ? TILE_COLORS[hash % TILE_COLORS.length] : "bg-tile text-muted";
   return (
     <span aria-hidden className={`grid shrink-0 place-items-center rounded-xl font-bold tracking-[-0.02em] ${color} ${className}`}>
-      {name ? initials(name) : <Glyph name="heart" strokeWidth={2} className="size-4" />}
+      {name ? initials(name) : <SolidGlyph name="heart" className="size-4" />}
     </span>
   );
 }
@@ -233,7 +236,7 @@ export function SupporterAvatar({ name, className = "size-10 text-[13px]" }: { n
 function SupportReaction({ creatorName, className = "" }: { creatorName: string; className?: string }) {
   const label = `Liked by ${shortName(creatorName) || creatorName}`;
   return (
-    <span role="img" aria-label={label} title={label} className={`inline-grid size-5 shrink-0 place-items-center rounded-full border border-line bg-surface text-accent-text ${className}`}>
+    <span role="img" aria-label={label} title={label} className={`inline-grid size-5 shrink-0 place-items-center rounded-full border border-line bg-surface text-accent-text dark-theme:text-fuel-text ${className}`}>
       <SolidGlyph name="heart" className="size-3" />
     </span>
   );

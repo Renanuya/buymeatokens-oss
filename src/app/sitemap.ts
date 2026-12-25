@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getPublishedPosts } from "@/lib/blog-store";
+import { cachedPosts } from "@/lib/blog-cache";
 import { appUrl } from "@/lib/config";
 import { listIndexableCreators, PRODUCT_IMAGE } from "@/lib/seo";
 
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = appUrl();
   const [posts, creators] = await Promise.all([
-    getPublishedPosts().catch(() => []),
+    cachedPosts().catch(() => []),
     listIndexableCreators().catch(() => []),
   ]);
   const newestPost = posts.reduce((latest, post) => (post.updated > latest ? post.updated : latest), "");

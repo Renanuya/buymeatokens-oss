@@ -155,6 +155,8 @@ export async function pruneReleasedUsernames(now = Date.now()): Promise<void> {
  */
 export function getUserByUsername(username: string, now = Date.now()) {
   const name = username.toLowerCase();
+  // An address like /%00: Postgres refuses the character, and nobody has it in their name.
+  if (name.includes("\0")) return Promise.resolve(null);
   return findOne(
     `SELECT * FROM users
      WHERE username = ? OR id = (SELECT user_id FROM username_redirects WHERE old_username = ? AND created_at > ?)
@@ -336,18 +338,6 @@ export async function setProject(id: string, projectUrl: string | null, projectN
   await run("UPDATE users SET project_url = ?, project_name = ? WHERE id = ?", [projectUrl, projectName, id]);
 }
 
-export async function setBio(id: string, bio: string) {
-  await run("UPDATE users SET bio = ? WHERE id = ?", [bio, id]);
-}
-
-export async function setTokenUse(id: string, tokenUse: string) {
-  await run("UPDATE users SET token_use = ? WHERE id = ?", [tokenUse, id]);
-}
-
-export async function setThankYou(id: string, thankYou: string) {
-  await run("UPDATE users SET thank_you = ? WHERE id = ?", [thankYou, id]);
-}
-
 // Progress toward a goal counts from when it was first set. Changing the number keeps that start;
 // removing the goal clears it, so a new goal starts from zero.
 // A new goal starts counting now, and so does a monthly goal switched back to one-time: otherwise support from
@@ -356,14 +346,6 @@ const GOAL_SET = `goal_units = ?::int, goal_period = COALESCE(?::text, goal_peri
   goal_started_at = CASE WHEN ?::int IS NULL THEN NULL WHEN goal_units IS NULL THEN ?::bigint
     WHEN goal_period = 'monthly' AND ?::text = 'one-time' THEN ?::bigint ELSE goal_started_at END`;
 const goalArgs = (units: number | null, period: GoalPeriod | undefined, now = Date.now()) => [units, period ?? null, units, now, period ?? null, now];
-
-export async function setGoal(id: string, goalUnits: number | null, period?: GoalPeriod) {
-  await run(`UPDATE users SET ${GOAL_SET} WHERE id = ?`, [...goalArgs(goalUnits, period), id]);
-}
-
-export async function setSocials(id: string, socials: Socials) {
-  await run("UPDATE users SET socials = ? WHERE id = ?", [JSON.stringify(socials), id]);
-}
 
 export type ProfileUpdate = {
   displayName?: string;
@@ -442,10 +424,6 @@ export async function setDiscordWebhook(id: string, encrypted: string | null, no
 
 export async function setLeaderboardOptIn(id: string, on: boolean) {
   await run("UPDATE users SET leaderboard_opt_in = (?::int = 1) WHERE id = ?", [on ? 1 : 0, id]);
-}
-
-export async function setAccessStatus(id: string, status: AccessStatus) {
-  await run("UPDATE users SET access_status = ? WHERE id = ?", [status, id]);
 }
 
 export async function setPaypalEmail(id: string, email: string | null) {

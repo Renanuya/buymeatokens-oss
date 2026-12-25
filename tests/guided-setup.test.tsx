@@ -54,11 +54,11 @@ import { SETUP_STEPS, canOpenStep, resumePath, setupProgress } from "../src/lib/
 import { CreatorPageBody } from "../src/components/creator-page";
 import { loadCreatorPage } from "../src/lib/creator-page-data";
 import { normalizeSocial, parseSocials, socialEntries, socialInputValue } from "../src/lib/socials";
-import { getUserById, setGoal } from "../src/lib/users";
+import { getUserById, updateProfile } from "../src/lib/users";
 import { advanceStepAction, checkUsernameAction, claimUsernameAction, saveProjectAction } from "../src/app/onboarding/actions";
 import SetupStepPage from "../src/app/onboarding/[step]/page";
 import SetupDonePage from "../src/app/onboarding/done/page";
-import { ProjectStep } from "../src/app/onboarding/step-forms";
+import { NameStep, PaymentsStep, ProjectStep } from "../src/app/onboarding/step-forms";
 import { FormMessage } from "../src/components/form-message";
 import { ProjectFields } from "../src/components/profile-fields";
 import { PROJECT_REPOS_ERROR } from "../src/lib/repo-search";
@@ -286,6 +286,10 @@ describe("guided setup", () => {
     const live = await summary();
     expect(live).toMatch(/href="\/dashboard\/settings"[^>]*>Customize page</);
     expect(live).toContain("live.");
+    // The celebration tiles stay under the card's top edge, 60px above the middle of the mark on phones.
+    const heights = [...live.matchAll(/--jy:(-?\d+)px/g)].map((match) => Number(match[1]));
+    expect(heights).toHaveLength(5);
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(-46);
     expect(live).not.toContain("Add to your page");
     expect(live).not.toContain("Go to dashboard");
     expect(live).not.toContain("/onboarding/payments");
@@ -413,6 +417,58 @@ describe("guided setup", () => {
     expect(await run(() => claimUsernameAction({}, form({ username: "free-name", displayName: "", ...AGREED })))).toEqual({
       state: { error: expect.stringContaining("name supporters will see") },
     });
+  });
+});
+
+describe("the payments step", () => {
+  const step = (props: Partial<Parameters<typeof PaymentsStep>[0]> = {}) =>
+    renderToStaticMarkup(
+      <PaymentsStep paypalEmail={null} usdcAddress={null} stripeMode={null} stripeKeyLast4={null} stripeGuide={null} nav={{ back: null, finished: false }} {...props} />,
+    );
+  const row = (html: string, method: string) => html.match(new RegExp(`<button[^>]*id="method-toggle-${method}".*?</button>`))?.[0] ?? "";
+  const words = (html: string) => html.replace(/<wbr\/?>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+  it("doesn't call a Stripe test key connected, and keeps saying nobody can pay yet", () => {
+    const html = step({ stripeMode: "test", stripeKeyLast4: "9876" });
+    expect(words(row(html, "stripe"))).toContain("Test mode, no real money");
+    expect(row(html, "stripe")).not.toContain("Connected");
+    expect(row(html, "stripe")).not.toContain("setup-pop");
+    expect(html).toMatch(/data-open=""><div><p[^>]*>.*?nobody can pay you until a method is connected/);
+    expect(html).toContain("Skip for now");
+    expect(html).not.toContain("Finish");
+  });
+
+  it("says which account a live method uses, without cutting it off", () => {
+    const html = step({ stripeMode: "live", stripeKeyLast4: "9876", paypalEmail: "alexandra.thompson@example.com" });
+    expect(words(row(html, "stripe"))).toContain("Connected · Key ending in 9876");
+    expect(words(row(html, "paypal"))).toContain("Connected · alexandra.thompson@example.com");
+    expect(row(html, "paypal")).not.toContain("truncate");
+    expect(html).toContain("Finish");
+  });
+
+  it("draws the keyboard's ring on a row's card, and not for the fields inside it", () => {
+    expect(step()).toContain("has-[&gt;button:focus-visible]:outline-2");
+    expect(step()).not.toContain("has-[:focus-visible]");
+  });
+});
+
+describe("the name step", () => {
+  it("offers to claim a link only while there is none", async () => {
+    await signup();
+    const open = async () => renderToStaticMarkup(await SetupStepPage({ params: Promise.resolve({ step: "name" }) }));
+    expect(await open()).toContain("Claim your page");
+    await run(() => claimUsernameAction({}, form({ username: "maker", displayName: "Maker", ...AGREED })));
+    const claimed = await open();
+    expect(claimed).toContain("Your page name");
+    expect(claimed).not.toContain("Claim your page");
+    expect(claimed).not.toContain("Pick your link");
+  });
+
+  it("shows the link in small letters, as it's saved", () => {
+    const html = renderToStaticMarkup(
+      <NameStep host="buymeatokens.test" claimed={null} suggestions={[]} displayName="" legalDocuments={null} nav={{ back: null, finished: false }} />,
+    );
+    expect(html.match(/<input[^>]*id="username"[^>]*>/)?.[0]).toMatch(/class="[^"]*\blowercase\b/);
   });
 });
 
@@ -607,7 +663,7 @@ describe("existing creators and goals", () => {
       socials: { youtube: "https://www.youtube.com/@maker" },
     });
     full.set("social_website", "javascript:alert(1)");
-    expect(await updateProfileAction({}, full)).toEqual({ error: expect.stringContaining("Website:") });
+    expect(await updateProfileAction({}, full)).toEqual({ error: expect.stringContaining("website address") });
     full.set("social_website", "");
     full.set("projectUrl", "");
     await updateProfileAction({}, full);
@@ -657,7 +713,7 @@ describe("goal periods", () => {
 
   it("counts a late confirmation in the month it was confirmed, and skips pending, failed and other modes", async () => {
     await maker();
-    await setGoal("maker", 50, "monthly");
+    await updateProfile("maker", { goalUnits: 50, goalPeriod: "monthly" });
     await pay("late", 5, MAY + 5, { created: MAY - 5000 });
     await pay("pending", 1, MAY + 6, { status: "pending" });
     await pay("failed", 2, MAY + 7, { status: "failed" });

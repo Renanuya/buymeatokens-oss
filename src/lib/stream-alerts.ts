@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { randomToken } from "./crypto";
 import { num, query, str } from "./db";
 import { first } from "./format";
+import { pageModeSql } from "./page-mode";
 import type { StripeMode } from "./users";
 
 // Stream alerts: an opt-in, read-only browser source for OBS or Streamlabs. The creator's URL carries a random
@@ -30,9 +31,9 @@ export async function disableAlerts(userId: string) {
 /** The creator behind a widget token, or null for anything else (wrong shape, unknown, rotated, disabled). */
 export async function creatorForAlertsToken(token: string): Promise<{ id: string; mode: StripeMode } | null> {
   if (!TOKEN_RE.test(token)) return null;
-  const rs = await query("SELECT id, stripe_mode FROM users WHERE alerts_token_hash = ?", [hashToken(token)]);
+  const rs = await query(`SELECT id, ${pageModeSql()} AS mode FROM users WHERE alerts_token_hash = ?`, [hashToken(token)]);
   const row = rs.rows[0];
-  return row ? { id: String(row.id), mode: str(row.stripe_mode) === "test" ? "test" : "live" } : null;
+  return row ? { id: String(row.id), mode: str(row.mode) === "test" ? "test" : "live" } : null;
 }
 
 // A cursor is "<confirmed at, Unix ms>_<donation id>". The id breaks ties between payments confirmed in the same ms.

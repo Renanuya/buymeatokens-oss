@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "@/components/icons";
 import { SocialIcon } from "@/components/social-icons";
+import { Button } from "@/components/ui/button";
 
 type CardLink = { href: string; label: string };
 
@@ -41,13 +42,9 @@ export function CommunityCard({
       </div>
       {primary && (
         <div className="flex shrink-0 flex-col items-center gap-3 self-center">
-          <a
-            href={primary.href}
-            {...external(primary.href)}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-raised px-6 text-sm font-semibold text-ink inset-ring-1 inset-ring-action-edge transition hover:bg-lilac"
-          >
+          <Button look="on-dark" href={primary.href} {...external(primary.href)}>
             {primary.label} <ArrowUpRight className="size-3" />
-          </a>
+          </Button>
           {more.map((link) => (
             <a
               key={link.href}

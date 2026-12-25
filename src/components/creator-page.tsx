@@ -2,14 +2,17 @@
 // the page editor renders the same thing from unsaved form values as a preview, so the two can't drift apart.
 // No hooks and no server-only imports, so it renders on the server and inside client components alike.
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { SupportForm } from "@/app/[username]/support-form";
 import { Avatar } from "@/components/avatar";
 import { GoalProgress, ProfileStat, ProjectCard, SocialLinks, SupportItem, TokenCount, TokenUse } from "@/components/creator-profile";
 import { CreatorBadges } from "@/components/early-supporter-badge";
-import { Glyph, SolidGlyph } from "@/components/glyph";
+import { SolidGlyph } from "@/components/glyph";
+import { PinnedColumn } from "@/components/pinned-column";
 import { ProfileMarkdown } from "@/components/profile-markdown";
-import { Reveal } from "@/components/reveal";
+import { Rise } from "@/components/reveal";
+import { buttonClass } from "@/components/ui/button";
 import { shortName } from "@/lib/format";
 import type { RepoStats } from "@/lib/github";
 import { tokenUseItems, type GoalPeriod } from "@/lib/profile";
@@ -45,11 +48,22 @@ export type CreatorPageModel = {
   payments: { cardEnabled: boolean; paypalEnabled: boolean; usdcAddress: string | null; disabledReason: string | null };
 };
 
+/** How many supporters the page starts with, and how many each "Show more" adds (?supporters=120). */
+export const SUPPORTERS_SHOWN = 20;
+export const SUPPORTERS_STEP = 100;
+export const SUPPORTERS_MAX = 1000;
+
 /** The parts of the page the creator edits on the page itself (the page editor at /dashboard/settings). */
 export const EDITABLE_PARTS = ["avatar", "name", "goal", "project", "about", "token-use", "links", "thank-you"] as const;
 export type EditablePart = (typeof EDITABLE_PARTS)[number];
 /** Wraps a part for editing; `content` is null where the page would show nothing. */
 export type PageEditSlot = (part: EditablePart, content: ReactNode | null) => ReactNode;
+
+/** The size of a name with a long word: as big as fits the word on one line, never above the usual size. */
+function nameSize(name: string) {
+  const longest = Math.max(...`${name}.`.split(/[\s-]+/).map((word) => word.length));
+  return longest > 10 ? `min(clamp(2rem, 3vw, 3rem), max(1.25rem, ${(100 / (longest * 0.55)).toFixed(2)}cqi))` : undefined;
+}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -64,8 +78,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  * Hero, the pinned goal and support card, then project, about, token use, links and supporters.
  * `owner` shows the like and reply buttons on supporters' messages; `preview` turns the pay buttons off.
  * `edit` (the page editor) wraps every editable part, empty ones included, and turns off the scroll reveal, so what's
- * typed shows at once. `pinned` keeps the goal and support card in view while the page scrolls (the editor lets go of
- * it while the goal's fields are open, so they never stick taller than the screen).
+ * typed shows at once. The goal and support card stay in view while the page scrolls; the editor turns `pinned` off
+ * while the goal's fields are open, so they never stick taller than the screen.
  */
 export function CreatorPageBody({
   page,
@@ -85,14 +99,40 @@ export function CreatorPageBody({
   const repo =
     page.repo && page.bio.trim() && page.repo.description.trim() === page.bio.trim() ? { ...page.repo, description: "" } : page.repo;
   const creator = { name: page.name, avatarUrl: page.avatarUrl };
-  const reveal = (node: ReactNode, delay = 0) => (edit ? node : <Reveal delay={delay}>{node}</Reveal>);
+  const reveal = (node: ReactNode, delay = 0) => (edit ? node : <Rise delay={delay}>{node}</Rise>);
   // A part: in the editor always (empty or not), on the page only when it has something to show.
   const part = (id: EditablePart, content: ReactNode | null, delay = 0) => (edit ? edit(id, content) : content ? reveal(content, delay) : null);
   // On the Page tab the tab has its own title, so there the name isn't the document's first heading.
   const Name = edit || preview ? "h2" : "h1";
-  const name = <Name className="display text-[clamp(2rem,3vw,3rem)] [overflow-wrap:anywhere]">{page.name}.</Name>;
+  const fontSize = nameSize(page.name);
+  const name = (
+    <Name style={fontSize ? { fontSize } : undefined} className="display text-[clamp(2rem,3vw,3rem)] [overflow-wrap:anywhere]">
+      {page.name}.
+    </Name>
+  );
   const avatar = (
     <Avatar name={page.name} url={page.avatarUrl} className="size-20 rounded-[20px]! text-2xl max-[360px]:size-16 max-[360px]:rounded-2xl! max-[360px]:text-xl sm:size-32 sm:rounded-[26px]! sm:text-[32px]" />
+  );
+
+  // Not in the editor or its preview, where following a link would drop unsaved changes.
+  const moreSupporters = !edit && !preview && page.supporters.length < Math.min(page.stats.supporters, SUPPORTERS_MAX);
+  const column = (
+    <>
+      {part("goal", page.goal ? <GoalProgress reached={page.goal.reached} goal={page.goal.units} period={page.goal.period} /> : null, 100)}
+      {reveal(
+        <SupportForm
+          username={page.username}
+          displayName={page.name}
+          avatarUrl={page.avatarUrl}
+          cardEnabled={page.payments.cardEnabled}
+          paypalEnabled={page.payments.paypalEnabled}
+          usdcAddress={page.payments.usdcAddress}
+          disabledReason={page.payments.disabledReason}
+          preview={preview}
+        />,
+        180,
+      )}
+    </>
   );
 
   // The editor draws a frame around each part, so there the parts get the room for one.
@@ -102,9 +142,9 @@ export function CreatorPageBody({
     >
       <section className="min-w-0 lg:col-start-1 lg:row-start-1">
         {reveal(
-          <div className="flex items-center gap-4 sm:gap-6 lg:gap-4 xl:gap-6">
+          <div className="flex items-center gap-4 sm:gap-6 lg:gap-4 xl:gap-6 big-text:flex-col big-text:items-start">
             {edit ? edit("avatar", avatar) : avatar}
-            <div className="min-w-0">
+            <div className={`min-w-0 ${fontSize ? "@container flex-1" : ""}`}>
               {edit ? edit("name", name) : name}
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
                 <TokenCount units={page.stats.units} label="AI tokens received" />
@@ -119,23 +159,12 @@ export function CreatorPageBody({
       </section>
 
       <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        {/* Pinned at the spot it starts in (header + top padding), so it stays put while the page scrolls. */}
-        <div className={`${edit ? "space-y-12" : "space-y-4"} ${pinned ? "lg:sticky lg:top-8 lg:[@media(min-height:860px)]:top-[121px]" : ""}`}>
-          {part("goal", page.goal ? <GoalProgress reached={page.goal.reached} goal={page.goal.units} period={page.goal.period} /> : null, 100)}
-          {reveal(
-            <SupportForm
-              username={page.username}
-              displayName={page.name}
-              avatarUrl={page.avatarUrl}
-              cardEnabled={page.payments.cardEnabled}
-              paypalEnabled={page.payments.paypalEnabled}
-              usdcAddress={page.payments.usdcAddress}
-              disabledReason={page.payments.disabledReason}
-              preview={preview}
-            />,
-            180,
-          )}
-        </div>
+        {edit ? (
+          // Pinned at the spot it starts in (header + top padding), so it stays put while the page scrolls.
+          <div className={`space-y-12 ${pinned ? "lg:sticky lg:top-8 lg:[@media(min-height:860px)]:top-[121px]" : ""}`}>{column}</div>
+        ) : (
+          <PinnedColumn className="space-y-4">{column}</PinnedColumn>
+        )}
       </aside>
 
       <div className={`min-w-0 lg:col-start-1 lg:row-start-2 ${edit ? "space-y-16 sm:space-y-20" : "space-y-12"}`}>
@@ -144,7 +173,7 @@ export function CreatorPageBody({
           "about",
           page.bio.trim() ? (
             <Section title="About">
-              <div className="text-lg leading-relaxed text-ink/85 [&_p]:text-justify">
+              <div className="text-lg leading-relaxed text-ink/85">
                 <ProfileMarkdown>{page.bio}</ProfileMarkdown>
               </div>
             </Section>
@@ -154,7 +183,7 @@ export function CreatorPageBody({
           "token-use",
           tokenUseItems(page.tokenUse).length ? (
             <Section title="Where the tokens go">
-              <TokenUse text={page.tokenUse} className="sm:grid-cols-2" />
+              <TokenUse text={page.tokenUse} className={tokenUseItems(page.tokenUse).length > 1 ? "sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2" : ""} />
             </Section>
           ) : null,
         )}
@@ -193,7 +222,7 @@ export function CreatorPageBody({
               {page.supporters.length === 0 ? (
                 <div className={`flex items-center gap-4 rounded-2xl bg-tile p-5 ${page.thankYou || edit ? "mt-5" : ""}`}>
                   <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-lilac text-ink">
-                    <Glyph name="heart" strokeWidth={2} className="size-5" />
+                    <SolidGlyph name="heart" className="size-5" />
                   </span>
                   <div>
                     <p className="font-semibold">No supporters yet</p>
@@ -201,7 +230,7 @@ export function CreatorPageBody({
                   </div>
                 </div>
               ) : (
-                <ul className="-mb-2 divide-y divide-line">
+                <ul className={`divide-y divide-line [&>:last-child]:pb-0 ${page.thankYou || edit ? "" : "[&>:first-child]:pt-0"}`}>
                   {page.supporters.map((d) => (
                     <SupportItem
                       key={d.id}
@@ -220,6 +249,19 @@ export function CreatorPageBody({
                     />
                   ))}
                 </ul>
+              )}
+              {moreSupporters && (
+                <div className="mt-5 text-center">
+                  <Link
+                    href={`/${page.username}?supporters=${page.supporters.length + SUPPORTERS_STEP}`}
+                    scroll={false}
+                    prefetch={false}
+                    rel="nofollow"
+                    className={buttonClass("secondary", "sm")}
+                  >
+                    Show more
+                  </Link>
+                </div>
               )}
             </div>
           </section>,

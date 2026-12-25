@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "@/components/icons";
+import { PageTitle } from "@/components/page-title";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CATEGORIES, categoryOf, formatPostDate, type Post } from "@/lib/blog";
-import { getPublishedPosts } from "@/lib/blog-store";
+import { cachedPosts } from "@/lib/blog-cache";
 import { appUrl } from "@/lib/config";
 import { jsonLdScript } from "@/lib/seo";
 
@@ -41,7 +42,7 @@ function PostMeta({ post }: { post: Post }) {
 }
 
 export default async function BlogIndexPage() {
-  const posts = await getPublishedPosts();
+  const posts = await cachedPosts();
   const featured = posts.find((post) => post.featured) ?? posts[0];
   const base = appUrl();
   const jsonLd = {
@@ -66,12 +67,10 @@ export default async function BlogIndexPage() {
       <main className="wrap py-16 md:py-24">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
         <div className="max-w-3xl">
-          <p className="eyebrow">Blog · {posts.length} guides</p>
-          <h1 className="display mt-6 text-[clamp(3rem,8vw,7rem)]">Fewer tokens.<br />Same work.</h1>
-          <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted">
+          <PageTitle eyebrow={`Blog · ${posts.length} guides`} title={<>Fewer tokens.<br />Same work.</>}>
             Practical guides to getting more out of every AI token: coding agents, API bills, prompts, and how
             open source maintainers can pay for it all.
-          </p>
+          </PageTitle>
           <nav aria-label="Blog categories" className="mt-9 flex flex-wrap gap-2">
             {CATEGORIES.map((category) => (
               <a
@@ -105,19 +104,19 @@ export default async function BlogIndexPage() {
         )}
 
         <div className="mt-16 space-y-16 md:mt-24 md:space-y-24">
-          {CATEGORIES.map((category, index) => {
+          {CATEGORIES.map((category) => {
             const inCategory = posts.filter((post) => post.category === category.slug);
             if (inCategory.length === 0) return null;
             return (
               <section key={category.slug} id={category.slug} aria-labelledby={`${category.slug}-title`} className="scroll-mt-8 border-t border-line pt-8">
                 <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
                   <div>
-                    <p className="eyebrow">{String(index + 1).padStart(2, "0")} / {inCategory.length} guides</p>
+                    <p className="eyebrow">{inCategory.length} {inCategory.length === 1 ? "guide" : "guides"}</p>
                     <h2 id={`${category.slug}-title`} className="mt-3 font-display text-3xl font-semibold tracking-[-0.035em]">
                       {category.name}
                     </h2>
                   </div>
-                  <p className="max-w-md text-sm leading-relaxed text-muted md:text-right">{category.blurb}</p>
+                  <p className="max-w-lg text-balance text-sm leading-relaxed text-muted md:text-right">{category.blurb}</p>
                 </div>
                 <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {inCategory.map((post) => (

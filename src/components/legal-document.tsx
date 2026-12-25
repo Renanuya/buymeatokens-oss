@@ -53,16 +53,16 @@ export function LegalHeading({ children }: { children: ReactNode }) {
 
 /** The text column of a legal page. */
 export function LegalProse({ children }: { children: ReactNode }) {
-  return <div className={`legal-prose ${styles.prose}`}>{children}</div>;
+  return <div className={`legal-prose ${styles.tables} ${styles.prose}`}>{children}</div>;
 }
 
 function PlainProse({ children }: { children: ReactNode }) {
-  return <div className="legal-prose">{children}</div>;
+  return <div className={`legal-prose ${styles.tables}`}>{children}</div>;
 }
 
 /**
  * Renders a legal text exactly as written: its own "#" title, numbered "##" sections, lists and tables. The consent
- * dialog shows it like this; `page` adds the links to each section and the phone layout of tables.
+ * dialog shows it like this; `page` adds the links to each section.
  */
 export function LegalMarkdown({ children, newTabLinks = false, page = false }: { children: string; newTabLinks?: boolean; page?: boolean }) {
   const Prose = page ? LegalProse : PlainProse;
@@ -71,7 +71,7 @@ export function LegalMarkdown({ children, newTabLinks = false, page = false }: {
       <Markdown
         skipHtml
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={page ? [rehypeTableLabels] : []}
+        rehypePlugins={[rehypeTableLabels]}
         components={{
           h1: ({ children }) => <h1 className="display text-heading">{children}</h1>,
           h2: ({ children }) => page ? <LegalHeading>{children}</LegalHeading> : <h2 id={slugify(textOf(children))}>{children}</h2>,
@@ -84,7 +84,7 @@ export function LegalMarkdown({ children, newTabLinks = false, page = false }: {
           },
           table: ({ children }) => (
             <div className="legal-table">
-              <table role={page ? "table" : undefined}>{children}</table>
+              <table role="table">{children}</table>
             </div>
           ),
           img: ({ alt }) => <span>{alt}</span>,

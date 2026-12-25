@@ -18,6 +18,7 @@ vi.mock("react", async (importOriginal) => {
       return [hooks.slots[i], (value: unknown) => { hooks.slots[i] = value; }];
     },
     useRef: (initial: unknown) => hooks.slots[slot({ current: initial })],
+    useId: () => "goal-error",
     useEffect: () => undefined,
     useLayoutEffect: () => undefined,
   };

@@ -1,5 +1,5 @@
 import { categoryOf } from "@/lib/blog";
-import { getPublishedPosts } from "@/lib/blog-store";
+import { cachedPosts } from "@/lib/blog-cache";
 import { appUrl } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +10,7 @@ function escapeXml(value: string): string {
 
 export async function GET() {
   const base = appUrl();
-  const posts = await getPublishedPosts();
+  const posts = await cachedPosts();
   const items = posts
     .map((post) => {
       const url = `${base}/blog/${post.slug}`;

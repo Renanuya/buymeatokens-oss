@@ -2,7 +2,6 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import type { ActionState } from "@/components/form-message";
 import { hasAccess, homePathFor } from "@/lib/access";
 import {
   PAYOUT_OPTIONS,
@@ -32,8 +31,9 @@ export type ApplyValues = {
   country: string;
   payout: string[];
 };
-/** Errors carry back what was typed, so the form can show it again after React resets it. */
-export type ApplyState = ActionState & { values?: ApplyValues };
+export type ApplyField = "githubLogin" | "projectUrl" | "projectName" | "description" | "email";
+/** Errors name their field, and carry back what was typed so the form can show it again after React resets it. */
+export type ApplyState = { error?: string; field?: ApplyField; values?: ApplyValues };
 
 export async function submitApplicationAction(_prev: ApplyState, formData: FormData): Promise<ApplyState> {
   const user = await getCurrentUser();
@@ -51,20 +51,20 @@ export async function submitApplicationAction(_prev: ApplyState, formData: FormD
   const typedLogin = field(formData, "githubLogin", 100);
   const githubLogin = user ? null : normalizeLogin(typedLogin);
   const values: ApplyValues = { githubLogin: typedLogin, email, description, tokenUse, country, payout };
-  const fail = (error: string): ApplyState => ({ error, values });
+  const fail = (field: ApplyField, error: string): ApplyState => ({ error, field, values });
 
-  if (!user && !githubLogin) return fail("Add your GitHub username so we know who you are.");
+  if (!user && !githubLogin) return fail("githubLogin", "Add your GitHub username so we know who you are.");
   if (projectUrl && !/^https?:\/\//i.test(projectUrl)) projectUrl = `https://${projectUrl}`;
-  if (!isEmail(email)) return fail("Please enter an email we can reach you at.");
-  if (!projectName) return fail("What's the project called?");
+  if (!isEmail(email)) return fail("email", "Please enter an email we can reach you at.");
+  if (!projectName) return fail("projectName", "What's the project called?");
   const invalidName = validateProjectName(projectName);
-  if (invalidName) return fail(invalidName);
+  if (invalidName) return fail("projectName", invalidName);
   try {
     new URL(projectUrl);
   } catch {
-    return fail("Add a link to the project, ideally the GitHub repo.");
+    return fail("projectUrl", "Add a link to the project, ideally the GitHub repo.");
   }
-  if (description.length < 20) return fail("Tell us a bit more about what you're building (a sentence or two).");
+  if (description.length < 20) return fail("description", "Tell us a bit more about what you're building (a sentence or two).");
 
   const repo = repoFromUrl(projectUrl);
   const login = githubLogin ?? user?.login ?? null;
@@ -87,10 +87,10 @@ export async function submitApplicationAction(_prev: ApplyState, formData: FormD
   };
 
   if (!user) {
-    if (account.exists === false) return fail(`We couldn't find @${githubLogin} on GitHub. Check the spelling?`);
+    if (account.exists === false) return fail("githubLogin", `We couldn't find @${githubLogin} on GitHub. Check the spelling?`);
     const id = await saveGuestApplication(githubLogin!, input, await guestApplicationId());
     if (!id) {
-      return fail(`@${githubLogin} has already applied. Log in with that GitHub account to see or edit the application.`);
+      return fail("githubLogin", `@${githubLogin} has already applied. Log in with that GitHub account to see or edit the application.`);
     }
     const cookie = guestApplicationCookie(id);
     (await cookies()).set(cookie.name, cookie.value, cookie.options);

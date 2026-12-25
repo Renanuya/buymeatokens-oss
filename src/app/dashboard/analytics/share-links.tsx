@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CopyButton } from "@/components/copy-field";
+import { CopyButton, LinkText } from "@/components/copy-field";
 import { Glyph } from "@/components/glyph";
 import { SocialIcon } from "@/components/social-icons";
 import { tagName } from "@/lib/visit-source";
@@ -32,9 +32,10 @@ export function ShareLinks({ pageUrl, display }: { pageUrl: string; display: str
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold leading-5">{place.label}</span>
-            <span className="block truncate text-xs text-muted">
-              {display}?ref={place.tag}
-            </span>
+            <LinkText className="text-xs text-muted">
+              <span>{display}</span>
+              <span>?ref={place.tag}</span>
+            </LinkText>
           </span>
           <CopyButton value={`${pageUrl}?ref=${place.tag}`} label={`Copy the ${place.label} link`} className={copy} />
         </li>
@@ -47,21 +48,22 @@ export function ShareLinks({ pageUrl, display }: { pageUrl: string; display: str
           <input
             value={name}
             onChange={(e) => setName(tagName(e.target.value))}
-            placeholder="Somewhere else? Name it"
+            placeholder="Name another place"
             aria-label="Name a place to get its link"
             spellCheck={false}
             autoComplete="off"
             className="block w-full bg-transparent text-sm font-semibold leading-5 text-ink outline-none placeholder:font-medium placeholder:text-muted"
           />
-          <span className="block truncate text-xs text-muted">
-            {custom ? `${display}?ref=${custom}` : "Podcast, Slack, a talk…"}
-          </span>
+          {custom ? (
+            <LinkText className="text-xs text-muted">
+              <span>{display}</span>
+              <span>?ref={custom}</span>
+            </LinkText>
+          ) : (
+            <span className="block truncate text-xs text-muted">Podcast, Slack, a talk…</span>
+          )}
         </span>
-        {custom ? (
-          <CopyButton value={`${pageUrl}?ref=${custom}`} label="Copy this link" className={copy} />
-        ) : (
-          <span aria-hidden className="size-9 shrink-0" />
-        )}
+        {custom && <CopyButton value={`${pageUrl}?ref=${custom}`} label="Copy this link" className={copy} />}
       </li>
     </ul>
   );

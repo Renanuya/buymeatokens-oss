@@ -15,7 +15,7 @@ const KINDS: { key: Kind; label: string }[] = [
 ];
 
 const THEMES: { key: BadgeTheme; label: string; ring?: string }[] = [
-  { key: "dark", label: "Dark" },
+  { key: "dark", label: "Dark", ring: "dark-theme:ring-1 dark-theme:ring-inset dark-theme:ring-button-edge" },
   { key: "light", label: "Light", ring: "ring-1 ring-inset ring-ink/15" },
   { key: "iris", label: "Iris" },
   { key: "lilac", label: "Lilac" },
@@ -55,7 +55,7 @@ export function WebsiteBuilder({ username, pageUrl, base }: { username: string; 
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="@container flex flex-wrap items-center justify-between gap-3">
         <Segmented label="Button kind" value={kind} options={KINDS} onChange={setKind} />
         <SwatchPicker label="Button colours" value={theme} options={THEMES} colors={BADGE_BACKGROUNDS} onChange={setTheme} />
       </div>
@@ -76,7 +76,8 @@ export function WebsiteBuilder({ username, pageUrl, base }: { username: string; 
             title="Preview of the website button"
             srcDoc={doc}
             sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
-            className={kind === "floating" ? "min-h-[176px] w-full flex-1 border-0" : "h-16 w-full border-0"}
+            // The page inside is a light one. In a dark frame the browser would paint white behind it.
+            className={`w-full border-0 scheme-light ${kind === "floating" ? "min-h-[176px] flex-1" : "h-16"}`}
           />
         )}
       </ReadmePreview>

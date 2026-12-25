@@ -114,12 +114,6 @@ export async function topRepos(login: string): Promise<RepoSuggestion[]> {
     .map((r) => ({ name: r.name, url: r.html_url, stars: r.stargazers_count, description: r.description ?? "" }));
 }
 
-/** A repo's one-line GitHub description ("" when it has none or GitHub can't be reached). */
-export async function repoDescription(repo: string): Promise<string> {
-  const data = await gh<{ description?: string | null }>(`/repos/${repo}`, 3600);
-  return typeof data?.description === "string" ? data.description.trim() : "";
-}
-
 export type RepoStats = {
   fullName: string;
   url: string;

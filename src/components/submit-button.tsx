@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useFormStatus } from "react-dom";
+import { Spinner } from "./glyph";
 import { buttonClass, type ButtonLook, type ButtonSize } from "./ui/button";
 
 /**
@@ -27,8 +28,16 @@ export function SubmitButton({
   const shared = look || size ? buttonClass(look ?? "primary", size) : null;
   const classes = shared ? (className ? `${shared} ${className}` : shared) : (className ?? "btn-dark");
   return (
-    <button type="submit" disabled={pending || disabled} className={classes}>
-      {pending ? pendingText : children}
+    <button type="submit" disabled={pending || disabled} aria-busy={pending || undefined} className={classes}>
+      {pending ? (
+        // One piece, so a button that spreads its text and icon apart keeps these two together.
+        <span className="inline-flex items-center justify-center gap-2">
+          <Spinner className="size-[1em]" />
+          {pendingText}
+        </span>
+      ) : (
+        children
+      )}
     </button>
   );
 }

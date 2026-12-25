@@ -7,6 +7,9 @@
 
 /* Too short to stack a dialog, wide enough to put its parts side by side: a phone on its side, a zoomed laptop. */
 @custom-variant wide-short (@media (max-height: 37.5rem) and (min-width: 35rem));
+/* A phone whose browser text is set to about 150% or more: rem in a media query follows that setting, and no phone is
+   this narrow otherwise. For rows that have to stack then. */
+@custom-variant big-text (@media (width < 17.5rem));
 
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -17,12 +20,12 @@
   --radius-code-inline: 5px;
   --radius-code-block: 12px;
 
-  /* The site's own steps between Tailwind's (docs/design-system.md). Sizes only: line height is inherited or set
-     with leading-*. */
-  --text-2xs: 11px;
-  --text-note: 13px;
-  --text-lead: 15px;
-  --text-title: 28px;
+  /* The site's own steps between Tailwind's (docs/design-system.md): 11, 13, 15 and 28px, in rem so they follow the
+     browser's text size. Sizes only: line height is inherited or set with leading-*. */
+  --text-2xs: 0.6875rem;
+  --text-note: 0.8125rem;
+  --text-lead: 0.9375rem;
+  --text-title: 1.75rem;
   /* The two sizes of a page's big title; they grow with the window. */
   --text-display: clamp(3rem, 7vw, 6.5rem);
   --text-heading: clamp(2.5rem, 5vw, 4rem);
@@ -152,25 +155,27 @@ body {
   .hint {
     @apply mt-2 text-xs text-muted;
   }
-  /* Buttons. In React use <Button> (src/components/ui/button.tsx), which picks these: one look, then one size. */
+  /* Buttons. In React use <Button> (src/components/ui/button.tsx), which picks these: one look, then one size.
+     A disabled button fades and ignores the pointer. One that is working (aria-busy) keeps its colour, so what it says
+     can be read. */
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-3 rounded-full bg-action px-6 py-3.5 text-sm font-semibold text-on-action inset-ring-1 inset-ring-action-edge transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-3 rounded-full bg-action px-6 py-3.5 text-sm font-semibold text-on-action inset-ring-1 inset-ring-action-edge transition not-disabled:hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
   .btn-iris {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-on-primary transition not-disabled:hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
   .btn-line {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-button-edge bg-surface px-5 py-3 text-sm font-semibold text-ink transition hover:border-button-hover-edge disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-button-edge bg-surface px-5 py-3 text-sm font-semibold text-ink transition not-disabled:hover:border-button-hover-edge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold text-muted transition not-disabled:hover:bg-tile not-disabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold text-muted transition not-disabled:hover:bg-tile not-disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-danger-action px-6 py-3.5 text-sm font-semibold text-on-danger transition not-disabled:hover:bg-danger-action-hover disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-danger-action px-6 py-3.5 text-sm font-semibold text-on-danger transition not-disabled:hover:bg-danger-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
   /* On a surface that is dark in both themes. Goes with .preview-light, which keeps it white. */
   .btn-on-dark {
-    @apply inline-flex items-center justify-center gap-3 rounded-full bg-surface px-6 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper;
+    @apply inline-flex items-center justify-center gap-3 rounded-full bg-surface px-6 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
   }
   /* Sizes come after the looks so they win. Heights are minimums: a long label wraps instead of spilling out. */
   .btn-xs {
@@ -309,7 +314,7 @@ body {
 .profile-markdown li + li { margin-top: 0.25em; }
 .profile-markdown blockquote { margin: 0.75em 0; border-left: 3px solid var(--color-lilac); padding-left: 1em; }
 .profile-markdown code { border-radius: var(--radius-code-inline); background: var(--color-lilac-soft); padding: 0.1em 0.3em; font-size: 0.85em; }
-.profile-markdown pre { margin: 0.75em 0; overflow-x: auto; border-radius: var(--radius-code-block); background: var(--color-tile); padding: 1em; }
+.profile-markdown pre { margin: 0.75em 0; overflow-x: auto; border: 1px solid var(--color-line); border-radius: var(--radius-code-block); background: var(--color-surface); padding: 1em; }
 .profile-markdown pre code { background: none; padding: 0; }
 .profile-markdown hr { margin: 1em 0; border-color: var(--color-line); }
 
@@ -331,6 +336,11 @@ html[data-auth="in"] .auth-in { display: contents; }
 .js [data-reveal][data-in] {
   opacity: 1;
   transform: none;
+}
+/* The same without a script, for what is on screen first (Rise). */
+[data-rise] { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms) backwards; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(28px); }
 }
 .reveal-line {
   display: block;
@@ -421,6 +431,7 @@ html[data-auth="in"] .auth-in { display: contents; }
     transform: none;
     transition: none;
   }
+  [data-rise] { animation: none; }
   .preloader {
     display: none;
   }
@@ -428,7 +439,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 
 /* Blog posts (src/components/blog-markdown.tsx). Written by the team, so the styles can be generous. */
 .blog-prose {
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.75;
   color: color-mix(in srgb, var(--color-ink) 82%, transparent);
   overflow-wrap: break-word;
@@ -485,13 +496,23 @@ html[data-auth="in"] .auth-in { display: contents; }
   font-size: 0.84em;
   color: var(--color-ink);
 }
-.blog-prose pre {
+/* Short code moves to the next line whole, and spaces that are the example stay visible. */
+.blog-prose :not(pre) > code { display: inline-block; max-width: 100%; white-space: break-spaces; }
+.blog-prose blockquote code { background: var(--color-surface); }
+/* The copy button sits beside the scrolling code, so it never covers it. */
+.blog-code {
+  display: flex;
+  align-items: flex-start;
   margin: 1.5em 0;
-  overflow-x: auto;
   border-radius: var(--radius-code-block);
   background: var(--color-code);
+}
+.blog-prose pre {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
   padding: 1.1em 1.25em;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.65;
   color: #e8e8ec;
 }
@@ -502,16 +523,27 @@ html[data-auth="in"] .auth-in { display: contents; }
   overflow-x: auto;
   border: 1px solid var(--color-line);
   border-radius: 14px;
-  background: var(--color-surface);
+  /* A shade at an edge that has more table behind it. The two covers scroll along and hide it at the table's end. */
+  --shade: color-mix(in srgb, var(--color-ink) 18%, transparent);
+  background:
+    linear-gradient(to right, var(--color-surface) 40%, transparent) left / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-surface) 40%, transparent) right / 2.5rem 100% no-repeat local,
+    linear-gradient(to right, var(--shade), transparent) left / 1rem 100% no-repeat,
+    linear-gradient(to left, var(--shade), transparent) right / 1rem 100% no-repeat,
+    var(--color-surface);
 }
-.blog-table table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.blog-table table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }
 .blog-table :is(th, td) { padding: 0.7em 1em; text-align: left; vertical-align: top; }
 .blog-table th { background: var(--color-tile); font-weight: 600; color: var(--color-ink); white-space: nowrap; }
 .blog-table tr + tr td, .blog-table thead + tbody tr:first-child td { border-top: 1px solid var(--color-line); }
 @media (max-width: 640px) {
-  .blog-prose { font-size: 16px; }
+  .blog-prose { font-size: 1rem; }
   .blog-prose h2 { font-size: 1.45em; }
-  .blog-prose pre { margin-left: -0.25rem; margin-right: -0.25rem; font-size: 13px; }
+  .blog-code { margin-left: -0.25rem; margin-right: -0.25rem; }
+  .blog-prose pre { font-size: 0.8125rem; }
+  .blog-table table { font-size: 0.875rem; }
+  .blog-table :is(th, td) { padding: 0.6em 0.7em; }
+  .blog-table th { white-space: normal; }
 }
 
 /* Guided setup (src/app/onboarding). A step's blocks rise in one after another; the step icon pops and draws in. */
@@ -729,7 +761,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 
 /* Terms, Privacy and the Taxes FAQ (src/components/legal-document.tsx): a narrow, plain column that prints well. */
 .legal-prose {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.7;
   color: color-mix(in srgb, var(--color-ink) 84%, transparent);
   overflow-wrap: break-word;
@@ -755,17 +787,17 @@ html[data-auth="in"] .auth-in { display: contents; }
 .legal-prose li::marker { color: var(--color-list-marker); }
 .legal-prose hr { margin: 2.2em 0; border-color: var(--color-line); }
 .legal-table { margin: 1.4em 0; overflow-x: auto; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-surface); }
-.legal-table table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.legal-table table { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.5; }
 .legal-table :is(th, td) { padding: 0.65em 0.9em; text-align: left; vertical-align: top; }
 .legal-table th { background: var(--color-tile); font-weight: 600; color: var(--color-ink); white-space: nowrap; }
 .legal-table tr + tr td, .legal-table thead + tbody tr:first-child td { border-top: 1px solid var(--color-line); }
 @media (max-width: 640px) {
-  .legal-prose { font-size: 15.5px; }
+  .legal-prose { font-size: 0.96875rem; }
   .legal-prose h2 { font-size: 1.3em; }
 }
 @media print {
   @page { margin: 18mm 16mm; }
-  html, body { color-scheme: light; background: #fff; }
+  html, html[data-theme], body { color-scheme: light; background: #fff; }
   main { padding: 0 !important; }
   .legal-meta { color: #444; }
   .legal-prose { max-width: none; font-size: 11pt; line-height: 1.5; color: #000; }

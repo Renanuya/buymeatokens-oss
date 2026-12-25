@@ -8,6 +8,8 @@ import { getPublishedPost, getPublishedPosts } from "@/lib/blog-store";
 import { SCHEMA } from "@/lib/db";
 
 const mocks = vi.hoisted(() => ({ db: null as PGlite | null }));
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("next/cache", () => ({ unstable_cache: (load: unknown) => load, revalidateTag: refresh }));
 vi.mock("@/lib/db", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/db")>();
   return {
@@ -72,7 +74,10 @@ describe("database-backed blog", () => {
     const initial = await publish(`Bearer ${token}`);
     expect(initial.status).toBe(201);
     expect(await initial.json()).toEqual({ path: `/blog/${slug}` });
+    // The cached pages are refreshed at once, and only when something new was stored.
+    expect(refresh.mock.calls).toEqual([["blog", { expire: 0 }]]);
     expect((await publish(`Bearer ${token}`)).status).toBe(200);
+    expect(refresh).toHaveBeenCalledTimes(1);
 
     await mocks.db!.query("UPDATE blog_posts SET title = 'Title updated in Supabase' WHERE slug = $1", [slug]);
     expect((await publish(`Bearer ${token}`)).status).toBe(409);

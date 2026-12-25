@@ -63,6 +63,12 @@ describe("GitHub sign-in disclosure", () => {
     readsFirst(await render("apply"));
   });
 
+  it("has nothing but the introduction above it on /apply, so a phone's first screen shows the button", async () => {
+    const html = await render("apply");
+    const button = html.indexOf(BUTTON);
+    for (const later of ["Next, pick your page name", "Read the commitment"]) expect(html.indexOf(later)).toBeGreaterThan(button);
+  });
+
   it("comes before the GitHub button on /login", async () => {
     readsFirst(await render("login"));
   });
