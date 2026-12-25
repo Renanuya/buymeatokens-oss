@@ -163,12 +163,15 @@ describe("both themes", () => {
     ["link-hover", ["paper", "surface"]],
     ["on-primary", ["primary", "primary-hover"]],
     ["on-action", ["action", "action-hover"]],
+    ["on-action-muted", ["action", "action-hover"]],
+    ["chart-label", ["night", "coal"]],
   ];
   const visible: [string, string[]][] = [
     ["field-edge", ["paper", "surface"]],
     ["field-hover-edge", ["paper", "surface"]],
     ["button-edge", ["paper", "surface", "raised"]],
     ["button-hover-edge", ["paper", "surface", "raised"]],
+    ["action", ["track"]],
     ["switch-on", ["surface"]],
     ["switch-off", ["surface"]],
     ["night-control-edge", ["night", "coal"]],

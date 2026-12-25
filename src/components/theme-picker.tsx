@@ -5,8 +5,8 @@ import { currentLook, pickLook, subscribeToTheme } from "@/lib/theme";
 import { SolidGlyph } from "./glyph";
 
 const LOOKS = [
-  { look: "light", icon: "sun", label: "Light", color: "text-ink dark-theme:text-muted dark-theme:hover:text-ink" },
-  { look: "dark", icon: "moon", label: "Dark", color: "text-muted hover:text-ink dark-theme:text-ink" },
+  { look: "light", icon: "sun", label: "Light", color: "text-on-action dark-theme:text-muted dark-theme:hover:text-ink" },
+  { look: "dark", icon: "moon", label: "Dark", color: "text-muted hover:text-ink dark-theme:text-on-action dark-theme:hover:text-on-action" },
 ] as const;
 
 /**
@@ -22,7 +22,7 @@ export function ThemePicker() {
     <div role="radiogroup" aria-label="Theme" className="relative flex w-fit shrink-0 rounded-full bg-track p-1">
       <span
         aria-hidden
-        className="absolute left-1 top-1 h-7 w-9 rounded-full bg-tile-active shadow-raised transition-transform duration-200 ease-out motion-reduce:transition-none dark-theme:translate-x-full"
+        className="absolute left-1 top-1 h-7 w-9 rounded-full bg-action shadow-raised transition-transform duration-200 ease-out motion-reduce:transition-none dark-theme:translate-x-full"
       />
       {LOOKS.map(({ look, icon, label, color }) => (
         <label

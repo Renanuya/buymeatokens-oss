@@ -60,7 +60,7 @@
   --color-on-action: light-dark(#fff, #000000);
   --color-action-hover: light-dark(#000, #e4e4e4);
   --color-action-edge: transparent;
-  --color-on-action-muted: light-dark(rgb(255 255 255 / 60%), #bcbcbc);
+  --color-on-action-muted: light-dark(#a4a4a5, #595959);
   --color-on-action-subtle: light-dark(rgb(255 255 255 / 55%), #bcbcbc);
   --color-on-action-success: light-dark(var(--color-emerald-400), #9de7c0);
   --color-night-control-edge: light-dark(#808085, #777);
