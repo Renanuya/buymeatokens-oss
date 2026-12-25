@@ -235,9 +235,10 @@ export async function pageAnalytics(
     buckets,
     totals,
     previous,
-    sources: [...sources.values()].sort(
-      (a, b) => b.visitors - a.visitors || b.supported - a.supported || b.views - a.views,
-    ),
+    // Someone already counted that day who comes back another way adds a view there and nothing else: not a source to list.
+    sources: [...sources.values()]
+      .filter((s) => s.visitors > 0 || s.starts > 0 || s.supported > 0)
+      .sort((a, b) => b.visitors - a.visitors || b.supported - a.supported || b.views - a.views),
     converted: convertedIn(sources),
     previousConverted: convertedIn(previousSources),
   };

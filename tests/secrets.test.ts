@@ -106,6 +106,17 @@ describe("redaction", () => {
     expect(redactSecrets("cs_live_a1b2c3 and 0xabc stay")).toBe("cs_live_a1b2c3 and 0xabc stay");
     expect(new StripeApiError(`No such key ${LIVE_KEY}`, 401).message).toBe("No such key [redacted]");
     expect(describeForLog(new Error(`boom ${SECRET_KEY}`))).toBe("Error: boom [redacted]");
+    // fetch says only "fetch failed"; the reason is in the cause, and it is redacted too.
+    const refused = Object.assign(new Error(`connect ECONNREFUSED 10.0.0.1:443 ${SECRET_KEY}`), { code: "ECONNREFUSED" });
+    expect(describeForLog(new TypeError("fetch failed", { cause: refused }))).toBe(
+      "TypeError: fetch failed (cause: Error: connect ECONNREFUSED 10.0.0.1:443 [redacted])",
+    );
+    const silent = Object.assign(new AggregateError([], ""), { code: "ETIMEDOUT" });
+    expect(describeForLog(new TypeError("fetch failed", { cause: silent }))).toBe("TypeError: fetch failed (cause: AggregateError: ETIMEDOUT)");
+    // A cause that leads back to itself ends.
+    const loop = new Error("a");
+    loop.cause = new Error("b", { cause: loop });
+    expect(describeForLog(loop).length).toBeLessThan(200);
   });
 });
 

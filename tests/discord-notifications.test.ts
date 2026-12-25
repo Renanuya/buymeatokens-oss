@@ -378,6 +378,15 @@ describe("Discord notifications", () => {
     expect(sentBody().content).toContain("**Tester** bought 3M AI tokens (test)");
   });
 
+  it("announces real PayPal support, and no test card, for a creator who also has a Stripe test key", async () => {
+    await query("UPDATE users SET stripe_mode = 'test', stripe_key_enc = 'x', paypal_email = 'pay@example.com' WHERE id = 'maker'");
+    await paid({ at: T + MIN, mode: "test", name: "Tester" });
+    await paid({ at: T + MIN + 1, name: "Paula" });
+    await processDiscordNotifications(T + 2 * MIN);
+    expect(sentBody().content).toContain("**Paula** bought 3M AI tokens");
+    expect(sentBody().content).not.toMatch(/Tester|\(test\)/);
+  });
+
   it("makes hostile names and messages inert and keeps the whole payload short", async () => {
     const at = T + MIN;
     for (let i = 0; i < 6; i++) {

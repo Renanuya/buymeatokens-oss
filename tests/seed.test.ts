@@ -99,6 +99,12 @@ describe("seedDemoData", () => {
     expect(pending.rows[0].n).toBe(2);
   });
 
+  it("prices support like the site, $1 per 1M tokens", async () => {
+    await seedDemoData(NOW);
+    const { rows } = await query("SELECT id FROM donations WHERE amount_cents <> units * 100");
+    expect(rows).toEqual([]);
+  });
+
   it("never sends a boolean as a string, which postgres.js would store as false", async () => {
     // The PGlite mock skips postgres.js's serialization, so reading the column back can't catch this one.
     mocks.args = [];

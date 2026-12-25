@@ -1,5 +1,6 @@
 import { num, query, str, type Row } from "./db";
 import { newId } from "./crypto";
+import { pageMode } from "./page-mode";
 import { SUPPORT_RETURNING, enqueueWebhooksCte } from "./webhook-events";
 import type { StripeMode, User } from "./users";
 
@@ -129,6 +130,34 @@ export async function markPaypalPaid(id: string, txnId: string, amountCents: num
   // A refund can arrive before the payment it refunds. Also run when nothing moved: a retry may still owe this step.
   await applyPaypalRefunds(txnId);
   return rs.rows.length > 0;
+}
+
+/**
+ * Records a second payment made through a checkout that was already paid (the supporter went back, or shared the link)
+ * as its own support. Money moved again, so it counts again; the message was already said, so it isn't repeated. The
+ * unique tx_hash makes each PayPal transaction count once, whatever it was recorded as and also after a refund.
+ */
+export async function recordRepeatPaypal(id: string, txnId: string, amountCents: number, units: number): Promise<boolean> {
+  const now = Date.now();
+  const rs = await query(
+    `WITH moved AS (
+       INSERT INTO donations (id, creator_id, stripe_mode, method, tx_hash, units, amount_cents, currency, supporter_name, message, status, created_at, paid_at, visit_source)
+       SELECT ?::text, creator_id, stripe_mode, method, ?::text, ?::int, ?::int, currency, supporter_name, '', 'paid', ?::bigint, ?::bigint, visit_source
+       FROM donations WHERE id = ? AND method = 'paypal' AND status IN ('paid', 'failed') AND tx_hash IS NOT NULL
+       ON CONFLICT (tx_hash) DO NOTHING
+       RETURNING ${SUPPORT_RETURNING}
+     ), ${enqueueWebhooksCte("support.confirmed")}
+     SELECT id FROM moved`,
+    [newId(), txnId, units, amountCents, now, now, id, now],
+  );
+  // As in markPaypalPaid: its refund can be here already.
+  await applyPaypalRefunds(txnId);
+  return rs.rows.length > 0;
+}
+
+/** Whether a PayPal transaction is on record, counted or refunded since. */
+export async function paypalTxnRecorded(txnId: string): Promise<boolean> {
+  return (await query("SELECT 1 FROM donations WHERE tx_hash = ? LIMIT 1", [txnId])).rows.length > 0;
 }
 
 /** "Everything", for a refund or reversal whose amount isn't known. */
@@ -283,11 +312,11 @@ export async function unitsSince(creatorId: string, mode: StripeMode, since: num
  * monthly goal counts the current calendar month in UTC, so it "resets" by the clock and needs no job or counter.
  */
 export async function goalReached(
-  c: Pick<User, "id" | "stripeMode" | "goalUnits" | "goalStartedAt" | "goalPeriod">,
+  c: Pick<User, "id" | "stripeKeyEnc" | "stripeMode" | "usdcAddress" | "paypalEmail" | "goalUnits" | "goalStartedAt" | "goalPeriod">,
   now = Date.now(),
 ): Promise<number> {
   if (c.goalUnits === null || c.goalStartedAt === null) return 0;
-  const mode = c.stripeMode ?? "live";
+  const mode = pageMode(c);
   if (c.goalPeriod !== "monthly") return unitsSince(c.id, mode, c.goalStartedAt);
   const d = new Date(now);
   return unitsSince(c.id, mode, Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1), Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));

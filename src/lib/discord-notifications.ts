@@ -24,6 +24,7 @@ import {
 } from "./discord";
 import { liveEmailEnabled } from "./email";
 import { recordOpsEvent } from "./ops";
+import { pageModeSql } from "./page-mode";
 import { setDiscordWebhook } from "./users";
 
 /** At most one message per creator in this window. */
@@ -46,7 +47,7 @@ async function dueCreators(now: number, limit: number): Promise<string[]> {
      JOIN users u ON u.id = d.creator_id
      LEFT JOIN discord_notifications n ON n.donation_id = d.id
      WHERE u.discord_webhook_enc IS NOT NULL AND d.status = 'paid' AND d.paid_at >= u.discord_connected_at AND d.paid_at >= ?
-       AND d.stripe_mode = COALESCE(u.stripe_mode, 'live')
+       AND d.stripe_mode = ${pageModeSql("u")}
        AND (n.donation_id IS NULL OR (n.status = 'failed' AND n.attempt_count < ? AND n.retry_at <= ?))
        AND NOT EXISTS (SELECT 1 FROM discord_notifications s WHERE s.creator_id = d.creator_id
          AND s.status IN ('sending', 'sent', 'unknown') AND s.attempted_at > ?)
@@ -66,7 +67,7 @@ export async function sendDiscordMessage(creatorId: string, now = Date.now()): P
        WHERE d.creator_id = ? AND u.discord_webhook_enc IS NOT NULL AND d.status = 'paid'
          AND d.paid_at >= u.discord_connected_at AND d.paid_at >= ?
          -- The public page's rule: only support in the creator's current mode, so a test card can't post to a live channel.
-         AND d.stripe_mode = COALESCE(u.stripe_mode, 'live')
+         AND d.stripe_mode = ${pageModeSql("u")}
          AND (n.donation_id IS NULL OR (n.status = 'failed' AND n.attempt_count < ? AND n.retry_at <= ?))
          AND NOT EXISTS (SELECT 1 FROM discord_notifications s WHERE s.creator_id = d.creator_id
            AND s.status IN ('sending', 'sent', 'unknown') AND s.attempted_at > ?)

@@ -20,6 +20,20 @@ describe("creator card text", () => {
     );
   });
 
+  it.each([
+    ["pg_stat_viewer reads pg_stat_statements", "pg_stat_viewer reads pg_stat_statements"],
+    ["Runs on x86_64 at https://example.com/my_tool", "Runs on x86_64 at https://example.com/my_tool"],
+    ["Keeps p95 < 20 ms and uptime > 99.9% for small APIs.", "Keeps p95 < 20 ms and uptime > 99.9% for small APIs."],
+    ["I <3 it, ~5 MB, 2 * 3 * 4, a | b", "I <3 it, ~5 MB, 2 * 3 * 4, a | b"],
+    ["_Fast_ and __small__, ***very*** *well* ~~slow~~ **made *by* hand**", "Fast and small, very well slow made by hand"],
+    ["**Uses `snake_case`** and `**kwargs` or `<T>`", "Uses snake_case and **kwargs or <T>"],
+    ["<p align=\"center\">Hi<br/>there</p><!-- note -->", "Hi there"],
+    ["See <https://example.com/a_b>", "See https://example.com/a_b"],
+    ["| a | b |", "a b"],
+  ])("keeps what isn't formatting: %s", (markdown, plain) => {
+    expect(plainText(markdown).replace(/\s+/g, " ").trim()).toBe(plain);
+  });
+
   it("puts the project first and the description second", () => {
     expect(cardLines({ projectName: "tiny-llm", bio: "Small **models** on microcontrollers." })).toEqual([
       "Building tiny-llm",
@@ -54,6 +68,10 @@ describe("creator card text", () => {
     expect(cardStats({ units: 80, supporters: 3, goal: { units: 50, reached: 80 } })).toMatchObject({ percent: 100 });
     expect(cardStats({ units: 1, supporters: 1, goal: null })).toEqual({ kind: "totals", label: "1M tokens from 1 supporter" });
     expect(cardStats({ units: 1200, supporters: 31, goal: null }).label).toBe("1.2B tokens from 31 supporters");
+    // Test support never looks real outside the site.
+    expect(cardStats({ units: 8, supporters: 3, goal: null, test: true }).label).toBe("Test 8M tokens from 3 supporters");
+    expect(cardStats({ units: 8, supporters: 3, goal: { units: 50, reached: 8 }, test: true }).label).toBe("Test 8M of 50M tokens");
+    expect(cardStats({ units: 0, supporters: 0, goal: null, test: true }).label).toBe("Be the first to buy me AI tokens");
     expect(cardStats({ units: 0, supporters: 0, goal: null })).toEqual({ kind: "first", label: "Be the first to buy me AI tokens" });
   });
 });
