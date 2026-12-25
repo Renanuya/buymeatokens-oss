@@ -38,7 +38,17 @@ async function reserveDraft(userId: string, field: string, repo: string): Promis
      RETURNING id`,
     [userId, field, repo, now, userId, since, DRAFTS_PER_CREATOR_PER_DAY, since, dailyCap()],
   );
-  if (rows[0]) return { id: Number(rows[0].id) };
+  if (rows[0]) {
+    // Requests sent at the same moment can't see each other's rows above, so look again now that this one is stored.
+    const id = Number(rows[0].id);
+    const over = await query(
+      `SELECT (SELECT count(*) FROM ai_drafts WHERE user_id = ? AND created_at > ? AND id <= ?) > ?
+           OR (SELECT count(*) FROM ai_drafts WHERE created_at > ? AND id <= ?) > ? AS over`,
+      [userId, since, id, DRAFTS_PER_CREATOR_PER_DAY, since, id, dailyCap()],
+    );
+    if (!over.rows[0]?.over) return { id };
+    await refund(id);
+  }
   const mine = await query("SELECT count(*)::int AS n FROM ai_drafts WHERE user_id = ? AND created_at > ?", [userId, since]);
   return Number(mine.rows[0]?.n ?? 0) >= DRAFTS_PER_CREATOR_PER_DAY
     ? { error: `You've used today's ${DRAFTS_PER_CREATOR_PER_DAY} AI drafts. You can write it yourself, or try again tomorrow.` }
