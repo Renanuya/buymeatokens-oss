@@ -75,7 +75,7 @@ characters of its token. The URL is a credential: anyone who has it can post to 
 ```
 
 It follows what the public page shows of a supporter: the name (blank means "Someone"), the message and the tokens, in the
-creator's current mode, so a free test-card payment never reaches a live channel. While the page is in test mode, the
+page's current mode, so a free test-card payment never reaches a live channel. While the page is in test mode, the
 messages are marked "(test)". **No dollar amounts**: the page shows tokens only, and a Discord server is a wider audience
 than the creator's inbox. Supporters' words are hostile input headed for someone's
 community, so the name and message are cut to one short line, stripped of control, zero-width and bidi characters, have
@@ -168,6 +168,7 @@ Supabase `pg_cron` + `pg_net` POST to `/api/cron/emails` every minute. The same 
 [signup README checks](readme-integrations.md#automatic-signup-checks), independently of email delivery.
 Each tick runs the setup emails (up to five),
 the support emails (up to ten creators), the Discord messages (up to five creators) and the site alerts, each on its own so one failing doesn't stop the others.
+They share the function's 60 seconds: nothing is sent later than 40 seconds into the tick, and what doesn't fit waits for the next one.
 The daily reconcile cron doesn't send email.
 
 Pass the database explicitly for these commands (`PROD_POSTGRES_URL='postgres://…' npx tsx …`); the script prints

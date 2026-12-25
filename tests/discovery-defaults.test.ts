@@ -98,8 +98,13 @@ describe("discovery defaults", () => {
     expect(await listed()).toEqual(["maker"]);
     expect((await topCreators("lifetime", NOW)).map((e) => e.username)).toEqual(["maker"]);
 
-    // A page in Stripe test mode takes no real support, so it stays off both.
-    await query("UPDATE users SET stripe_mode = 'test' WHERE id = ?", [id]);
+    // A Stripe test key next to PayPal changes nothing: the page still takes real support.
+    await query("UPDATE users SET stripe_key_enc = 'x', stripe_mode = 'test' WHERE id = ?", [id]);
+    expect(await listed()).toEqual(["maker"]);
+    expect((await topCreators("lifetime", NOW)).map((e) => e.username)).toEqual(["maker"]);
+
+    // With only the test key the page takes no real support, so it stays off both.
+    await query("UPDATE users SET paypal_email = NULL WHERE id = ?", [id]);
     expect(await listed()).toEqual([]);
     expect(await topCreators("lifetime", NOW)).toEqual([]);
   });

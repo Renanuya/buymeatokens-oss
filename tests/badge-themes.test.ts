@@ -30,7 +30,15 @@ describe("badge themes", () => {
     const t = THEMES[theme];
     expect(contrast(t.bg, t.fg)).toBeGreaterThanOrEqual(3);
     expect(contrast(t.tile, t.tileInk)).toBeGreaterThanOrEqual(3);
-    expect(contrast(t.chip, t.chipInk)).toBeGreaterThanOrEqual(3);
+    expect(contrast(t.chip, t.chipInk)).toBeGreaterThanOrEqual(4.5); // the count is small text
+  });
+
+  it.each(BADGE_THEMES)("keeps the shape of the compact %s badge's count on a white page", (theme) => {
+    const { chip, edge } = THEMES[theme];
+    const svg = renderBadge("12M tokens", "flat", theme);
+    // A white count box needs a dark hairline: the badge's own, or one just for that half.
+    if (chip === "#ffffff") expect(svg.includes('stroke="#1c1c1e" stroke-opacity')).toBe(true);
+    expect(svg.includes('<g clip-path="url(#v)">')).toBe(chip === "#ffffff" && edge === "#ffffff");
   });
 
   it("is offered in the badge builder, the website builder and the website script", () => {

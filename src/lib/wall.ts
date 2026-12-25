@@ -1,6 +1,6 @@
 import { INTER_TIGHT_600, INTER_TIGHT_700, type BadgeFont } from "./badge-font";
-import { ARROW_PATH, INK, IRIS, LILAC, LILAC_SOFT, LOGO_PATH, WHITE, baselineFor, esc, icon, n, run, wrap, type Run } from "./badge";
-import type { WallTheme } from "./badge-options";
+import { ARROW_PATH, INK, IRIS_INK, LILAC, LILAC_SOFT, LOGO_PATH, WHITE, baselineFor, esc, icon, n, run, wrap, type Run } from "./badge";
+import { TEST_MARK, type WallTheme } from "./badge-options";
 import { compactNumber, formatTokens, oneLine } from "./format";
 
 export type { WallTheme };
@@ -34,8 +34,8 @@ const FALLBACK_FONT = "'Inter Tight',Inter,-apple-system,BlinkMacSystemFont,'Seg
 const THEMES = {
   light: {
     bg: WHITE, fg: INK, muted: "#6b6b70", edge: INK, edgeOpacity: 0.12, line: INK, lineOpacity: 0.08,
-    tile: LILAC, tileInk: INK, chip: LILAC_SOFT, chipInk: IRIS, faces: [LILAC, FUEL, "#e3e6fd"], faceInk: INK,
-    more: LILAC_SOFT, moreInk: IRIS, cta: INK, ctaInk: WHITE,
+    tile: LILAC, tileInk: INK, chip: LILAC_SOFT, chipInk: IRIS_INK, faces: [LILAC, FUEL, "#e3e6fd"], faceInk: INK,
+    more: LILAC_SOFT, moreInk: IRIS_INK, cta: INK, ctaInk: WHITE,
   },
   dark: {
     bg: INK, fg: WHITE, muted: "#a1a1a6", edge: WHITE, edgeOpacity: 0.14, line: WHITE, lineOpacity: 0.1,
@@ -115,8 +115,8 @@ export type WallData = {
   names: string[];
 };
 
-/** `page` is the address shown in the footer, e.g. "buymeatokens.com/maya". */
-export function renderWall(data: WallData, theme: WallTheme = "light", page = "buymeatokens.com"): string {
+/** `page` is the address shown in the footer, e.g. "buymeatokens.com/maya"; `test` marks the total as test support. */
+export function renderWall(data: WallData, theme: WallTheme = "light", page = "buymeatokens.com", test = false): string {
   const t = THEMES[theme];
   const names = data.names.map((name) => oneLine(name, 60)).filter(Boolean);
   const people = Math.max(data.people, names.length);
@@ -134,7 +134,7 @@ export function renderWall(data: WallData, theme: WallTheme = "light", page = "b
   const title = run(INTER_TIGHT_700, headline, 15.5, -0.01);
   parts.push(title.svg(PAD + 32 + 12, baselineFor(INTER_TIGHT_700, 15.5, headY), t.fg));
   if (people > 0) {
-    const chip = run(INTER_TIGHT_700, `${formatTokens(data.units)} tokens`, 12.5, -0.005);
+    const chip = run(INTER_TIGHT_700, `${test ? TEST_MARK : ""}${formatTokens(data.units)} tokens`, 12.5, -0.005);
     const chipW = chip.width + 22;
     const chipX = W - PAD - chipW;
     parts.push(`<rect x="${n(chipX)}" y="${headY - 13}" width="${n(chipW)}" height="26" rx="13" fill="${t.chip}"/>`);
@@ -186,10 +186,11 @@ export function renderWall(data: WallData, theme: WallTheme = "light", page = "b
   const card =
     `<rect width="${W}" height="${h}" rx="16" fill="${t.bg}"/>` +
     `<rect x=".5" y=".5" width="${W - 1}" height="${h - 1}" rx="15.5" fill="none" stroke="${t.edge}" stroke-opacity="${t.edgeOpacity}"/>`;
+  const said = test ? `Test mode. ${headline}` : headline;
   const summary = people === 0
     ? "Be the first to buy me AI tokens"
     : shown.length === 0
-      ? headline
-      : `${headline}: ${[...shown, ...(more > 0 ? [`${more} more`] : [])].join(", ")}`;
+      ? said
+      : `${said}: ${[...shown, ...(more > 0 ? [`${more} more`] : [])].join(", ")}`;
   return wrap(W, h, esc(summary), card + parts.join(""));
 }

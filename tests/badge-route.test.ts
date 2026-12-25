@@ -131,6 +131,18 @@ describe("GET /api/badge/[username]", () => {
     expect(svg).toContain("12M / 50M");
   });
 
+  it("counts only this calendar month toward a monthly goal, like the page", async () => {
+    await setGoal("maker", 50, 1);
+    await query("UPDATE users SET goal_period = 'monthly' WHERE id = 'maker'");
+    const d = new Date(NOW);
+    await paidDonation("maker", 40);
+    await query("UPDATE donations SET paid_at = ? WHERE id = 'don-40'", [Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1) - 1]);
+    expect(await (await getBadge("maker", "?style=goal")).text()).toContain("24% of goal (12M / 50M tokens)");
+
+    await query("UPDATE users SET goal_period = 'one-time' WHERE id = 'maker'");
+    expect(await (await getBadge("maker", "?style=goal")).text()).toContain("104% of goal (52M / 50M tokens)");
+  });
+
   it("falls back to the regular button badge when there is no goal", async () => {
     const svg = await (await getBadge("maker", "?style=goal")).text();
 

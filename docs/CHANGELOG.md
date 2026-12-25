@@ -271,6 +271,10 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **Test mode only where it is true:** a page with a Stripe test key and PayPal connected shows real support and says that
+  only cards are in test mode. The supporter wall and link preview mark test support, and the README goal badge counts monthly
+  goals like the page does. A second PayPal payment through one link is recorded as its own support
+  ([#399](https://github.com/Renanuya/buymeatokens-oss/issues/399)).
 - **Page editor:** The Done button uses the filled style in every section so it is easier to spot ([#235](https://github.com/Renanuya/buymeatokens-oss/pull/235)).
 - **Fine-grained GitHub tokens are redacted.** Logs and operator alerts blank out `github_pat_` tokens too, not only
   the classic `ghp_`-style ones, and the source check treats them as key-like literals.

@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { isUniqueViolation } from "@/lib/db";
-import { getPaypalDonation, markPaypalPaid, markPaypalReversed } from "@/lib/donations";
+import { getPaypalDonation, markPaypalPaid, markPaypalReversed, paypalTxnRecorded, recordRepeatPaypal } from "@/lib/donations";
 import { toCents, verifyIpn } from "@/lib/paypal";
 import { creditedUnits } from "@/lib/pricing";
 import { reportError } from "@/lib/ops";
@@ -79,7 +79,15 @@ export async function POST(req: Request) {
 
   const units = creditedUnits(cents, donation);
   try {
-    if (await markPaypalPaid(donation.id, txnId, cents, units)) revalidatePath(`/${creator.username}`);
+    let counted = await markPaypalPaid(donation.id, txnId, cents, units);
+    // Not counted: a redelivery, or the same link paid a second time. Only an ordinary button payment is taken for that;
+    // any other kind (a payment that belongs to another one, a dispute's adjustment) goes to a person.
+    const ordinary = !ipn.get("parent_txn_id") && ["", "web_accept"].includes(ipn.get("txn_type") ?? "");
+    if (!counted && ordinary) counted = await recordRepeatPaypal(donation.id, txnId, cents, units);
+    if (counted) revalidatePath(`/${creator.username}`);
+    else if (!(await paypalTxnRecorded(txnId))) {
+      await reportError("[paypal ipn] completed payment not counted, its support is already paid", donation.id, `txn ${txnId}`);
+    }
   } catch (error) {
     // A unique-constraint race on txn_id means another IPN already recorded it: nothing to fix.
     if (isUniqueViolation(error)) return ok();

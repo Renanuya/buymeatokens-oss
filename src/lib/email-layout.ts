@@ -16,11 +16,12 @@ const MONO = "'JetBrains Mono',SFMono-Regular,Menlo,Consolas,'Courier New',monos
 const INK = "#1c1c1e";
 const BODY = "#404046";
 const MUTED = "#6b6b70";
-const FAINT = "#8e8e93";
 const LINE = "#e3e2dc";
 const PAPER = "#f6f6f1";
 const LILAC = "#cdd2fb";
 const IRIS = "#5b6cf2";
+/** Iris for small text: the site's own accent text colour, readable on white. */
+const IRIS_TEXT = "#4150cf";
 const WHITE = "#ffffff";
 
 const TABLE = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
@@ -74,7 +75,7 @@ export function stepList(steps: Step[]) {
     if (step.state === "now") {
       return `<td class="dot-now" width="24" height="24" bgcolor="${IRIS}" ${base}width:24px;height:24px;line-height:24px;background-color:${IRIS};color:${WHITE}">${n}</td>`;
     }
-    return `<td class="dot-next" width="22" height="22" ${base}width:22px;height:22px;line-height:22px;border:1px solid #cfcec8;color:${FAINT}">${n}</td>`;
+    return `<td class="dot-next" width="22" height="22" ${base}width:22px;height:22px;line-height:22px;border:1px solid #cfcec8;color:${MUTED}">${n}</td>`;
   };
   const rows = steps.map((step, i) => `<tr><td class="b-line" style="padding:14px 0;${i ? "border-top:1px solid #e6e5df;" : ""}">
 <table ${TABLE} width="100%"><tr>
@@ -128,9 +129,9 @@ export function supportRow(s: { name: string; meta: string; message: string; amo
   return `<table ${TABLE} width="100%"><tr>
 <td width="32" valign="top" style="width:32px"><table ${TABLE}><tr><td class="dot-now" width="32" height="32" align="center" valign="middle" bgcolor="${LILAC}" style="width:32px;height:32px;border-radius:999px;background-color:${LILAC};font-family:${DISPLAY};font-size:14px;line-height:32px;font-weight:700;color:${INK};mso-line-height-rule:exactly">${esc(initial)}</td></tr></table></td>
 <td style="padding-left:12px;font-family:${SANS}">
-<p class="t-ink" style="margin:0;font-size:15px;line-height:22px;font-weight:600;color:${INK}">${esc(s.name)}</p>
+<p class="t-ink" style="margin:0;font-size:15px;line-height:22px;font-weight:600;color:${INK};word-break:break-word">${esc(s.name)}</p>
 <p class="t-muted" style="margin:0;font-size:13px;line-height:19px;color:${MUTED}">${esc(s.meta)}</p>
-${s.message ? `<p class="t-body" style="margin:8px 0 0;font-size:14px;line-height:21px;color:${BODY}">&ldquo;${esc(s.message)}&rdquo;</p>` : ""}
+${s.message ? `<p class="t-body" style="margin:8px 0 0;font-size:14px;line-height:21px;color:${BODY};word-break:break-word">&ldquo;${esc(s.message)}&rdquo;</p>` : ""}
 </td>
 <td width="64" align="right" valign="top" class="t-ink" style="width:64px;padding-left:10px;font-family:${DISPLAY};font-size:16px;line-height:22px;font-weight:700;color:${INK};white-space:nowrap">${esc(s.amount)}</td>
 </tr></table>`;
@@ -187,7 +188,7 @@ export function renderEmail(e: EmailLayout): string {
 </tr></table>
 </td></tr>
 <tr><td class="card bg-card" bgcolor="${WHITE}" style="padding:40px 40px 34px;border:1px solid ${LINE};border-radius:20px;background-color:${WHITE};word-wrap:break-word">
-<p class="t-accent" style="margin:0 0 14px;font-family:${SANS};font-size:14px;line-height:20px;font-weight:600;color:${IRIS}">${esc(e.eyebrow)}</p>
+<p class="t-accent" style="margin:0 0 14px;font-family:${SANS};font-size:14px;line-height:20px;font-weight:600;color:${IRIS_TEXT}">${esc(e.eyebrow)}</p>
 <h1 class="h1 t-ink" style="margin:0 0 22px;font-family:${DISPLAY};font-size:32px;line-height:37px;font-weight:700;letter-spacing:-.9px;color:${INK}">${noOrphan(e.heading)}</h1>
 <p class="t-ink" style="margin:0 0 10px;font-family:${SANS};font-size:16px;line-height:26px;color:${INK}">${esc(e.greeting)}</p>
 ${e.paragraphs.map((p, i) => paragraph(p, i === e.paragraphs.length - 1)).join("\n")}
@@ -203,7 +204,7 @@ ${e.signature === false ? "" : `<p class="t-muted" style="margin:30px 0 20px;fon
 <p class="t-muted" style="margin:0;font-size:13px;line-height:19px;color:${MUTED}">Founder, buymeatokens</p>
 </td></tr></table>`}
 </td></tr>
-<tr><td class="t-muted" style="padding:22px 4px 0;font-family:${SANS};font-size:12px;line-height:19px;color:#737378">
+<tr><td class="t-muted" style="padding:22px 4px 0;font-family:${SANS};font-size:12px;line-height:19px;color:${MUTED}">
 ${esc(e.footer)}<br>buymeatokens &middot; Coffee is nice. AI tokens ship&nbsp;code.
 </td></tr>
 </table>
