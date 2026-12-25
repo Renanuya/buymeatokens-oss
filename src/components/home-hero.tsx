@@ -103,7 +103,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
                 They cover the
                 <br className="sm:hidden" />{" "}
                 <FlippableToken />{" "}
-                <span className="text-iris dark-theme:text-accent-text">AI tokens.</span>
+                <span className="text-iris dark-theme:text-muted">AI tokens.</span>
               </Fragment>,
             ]}
           />

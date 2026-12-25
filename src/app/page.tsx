@@ -130,7 +130,7 @@ export default async function Home() {
                     lines={[
                       "Good work",
                       "deserves",
-                      <span key="fuel" className="text-fuel">
+                      <span key="fuel" className="text-fuel dark-theme:text-muted">
                         fuel.
                       </span>,
                     ]}
