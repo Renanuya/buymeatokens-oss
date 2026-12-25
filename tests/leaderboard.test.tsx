@@ -48,9 +48,9 @@ let seq = 0;
 
 async function creator(id: string, extra: { optIn?: boolean; auth?: string; payout?: boolean; mode?: string | null; project?: string | null } = {}) {
   await query(
-    `INSERT INTO users (id, auth_id, username, display_name, paypal_email, stripe_mode, leaderboard_opt_in, project_name, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ${extra.optIn ?? true}, ?, 0)`,
-    [id, extra.auth ?? `github:${id}`, id, id.toUpperCase(), extra.payout === false ? null : `${id}@example.com`, extra.mode ?? null, extra.project ?? null],
+    `INSERT INTO users (id, auth_id, username, display_name, paypal_email, stripe_key_enc, stripe_mode, leaderboard_opt_in, project_name, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ${extra.optIn ?? true}, ?, 0)`,
+    [id, extra.auth ?? `github:${id}`, id, id.toUpperCase(), extra.payout === false ? null : `${id}@example.com`, extra.mode ? "key" : null, extra.mode ?? null, extra.project ?? null],
   );
 }
 
@@ -87,7 +87,7 @@ describe("leaderboard", () => {
     await creator("off", { optIn: false });
     await creator("dev", { auth: "dev:1" });
     await creator("nopay", { payout: false });
-    await creator("testmode", { mode: "test" });
+    await creator("testmode", { mode: "test", payout: false });
     await creator("pending");
     for (const id of ["ok", "off", "dev", "nopay", "testmode"]) await paid(id, 5, NOW - HOUR);
     await paid("ok", 50, NOW - HOUR, { mode: "test" });
@@ -205,7 +205,7 @@ describe("with nothing to rank", () => {
   it("never picks a page that isn't listed, is in test mode, or belongs to a dev login", async () => {
     await creator("shown", { optIn: false });
     await creator("nopay", { payout: false });
-    await creator("testmode", { mode: "test" });
+    await creator("testmode", { mode: "test", payout: false });
     await creator("devacct", { auth: "dev:x" });
     expect(usernames(await discoverCreators(10))).toEqual(["shown"]);
   });

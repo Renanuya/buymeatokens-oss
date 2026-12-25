@@ -1,6 +1,7 @@
 import { parseWallTheme } from "@/lib/badge-options";
 import { appUrl } from "@/lib/config";
 import { supporterSummary } from "@/lib/donations";
+import { pageMode } from "@/lib/page-mode";
 import { getUserByUsername } from "@/lib/users";
 import { renderWall } from "@/lib/wall";
 
@@ -14,11 +15,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ username
   const theme = parseWallTheme(new URL(req.url).searchParams.get("theme"));
   const creator = await getUserByUsername(username);
   const host = new URL(appUrl()).host;
+  const mode = creator ? pageMode(creator) : "live";
   const data = creator?.username
-    ? await supporterSummary(creator.id, creator.stripeMode ?? "live", 12)
+    ? await supporterSummary(creator.id, mode, 12)
     : { people: 0, units: 0, names: [] };
 
-  return new Response(renderWall(data, theme, creator?.username ? `${host}/${creator.username}` : host), {
+  return new Response(renderWall(data, theme, creator?.username ? `${host}/${creator.username}` : host, mode === "test"), {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
       "Cache-Control": "public, max-age=300, s-maxage=600",

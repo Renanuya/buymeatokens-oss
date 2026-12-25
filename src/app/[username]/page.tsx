@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { loadCreatorPage } from "@/lib/creator-page-data";
 import { first } from "@/lib/format";
 import { redirectOldHandle } from "@/lib/handle-redirect";
+import { pageMode } from "@/lib/page-mode";
 import { getCurrentUser } from "@/lib/session";
 import { getUserByUsername } from "@/lib/users";
 import { VisitBeacon } from "./visit-beacon";
@@ -47,7 +48,6 @@ export default async function CreatorPage({ params, searchParams }: Props) {
   redirectOldHandle(requested, creator.username, "", query);
 
   const [page, viewer] = await Promise.all([loadCreatorPage(creator), getCurrentUser().catch(() => null)]);
-  const mode = creator.stripeMode ?? "live";
   const error = ERRORS[first(query.error) ?? ""];
   const paypalThanks = first(query.paid) === "paypal";
 
@@ -58,9 +58,18 @@ export default async function CreatorPage({ params, searchParams }: Props) {
       </AppHeader>
 
       <main className="wrap flex-1 pb-24">
-        {creator.stripeKeyEnc && mode === "test" && (
+        {/* A test key makes only cards a test: with PayPal connected, the page still takes real money. */}
+        {creator.stripeKeyEnc && creator.stripeMode === "test" && (
           <p className="mt-6 rounded-xl border border-iris/25 bg-lilac-soft px-4 py-3 text-sm text-ink">
-            <span className="font-semibold">Test mode:</span> no real money moves. Pay with card{" "}
+            {pageMode(creator) === "test" ? (
+              <>
+                <span className="font-semibold">Test mode:</span> no real money moves. Pay with card{" "}
+              </>
+            ) : (
+              <>
+                <span className="font-semibold">Cards are in test mode.</span> Other payments are real. To test, pay with card{" "}
+              </>
+            )}
             <span className="font-mono">4242 4242 4242 4242</span>, any future date and any CVC.
           </p>
         )}

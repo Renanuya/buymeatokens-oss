@@ -221,6 +221,15 @@ describe("support emails", () => {
     expect(await notes()).toEqual([]);
   });
 
+  it("starts no email after its deadline, and leaves none marked as sending", async () => {
+    await paid({ at: ledgerAt + MIN });
+    await processSupportEmails(ledgerAt + 2 * MIN, Date.now());
+    expect(mocks.deliver).not.toHaveBeenCalled();
+    expect(await notes()).toEqual([]);
+    await processSupportEmails(ledgerAt + 2 * MIN);
+    expect(mocks.deliver).toHaveBeenCalledTimes(1);
+  });
+
   it("labels test-mode payments", async () => {
     await paid({ at: ledgerAt + MIN, mode: "test", method: "stripe" });
 
@@ -257,7 +266,7 @@ describe("support emails", () => {
     const mail = mocks.deliver.mock.calls[0][0];
     expect(mail.subject).toBe("[Test] 2 supporters bought you 3M tokens");
     expect(mail.text).toContain("2 people supported your page, $15 in all.");
-    expect(mail.text).toContain("no real money moved");
+    expect(mail.text).toContain("These were test-mode payments, so no real money moved.");
     expect(mail.text).not.toContain("also had");
   });
 
@@ -308,6 +317,15 @@ describe("support email content", () => {
     expect(html).not.toContain("$11");
     expect(html.indexOf("Grace")).toBeLessThan(html.indexOf("Tester"));
     expect(html).toContain("test-mode payment worth $9");
+  });
+
+  it("breaks a long link or name inside the panel instead of widening the email", () => {
+    const { html } = supportEmail({ displayName: "Ada", username: "ada" }, [
+      { ...item, supporterName: "maya.lindqvist@protonmail.com", message: "https://github.com/octocat/a-very-long-repository-name" },
+    ]);
+    for (const text of ["maya.lindqvist@protonmail.com", "&ldquo;https://github.com/"]) {
+      expect(html).toMatch(new RegExp(`<p [^>]*word-break:break-word[^>]*>${text}`));
+    }
   });
 
   it("names the payment method and has one link", () => {

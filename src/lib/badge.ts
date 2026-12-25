@@ -1,7 +1,8 @@
 import { INTER_TIGHT_600, INTER_TIGHT_700, type BadgeFont } from "./badge-font";
-import { BADGE_BACKGROUNDS, type BadgeStyle, type BadgeTheme } from "./badge-options";
+import { BADGE_BACKGROUNDS, TEST_MARK, type BadgeStyle, type BadgeTheme } from "./badge-options";
 import { formatTokens } from "./format";
 
+export { TEST_MARK };
 export type { BadgeStyle, BadgeTheme };
 
 // README badges. Text is drawn as Inter Tight outlines, so the badge looks the same on GitHub, npm and
@@ -26,16 +27,13 @@ export const ARROW_PATH = "M4.5 11.5 11.5 4.5M5.5 4.5h6v6";
  */
 export const THEMES = {
   dark: { bg: INK, fg: WHITE, tile: LILAC, tileInk: INK, chip: LILAC, chipInk: INK, edge: WHITE, edgeOpacity: 0.14 },
-  light: { bg: WHITE, fg: INK, tile: LILAC, tileInk: INK, chip: LILAC_SOFT, chipInk: IRIS, edge: INK, edgeOpacity: 0.14 },
-  iris: { bg: IRIS, fg: WHITE, tile: WHITE, tileInk: IRIS, chip: WHITE, chipInk: IRIS, edge: WHITE, edgeOpacity: 0.2 },
+  light: { bg: WHITE, fg: INK, tile: LILAC, tileInk: INK, chip: LILAC_SOFT, chipInk: IRIS_INK, edge: INK, edgeOpacity: 0.14 },
+  iris: { bg: IRIS, fg: WHITE, tile: WHITE, tileInk: IRIS, chip: WHITE, chipInk: IRIS_INK, edge: WHITE, edgeOpacity: 0.2 },
   lilac: { bg: LILAC, fg: INK, tile: INK, tileInk: WHITE, chip: INK, chipInk: WHITE, edge: INK, edgeOpacity: 0.1 },
   paper: { bg: PAPER, fg: INK, tile: IRIS_INK, tileInk: WHITE, chip: WHITE, chipInk: IRIS_INK, edge: INK, edgeOpacity: 0.12 },
   slate: { bg: SLATE, fg: WHITE, tile: WHITE, tileInk: INK, chip: WHITE, chipInk: INK, edge: WHITE, edgeOpacity: 0.16 },
   mist: { bg: LILAC_SOFT, fg: INK, tile: IRIS_INK, tileInk: WHITE, chip: IRIS_INK, chipInk: WHITE, edge: IRIS, edgeOpacity: 0.2 },
 } as const satisfies Record<BadgeTheme, unknown>;
-
-/** Prefix for a badge that shows test-mode support, so nobody reads it as real money. */
-export const TEST_MARK = "Test ";
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
 export const esc = (value: string) => value.replace(/[&<>"']/g, (c) => ESCAPES[c] ?? c);
@@ -136,6 +134,13 @@ function flatBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], test: b
   const split = labelX + label.width + 7;
   const width = split + value.width + 14;
 
+  const edge = (color: string, opacity: number) =>
+    `<rect x=".5" y=".5" width="${n(width - 1)}" height="${h - 1}" rx="3.5" fill="none" stroke="${color}" stroke-opacity="${opacity}"/>`;
+  // A white half with a white edge has no shape on a white README, so there it gets a dark hairline of its own.
+  const valueEdge = t.chip === WHITE && t.edge === WHITE
+    ? `<clipPath id="v"><rect x="${n(split)}" width="${n(width - split)}" height="${h}"/></clipPath><g clip-path="url(#v)">${edge(INK, 0.14)}</g>`
+    : "";
+
   const title = esc(`buy me AI tokens: ${shown}`);
   return wrap(
     width,
@@ -143,7 +148,8 @@ function flatBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], test: b
     title,
     `<clipPath id="r"><rect width="${n(width)}" height="${h}" rx="4"/></clipPath>` +
       `<g clip-path="url(#r)"><rect width="${n(split)}" height="${h}" fill="${t.bg}"/><rect x="${n(split)}" width="${n(width - split)}" height="${h}" fill="${t.chip}"/></g>` +
-      `<rect x=".5" y=".5" width="${n(width - 1)}" height="${h - 1}" rx="3.5" fill="none" stroke="${t.edge}" stroke-opacity="${t.edgeOpacity}"/>` +
+      edge(t.edge, t.edgeOpacity) +
+      valueEdge +
       `<rect x="4" y="4" width="12" height="12" rx="3.5" fill="${t.tile}"/>` +
       icon(LOGO_PATH, 4.75, 4.75, 10.5, t.tileInk, 2) +
       label.svg(labelX, baselineFor(INTER_TIGHT_600, 11, h / 2), t.fg) +
