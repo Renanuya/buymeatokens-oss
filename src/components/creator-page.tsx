@@ -142,7 +142,7 @@ export function CreatorPageBody({
     >
       <section className="min-w-0 lg:col-start-1 lg:row-start-1">
         {reveal(
-          <div className="flex items-center gap-4 sm:gap-6 lg:gap-4 xl:gap-6">
+          <div className="flex items-center gap-4 sm:gap-6 lg:gap-4 xl:gap-6 big-text:flex-col big-text:items-start">
             {edit ? edit("avatar", avatar) : avatar}
             <div className={`min-w-0 ${fontSize ? "@container flex-1" : ""}`}>
               {edit ? edit("name", name) : name}

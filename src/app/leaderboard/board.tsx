@@ -43,7 +43,7 @@ function Unavailable({ title, hint, href }: { title: string; hint: string; href:
 // rounded-2xl, so the first and last row fills round to that radius. The focus ring is drawn inside the row (negative
 // offset), so it follows those corners and is never cut off by the border.
 const LIST = "card divide-y divide-line [&>li:first-child>a]:rounded-t-[calc(var(--radius-2xl)-1px)] [&>li:last-child>a]:rounded-b-[calc(var(--radius-2xl)-1px)]";
-const ROW = "group flex items-center gap-3 p-4 transition hover:bg-lilac-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:gap-4 sm:px-5";
+const ROW = "group flex items-center gap-3 p-4 transition hover:bg-lilac-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:gap-4 sm:px-5 big-text:flex-wrap";
 // The dark theme's hovered row is almost the colour of the initials tile, so the tile gets lighter with it.
 const AVATAR = "size-11 text-sm transition dark-theme:group-hover:bg-tile-active";
 
@@ -132,13 +132,13 @@ export async function Board({ period }: { period: Period }) {
                   <span className="w-5 shrink-0 text-center font-mono text-sm tabular-nums text-muted sm:w-7 sm:text-right">{e.rank}</span>
                   <Avatar name={e.displayName || e.username} url={e.avatarUrl} className={AVATAR} />
                   {/* A name wraps between its words. When its longest word has no room beside the total, the total goes under it. */}
-                  <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-4">
+                  <span className="flex min-w-0 flex-1 flex-wrap big-text:basis-full items-center gap-x-3 gap-y-1 sm:gap-x-4">
                     <span className="min-w-0 grow basis-[min-content]">
                       <span className="line-clamp-2 font-semibold text-ink">{e.displayName || e.username}</span>
                       {/* No width of its own, so a long username is cut instead of taking the total's place. */}
                       <span className="block w-0 min-w-full truncate text-[13px] text-muted">@{e.username}</span>
                     </span>
-                    <span className="ml-auto shrink-0 text-right">
+                    <span className="ml-auto shrink-0 text-right big-text:ml-0 big-text:text-left">
                       <span className="block font-semibold tabular-nums text-ink">{formatTokens(e.units)} tokens</span>
                       <span className="block text-[13px] text-muted">
                         {e.supporters === 1 ? "1 supporter" : `${e.supporters.toLocaleString("en-US")} supporters`}
