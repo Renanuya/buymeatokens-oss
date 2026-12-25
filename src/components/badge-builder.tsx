@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ReadmeAddButton, ReadmeBadgeMessage } from "@/components/readme-quick-add";
+import { README_ACCESS_NOTE, ReadmeAddButton, ReadmeBadgeMessage } from "@/components/readme-quick-add";
 import { ReadmePreview, type ReadmeMode } from "@/components/readme-preview";
 import { useReadmeCheck } from "@/components/use-readme-check";
 import { Segmented } from "@/components/ui/segmented";
@@ -93,6 +93,7 @@ export function BadgeBuilder({
           ) : (
             "Copy the Markdown into your README. The count updates by itself."
           )}
+          {repo && back && <span className="block">{README_ACCESS_NOTE}</span>}
         </p>
         {/* GitHub asks for access, then the badge you picked here goes into the README (or a pull request). */}
         {repo && back && <ReadmeAddButton style={style} theme={theme} back={back} repo={repo} />}

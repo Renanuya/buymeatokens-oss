@@ -99,6 +99,24 @@ describe("the pinned pay column", () => {
   });
 });
 
+describe("a page's totals", () => {
+  const text = (stats: CreatorPageModel["stats"]) => body({ stats }).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|");
+
+  it("leaves zeros out and invites the first supporter", () => {
+    const empty = text({ units: 0, supporters: 0 });
+    expect(empty).not.toMatch(/AI tokens received|\| supporters?\||\|\s*0\s*\|/);
+    expect(empty).toContain("|Supporters|");
+    expect(empty).toContain("Be the first to fuel Maker");
+  });
+
+  it("shows them from the first support on", () => {
+    const html = text({ units: 3, supporters: 1 });
+    expect(html).toContain("AI tokens received");
+    expect(html).toMatch(/\| supporter\|/);
+    expect(html).toMatch(/\|Supporters\| 1\|/);
+  });
+});
+
 describe("the supporters list", () => {
   it("offers the rest when there are more than it shows", () => {
     expect(body({ supporters: supporters(SUPPORTERS_SHOWN), stats: { units: 1, supporters: 143 } })).toMatch(/href="\/maker\?supporters=120"[^>]*>Show more</);
