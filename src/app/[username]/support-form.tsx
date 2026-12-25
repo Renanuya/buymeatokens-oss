@@ -299,9 +299,11 @@ function SecureNote({ children }: { children: ReactNode }) {
   return (
     <>
       <p className="mt-3 text-balance text-center text-[13px] leading-relaxed text-muted">
-        <Glyph name="lock" strokeWidth={2} className="mr-1 inline size-3.5 -translate-y-px align-middle text-ink" />
-        <span className="font-semibold text-ink">0% platform fee.</span>{" "}
-        {/* Moves to the next line as a whole when it doesn't fit. */}
+        {/* Two whole parts: the second moves to the next line when it doesn't fit, and neither breaks before that. */}
+        <span className="whitespace-nowrap font-semibold text-ink">
+          <Glyph name="lock" strokeWidth={2} className="mr-1 inline size-3.5 -translate-y-px align-middle" />
+          0% platform fee.
+        </span>{" "}
         <span className="inline-block">{children}</span>
       </p>
       <SupporterPaymentNotice className="mt-2" />

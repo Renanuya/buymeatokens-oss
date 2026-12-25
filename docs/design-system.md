@@ -20,6 +20,7 @@ have hand-written versions; moving them over is a good first contribution (see [
 | A boxed checkbox | `Checkbox` | `ui/field` | |
 | An on/off setting that saves at once | `Switch` | `ui/switch` | |
 | One of a few short options | `Segmented` | `ui/segmented` | |
+| A dropdown | `Select` | `ui/select` | a `<select className="field">` |
 | Tabs or a filter that are links | `TabLinks` | `ui/tab-links` | a row of `rounded-full` links |
 | A small suggestion to click | `Chip` | `ui/chip` | `rounded-full border px-3 py-1.5 text-xs` |
 | One of a few colours | `SwatchPicker` | `ui/swatch-picker` | |
