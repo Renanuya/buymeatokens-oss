@@ -20,10 +20,10 @@ export default async function DirectorySearchPage({
   if (!q && !tooShort && !category && !language && page === 1) redirect("/directory");
   const result = await loadDirectory(params);
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <SiteHeader />
-      <DirectoryView result={result} />
+      <div className="flex-1"><DirectoryView result={result} /></div>
       <SiteFooter />
-    </>
+    </div>
   );
 }
