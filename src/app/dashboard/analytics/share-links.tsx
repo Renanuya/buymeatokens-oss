@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CopyButton, LinkText } from "@/components/copy-field";
+import { LinkText } from "@/components/copy-field";
+import { CopyIconButton } from "@/components/ui/copy-button";
 import { Glyph } from "@/components/glyph";
 import { SocialIcon } from "@/components/social-icons";
 import { tagName } from "@/lib/visit-source";
@@ -37,7 +38,7 @@ export function ShareLinks({ pageUrl, display }: { pageUrl: string; display: str
               <span>?ref={place.tag}</span>
             </LinkText>
           </span>
-          <CopyButton value={`${pageUrl}?ref=${place.tag}`} label={`Copy the ${place.label} link`} className={copy} />
+          <CopyIconButton value={`${pageUrl}?ref=${place.tag}`} label={`Copy the ${place.label} link`} className={copy} />
         </li>
       ))}
       <li className={`${row} border-field-edge transition focus-within:border-iris focus-within:ring-4 focus-within:ring-iris/15`}>
@@ -63,7 +64,7 @@ export function ShareLinks({ pageUrl, display }: { pageUrl: string; display: str
             <span className="block truncate text-xs text-muted">Podcast, Slack, a talk…</span>
           )}
         </span>
-        {custom && <CopyButton value={`${pageUrl}?ref=${custom}`} label="Copy this link" className={copy} />}
+        {custom && <CopyIconButton value={`${pageUrl}?ref=${custom}`} label="Copy this link" className={copy} />}
       </li>
     </ul>
   );
