@@ -20,8 +20,8 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 2rem;
-  height: 2rem;
+  width: 32px; /* Not in rem: with enlarged text it would push a long word off the phone. */
+  height: 32px;
   margin-block: -0.25rem;
   border-radius: 8px;
   color: var(--color-muted);
