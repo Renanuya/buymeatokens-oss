@@ -15,7 +15,7 @@ export const OFFICIAL_CONTACT = "hello@buymeatokens.com";
 const ROUTES = [
   "about", "account", "admin", "alerts", "alternatives", "api", "app", "apply", "billing", "blog", "contact", "dashboard", "directory", "discord",
   "docs", "explore", "faq", "funding", "help", "home", "leaderboard", "legal", "llms", "login", "logout", "new",
-  "onboarding", "opengraph-image", "payments", "pricing", "privacy", "roadmap", "robots", "root", "security",
+  "onboarding", "opengraph-image", "payments", "pricing", "privacy", "receipt", "roadmap", "robots", "root", "security",
   "settings", "signin", "signup", "sitemap", "sounds", "static", "status", "support", "terms", "thanks", "token",
   "tokens", "twitter-image", "u", "user", "users", "widget", "www",
 ];

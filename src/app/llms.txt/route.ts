@@ -30,6 +30,7 @@ ${siteFacts().map((fact) => `- ${fact}`).join("\n")}
 - [Create a page](${base}/apply): sign in with GitHub and claim a page name
 - [About & transparency](${base}/about): who builds it, where payments go, pricing and the lifetime free access commitment
 - [Roadmap](${base}/roadmap): what is planned, in progress and shipped, from the GitHub issues
+- [Commit receipt](${base}/receipt): free tool that counts how many of a public GitHub repository's last 60 commits have an AI co-author line
 - [Example creator page](${base}/renanuya): what supporters see
 - [Community Discord](${DISCORD_URL}): feedback, project showcases, and other open source developers and supporters
 

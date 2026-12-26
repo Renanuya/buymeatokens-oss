@@ -1,0 +1,49 @@
+/* A strip of till paper. The teeth are cut out with a mask, so the page shows through; a mask also cuts a box-shadow off,
+   so the shadow is a filter on the piece around it. */
+.strip {
+  filter: drop-shadow(0 18px 24px rgb(28 28 30 / 12%));
+}
+
+.paper {
+  --tooth: 8px;
+  padding-block: var(--tooth);
+  /* In the dark theme a card's black is too close to the page's for the teeth to show. */
+  background: light-dark(var(--color-raised), var(--color-tile));
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(var(--tooth) * 2) var(--tooth) repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - var(--tooth) * 2 + 1px) no-repeat;
+}
+
+.rule {
+  border-top: 2px dashed var(--color-ink);
+  opacity: 0.8;
+}
+
+.leader {
+  flex: 1;
+  min-width: 1rem;
+  margin-inline: 0.5rem;
+  border-bottom: 2px dotted var(--color-accent-subdued);
+  translate: 0 -0.3em;
+}
+
+/* It comes out of the printer once. */
+.print {
+  animation: print 700ms ease-out both;
+}
+@keyframes print {
+  from {
+    clip-path: inset(0 -40px 100% -40px);
+    translate: 0 -12px;
+  }
+  to {
+    clip-path: inset(0 -40px -60px -40px);
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .print {
+    animation: none;
+  }
+}

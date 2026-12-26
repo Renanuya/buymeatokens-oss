@@ -195,24 +195,27 @@ export type RepoBrief = {
 
 const README_MAX_BYTES = 200_000;
 
-async function readmeText(res: Response): Promise<string | null> {
+/** The start of an answer as text, up to about `max` bytes. Null when the connection breaks. */
+async function textUpTo(res: Response, max: number): Promise<string | null> {
   try {
     if (!res.body) return "";
     // Read only as much as is used: GitHub serves files of up to 100 MB.
     const reader = res.body.getReader();
     const chunks: Uint8Array[] = [];
-    for (let length = 0; length < README_MAX_BYTES; ) {
+    for (let length = 0; length < max; ) {
       const { done, value } = await reader.read();
       if (done) break;
       chunks.push(value);
       length += value.length;
     }
     await reader.cancel();
-    return Buffer.concat(chunks).toString("utf8").slice(0, README_MAX_BYTES);
+    return Buffer.concat(chunks).toString("utf8").slice(0, max);
   } catch {
     return null;
   }
 }
+
+const readmeText = (res: Response) => textUpTo(res, README_MAX_BYTES);
 
 /**
  * A repo's README: "" when it has none, null when GitHub can't be asked. The API finds any README name in any
@@ -408,4 +411,62 @@ export async function repoIssues(repo: string, onFailure?: (reason: string) => v
     });
   }
   return { issues, pulls, moreOpen: open.more, moreClosed: closed.more };
+}
+
+export type RecentCommits =
+  /** Newest first. `repo` is "owner/name" as GitHub writes it, also after a rename. */
+  | { state: "ok"; repo: string; messages: string[] }
+  /** No such public repository (a private one looks the same), or one GitHub has taken down. */
+  | { state: "missing" }
+  | { state: "empty" }
+  /** Our GitHub allowance is needed elsewhere until `retryAt`. */
+  | { state: "busy"; retryAt: number }
+  | { state: "unavailable" };
+
+/** Anyone can ask for any repository, so these requests may use only the first half of GitHub's hourly allowance. */
+const QUOTA_KEPT = 0.5;
+/** Sixty commits are usually under 400 KB; a repository with enormous messages isn't worth more than this. */
+const COMMITS_MAX_BYTES = 4_000_000;
+
+/**
+ * Messages of the newest commits on `repo`'s default branch, and nothing about the people who wrote them. Never cached
+ * here, because the answer has their names and addresses: callers keep what they work out from it.
+ */
+export async function recentCommits(repo: string, count: number): Promise<RecentCommits> {
+  // Asking for the limits is free, and the answer covers every server that shares our token or address.
+  const limits = await gh<{ resources?: { core?: { limit?: number; remaining?: number; reset?: number } } }>("/rate_limit");
+  const core = limits?.resources?.core;
+  if (typeof core?.limit !== "number" || typeof core.remaining !== "number") return { state: "unavailable" };
+  if (core.remaining <= core.limit * QUOTA_KEPT) return { state: "busy", retryAt: (core.reset ?? 0) * 1000 };
+
+  // A token may be able to read private repositories; without one GitHub only shows public ones.
+  const [res, meta] = await Promise.all([
+    ghFetch(`/repos/${repo}/commits?per_page=${count}`),
+    process.env.GITHUB_TOKEN ? gh<{ private?: boolean }>(`/repos/${repo}`) : { private: false },
+  ]);
+  if (!res) return { state: "unavailable" };
+  if (res.status === 409) return { state: "empty" };
+  if (res.status === 429 || (res.status === 403 && (res.headers.get("x-ratelimit-remaining") === "0" || res.headers.has("retry-after")))) {
+    const wait = Number(res.headers.get("retry-after")) || 0;
+    return { state: "busy", retryAt: wait ? Date.now() + wait * 1000 : Number(res.headers.get("x-ratelimit-reset")) * 1000 };
+  }
+  if ([403, 404, 451].includes(res.status)) return { state: "missing" };
+  if (!res.ok || !meta) return { state: "unavailable" };
+  if (meta.private !== false) return { state: "missing" };
+
+  const text = await textUpTo(res, COMMITS_MAX_BYTES);
+  let rows: unknown;
+  try {
+    rows = JSON.parse(text ?? "");
+  } catch {
+    return { state: "unavailable" };
+  }
+  if (!Array.isArray(rows)) return { state: "unavailable" };
+  if (rows.length === 0) return { state: "empty" };
+  const list = rows as { html_url?: string; commit?: { message?: string } }[];
+  return {
+    state: "ok",
+    repo: repoFromUrl(list[0].html_url ?? "") ?? repo,
+    messages: list.map((row) => row.commit?.message ?? ""),
+  };
 }
