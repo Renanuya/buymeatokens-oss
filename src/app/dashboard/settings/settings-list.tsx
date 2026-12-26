@@ -103,7 +103,8 @@ export function PageSettings({ address, directory }: { address: Address; directo
 
   useEffect(() => {
     const fromHash = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
+      // Not decoded: the ids are plain letters, and a hash can hold anything.
+      const id = window.location.hash.slice(1);
       if (!isRowId(id)) return;
       setOpen(id);
       requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
