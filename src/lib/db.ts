@@ -550,6 +550,92 @@ ALTER TABLE paypal_refunds ENABLE ROW LEVEL SECURITY;
 -- Re-checking expired Stripe checkouts: when one was last asked about, and when Stripe itself said it expired.
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_checked_at BIGINT;
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_closed_at BIGINT;
+
+-- Creator transparency (src/lib/ai-usage.ts, milestones.ts, funding.ts). Everything here is private until the
+-- creator publishes it. Money is in minor units; months and dates are the UTC midnight they start at, in Unix ms.
+CREATE TABLE IF NOT EXISTS ai_usage_settings (
+  creator_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  is_public BOOLEAN NOT NULL DEFAULT false
+);
+ALTER TABLE ai_usage_settings ENABLE ROW LEVEL SECURITY;
+-- Budget and goal are in US dollars, the currency support is paid in.
+CREATE TABLE IF NOT EXISTS ai_budgets (
+  creator_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  month BIGINT NOT NULL,
+  budget_cents BIGINT CHECK (budget_cents > 0),
+  goal_cents BIGINT CHECK (goal_cents > 0),
+  PRIMARY KEY (creator_id, month)
+);
+ALTER TABLE ai_budgets ENABLE ROW LEVEL SECURITY;
+-- Only 'self_reported' is written today. The other two are reserved for a review step and a provider integration.
+CREATE TABLE IF NOT EXISTS ai_usage_records (
+  id TEXT PRIMARY KEY,
+  creator_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL CHECK (provider IN ('openai', 'anthropic', 'google', 'openrouter', 'other')),
+  provider_name TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  amount_cents BIGINT NOT NULL CHECK (amount_cents > 0),
+  currency TEXT NOT NULL CHECK (currency IN ('usd', 'eur', 'gbp', 'try')),
+  month BIGINT NOT NULL,
+  verification TEXT NOT NULL DEFAULT 'self_reported'
+    CHECK (verification IN ('self_reported', 'document_supported', 'api_verified')),
+  created_at BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ai_usage_records_creator ON ai_usage_records(creator_id, month DESC, created_at DESC);
+ALTER TABLE ai_usage_records ENABLE ROW LEVEL SECURITY;
+-- Invoices and receipts, readable by their owner only. One per record.
+CREATE TABLE IF NOT EXISTS ai_usage_documents (
+  record_id TEXT PRIMARY KEY REFERENCES ai_usage_records(id) ON DELETE CASCADE,
+  content_type TEXT NOT NULL,
+  data TEXT NOT NULL,
+  updated_at BIGINT NOT NULL
+);
+ALTER TABLE ai_usage_documents ENABLE ROW LEVEL SECURITY;
+
+CREATE TABLE IF NOT EXISTS project_milestones (
+  id TEXT PRIMARY KEY,
+  creator_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL CHECK (length(btrim(title)) > 0),
+  description TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL CHECK (status IN ('planned', 'in_progress', 'completed', 'delayed', 'cancelled')),
+  progress SMALLINT CHECK (progress BETWEEN 0 AND 100),
+  target_date BIGINT,
+  completed_date BIGINT,
+  github_url TEXT,
+  is_public BOOLEAN NOT NULL DEFAULT false,
+  position INTEGER NOT NULL,
+  created_at BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS project_milestones_creator ON project_milestones(creator_id, position);
+ALTER TABLE project_milestones ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS milestone_covers (
+  milestone_id TEXT PRIMARY KEY REFERENCES project_milestones(id) ON DELETE CASCADE,
+  content_type TEXT NOT NULL,
+  data TEXT NOT NULL,
+  updated_at BIGINT NOT NULL
+);
+ALTER TABLE milestone_covers ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS project_updates (
+  id TEXT PRIMARY KEY,
+  milestone_id TEXT NOT NULL REFERENCES project_milestones(id) ON DELETE CASCADE,
+  body TEXT NOT NULL CHECK (length(btrim(body)) > 0),
+  created_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS project_updates_milestone ON project_updates(milestone_id, created_at DESC);
+ALTER TABLE project_updates ENABLE ROW LEVEL SECURITY;
+
+-- A dollar target for the project, beside the token goal on users.goal_units. The amount raised is never stored:
+-- it is summed from confirmed donations on read.
+CREATE TABLE IF NOT EXISTS project_funding_goals (
+  creator_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  target_cents BIGINT NOT NULL CHECK (target_cents > 0),
+  starts_on BIGINT NOT NULL,
+  ends_on BIGINT CHECK (ends_on >= starts_on),
+  is_public BOOLEAN NOT NULL DEFAULT false
+);
+ALTER TABLE project_funding_goals ENABLE ROW LEVEL SECURITY;
 `;
 
 export type Row = Record<string, unknown>;
