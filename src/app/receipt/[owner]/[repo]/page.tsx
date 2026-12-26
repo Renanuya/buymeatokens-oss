@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { SocialIcon } from "@/components/social-icons";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
 import { TextLink } from "@/components/ui/text-link";
-import { RECEIPT_PATH, receiptPath, receiptSummary } from "@/lib/commit-receipt";
+import { postOnX, RECEIPT_PATH, receiptPath, receiptSummary } from "@/lib/commit-receipt";
 import { loadReceipt, receiptProblem } from "@/lib/commit-receipt-cache";
 import { appUrl } from "@/lib/config";
 import { ReceiptCount, ReceiptPaper } from "../../receipt-paper";
@@ -44,14 +45,19 @@ export default async function RepoReceiptPage({ params }: Props) {
   }
   const { receipt } = answer;
   const path = receiptPath(receipt.repo);
+  const url = `${appUrl()}${path}`;
   return (
     <>
       <ReceiptPaper printed>
         <ReceiptCount receipt={receipt} />
       </ReceiptPaper>
-      <div className="mt-8 flex flex-wrap items-stretch justify-center gap-3">
-        <Button look="primary" size="sm" href={`${path}/image`} download rel="nofollow">Download image</Button>
-        <CopyButton value={`${appUrl()}${path}`} label="Copy link" />
+      {/* As wide as the receipt: posting on top, the other two share the row under it (the copy button has no className). */}
+      <div className="mt-8 grid w-full max-w-sm grid-cols-2 gap-3 [&_button]:flex-1">
+        <Button look="primary" size="md" href={postOnX(receipt, url)} target="_blank" rel="noopener noreferrer" className="col-span-2">
+          <SocialIcon network="x" /> Post on X
+        </Button>
+        <Button look="secondary" size="sm" href={`${path}/image`} download rel="nofollow">Download image</Button>
+        <CopyButton value={url} label="Copy link" />
       </div>
       <TextLink look="arrow" href={RECEIPT_PATH} className="mt-6">Try another repository</TextLink>
       <CountingNote />

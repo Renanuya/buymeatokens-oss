@@ -24,7 +24,7 @@ import { GET as download } from "../src/app/receipt/[owner]/[repo]/image/route";
 import { previewImage } from "../src/app/receipt/receipt-image";
 import { ReceiptCount } from "../src/app/receipt/receipt-paper";
 import {
-  barcode, BARCODE_WIDTH, closingLine, countReceipt, creditedTools, labelledPercent, parseRepo, receiptSummary,
+  barcode, BARCODE_WIDTH, closingLine, countReceipt, creditedTools, labelledPercent, parseRepo, postOnX, postText, receiptSummary,
 } from "../src/lib/commit-receipt";
 import { INVALID_REPO, loadReceipt, receiptProblem } from "../src/lib/commit-receipt-cache";
 import { nameRule } from "../src/lib/username-rules";
@@ -138,6 +138,23 @@ describe("the count", () => {
     expect(receiptSummary(receipt(1, 1))).toBe("Its only commit has an AI co-author line: Claude 1.");
   });
 
+  it.each([
+    [31, 60, "31 of the last 60 commits in o/r have an AI co-author line. What's yours?"],
+    [1, 60, "1 of the last 60 commits in o/r has an AI co-author line. What's yours?"],
+    [0, 60, "None of the last 60 commits in o/r have an AI co-author line. How about yours?"],
+    [0, 1, "The first commit in o/r has no AI co-author line. How about yours?"],
+    [1, 1, "The first commit in o/r has an AI co-author line. How about yours?"],
+  ])("starts a post for %i of %i", (ai, total, text) => expect(postText(receipt(ai, total))).toBe(text));
+
+  it("opens X's post window with the text and the receipt's address, within X's 280 characters", () => {
+    const link = new URL(postOnX(receipt(31, 60), "https://buymeatokens.com/receipt/o/r"));
+    expect(link.origin + link.pathname).toBe("https://x.com/intent/post");
+    expect(Object.fromEntries(link.searchParams)).toEqual({ text: postText(receipt(31, 60)), url: "https://buymeatokens.com/receipt/o/r" });
+    // X counts any address as 23, plus the space before it.
+    const longest = { ...receipt(60, 60), repo: `${"a".repeat(39)}/${"b".repeat(100)}` };
+    expect(postText(longest).length + 24).toBeLessThanOrEqual(280);
+  });
+
   it("prints the same numbers on the page", () => {
     const html = renderToStaticMarkup(<ReceiptCount receipt={receipt(27, 60)} />);
     for (const text of ["o/r", "27", "of the last 60 commits", "33", "45%", "Counted 26 Dec 2026"]) expect(html).toContain(text);
@@ -208,7 +225,7 @@ describe("asking GitHub", () => {
   });
 
   it.each([
-    [404, "missing"], [451, "missing"], [403, "missing"], [409, "empty"],
+    [404, "missing"], [451, "missing"], [409, "empty"],
   ])("remembers HTTP %i as %s", async (status, state) => {
     const asked = github({ commits: () => new Response("{}", { status }) });
     expect(await loadReceipt("owner/name")).toEqual({ state });
@@ -222,6 +239,7 @@ describe("asking GitHub", () => {
   });
 
   it.each([
+    ["a refusal without a reason", { commits: () => new Response("", { status: 403 }) }],
     ["a server error", { commits: () => new Response("", { status: 502 }) }],
     ["something that isn't JSON", { commits: () => new Response("<html>") }],
     ["something that isn't a list", { commits: () => Response.json({ message: "?" }) }],

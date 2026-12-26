@@ -151,6 +151,17 @@ export function receiptSummary(receipt: Receipt): string {
   return `${who} an AI co-author line: ${tools.map((tool) => `${tool.name} ${tool.commits}`).join(", ")}.`;
 }
 
+/** What "Post on X" starts the post with; people can change it there. The same facts as the receipt, and a question. */
+export function postText({ repo, labelled, total }: Receipt): string {
+  if (total === 1) return `The first commit in ${repo} has ${labelled ? "an" : "no"} AI co-author line. How about yours?`;
+  if (labelled === 0) return `None of the last ${total} commits in ${repo} have an AI co-author line. How about yours?`;
+  return `${labelled} of the last ${total} commits in ${repo} ${labelled === 1 ? "has" : "have"} an AI co-author line. What's yours?`;
+}
+
+/** X's own post window, as a plain link: nothing from X loads on our page. */
+export const postOnX = (receipt: Receipt, url: string) =>
+  `https://x.com/intent/post?${new URLSearchParams({ text: postText(receipt), url })}`;
+
 /** "26 Dec 2026", in UTC so the page and both pictures agree. */
 export const countedOn = ({ at }: Receipt) =>
   new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

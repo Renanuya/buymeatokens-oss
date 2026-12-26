@@ -14,7 +14,7 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 ### Added
 
 - **Commit receipt** at `/receipt`: enter a public GitHub repository and see how many of its last 60 commits have an AI
-  co-author line, tool by tool. The link shows the receipt as its preview, and it can be downloaded as a picture.
+  co-author line, tool by tool. The link shows the receipt as its preview; post it on X, copy it, or download the picture.
 - **Blog post with our own data:** how many projects posted to Show HN have an AI co-author line in their commits, month
   by month, with a chart, a table and a CSV.
 - **Token cost calculator** in the blog post about 1 million tokens, with current Claude prices. The Claude Code guide

@@ -450,7 +450,8 @@ export async function recentCommits(repo: string, count: number): Promise<Recent
     const wait = Number(res.headers.get("retry-after")) || 0;
     return { state: "busy", retryAt: wait ? Date.now() + wait * 1000 : Number(res.headers.get("x-ratelimit-reset")) * 1000 };
   }
-  if ([403, 404, 451].includes(res.status)) return { state: "missing" };
+  // Not 403: that can also be GitHub slowing us down, which nobody should remember as a missing repository.
+  if (res.status === 404 || res.status === 451) return { state: "missing" };
   if (!res.ok || !meta) return { state: "unavailable" };
   if (meta.private !== false) return { state: "missing" };
 
