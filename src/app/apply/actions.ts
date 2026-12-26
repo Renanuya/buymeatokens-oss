@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { hasAccess, homePathFor } from "@/lib/access";
+import { hasAccess, homePathFor, signupsGated } from "@/lib/access";
 import {
   PAYOUT_OPTIONS,
   claimGuestApplication,
@@ -37,6 +37,8 @@ export type ApplyState = { error?: string; field?: ApplyField; values?: ApplyVal
 
 export async function submitApplicationAction(_prev: ApplyState, formData: FormData): Promise<ApplyState> {
   const user = await getCurrentUser();
+  // While signups are open there is nothing to apply for: on to where /apply leads then.
+  if (!signupsGated()) redirect(user ? homePathFor(user) : "/apply");
   if (user && hasAccess(user)) redirect(homePathFor(user));
   // Honeypot: people never see this field, form-filling bots usually do.
   if (field(formData, "website", 200)) redirect("/apply?sent=1");
@@ -88,6 +90,8 @@ export async function submitApplicationAction(_prev: ApplyState, formData: FormD
 
   if (!user) {
     if (account.exists === false) return fail("githubLogin", `We couldn't find @${githubLogin} on GitHub. Check the spelling?`);
+    // Nothing else says the username is real, so an application waits until GitHub can be asked.
+    if (account.exists === null) return fail("githubLogin", "We couldn't check that username with GitHub. Please try again in a few minutes.");
     const id = await saveGuestApplication(githubLogin!, input, await guestApplicationId());
     if (!id) {
       return fail("githubLogin", `@${githubLogin} has already applied. Log in with that GitHub account to see or edit the application.`);

@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // No DOM here: the form gets its answer from `form.state`, and effects are collected instead of run.
 const form = vi.hoisted(() => ({ state: {} as object, effects: [] as (() => void)[] }));
@@ -8,15 +8,36 @@ vi.mock("react", async (importOriginal) => ({
   useActionState: () => [form.state, () => {}],
   useEffect: (run: () => void) => void form.effects.push(run),
 }));
-const github = vi.hoisted(() => ({ exists: true as boolean | null }));
-vi.mock("../src/lib/session", () => ({ getCurrentUser: async () => null }));
+const github = vi.hoisted(() => ({ exists: true as boolean | null, calls: 0 }));
+const mocks = vi.hoisted(() => ({ user: null as object | null, saveGuestApplication: vi.fn(), saveApplication: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw Object.assign(new Error(`REDIRECT ${url}`), { url });
+  },
+}));
+vi.mock("next/headers", () => ({ cookies: async () => ({ set: () => {} }) }));
+vi.mock("../src/lib/session", () => ({ getCurrentUser: async () => mocks.user }));
 vi.mock("../src/lib/referral", () => ({ currentReferrer: async () => null }));
-vi.mock("../src/lib/guest-application", () => ({ guestApplicationId: async () => null }));
-vi.mock("../src/lib/applications", () => ({ PAYOUT_OPTIONS: [], saveGuestApplication: async () => null }));
+vi.mock("../src/lib/guest-application", () => ({
+  guestApplicationId: async () => null,
+  guestApplicationCookie: () => ({ name: "guest", value: "1", options: {} }),
+}));
+vi.mock("../src/lib/applications", () => ({
+  PAYOUT_OPTIONS: [],
+  claimGuestApplication: async () => null,
+  saveGuestApplication: mocks.saveGuestApplication,
+  saveApplication: mocks.saveApplication,
+}));
 vi.mock("../src/lib/github", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../src/lib/github")>()),
-  repoStars: async () => null,
-  githubAccount: async () => ({ exists: github.exists, followers: null }),
+  repoStars: async () => {
+    github.calls++;
+    return null;
+  },
+  githubAccount: async () => {
+    github.calls++;
+    return { exists: github.exists, followers: null };
+  },
 }));
 
 import { submitApplicationAction } from "../src/app/apply/actions";
@@ -36,8 +57,55 @@ async function submit(change: Partial<typeof GOOD>) {
 }
 
 beforeEach(() => {
+  vi.stubEnv("GATED_SIGNUPS", "true");
   github.exists = true;
+  github.calls = 0;
+  mocks.user = null;
+  mocks.saveGuestApplication.mockReset().mockResolvedValue(null);
+  mocks.saveApplication.mockReset();
   form.effects = [];
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe("sending an application", () => {
+  const account = { id: "u1", login: "octocat", authId: "github:1", username: null, accessStatus: null, setupProgress: 0, setupDoneAt: null };
+  const repository = { projectUrl: "https://github.com/octocat/fuel" };
+
+  it.each([
+    ["a guest", null, "/apply"],
+    ["someone signed in", account, "/onboarding"],
+  ])("does nothing for %s while signups are open, and leads where /apply does", async (_who, user, url) => {
+    mocks.user = user;
+    for (const gate of [undefined, "", "false"]) {
+      vi.stubEnv("GATED_SIGNUPS", gate);
+      await expect(submit(repository)).rejects.toMatchObject({ url });
+      await expect(submit({ ...repository, email: "nope" })).rejects.toMatchObject({ url });
+    }
+    expect(github.calls).toBe(0);
+    expect(mocks.saveGuestApplication).not.toHaveBeenCalled();
+    expect(mocks.saveApplication).not.toHaveBeenCalled();
+  });
+
+  it("asks a guest to try again when GitHub can't check the username, and saves nothing", async () => {
+    github.exists = null;
+    expect(await submit({})).toMatchObject({
+      field: "githubLogin",
+      error: expect.stringContaining("try again"),
+      values: { githubLogin: "octocat", email: GOOD.email },
+    });
+    expect(mocks.saveGuestApplication).not.toHaveBeenCalled();
+  });
+
+  it("takes an application from a guest GitHub knows, and from an account even when GitHub can't be asked", async () => {
+    mocks.saveGuestApplication.mockResolvedValue("a1");
+    await expect(submit(repository)).rejects.toMatchObject({ url: "/apply?sent=1" });
+    expect(mocks.saveGuestApplication).toHaveBeenCalledOnce();
+
+    mocks.user = account;
+    github.exists = null;
+    await expect(submit(repository)).rejects.toMatchObject({ url: "/apply?sent=1" });
+    expect(mocks.saveApplication).toHaveBeenCalledOnce();
+  });
 });
 
 describe("the application's errors", () => {
