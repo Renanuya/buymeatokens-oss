@@ -22,6 +22,17 @@ export const REFRESHES = [
     ],
   },
   { id: "blog-refresh-2026-12-26-show-hn", slugs: ["show-hn-ai-co-author-data"], from: [] },
+  {
+    id: "blog-refresh-2026-12-26-usdc",
+    slugs: [
+      "add-support-button-github-readme", "fund-your-ai-tokens", "ai-costs-open-source-maintainers",
+      "buymeatokens-is-open-source",
+    ],
+    from: [
+      "6f755c99abfc449b67a81d2aa9bcc355", "1897c87ec779f01888b5249240446906", "bc7e713cfbd2382a1851f79b6925a398",
+      "8a87bccff70ee473093cbb5eae7cb2d7", "a83949a2085aba173695e8fd4b458cc9",
+    ],
+  },
 ];
 const UTC_TODAY = "(now() AT TIME ZONE 'UTC')::date";
 const COLUMNS = `slug, title, description, answer, published_on, updated_on, category, keywords, featured, draft, body`;
