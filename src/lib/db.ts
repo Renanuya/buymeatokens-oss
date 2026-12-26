@@ -550,6 +550,16 @@ ALTER TABLE paypal_refunds ENABLE ROW LEVEL SECURITY;
 -- Re-checking expired Stripe checkouts: when one was last asked about, and when Stripe itself said it expired.
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_checked_at BIGINT;
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_closed_at BIGINT;
+
+-- Checkouts started per client address and clock hour (src/lib/checkout-limit.ts). key is a keyed hash of the hour and
+-- the address, never the address itself. The daily cron deletes the rows of past hours.
+CREATE TABLE IF NOT EXISTS checkout_limits (
+  key TEXT PRIMARY KEY,
+  hour BIGINT NOT NULL,
+  count INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS checkout_limits_hour ON checkout_limits(hour);
+ALTER TABLE checkout_limits ENABLE ROW LEVEL SECURITY;
 `;
 
 export type Row = Record<string, unknown>;
