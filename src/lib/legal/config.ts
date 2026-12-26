@@ -27,13 +27,13 @@ export type LegalConfig = {
 // to change: your contact address, your law and your providers.
 export const LEGAL: LegalConfig = {
   LEGAL_LAST_UPDATED: "November 25, 2026",
-  PRIVACY_LAST_UPDATED: "December 24, 2026",
+  PRIVACY_LAST_UPDATED: "December 26, 2026",
   CONTACT_EMAIL: "privacy@buymeatokens.com",
   GOVERNING_LAW_TEXT:
     "the laws of the Republic of Türkiye; the courts and enforcement offices of Istanbul have jurisdiction. If you are a consumer, this does not take away the protection that the mandatory laws of your country of residence give you",
   LOG_RETENTION_DAYS: 90,
   ACCOUNT_DELETE_DAYS: 30,
-  HOSTING_PROVIDERS_TEXT: "Vercel (hosting), Supabase (database) and Mailjet (email delivery)",
+  HOSTING_PROVIDERS_TEXT: "Vercel (hosting and visit counts), Supabase (database) and Mailjet (email delivery)",
   // Gemini is tried first only when GEMINI_API_KEY is set, which it isn't in production. Name Google here if it is.
   AI_PROVIDERS_TEXT: "Groq",
 };
