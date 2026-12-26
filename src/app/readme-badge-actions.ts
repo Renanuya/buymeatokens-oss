@@ -6,6 +6,7 @@ import { parseBadgeStyle, parseBadgeTheme } from "@/lib/badge-options";
 import { appUrl, githubConfigured, isProduction } from "@/lib/config";
 import { randomToken } from "@/lib/crypto";
 import { githubRepo } from "@/lib/profile";
+import { signReadmeAnswer } from "@/lib/readme-answer";
 import { README_RETURN_PATHS, README_STATE_COOKIE, README_STATE_PREFIX, readmeReturnPath } from "@/lib/readme-badge";
 import { requireCreator } from "@/lib/session";
 
@@ -19,7 +20,7 @@ export async function startReadmeBadgeAction(formData: FormData): Promise<void> 
   const user = await requireCreator();
   const requested = String(formData.get("back") ?? "");
   const back = (README_RETURN_PATHS as readonly string[]).includes(requested) ? requested : "/dashboard";
-  const answer = (code: string): never => redirect(readmeReturnPath(back, { readme: code }));
+  const answer = (code: string): never => redirect(readmeReturnPath(back, signReadmeAnswer(user.id, { readme: code })));
 
   if (!githubConfigured()) answer("unavailable");
   if (!user.authId.startsWith("github:")) answer("github_login");

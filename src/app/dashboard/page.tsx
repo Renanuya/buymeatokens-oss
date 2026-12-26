@@ -24,7 +24,7 @@ import { visitorsSince } from "@/lib/page-visits";
 import { formatTokens, formatUsd, shortName } from "@/lib/format";
 import { supportCents } from "@/lib/pricing";
 import { githubRepo } from "@/lib/profile";
-import { readmeBadgeNotice } from "@/lib/readme-badge";
+import { readmeAnswerNotice } from "@/lib/readme-answer";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { syncCreator } from "@/lib/reconcile";
 import { reportError } from "@/lib/ops";
@@ -323,7 +323,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 base={base}
                 hasGoal={hasGoal}
                 repo={githubRepo(user.projectUrl)}
-                notice={readmeBadgeNotice(await searchParams, githubRepo(user.projectUrl))}
+                notice={readmeAnswerNotice(await searchParams, user.id, githubRepo(user.projectUrl))}
               />
             </div>
           </Reveal>
