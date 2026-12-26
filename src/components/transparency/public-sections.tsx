@@ -81,6 +81,7 @@ function MilestoneItem({ milestone }: { milestone: Milestone }) {
         </p>
         {milestone.coverAt !== null && (
           // Not next/image: the optimizer would keep a copy of an upload after its owner deletes it.
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={`/api/milestone-cover/${milestone.id}?v=${milestone.coverAt}`}
             alt=""
