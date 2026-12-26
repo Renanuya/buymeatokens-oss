@@ -225,7 +225,15 @@ export default async function Home() {
         </section>
         </div>
       </main>
-      <SiteFooter />
+      {/* Worth a Tap checks the home page for this link and picture, so keep the two addresses as they are. */}
+      <SiteFooter
+        lead={
+          <a href="https://worthatap.com/apps/buymeatokens">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="https://worthatap.com/assets/badges/listed-worthatap.svg" alt="Listed on Worth a Tap" width="228" height="56" loading="lazy" />
+          </a>
+        }
+      />
     </>
   );
 }
