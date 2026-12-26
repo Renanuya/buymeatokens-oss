@@ -23,6 +23,14 @@ describe("the badge, wall and website builders", () => {
     expect(badge).not.toContain(README_ACCESS_NOTE);
   });
 
+  it("offers the FUNDING.yml line that points GitHub's Sponsor button at the page", () => {
+    expect(badge).toContain("custom: [&quot;https://example.com/maker&quot;]");
+    expect(badge).toContain(".github/FUNDING.yml");
+    expect(badge).toContain("your repository");
+    const linked = renderToStaticMarkup(<BadgeBuilder {...props} hasGoal={false} repo="maker/tool" />);
+    expect(linked).toContain("maker/tool</span>, then turn on Sponsorships");
+  });
+
   // Without a container around it, the shape picker would stay in three columns on wide screens too.
   it.each([["badge", badge], ["wall", wall], ["website", website]])("lets the %s options follow the card, not the window", (_, html) => {
     expect(html).toMatch(/class="@container [^"]*"><div role="radiogroup" aria-label="[^"]*" class="grid w-full grid-cols-3 [^"]*@sm:flex/);

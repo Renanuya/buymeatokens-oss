@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { README_ACCESS_NOTE, ReadmeAddButton, ReadmeBadgeMessage } from "@/components/readme-quick-add";
 import { ReadmePreview, type ReadmeMode } from "@/components/readme-preview";
+import { SponsorButtonLine } from "@/components/sponsor-button-line";
 import { useReadmeCheck } from "@/components/use-readme-check";
 import { Segmented } from "@/components/ui/segmented";
 import { SwatchPicker } from "@/components/ui/swatch-picker";
@@ -99,6 +100,7 @@ export function BadgeBuilder({
         {repo && back && <ReadmeAddButton style={style} theme={theme} back={back} repo={repo} />}
       </div>
       {answer && <ReadmeBadgeMessage notice={answer} />}
+      <SponsorButtonLine pageUrl={`${base}/${username}`} repo={repo} />
     </div>
   );
 }
