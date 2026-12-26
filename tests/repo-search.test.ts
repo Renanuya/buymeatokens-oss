@@ -90,7 +90,7 @@ describe("repository search endpoint", () => {
   });
   it("honors the signup access gate before contacting GitHub", async () => {
     vi.stubEnv("GATED_SIGNUPS", "true");
-    vi.stubEnv("ADMIN_GITHUB_LOGINS", "");
+    vi.stubEnv("ADMIN_GITHUB_IDS", "");
     mocks.user!.username = null;
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
