@@ -41,8 +41,20 @@ export function initials(name: string): string {
   return letters.join("").toUpperCase();
 }
 
+/** Text with a NUL character: only a malformed address has one, and Postgres refuses a query that carries it. */
+export function hasNul(text: string): boolean {
+  return text.includes("\0");
+}
+
+/** A query parameter's first value. A malformed one (see hasNul) counts as missing. */
 export function first(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
+  const text = Array.isArray(value) ? value[0] : value;
+  return text === undefined || hasNul(text) ? undefined : text;
+}
+
+/** The message for a code from the address. Only the list's own codes count, not names every object inherits. */
+export function messageFor(messages: Record<string, string>, code: string | undefined): string | undefined {
+  return code !== undefined && Object.hasOwn(messages, code) ? messages[code] : undefined;
 }
 
 /** "Ada Lovelace" -> "Ada", but "The Octocat" stays whole (no "Buy The some AI tokens"). */
