@@ -13,6 +13,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **Blog post with our own data:** how many projects posted to Show HN have an AI co-author line in their commits, month
+  by month, with a chart, a table and a CSV.
 - **Token cost calculator** in the blog post about 1 million tokens, with current Claude prices. The Claude Code guide
   and three related posts are corrected against the December 2026 docs, and there is a new guide to funding an open source project. Blog titles no
   longer end with the site's name in search results.

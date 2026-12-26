@@ -21,6 +21,7 @@ export const REFRESHES = [
       "c56ee1cd30c0e823ac2d12c69b1c2e44", "c0c5ce5deae6f50bd8f27e6787c306e0",
     ],
   },
+  { id: "blog-refresh-2026-12-26-show-hn", slugs: ["show-hn-ai-co-author-data"], from: [] },
 ];
 const UTC_TODAY = "(now() AT TIME ZONE 'UTC')::date";
 const COLUMNS = `slug, title, description, answer, published_on, updated_on, category, keywords, featured, draft, body`;
