@@ -1,5 +1,6 @@
 import { appUrl } from "./config";
 import { query } from "./db";
+import { hasNul } from "./format";
 
 // Photos creators upload for their page. The browser squares and shrinks a photo to 512px before it's sent, so a
 // stored one is small; it's kept in the database (user_avatars) and served from /api/avatar/<user id>.
@@ -35,6 +36,7 @@ export async function saveAvatar(userId: string, bytes: Uint8Array, now = Date.n
 }
 
 export async function readAvatar(userId: string): Promise<{ type: string; bytes: Uint8Array; updatedAt: number } | null> {
+  if (hasNul(userId)) return null;
   const row = (await query("SELECT content_type, data, updated_at FROM user_avatars WHERE user_id = ?", [userId])).rows[0];
   if (!row) return null;
   return { type: String(row.content_type), bytes: new Uint8Array(Buffer.from(String(row.data), "base64")), updatedAt: Number(row.updated_at) };

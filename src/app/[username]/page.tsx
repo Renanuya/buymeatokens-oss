@@ -6,7 +6,7 @@ import { CreatorPageCta } from "@/components/creator-page-cta";
 import { Message } from "@/components/form-message";
 import { SiteFooter } from "@/components/site-footer";
 import { loadCreatorPage } from "@/lib/creator-page-data";
-import { first } from "@/lib/format";
+import { first, messageFor } from "@/lib/format";
 import { redirectOldHandle } from "@/lib/handle-redirect";
 import { NOT_FOUND_METADATA } from "@/lib/seo";
 import { pageMode } from "@/lib/page-mode";
@@ -52,7 +52,7 @@ export default async function CreatorPage({ params, searchParams }: Props) {
   // "Show more" under the supporters asks for a longer list.
   const supporters = clampInt(first(query.supporters), SUPPORTERS_SHOWN, SUPPORTERS_MAX, SUPPORTERS_SHOWN);
   const [page, viewer] = await Promise.all([loadCreatorPage(creator, supporters), getCurrentUser().catch(() => null)]);
-  const error = ERRORS[first(query.error) ?? ""];
+  const error = messageFor(ERRORS, first(query.error));
   const paypalThanks = first(query.paid) === "paypal";
 
   return (
