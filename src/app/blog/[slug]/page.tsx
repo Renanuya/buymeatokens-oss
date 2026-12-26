@@ -7,6 +7,7 @@ import { ArrowUpRight } from "@/components/icons";
 import { SiteFooter } from "@/components/site-footer";
 import { SignedInSwitch } from "@/components/signed-in-switch";
 import { SiteHeader } from "@/components/site-header";
+import { ShowHnChart } from "@/components/show-hn-chart";
 import { Button } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/text-link";
 import { TokenCalculator } from "@/components/token-calculator";
@@ -138,6 +139,7 @@ export default async function BlogPostPage({ params }: Props) {
                 </section>
               )}
               {post.slug === "what-1-million-tokens-buys" && <TokenCalculator />}
+              {post.slug === "show-hn-ai-co-author-data" && <ShowHnChart />}
               {post.headings.length > 2 && (
                 <details className="mb-10 rounded-2xl border border-line bg-surface px-5 py-4 lg:hidden">
                   <summary className="cursor-pointer text-sm font-semibold">On this page</summary>

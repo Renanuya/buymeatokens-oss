@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { HtmlFlags, InlineScript } from "@/components/inline-script";
 import { INTRO_SCRIPT } from "@/lib/intro";
 import { SIGNED_IN_SCRIPT } from "@/lib/signed-in-hint";
+import { countsSiteVisits, SITE_VISITS_SCRIPT, SITE_VISITS_SRC } from "@/lib/site-visits";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -56,6 +57,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <InlineScript html={SIGNED_IN_SCRIPT} />
         {/* Hides the landing intro when it already played on an earlier visit; see intro.ts. */}
         <InlineScript html={INTRO_SCRIPT} />
+        {/* Counts visits to our own pages, without cookies and never on creator pages; see site-visits.ts. */}
+        {countsSiteVisits && (
+          <>
+            <InlineScript html={SITE_VISITS_SCRIPT} />
+            <script defer src={SITE_VISITS_SRC} />
+          </>
+        )}
       </head>
       <body className="min-h-dvh bg-paper font-sans text-ink antialiased">
         <HtmlFlags />
