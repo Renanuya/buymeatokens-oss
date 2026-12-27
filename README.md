@@ -1,12 +1,12 @@
 # buymeatokens
 
-Let people pay for the AI tools behind your open-source project.
+A support page and README badge for developers who build with AI. Payments go straight to your PayPal or Stripe, and we don't take a cut.
 
-[![Buy me AI tokens](https://buymeatokens.com/api/badge/renanuya)](https://buymeatokens.com/renanuya)
+<p>
+<a href="https://buymeatokens.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/creator-page-dark.webp"><img src=".github/assets/readme/creator-page-light.webp" width="100%" alt="A creator's page with their supporters, monthly goal and support card"></picture></a>
+</p>
 
-They click the badge in your README, pick an amount and pay you through PayPal or Stripe. We don't take a cut.
-
-[Create your page](https://buymeatokens.com) · [Docs](docs/README.md) · [Roadmap](https://buymeatokens.com/roadmap) · [Discord](https://discord.gg/CbaChQphmW)
+<a href="https://buymeatokens.com">Create your page</a> · <a href="docs/README.md">Docs</a> · <a href="https://buymeatokens.com/roadmap">Roadmap</a> · <a href="https://discord.gg/CbaChQphmW">Discord</a>
 
 ## Add it to your README
 
