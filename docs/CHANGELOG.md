@@ -6,6 +6,15 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ## [Unreleased]
 
+### Added
+
+- **Payment history shows where each payment stands.** The Account page lists the latest payments as settled, partially
+  refunded or reversed. Payments we never got a final answer on are listed apart as unresolved, and pending ones are
+  counted. The CSV gets `status` and `refunded_amount` columns at the end and keeps reversed payments. Its `amount` is
+  again what the supporter sent, as its note says, so for what a creator kept, subtract the refunded amounts and leave
+  out the reversed payments. *Recent support* says how much of a payment was refunded
+  ([#253](https://github.com/Renanuya/buymeatokens-oss/issues/253)).
+
 ## [0.2.0] - 2026-12-27
 
 ### Added
