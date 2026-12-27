@@ -48,7 +48,7 @@ beforeAll(async () => {
   await mocks.db.exec(SCHEMA);
 });
 beforeEach(async () => {
-  await mocks.db.exec("TRUNCATE users CASCADE");
+  await mocks.db.exec("TRUNCATE users, ops_events CASCADE");
   vi.spyOn(Date, "now").mockReturnValue(NOW);
   vi.stubEnv("ADMIN_GITHUB_IDS", "1");
   mocks.getCurrentUser.mockReset().mockResolvedValue({ login: "owner", authId: "github:1" });
@@ -120,6 +120,36 @@ describe("badge adoption and registrations", () => {
     await mocks.db.exec("TRUNCATE users CASCADE");
     const empty = renderToStaticMarkup(await AdminPage({ searchParams: Promise.resolve({}) }));
     expect(empty).toContain("No GitHub registrations yet.");
+  });
+});
+
+describe("the admin page's lists", () => {
+  const page = async () => renderToStaticMarkup(await AdminPage({ searchParams: Promise.resolve({}) }));
+  const alerts = (n: number) => query(
+    "INSERT INTO ops_events (key, tag, detail, first_at, last_at) SELECT 'k' || i, 'problem-' || i, '', ?::bigint, ?::bigint - i FROM generate_series(1, ?::int) i",
+    [NOW, NOW, n],
+  );
+
+  it("shows the three latest alerts and folds the rest", async () => {
+    await alerts(3);
+    expect(await page()).not.toContain("<details");
+    await query("DELETE FROM ops_events");
+    await alerts(5);
+    const html = await page();
+    expect(html).toContain("Show 2 more");
+    const [open, folded] = html.split("<details");
+    for (const n of [1, 2, 3]) expect(open).toContain(`problem-${n}<`);
+    for (const n of [4, 5]) {
+      expect(open).not.toContain(`problem-${n}<`);
+      expect(folded).toContain(`problem-${n}<`);
+    }
+  });
+
+  it("says when a welcome email failed", async () => {
+    await account("maker");
+    expect(await page()).not.toContain("Welcome failed");
+    await query("INSERT INTO creator_email_deliveries (user_id, template, status, attempted_at) VALUES ('maker', ?, 'failed', ?)", [WELCOME_TEMPLATE, NOW]);
+    expect(await page()).toContain("Welcome failed · Preview emails");
   });
 });
 

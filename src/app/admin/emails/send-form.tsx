@@ -15,7 +15,7 @@ export function WelcomeSendForm({ userId, disabled, testTo, kind }: { userId: st
       <input type="hidden" name="userId" value={userId} />
       <input type="hidden" name="kind" value={kind} />
       <div>
-        <SubmitButton disabled={disabled} pendingText="Sending…" className="btn-dark w-full break-all px-5 py-3 text-sm">
+        <SubmitButton disabled={disabled} pendingText="Sending…" look="primary" size="md" className="w-full break-all">
           Send test to {testTo}
         </SubmitButton>
         <FormMessage state={answer} className="mt-2" />
