@@ -38,8 +38,8 @@ those pushes keep landing in the private archive.
 ## 2. Final checks
 
 ```bash
-gitleaks git --redact -v .            # the whole history must be clean
-gitleaks dir --redact -v .            # and the working tree
+gitleaks git --config .github/gitleaks.toml --redact -v .   # the whole history must be clean
+gitleaks dir --config .github/gitleaks.toml --redact -v .   # and the working tree
 git log --format='%an <%ae>' | sort -u   # only identities you're happy to publish
 ```
 
