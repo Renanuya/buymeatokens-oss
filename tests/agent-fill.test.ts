@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { AGENT_ANSWER_MAX_LENGTH, agentPrompt, answerDraft, readAgentAnswer, type AgentAnswer, type AgentPage } from "../src/lib/agent-fill";
+import {
+  AGENT_ANSWER_MAX_LENGTH,
+  agentPrompt,
+  answerDraft,
+  answerForProject,
+  readAgentAnswer,
+  readAgentProject,
+  type AgentAnswer,
+  type AgentPage,
+  type AgentProject,
+} from "../src/lib/agent-fill";
 import { tokenUseEntries } from "../src/lib/profile";
 
 const EMPTY: AgentPage = { name: "Maker", bio: "", tokenUse: "", thankYou: "", projectUrl: null, projectName: null, socials: {}, goal: null };
@@ -24,19 +34,62 @@ const errorOf = (pasted: string) => {
   return "error" in answer ? answer.error : null;
 };
 
+const REPO: AgentProject = { url: "https://github.com/maker/docsmith", repo: "maker/docsmith" };
+const NAMED: AgentProject = { name: "Docsmith" };
+
+describe("the project a prompt is about", () => {
+  it("reads a repository link, owner/repo, or else a name", () => {
+    for (const typed of ["https://github.com/maker/docsmith", "github.com/maker/docsmith.git", " maker/docsmith ", "www.github.com/maker/docsmith/issues/3"]) {
+      expect(readAgentProject(typed)).toEqual(REPO);
+    }
+    expect(readAgentProject("Docsmith")).toEqual(NAMED);
+    expect(readAgentProject("tiny.js")).toEqual({ name: "tiny.js" });
+    expect(readAgentProject("x".repeat(200))).toEqual({ name: "x".repeat(80) });
+  });
+
+  it("asks for one, and for the repository itself when a link isn't one", () => {
+    for (const typed of ["", "   ", "github.com/maker", "https://example.com/docs", "gitlab.com/maker/docsmith"]) {
+      expect(readAgentProject(typed)).toHaveProperty("error");
+    }
+  });
+
+  it("refuses an answer about another repository, and holds the others to the picked one", () => {
+    expect(answerForProject(read({ projectUrl: "github.com/maker/other", bio: "Text." }), REPO)).toEqual({
+      error: "This answer is about maker/other, not maker/docsmith. Ask your agent again, or change the project above.",
+    });
+    expect(answerForProject(read({ projectUrl: "github.com/Maker/Docsmith.git", bio: "Text." }), REPO)).toMatchObject({ projectUrl: REPO.url, bio: "Text." });
+    expect(answerForProject(read({ bio: "Text." }), REPO)).toMatchObject({ projectUrl: REPO.url });
+    expect(answerForProject(read({ projectUrl: "github.com/maker/other", bio: "Text." }), NAMED)).toMatchObject({ projectUrl: "https://github.com/maker/other" });
+  });
+});
+
 describe("the prompt for the creator's agent", () => {
+  it("names the project, tells the agent to check it has that one open, and to ask instead of guessing", () => {
+    const prompt = agentPrompt(null, REPO);
+    expect(prompt).toContain("It is for one project only: maker/docsmith (https://github.com/maker/docsmith).");
+    expect(prompt).toContain("check that the project you have open is that repository");
+    expect(prompt).toContain("stop and ask me");
+    expect(prompt).toContain('Always include "projectUrl"');
+    const named = agentPrompt(null, NAMED);
+    expect(named).toContain('It is for one project only: "Docsmith". It has no public repository.');
+    expect(named).toContain("stop and ask me");
+    expect(named).not.toContain('"projectUrl"');
+  });
+
   it("asks for the page address only in the guided setup, and shows the page only when there is one", () => {
-    expect(agentPrompt(null)).toContain('- "username"');
-    expect(agentPrompt(null)).not.toContain("<current-page>");
-    expect(agentPrompt(FULL)).not.toContain('- "username"');
-    expect(agentPrompt(FULL)).toContain('"projectUrl": "https://github.com/maker/docsmith"');
-    expect(agentPrompt(FULL)).toContain('"icon": "text"');
-    expect(agentPrompt(FULL)).not.toContain("\u001f");
+    expect(agentPrompt(null, REPO)).toContain('- "username"');
+    expect(agentPrompt(null, REPO)).not.toContain("<current-page>");
+    expect(agentPrompt(FULL, REPO)).not.toContain('- "username"');
+    expect(agentPrompt(FULL, REPO)).toContain('"projectName": "Docsmith"');
+    expect(agentPrompt(FULL, REPO)).toContain('"icon": "text"');
+    expect(agentPrompt(FULL, REPO)).not.toContain("\u001f");
   });
 
   it("changes nothing when it is pasted back instead of an answer", () => {
-    expect(errorOf(agentPrompt(null))).toContain("couldn't find");
-    expect(answerDraft(read(agentPrompt(FULL)), FULL)).toEqual({});
+    expect(errorOf(agentPrompt(null, REPO))).toContain("couldn't find");
+    const other: AgentProject = { url: "https://github.com/maker/other", repo: "maker/other" };
+    const pasted = answerForProject(read(agentPrompt(FULL, other)), REPO);
+    expect("error" in pasted ? pasted.error : answerDraft(pasted, FULL)).toEqual({});
   });
 });
 

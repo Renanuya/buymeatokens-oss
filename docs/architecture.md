@@ -104,7 +104,7 @@ Key modules in `src/lib`:
 | `payment-history.ts`, `payment-export.ts` | Where each payment stands, for the Account page and the payment history CSV |
 | `stream-alerts.ts` | Stream alert token (stored as a hash), the feed query and its cursor, the widget's URL options ([stream-alerts.md](stream-alerts.md)) |
 | `ai-draft.ts` | Prompts, provider chain and daily caps for "Write with AI" |
-| `agent-fill.ts` | "Fill with your AI agent": the prompt a creator gives their own agent, and the reading of the answer they paste back. Pure; an answer only becomes unsaved form values |
+| `agent-fill.ts` | "Fill with your AI agent": the prompt a creator gives their own agent for the project they name, and the reading of the answer they paste back. Pure; an answer only becomes unsaved form values |
 | `page-visits.ts`, `visit-source.ts`, `visit-client.ts` | Page analytics without cookies: counting visits and support starts with a daily salted mark, where visits come from, and the Analytics tab's numbers. The browser sends only `{ kind: "view" \| "start", ref: <?ref= tag>, referrer: <referring host> }`, never a page path or query; the same `ref` and `referrer` ride along on support actions. The server checks the types, ignores other fields, and keeps just the source category and domain |
 
 ## Access and pricing rules
