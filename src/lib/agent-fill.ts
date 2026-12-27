@@ -48,7 +48,8 @@ export type AgentFill = {
 
 // ---------- The prompt ----------
 
-const ABOUT_TARGET_LENGTH = 600;
+const ABOUT_MIN_LENGTH = 700;
+const ABOUT_TARGET_LENGTH = 950;
 
 /** The project as the prompt names it: its link as the page saves it, and its name on one line. */
 function named(project: KnownProject): { url: string; name: string } {
@@ -70,7 +71,9 @@ export function agentPrompt(project: KnownProject): string {
 The project is ${known.name ? `${known.name}: ` : ""}${known.url}
 If you have that repository open, read it there; otherwise open the link. If the repository you have open is a different project, do not describe it: stop and tell me.
 
-Read the README and whatever else you need (package metadata, docs, recent commits, open tasks). Then reply with one JSON object in a code block and nothing else:
+Study the project before you write. Read the whole README, the package metadata, the docs, the layout of the source and its main files, the last 20 or so commits and the open issues. You are ready when you can say what a person does with the project, what it is built from, how it works inside and what is being worked on now. The README's first paragraph reworded is not enough.
+
+Then reply with one JSON object in a code block and nothing else:
 
 \`\`\`json
 {
@@ -82,11 +85,20 @@ Read the README and whatever else you need (package metadata, docs, recent commi
 \`\`\`
 
 - project: the link of the repository you described, as above.
-- about: 2 to 4 short sentences, at most ${ABOUT_TARGET_LENGTH} characters. Say what the project is, what it does and who it is for, with one concrete detail that sets it apart. Third person, starting with the project's name. Plain prose: no headings, lists or links.
-- tokenUse: 3 to ${TOKEN_USE_MAX_ITEMS} lines, each at most ${TOKEN_USE_ITEM_MAX_LENGTH} characters, saying what AI tokens will pay for in this project, such as "Reviewing pull requests" or "Writing tests for the parser". Base them on work this project really needs. "icon" is one of: ${TOKEN_USE_ICONS.map((icon) => icon.name).join(", ")}.
+- about: three short paragraphs with a blank line between them, ${ABOUT_MIN_LENGTH} to ${ABOUT_TARGET_LENGTH} characters in all. First, what the project is and what a person does with it. Second, how it works, in details only this project has: what it is built from, its main parts, the commands, formats and numbers the repository states. Third, who it is for and what is being worked on now, going by recent commits and open issues. Write for a developer who has never used the project. Third person, starting with the project's name. Plain prose: no headings, lists, bold or links.
+- tokenUse: 4 to ${TOKEN_USE_MAX_ITEMS} lines, each at most ${TOKEN_USE_ITEM_MAX_LENGTH} characters, each one a piece of work an AI agent would do in this project, named by the part it touches, such as "Porting the tokenizer tests to Vitest". Take them from open issues, TODOs, recent commits and the roadmap, but name the area of work, not one ticket: no issue numbers, and each line should still be true in a few months. Lines that fit any project, such as "Fixing bugs" or "Writing documentation", are not wanted. "icon" is one of: ${TOKEN_USE_ICONS.map((icon) => icon.name).join(", ")}.
 - links: only the ones you find in the project (README, package metadata, funding file). "github" is the maintainer's profile, not the repository. Leave the others as "".
-- Write in English, in a plain, specific and calm voice. No hype words, no emojis, no exclamation marks.
-- Use only facts you find in the project. Never invent numbers, users, sponsors, links or plans. Leave out anything you can't find.`;
+
+How to write "about" and "tokenUse":
+- Each sentence states a fact a reader could check in the repository. If a sentence would be just as true of another project, put a detail of this one in its place or delete it.
+- Use only what you find in the project. Never invent numbers, users, sponsors, links or plans. Leave out what you can't find.
+- Say "is" and "has", not "serves as", "stands as", "boasts", "features" or "offers".
+- No praise and no claims of importance: nothing is powerful, robust, seamless, modern, comprehensive, cutting-edge, innovative, key, crucial, pivotal, vibrant, rich or a game changer.
+- Do not end a sentence with a comment that starts with an "-ing" word, such as ", making it easy to..." or ", ensuring that...". End it at the fact.
+- No "not just X but Y", no "X rather than Y", no "whether you are X or Y", no "from X to Y". Do not list things in threes for rhythm.
+- Do not use these words: additionally, moreover, furthermore, delve, leverage, enhance, foster, streamline, empower, showcase, highlight, underscore, landscape, ecosystem, journey, testament, tapestry, align with, aims to, designed to, commitment.
+- No closing sentence that sums up, no sentence about challenges or the future unless the repository states a plan, and no "experts", "many users" or "the community" without a source in the repository.
+- Write in English. No em dashes, emojis, exclamation marks or curly quotes.`;
 }
 
 // ---------- The answer ----------
