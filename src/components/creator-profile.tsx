@@ -12,12 +12,12 @@ import { displayUrl, githubRepo, tokenUseEntries, type GoalPeriod } from "@/lib/
 import { socialEntries, type Socials } from "@/lib/socials";
 
 /** One card per network: logo, network name, and the handle or address. */
-/** `appear` (the page editor) lets each link rise in as it's added. */
-export function SocialLinks({ socials, className = "", appear = false }: { socials: Socials; className?: string; appear?: boolean }) {
+/** `appear` (the page editor) lets each link rise in as it's added. `narrow` is for a column too slim for three cards in a row. */
+export function SocialLinks({ socials, className = "", appear = false, narrow = false }: { socials: Socials; className?: string; appear?: boolean; narrow?: boolean }) {
   const entries = socialEntries(socials);
   if (!entries.length) return null;
   return (
-    <ul className={`grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3 ${className}`} aria-label="Links">
+    <ul className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${narrow ? "" : "xl:grid-cols-3"} ${className}`} aria-label="Links">
       {entries.map((s) => (
         <li key={s.key} className={`min-w-0 ${appear ? "rise-in" : ""}`}>
           <a

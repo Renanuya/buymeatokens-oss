@@ -22,7 +22,7 @@
   "src/app/dashboard/settings/directory-card.tsx": { "arbitrary-text-size": 1 },
   "src/app/dashboard/settings/handle-card.tsx": { "arbitrary-text-size": 1 },
   "src/app/dashboard/settings/page-editor.tsx": { "arbitrary-easing": 1, "arbitrary-radius": 9, "arbitrary-shadow": 2, "arbitrary-text-size": 6, "button-override": 1, "hand-written-pill": 3, "raw-button": 5 },
-  "src/app/dashboard/settings/page.tsx": { "arbitrary-text-size": 3 },
+  "src/app/dashboard/settings/page.tsx": { "arbitrary-text-size": 1 },
   "src/app/dashboard/settings/photo-cropper.tsx": { "arbitrary-radius": 1, "button-override": 1, "hand-written-pill": 1, "raw-button": 4 },
   "src/app/dashboard/settings/settings-list.tsx": { "arbitrary-radius": 1, "arbitrary-text-size": 2 },
   "src/app/discord/roles/page.tsx": { "arbitrary-radius": 1, "arbitrary-shadow": 1, "arbitrary-text-size": 3, "arbitrary-tracking": 1, "button-override": 1, "hand-written-card": 1 },

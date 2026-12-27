@@ -8,6 +8,15 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **Fill with AI agent.** After the project is chosen, the guided setup has a new step before payments: it gives a
+  prompt to copy into the AI agent you already code with (Claude Code, Cursor, Codex) and a box for its answer. The site
+  reads the description, "where the tokens go" and links from the answer, shows each part as the page will show it
+  with a button to leave it out, and saves the rest through the same checks as typed values. The prompt always names the project you chose, and an answer about
+  another repository is flagged. It has the agent study the repository first, then introduce the project to someone
+  deciding whether to support it: what it is, what a person does with it and what sets it apart, in three paragraphs
+  of facts it found, with no status updates or internals and in plain wording without filler phrases. The step can be skipped, and is passed over when no project was chosen. The
+  Page tab has the same thing behind a *Fill with AI agent* button once the page has a project. The site sends nothing
+  to a model for this and needs no key.
 - **Find a creator in the admin area.** Registrations can be searched by name, GitHub login or page address (a pasted
   link works too), narrowed to creators who are missing a page, a project, a payment method or a README badge, with a
   count next to each, and sorted by date or badge copies. Paging keeps the search and stays at the list. Emails aren't

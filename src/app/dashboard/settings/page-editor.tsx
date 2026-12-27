@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { AgentFill } from "@/components/agent-fill";
 import { CreatorPageBody, EDITABLE_PARTS, type CreatorPageModel, type EditablePart } from "@/components/creator-page";
 import { RestingGoal } from "@/components/creator-profile";
 import { Message } from "@/components/form-message";
+import { ArrowUpRight } from "@/components/icons";
 import { SolidGlyph, Spinner } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
 import {
@@ -879,10 +882,15 @@ export function PageEditor({
   repos,
   aiDrafts,
   readme,
+  address,
+  href,
 }: {
   saved: CreatorPageModel;
   repos: RepoSuggestion[];
   aiDrafts: boolean;
+  /** The page's address as text (host/username) and its link, for the line above the page. */
+  address: string;
+  href: string;
   /** The saved GitHub project (if any), the badge and how the last "Add to README" went, for the quick add under the project. */
   readme: { repo: string | null; badgeSrc: string; notice: ReadmeBadgeNotice | null };
 }) {
@@ -1285,6 +1293,28 @@ export function PageEditor({
 
   return (
     <>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-3 text-note text-muted">
+        <p className="min-w-0 truncate font-semibold text-ink">{address}</p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {/* About the saved project, so it shows once there is one. It saves at once, so it waits until what's typed on the
+              page is saved or discarded. */}
+          {saved.projectUrl && (
+            <AgentFill
+              project={{ url: saved.projectUrl, name: saved.projectName }}
+              current={{ bio: saved.bio, tokenUse: saved.tokenUse, socials: saved.socials }}
+              apply={(form) => updateProfileAction({}, form)}
+              blocked={changed || busy ? "Save or discard your changes first" : null}
+              onApplied={() => {
+                startOver();
+                setDone(true);
+              }}
+            />
+          )}
+          <Link href={href} target="_blank" className="link-arrow text-note">
+            Open your page <ArrowUpRight className="size-3" />
+          </Link>
+        </div>
+      </div>
       {/* The editor stays in the page while previewing (hidden), so nothing typed is lost by looking. */}
       <div hidden={previewing}>{body}</div>
       {previewing && (
