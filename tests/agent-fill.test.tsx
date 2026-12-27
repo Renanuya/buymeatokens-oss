@@ -96,6 +96,9 @@ describe("the prompt for the creator's agent", () => {
     expect(prompt).toContain("three short paragraphs");
     expect(prompt).toContain("If a sentence would be just as true of another project");
     expect(prompt).toContain("No em dashes");
+    expect(prompt).toContain("is deciding whether to support it");
+    expect(prompt).toContain("about is not a status update.");
+    expect(prompt).toContain("in words a supporter who has never read the code understands");
   });
 
   it("keeps a creator's project name on one line, so it can't add instructions of its own", () => {

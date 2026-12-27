@@ -71,7 +71,7 @@ export function agentPrompt(project: KnownProject): string {
 The project is ${known.name ? `${known.name}: ` : ""}${known.url}
 If you have that repository open, read it there; otherwise open the link. If the repository you have open is a different project, do not describe it: stop and tell me.
 
-Study the project before you write. Read the whole README, the package metadata, the docs, the layout of the source and its main files, the last 20 or so commits and the open issues. You are ready when you can say what a person does with the project, what it is built from, how it works inside and what is being worked on now. The README's first paragraph reworded is not enough.
+Study the project before you write. Read the whole README, the package metadata, the docs, the layout of the source and its main files, recent commits and open issues. You are ready when you can say what the project is for, who uses it, what they do with it and what they get, and how it differs from similar tools. The README's first paragraph reworded is not enough.
 
 Then reply with one JSON object in a code block and nothing else:
 
@@ -85,8 +85,9 @@ Then reply with one JSON object in a code block and nothing else:
 \`\`\`
 
 - project: the link of the repository you described, as above.
-- about: three short paragraphs with a blank line between them, ${ABOUT_MIN_LENGTH} to ${ABOUT_TARGET_LENGTH} characters in all. First, what the project is and what a person does with it. Second, how it works, in details only this project has: what it is built from, its main parts, the commands, formats and numbers the repository states. Third, who it is for and what is being worked on now, going by recent commits and open issues. Write for a developer who has never used the project. Third person, starting with the project's name. Plain prose: no headings, lists, bold or links.
-- tokenUse: 4 to ${TOKEN_USE_MAX_ITEMS} lines, each at most ${TOKEN_USE_ITEM_MAX_LENGTH} characters, each one a piece of work an AI agent would do in this project, named by the part it touches, such as "Porting the tokenizer tests to Vitest". Take them from open issues, TODOs, recent commits and the roadmap, but name the area of work, not one ticket: no issue numbers, and each line should still be true in a few months. Lines that fit any project, such as "Fixing bugs" or "Writing documentation", are not wanted. "icon" is one of: ${TOKEN_USE_ICONS.map((icon) => icon.name).join(", ")}.
+- about: three short paragraphs with a blank line between them, ${ABOUT_MIN_LENGTH} to ${ABOUT_TARGET_LENGTH} characters in all. The reader sees the project for the first time and is deciding whether to support it. Introduce the project and nothing else. First, what it is, and whose problem it solves. Second, what a person does with it and what they get, with a concrete example of use from the README or docs. Third, what sets it apart from similar tools, in facts the repository states. Third person, starting with the project's name. Plain prose: no headings, lists, bold or links.
+- about is not a status update. Everything in it should still be true in six months. Leave out commits, issues, versions, recent changes, bugs, plans, install and setup commands, file names, and internals a user never sees, such as database tables or function names. You read those to understand the project, not to repeat them. A technical fact belongs only when it matters to the people who use the project, such as the language of a library. Not wanted: "Recent commits added CSV export, and an open issue asks for dark mode." Wanted: "A teacher uploads a class list and gets a seating chart to print."
+- tokenUse: 4 to ${TOKEN_USE_MAX_ITEMS} lines, each at most ${TOKEN_USE_ITEM_MAX_LENGTH} characters, each one a kind of work an AI agent would do in this project. Find them in open issues, TODOs, recent commits and the roadmap, then write each in words a supporter who has never read the code understands: name the feature as a user knows it, not files, functions or issue numbers, and make it a line that is still true in a few months. Not wanted: "Fixing bugs" (fits any project) or "Refactoring parse_args in core.py" (only a contributor follows it). Wanted: "Making shell completion work in PowerShell". "icon" is one of: ${TOKEN_USE_ICONS.map((icon) => icon.name).join(", ")}.
 - links: only the ones you find in the project (README, package metadata, funding file). "github" is the maintainer's profile, not the repository. Leave the others as "".
 
 How to write "about" and "tokenUse":
@@ -97,7 +98,7 @@ How to write "about" and "tokenUse":
 - Do not end a sentence with a comment that starts with an "-ing" word, such as ", making it easy to..." or ", ensuring that...". End it at the fact.
 - No "not just X but Y", no "X rather than Y", no "whether you are X or Y", no "from X to Y". Do not list things in threes for rhythm.
 - Do not use these words: additionally, moreover, furthermore, delve, leverage, enhance, foster, streamline, empower, showcase, highlight, underscore, landscape, ecosystem, journey, testament, tapestry, align with, aims to, designed to, commitment.
-- No closing sentence that sums up, no sentence about challenges or the future unless the repository states a plan, and no "experts", "many users" or "the community" without a source in the repository.
+- No closing sentence that sums up, no sentence about challenges or the future, and no "experts", "many users" or "the community" without a source in the repository.
 - Write in English. No em dashes, emojis, exclamation marks or curly quotes.`;
 }
 
