@@ -49,34 +49,46 @@
       translate: 0 -10px;
     }
   }
+}
 
-  /* Landing demo: after a "payment", token tiles hop out of the button and fly into the README badge. */
-  --animate-token-fly: token-fly 0.95s linear forwards;
-  @keyframes token-fly {
-    0% {
-      transform: translate(0, 0) scale(0.4) rotate(0deg);
-      opacity: 0;
-      animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
-    }
-    30% {
-      transform: translate(var(--jx, 0px), -38px) scale(1.05) rotate(var(--rot, 0deg));
-      opacity: 1;
-      animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.4);
-    }
-    94% {
-      opacity: 1;
-    }
-    100% {
-      transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(0.35) rotate(0deg);
-      opacity: 0;
-    }
+@media (prefers-reduced-motion: no-preference) {
+  .support-demo {
+    --demo-ease: cubic-bezier(0.2, 0, 0, 1);
   }
+  .support-demo :is(button, input, label) {
+    transition-duration: 180ms;
+    transition-timing-function: var(--demo-ease);
+  }
+  .demo-pay-label {
+    animation: demo-label-in 180ms var(--demo-ease) both;
+  }
+  @keyframes demo-label-in {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .support-demo .demo-badge {
+    transition: opacity 180ms ease-in-out;
+  }
+  /* Keep the card in place while the scripted text and badge reset. */
+  .support-demo[data-resetting] .support-card-field {
+    color: transparent;
+  }
+  .support-demo[data-resetting] .demo-badge {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .support-demo *, .support-demo *::before { transition: none; animation: none; }
 }
 
 html { scroll-behavior: smooth; }
+/* The root crossfade switches the whole palette together. A second color transition on a
+   filter would briefly put gray text on a gray surface as it catches up to the new theme. */
+html.theme-crossfade .browse-page * { transition: none; }
 /* Links to a part of a page, and scripted scrolls that name no behaviour, jump instead of gliding. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .browse-page * { transition: none; }
 }
 
 body {
@@ -136,10 +148,23 @@ body {
     @apply p-5 sm:p-8;
   }
   .form-inset-step {
-    @apply pt-7 sm:pt-10;
+    @apply pt-7 sm:pt-10 big-text:px-3;
+  }
+  /* An extra pixel inside the existing border marks selection without shifting content.
+     The separate outer outline can move between options without changing the selection. */
+  .choice-selected {
+    @apply border-selected-edge bg-selected-bg inset-ring-1 inset-ring-selected-edge;
   }
   .field {
     @apply w-full rounded-xl border border-field-edge bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-placeholder focus:border-focus focus:ring-4 focus:ring-focus/15 aria-invalid:border-danger-edge aria-invalid:focus:border-danger-focus aria-invalid:focus:ring-danger-ring;
+  }
+  /* A magnifier or chevron identifies these controls even with a quiet edge.
+     Keep the stronger field boundary for text boxes without an icon. */
+  .field-filter {
+    @apply border-button-edge;
+  }
+  .field-filter:hover:not(:focus, :disabled, [aria-invalid="true"]) {
+    @apply border-button-hover-edge;
   }
   /* A field beside a button: both 44px. */
   .field-fixed {
@@ -546,7 +571,7 @@ html[data-auth="in"] .auth-in { display: contents; }
   .blog-table th { white-space: normal; }
 }
 
-/* Guided setup (src/app/onboarding). A step's blocks rise in one after another; the step icon pops and draws in. */
+/* Guided setup (src/app/onboarding). A step's blocks rise in one after another and the step icon pops in. */
 @keyframes setup-rise {
   from {
     opacity: 0;
@@ -588,24 +613,6 @@ html[data-auth="in"] .auth-in { display: contents; }
 .setup-burst {
   animation: setup-burst 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
-/* Hidden until it starts, so the round line caps don't show as dots before the stroke is drawn. */
-@keyframes glyph-draw {
-  0% {
-    stroke-dashoffset: 1;
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-}
-.glyph-draw :is(path, circle, rect) {
-  stroke-dasharray: 1;
-  animation: glyph-draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.25s both;
-}
 /* A panel that opens to its content's height. */
 .expand {
   display: grid;
@@ -627,10 +634,6 @@ html[data-auth="in"] .auth-in { display: contents; }
   }
   .setup-burst {
     display: none;
-  }
-  .glyph-draw :is(path, circle, rect) {
-    stroke-dasharray: none;
-    animation: none;
   }
   .expand {
     transition: none;
@@ -842,19 +845,21 @@ html[data-auth="in"] .auth-in { display: contents; }
   }
 }
 
-/* Home FAQ (src/app/page.tsx): an answer opens and closes smoothly instead of jumping. Browsers that can animate the
-   details content to its own height do; the others still fade the answer in. */
-.faq-item {
+/* Native details keep working without script. Animate to the content's own height where supported. */
+.faq-item,
+.roadmap-details {
   interpolate-size: allow-keywords;
 }
-.faq-item::details-content {
+.faq-item::details-content,
+.roadmap-details::details-content {
   block-size: 0;
   overflow: clip;
   transition:
     block-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
     content-visibility 0.35s allow-discrete;
 }
-.faq-item[open]::details-content {
+.faq-item[open]::details-content,
+.roadmap-details[open]::details-content {
   block-size: auto;
 }
 @keyframes faq-answer {
@@ -867,7 +872,8 @@ html[data-auth="in"] .auth-in { display: contents; }
   animation: faq-answer 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .faq-item::details-content {
+  .faq-item::details-content,
+  .roadmap-details::details-content {
     transition: none;
   }
   .faq-item[open] > p {

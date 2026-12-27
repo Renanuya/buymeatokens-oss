@@ -1,0 +1,10 @@
+Font Awesome Free 7.3.1 by @fontawesome
+Copyright 2026 Fonticons, Inc. https://fontawesome.com/
+
+Solid and Brands SVG icons are licensed under CC BY 4.0.
+https://fontawesome.com/license/free
+https://creativecommons.org/licenses/by/4.0/
+
+buymeatokens uses a subset of the original SVG paths with custom sizing,
+view boxes and colors. The diagonal arrow is a rotated right arrow.
+Brand icons represent their respective owners.

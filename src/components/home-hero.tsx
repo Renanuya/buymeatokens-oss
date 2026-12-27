@@ -1,6 +1,7 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { SolidGlyph } from "./glyph";
+import { bundleTile } from "./support-controls";
 import { CopyIconButton } from "@/components/ui/copy-button";
 import { HeroDepth } from "./hero-depth";
 import { FlippableToken } from "./flippable-token";
@@ -118,9 +119,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
                 {SUPPORT_BUNDLES.map((n) => (
                   <span
                     key={n}
-                    className={`grid h-10 w-14 place-items-center rounded-xl border text-[14px] font-semibold tracking-[-0.02em] ${
-                      n === SUPPORT_BUNDLES[1] ? "border-focus bg-lilac-soft text-accent-text" : "border-line text-ink"
-                    }`}
+                    className={`${bundleTile("preview", n === SUPPORT_BUNDLES[1])} w-14 text-sm font-semibold tracking-[-0.02em] text-ink`}
                   >
                     {n}M
                   </span>

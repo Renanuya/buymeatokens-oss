@@ -55,7 +55,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
 
   const mode = pageMode(creator);
   const hasGoal = creator.goalUnits !== null && creator.goalStartedAt !== null;
-  const font = (name: string) => readFile(join(process.cwd(), "assets/fonts", name));
+  const font = (name: string) => readFile(join(process.cwd(), "src/assets/fonts", name));
   const [stats, reached, avatar, bold, semibold, boldExt, semiboldExt] = await Promise.all([
     getStats(creator.id, mode),
     goalReached(creator),

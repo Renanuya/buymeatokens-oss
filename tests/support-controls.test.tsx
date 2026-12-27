@@ -7,7 +7,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }))
 import { SupportForm } from "../src/app/[username]/support-form";
 import { DemoSupportCard } from "../src/components/demo-support-card";
 import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_MESSAGE_MAX } from "../src/lib/pricing";
-import { METHOD_CHOICE, bundleTile } from "../src/components/support-controls";
+import { METHOD_CHOICE, METHOD_SELECTED, bundleTile } from "../src/components/support-controls";
 
 const live = renderToStaticMarkup(
   <SupportForm username="demo" displayName="Demo" avatarUrl={null} cardEnabled paypalEnabled usdcAddress={null} disabledReason={null} />,
@@ -16,6 +16,16 @@ const demo = renderToStaticMarkup(<DemoSupportCard />);
 const count = (html: string, part: string) => html.split(part).length - 1;
 
 describe("support payment controls", () => {
+  it("keeps keyboard focus separate from persistent selection", () => {
+    for (const size of ["preview", "compact", "regular"] as const) {
+      expect(bundleTile(size, true)).toContain("choice-selected");
+      expect(bundleTile(size, false)).not.toContain("choice-selected");
+      for (const picked of [true, false]) {
+        expect(bundleTile(size, picked)).toContain("focus-visible:outline-dashed focus-visible:outline-offset-2");
+      }
+    }
+  });
+
   it("gives the two tile variants the same shape and only a different height", () => {
     for (const active of [true, false]) {
       expect(bundleTile("compact", active).replace("min-h-12.5", "min-h-15")).toBe(bundleTile("regular", active));
@@ -54,5 +64,6 @@ describe("support payment controls", () => {
   ])("gives both method choices on the %s a 44px minimum", (_, html) => {
     expect(METHOD_CHOICE).toContain("min-h-11");
     expect(count(html, METHOD_CHOICE)).toBe(2);
+    expect(count(html, METHOD_SELECTED)).toBe(1);
   });
 });

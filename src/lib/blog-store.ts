@@ -33,6 +33,11 @@ export const REFRESHES = [
       "8a87bccff70ee473093cbb5eae7cb2d7", "a83949a2085aba173695e8fd4b458cc9",
     ],
   },
+  {
+    id: "blog-refresh-2026-12-27-codex-form",
+    slugs: ["codex-for-open-source"],
+    from: ["e0a5d81c9abbd835a72ae85bc531ac8a"],
+  },
 ];
 const UTC_TODAY = "(now() AT TIME ZONE 'UTC')::date";
 const COLUMNS = `slug, title, description, answer, published_on, updated_on, category, keywords, featured, draft, body`;
