@@ -1,8 +1,9 @@
 <h1 align="center">buymeatokens</h1>
 
 <p align="center">
-<b>A support page and README badge for developers who build with AI.</b><br>
-People pay for the AI tools behind your project. The money goes straight to you, and we take 0%.
+buymeatokens is a tip page for developers who pay for AI tools.<br>
+A $5 tip shows up as 5M tokens, and the money lands in your own PayPal or Stripe account.<br>
+We don't take a cut.
 </p>
 
 <p align="center">
@@ -16,32 +17,35 @@ People pay for the AI tools behind your project. The money goes straight to you,
 <a href="https://buymeatokens.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/support-card-dark.webp"><img src=".github/assets/readme/support-card-light.webp" width="340" alt="The card on a creator's page: supporters pick 5M, 10M or 25M AI tokens, leave a message and pay"></picture></a>
 </p>
 
-## Get started
+## Set up your page
 
-1. **Claim your page.** Sign in with GitHub at [buymeatokens.com](https://buymeatokens.com) and pick your link.
-2. **Connect PayPal or Stripe.** Payment provider fees still apply.
-3. **Add the badge to your README.** Replace `you` with your page name:
+Sign in at [buymeatokens.com](https://buymeatokens.com) with your GitHub account and choose a page name. For PayPal, all
+we need is your PayPal email. Stripe takes a restricted key that you create in your Stripe dashboard. Both still charge
+their usual fees.
 
-   ```markdown
-   [![Buy me AI tokens](https://buymeatokens.com/api/badge/you)](https://buymeatokens.com/you)
-   ```
+Then paste this into your project's README, with your page name in place of `you`:
 
-It looks like this, and this one supports buymeatokens itself:
+```markdown
+[![Buy me AI tokens](https://buymeatokens.com/api/badge/you)](https://buymeatokens.com/you)
+```
+
+It looks like this. This one goes to the page of Renan, who builds buymeatokens:
 
 [![Buy me AI tokens](https://buymeatokens.com/api/badge/renanuya)](https://buymeatokens.com/renanuya)
 
-## Features
+## What it does
 
-- **Simple amounts:** support is counted in AI tokens, 1M for $1. You receive money, not provider credits.
-- **Live badges:** five styles and seven colours that show your tokens, goal or supporters.
-- **Goals:** set one target, or a new one every month.
-- **Messages:** supporters leave a note, and you can like it and reply.
-- **Stream alerts:** show new support in [OBS and Streamlabs](docs/stream-alerts.md).
-- **Webhooks:** send signed events to [your own tools](docs/webhooks.md).
+1M tokens is always $1. The tokens are only a way to count: supporters pay in dollars and you get dollars, which you can
+spend on whichever AI tool you use. People can leave a message with their tip, and you can reply to it on your page.
 
-[See all features](docs/features.md)
+If you're saving up for something, set a funding goal. It can start over every month. The README badge can show how close
+you are, or how many supporters you have, and there are seven colours to pick from.
 
-## Development
+If you stream, there is a [browser source for OBS and Streamlabs](docs/stream-alerts.md) that shows an alert when a tip is
+confirmed. You can also have each tip sent to your own server as a [signed webhook](docs/webhooks.md). The rest is in the
+[feature list](docs/features.md).
+
+## Run it locally
 
 You need Node.js 26 and Docker.
 
@@ -53,14 +57,15 @@ docker compose up -d db
 cp .env.example .env.local
 ```
 
-Add [three random secrets](docs/development.md#2-create-envlocal) to `.env.local`, run `npm run dev` and open
-http://localhost:3000. Only use a local or throwaway database, because the app changes its schema. The
-[development guide](docs/development.md) has the rest.
+Before the first start, `.env.local` needs [three random secrets](docs/development.md#2-create-envlocal). After that,
+`npm run dev` starts the app at http://localhost:3000. It creates and alters tables when it first connects, so never point
+it at a database you want to keep. The [development guide](docs/development.md) also covers test payments and logging in
+without GitHub.
 
-**Want to contribute?** Read the [contributing guide](.github/CONTRIBUTING.md) and pick a
-[good first issue](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue). Please report security problems
-[privately](.github/SECURITY.md).
+If you'd like to help, the [contributing guide](.github/CONTRIBUTING.md) explains how a change gets merged, and there is a
+list of [good first issues](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue). Found a security
+problem? Please [report it privately](.github/SECURITY.md) and don't open an issue.
 
 ## License
 
-[AGPL-3.0](LICENSE). The buymeatokens name and logo are [not included](docs/TRADEMARKS.md).
+The code is under the [AGPL-3.0](LICENSE). The buymeatokens name and logo are [not part of that](docs/TRADEMARKS.md).
