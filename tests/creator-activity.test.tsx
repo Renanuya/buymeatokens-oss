@@ -32,6 +32,7 @@ import { creatorEmail, enrollCreatorEmails, sendCreatorWelcome, sendCreatorRemin
   processCreatorEmails, getCreatorEmailRecipient, backfillCandidates, backfillCreatorReminder,
   WELCOME_TEMPLATE, REMINDER_TEMPLATE, REMINDER_DELAY } from "../src/lib/creator-emails";
 import { upsertAuthUser } from "../src/lib/users";
+import { USDC_PAUSED } from "../src/lib/usdc-status";
 import { POST as emailCron } from "../src/app/api/cron/emails/route";
 
 const NOW = 1_800_000_000_000;
@@ -177,6 +178,13 @@ describe("finding a registration", () => {
     // The search and the step narrow the list together.
     expect((await find({ missing: "payment", q: "linus" })).ids).toEqual(["linus"]);
     expect((await find({ missing: "page", q: "linus" })).ids).toEqual([]);
+  });
+
+  it("counts a page with only a USDC address as missing a payment method while USDC is paused", async () => {
+    await query("UPDATE users SET usdc_address = '0x0000000000000000000000000000000000000001' WHERE id IN ('linus', 'maker_x')");
+    expect(await find({ missing: "payment" })).toEqual({ ids: USDC_PAUSED ? ["linus", "grace"] : ["grace"], total: USDC_PAUSED ? 2 : 1 });
+    // The email preview says the same about the same creator.
+    expect((await getCreatorEmailRecipient("linus"))?.hasPaymentMethod).toBe(!USDC_PAUSED);
   });
 
   it("sorts, and ignores values it doesn't know", async () => {

@@ -35,6 +35,11 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   Missing details are left out rather than failing the message, and if Discord refuses a card the old plain message is
   sent instead ([#142](https://github.com/Renanuya/buymeatokens-oss/issues/142)).
 
+### Fixed
+
+- **"No payment method" in the admin area** also lists creators whose only method is a USDC address, which takes no
+  payments while USDC is paused. The setup reminder already counted them that way.
+
 ### Removed
 
 - **Applications for early access:** the form, its review actions and email, and the `GATED_SIGNUPS` setting. Anyone can sign in
