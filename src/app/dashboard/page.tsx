@@ -13,8 +13,6 @@ import { SolidGlyph, PaymentMark } from "@/components/glyph";
 import { ArrowUpRight, CheckDot } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
 import { ShareButtons } from "@/components/share-buttons";
-import { signupsGated } from "@/lib/access";
-import { referralStats } from "@/lib/applications";
 import { planState } from "@/lib/billing";
 import { appUrl } from "@/lib/config";
 import { isContributor } from "@/lib/contributors";
@@ -48,12 +46,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const mode = user.stripeMode ?? "live";
   const hasGoal = user.goalUnits !== null && user.goalStartedAt !== null;
-  const [stats, recent, goalReached, history, referrals, contributor, visitors] = await Promise.all([
+  const [stats, recent, goalReached, history, contributor, visitors] = await Promise.all([
     getStats(user.id, mode),
     listRecentPaid(user.id, null, RECENT_SHOWN),
     progressOf(user),
     earningsHistory(user.id, mode),
-    referralStats(user.id),
     isContributor(isSeededDemoCreator(user) ? null : user.login),
     visitorsSince(user.id, Date.now() - 29 * 86_400_000).catch(() => null),
   ]);
@@ -64,7 +61,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const base = appUrl();
   const host = new URL(base).host;
   const pageUrl = `${base}/${username}`;
-  const inviteUrl = `${base}/r/${username}`;
   const firstName = shortName(user.displayName) || username;
   const payments = [
     { method: "paypal" as const, title: "PayPal", color: "text-paypal-mark", detail: user.paypalEmail },
@@ -328,28 +324,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </Reveal>
 
           {!shortList && alerts}
-
-          {signupsGated() && (
-            <Reveal delay={300}>
-              <div className="card card-inset h-full">
-                <CardHead title="Invite builders">
-                  <span className="text-xs text-muted">
-                    <span className="font-semibold text-ink">{referrals.applied}</span> applied
-                    {referrals.approved > 0 && ` · ${referrals.approved} in`}
-                  </span>
-                </CardHead>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  We&apos;re in early access. People who apply with your link skip ahead in the queue.
-                </p>
-                <div className="mt-4">
-                  <LinkField href={inviteUrl}>
-                    <span className="text-muted">{host}/r/</span>
-                    <span className="font-semibold text-ink">{username}</span>
-                  </LinkField>
-                </div>
-              </div>
-            </Reveal>
-          )}
         </div>
         {shortList && alerts}
       </div>

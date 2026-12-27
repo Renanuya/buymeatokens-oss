@@ -143,8 +143,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS donations_tx_hash ON donations(tx_hash);
 -- PayPal: creators add their PayPal email; tx_hash holds PayPal's txn_id for method 'paypal'.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS paypal_email TEXT;
 
--- Early access: only approved users can claim a page. access_status is NULL (never applied),
--- 'pending', 'approved' or 'rejected'. Everyone who already has a page keeps access.
+-- From when a page needed an approved application. Nothing reads access_status or writes new applications any more;
+-- the rows stay until their account is deleted (src/lib/account-deletion.ts).
 ALTER TABLE users ADD COLUMN IF NOT EXISTS access_status TEXT;
 UPDATE users SET access_status = 'approved' WHERE username IS NOT NULL AND access_status IS NULL;
 

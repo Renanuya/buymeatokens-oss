@@ -10,8 +10,7 @@ import { GET } from "../src/app/api/github/repos/route";
 
 const repo = (name: string, stars: number, extra = {}) => ({ name, html_url: `https://github.com/maker/${name}`, stargazers_count: stars, description: `${name} description`, ...extra });
 beforeEach(() => {
-  mocks.user = { login: "maker", username: "maker", authId: "github:42", accessStatus: null } as User;
-  vi.stubEnv("GATED_SIGNUPS", "false");
+  mocks.user = { login: "maker", username: "maker", authId: "github:42" } as User;
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
@@ -86,15 +85,6 @@ describe("repository search endpoint", () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
     expect((await GET(new Request("https://example.com/api/github/repos?q=token"))).status).toBe(401);
-    expect(fetch).not.toHaveBeenCalled();
-  });
-  it("honors the signup access gate before contacting GitHub", async () => {
-    vi.stubEnv("GATED_SIGNUPS", "true");
-    vi.stubEnv("ADMIN_GITHUB_IDS", "");
-    mocks.user!.username = null;
-    const fetch = vi.fn();
-    vi.stubGlobal("fetch", fetch);
-    expect((await GET(new Request("https://example.com/api/github/repos?q=token"))).status).toBe(403);
     expect(fetch).not.toHaveBeenCalled();
   });
   it("bounds input and handles accounts without GitHub without a provider call", async () => {

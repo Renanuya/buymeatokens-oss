@@ -39,8 +39,7 @@ flowchart LR
 - **Idempotent everything.** Duplicate webhooks, double clicks, retries and concurrent cold starts must not
   double-count support or send an email twice. Unique constraints and atomic claims do that work.
 - **Flags over branches.** Risky behavior ships off and is turned on with an environment flag:
-  `EMAIL_LIVE_ENABLED`, `GATED_SIGNUPS`, `EARLY_ACCESS_OPEN`. No screen can approve an application at the moment, so with
-  `GATED_SIGNUPS=true` nobody new gets in until one is built.
+  `EMAIL_LIVE_ENABLED`, `EARLY_ACCESS_OPEN`.
 
 ## Code layout
 
@@ -52,7 +51,7 @@ src/
     onboarding/              guided setup, one step per route
     dashboard/               creator dashboard: overview, analytics, settings, payments, account
     admin/                   registrations and email previews (ADMIN_GITHUB_IDS only)
-    apply/, r/[code]/        gated signups and referral links
+    apply/, r/[code]/        where a page starts, and invite links
     leaderboard/             most-supported projects: all time, plus daily/weekly/monthly (opt-in)
     blog/, about/, roadmap/  marketing pages; posts live in the `blog_posts` table
     directory/               project directory: static listing (5 min) and dynamic, noindex search at directory/search
@@ -88,7 +87,7 @@ Key modules in `src/lib`:
 | `redact.ts` | `logError`, which blanks out anything shaped like a key before it reaches the logs |
 | `stripe.ts`, `paypal.ts`, `usdc.ts`, `usdc-payments.ts` | The three payment rails and USDC payment records ([payments.md](payments.md)) |
 | `donations.ts`, `reconcile.ts`, `checkout-limit.ts` | Recording support, confirming pending payments and limiting checkouts per address |
-| `access.ts`, `billing.ts`, `access-copy.ts` | Signup gate and admins; the creator's plan (lifetime free or early access) and its wording |
+| `access.ts`, `billing.ts`, `access-copy.ts` | Admins and where a signed-in person belongs; the creator's plan (lifetime free or early access) and its wording |
 | `users.ts`, `handle-redirect.ts` | Accounts; claiming a username, which also grants lifetime free access; changing it once per 90 days. For 10 days an old handle still leads to its creator (`username_redirects`): pages redirect temporarily, badges, walls and preview images are served as usual; then anyone can take it |
 | `creator-emails.ts`, `email.ts`, `email-layout.ts` | Email flow, providers and templates ([emails.md](emails.md)) |
 | `creator-card.ts` | Text for the creator link preview card (`[username]/opengraph-image.tsx`) |

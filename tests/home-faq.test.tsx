@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../src/lib/applications", () => ({ listRecentCreators: async () => [] }));
+vi.mock("../src/lib/recent-creators", () => ({ listRecentCreators: async () => [] }));
 vi.mock("../src/lib/blog-store", () => ({ getPublishedPosts: async () => [] }));
 
 import Home from "../src/app/page";
