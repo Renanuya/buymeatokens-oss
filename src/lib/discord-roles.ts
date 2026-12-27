@@ -2,11 +2,12 @@
 // the Contributor role for anyone with a merged pull request on the source repo. One GitHub sign-in checks both.
 //
 // The site answers the role message itself. Discord posts every button click to /api/discord/interactions, which
-// answers with a private link to /api/discord/verify. That sends the person through GitHub with the site's own OAuth
-// app; GitHub returns to the login callback, which hands Discord states to finishDiscordVerification. The person lands
-// on /discord/roles with the outcome.
+// answers with a private link to /api/discord/verify. That leads to /discord/roles, which names the Discord account the
+// roles will go to. Its button posts back to /api/discord/verify, which sends the person through GitHub with the site's
+// own OAuth app; GitHub returns to the login callback, which hands Discord states to finishDiscordVerification. The
+// person lands on /discord/roles with the outcome.
 //
-// The Discord member travels in a signed ticket and the browser holds a PKCE verifier in a cookie. The only thing
+// The Discord member and their username travel in a signed ticket and the browser holds a PKCE verifier in a cookie. The only thing
 // stored is the private reply's token, so the reply can be deleted 10 seconds after its link is opened.
 
 import { createHash, createPublicKey, randomBytes, verify } from "node:crypto";
@@ -65,8 +66,11 @@ export function resultUrl(result: RoleResult): string {
 // ---------------------------------------------------------------------------------------------------------------
 // Signed tickets and states. HMAC with the session secret, under a prefix no session cookie can carry.
 
-/** `reply` names the stored token of the private reply that carried this ticket's link. */
-type Ticket = { kind: "ticket"; user: string; reply?: string; exp: number };
+/**
+ * `name` is the member's Discord username, for the confirmation page. `reply` names the stored token of the private reply
+ * that carried this ticket's link.
+ */
+type Ticket = { kind: "ticket"; user: string; name: string; reply?: string; exp: number };
 type State = { kind: "state"; ticket: Ticket; challenge: string; exp: number };
 
 class Expired extends Error {}
@@ -84,6 +88,9 @@ function unseal<T extends Ticket | State>(value: string | null, kind: T["kind"],
   const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as T;
   if (data.kind !== kind || typeof data.exp !== "number") throw new Error("Invalid Discord verification token");
   if (now >= data.exp) throw new Expired("Discord verification link expired");
+  // Links from before tickets had a name: a new one from Discord has it.
+  const ticket = (data.kind === "state" ? data.ticket : data) as Ticket;
+  if (typeof ticket.name !== "string" || !ticket.name) throw new Expired("Discord verification link has no name");
   return data;
 }
 
@@ -157,9 +164,14 @@ type Interaction = {
   guild_id?: string;
   channel_id?: string;
   channel?: { id?: string };
-  member?: { user?: { id?: string } };
+  member?: { user?: { id?: string; username?: unknown } };
   data?: { custom_id?: string };
 };
+
+/** Discord usernames have up to 32 characters. Without invisible ones, which could make a name read like another. */
+function cleanUsername(value: unknown): string {
+  return typeof value === "string" ? [...value.replace(/\p{C}/gu, "").trim()].slice(0, 32).join("") : "";
+}
 
 const json = (data: unknown, status = 200) => NextResponse.json(data, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -185,12 +197,14 @@ export async function handleInteraction(req: Request, now = Date.now()): Promise
   if (event.type === 1) return json({ type: 1 });
 
   const user = event.member?.user?.id;
+  const name = cleanUsername(event.member?.user?.username);
   if (
     event.type !== 3 ||
     !BUTTONS.has(event.data?.custom_id ?? "") ||
     event.guild_id !== DISCORD_GUILD_ID ||
     !user ||
-    !/^\d{15,25}$/.test(user)
+    !/^\d{15,25}$/.test(user) ||
+    !name
   ) {
     return json({ error: "Unknown interaction" }, 400);
   }
@@ -210,7 +224,7 @@ export async function handleInteraction(req: Request, now = Date.now()): Promise
   }
 
   const url = new URL("/api/discord/verify", appUrl());
-  url.searchParams.set("ticket", seal({ kind: "ticket", user, reply, exp: now + VERIFY_TTL_MS }));
+  url.searchParams.set("ticket", seal({ kind: "ticket", user, name, reply, exp: now + VERIFY_TTL_MS }));
   return json({
     type: 4,
     data: {
@@ -228,15 +242,27 @@ export async function handleInteraction(req: Request, now = Date.now()): Promise
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("base64url");
 
-/** GET /api/discord/verify?ticket=… Sends the person to GitHub with a PKCE challenge bound to this browser. */
-export function startDiscordVerification(req: NextRequest, now = Date.now()): NextResponse {
-  if (!discordRolesConfigured()) return NextResponse.redirect(resultUrl("unavailable"));
-  let ticket: Ticket;
+/** The ticket, or the outcome to show when it can't be used. */
+function readTicket(value: string | null, now: number): Ticket | RoleResult {
   try {
-    ticket = unseal<Ticket>(req.nextUrl.searchParams.get("ticket"), "ticket", now);
+    return unseal<Ticket>(value, "ticket", now);
   } catch (error) {
-    return NextResponse.redirect(resultUrl(error instanceof Expired ? "expired" : "failed"));
+    return error instanceof Expired ? "expired" : "failed";
   }
+}
+
+/** For the confirmation page: the Discord username the roles will go to, or the outcome to show instead. */
+export function ticketAccount(value: string, now = Date.now()): { name: string } | { result: RoleResult } {
+  const ticket = readTicket(value, now);
+  return typeof ticket === "string" ? { result: ticket } : { name: ticket.name };
+}
+
+/** GET /api/discord/verify?ticket=… The link in Discord. Only leads to the confirmation page. */
+export function openDiscordLink(req: NextRequest, now = Date.now()): NextResponse {
+  if (!discordRolesConfigured()) return NextResponse.redirect(resultUrl("unavailable"));
+  const value = req.nextUrl.searchParams.get("ticket");
+  const ticket = readTicket(value, now);
+  if (typeof ticket === "string") return NextResponse.redirect(resultUrl(ticket));
 
   // The link has been used: the reply in Discord goes 10 seconds later.
   const reply = ticket.reply;
@@ -246,6 +272,23 @@ export function startDiscordVerification(req: NextRequest, now = Date.now()): Ne
       await deleteReply(reply);
     });
   }
+
+  const page = new URL("/discord/roles", appUrl());
+  page.searchParams.set("ticket", value!);
+  return NextResponse.redirect(page);
+}
+
+/**
+ * POST /api/discord/verify, from the confirmation page's button. Sends the person to GitHub with a PKCE challenge bound
+ * to this browser. Only our own page may post here: browsers name the page's origin on every form POST, and a missing
+ * or different one is refused. 303, so the browser goes on with a GET.
+ */
+export async function startDiscordVerification(req: NextRequest, now = Date.now()): Promise<NextResponse> {
+  if (req.headers.get("origin") !== new URL(appUrl()).origin) return NextResponse.redirect(resultUrl("failed"), 303);
+  if (!discordRolesConfigured()) return NextResponse.redirect(resultUrl("unavailable"), 303);
+  const value = (await req.formData().catch(() => null))?.get("ticket");
+  const ticket = readTicket(typeof value === "string" ? value : null, now);
+  if (typeof ticket === "string") return NextResponse.redirect(resultUrl(ticket), 303);
 
   const verifier = randomBytes(32).toString("base64url");
   const challenge = sha256(verifier);
@@ -258,7 +301,7 @@ export function startDiscordVerification(req: NextRequest, now = Date.now()): Ne
   github.searchParams.set("code_challenge", challenge);
   github.searchParams.set("code_challenge_method", "S256");
 
-  const res = NextResponse.redirect(github);
+  const res = NextResponse.redirect(github, 303);
   res.cookies.set(NONCE_COOKIE, verifier, {
     httpOnly: true,
     secure: isProduction(),

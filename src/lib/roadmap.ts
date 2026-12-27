@@ -307,13 +307,13 @@ export function loadRoadmap(): Promise<Roadmap | null> {
 }
 
 /**
- * The roadmap from GitHub. If GitHub doesn't answer while the site is being built, the page shows a short fallback
+ * The roadmap from GitHub. If GitHub doesn't answer during a build or local development, the page shows a short fallback
  * (null). Later, a failed refresh throws instead, and Next keeps serving the last page that worked.
  */
 async function load(): Promise<Roadmap | null> {
   let failure = "";
   const found = await repoIssues(SOURCE_REPO, (reason) => { failure = reason; });
   if (found) return buildRoadmap(found);
-  if (process.env.NEXT_PHASE === "phase-production-build") return null;
+  if (process.env.NODE_ENV === "development" || process.env.NEXT_PHASE === "phase-production-build") return null;
   throw new Error(`GitHub didn't return the roadmap issues; keeping the last roadmap page.${failure ? ` ${failure}` : ""}`);
 }

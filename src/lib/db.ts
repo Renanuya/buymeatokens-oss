@@ -550,6 +550,16 @@ ALTER TABLE paypal_refunds ENABLE ROW LEVEL SECURITY;
 -- Re-checking expired Stripe checkouts: when one was last asked about, and when Stripe itself said it expired.
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_checked_at BIGINT;
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_closed_at BIGINT;
+
+-- Checkouts started per client address and clock hour (src/lib/checkout-limit.ts). key is a keyed hash of the hour and
+-- the address, never the address itself. The daily cron deletes the rows of past hours.
+CREATE TABLE IF NOT EXISTS checkout_limits (
+  key TEXT PRIMARY KEY,
+  hour BIGINT NOT NULL,
+  count INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS checkout_limits_hour ON checkout_limits(hour);
+ALTER TABLE checkout_limits ENABLE ROW LEVEL SECURITY;
 `;
 
 export type Row = Record<string, unknown>;
@@ -625,7 +635,9 @@ function getSql(): Promise<postgres.Sql> {
     const ready = (async () => {
       const url = connectionUrl();
       // Supabase's pooler runs in transaction mode, which doesn't support prepared statements.
-      const sql = postgres(url, { prepare: false, max: 5, idle_timeout: 20, connect_timeout: 10 });
+      // A local PGlite socket shares a single session across clients.
+      const single = process.env.NODE_ENV === "development" && process.env.DEV_DB_SINGLE_CONNECTION === "true" && isLocalDatabaseHost(new URL(url).hostname);
+      const sql = postgres(url, { prepare: false, max: single ? 1 : 5, idle_timeout: 20, connect_timeout: 10 });
       await applySchema(sql, url);
       return sql;
     })();

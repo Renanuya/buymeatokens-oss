@@ -61,6 +61,7 @@ the only lines you have to edit:
 | `POSTGRES_URL` | `postgres://postgres:postgres@localhost:5432/buymeatokens` |
 | `SESSION_SECRET`, `ENCRYPTION_KEY`, `CRON_SECRET` | the generated values |
 | `DEV_LOGIN` | `true`, which lets you log in without GitHub |
+| `DEV_DB_SINGLE_CONNECTION` | Optional. Set to `true` for a local PGlite socket that shares one session. This only affects development with a local database. |
 | `EMAIL_LIVE_ENABLED` | `false`; leave the email keys empty unless you work on emails |
 
 There is no Stripe variable to fill in here: the Stripe key is not an environment variable, it is pasted in

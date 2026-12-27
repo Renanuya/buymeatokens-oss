@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import type { Bucket, EarningsHistory } from "@/lib/donations";
 import { formatTokens, formatUsd } from "@/lib/format";
+import { TRACK, trackOption } from "@/components/ui/tab-links";
 import { ChartAxis, isLabelledDay } from "./chart-axis";
 import { moveBarFocus } from "./chart-keys";
 
@@ -95,7 +96,7 @@ export function EarningsCard({
   ];
 
   return (
-    <div className="card-inset relative flex-1 overflow-hidden rounded-[18px] bg-night text-white">
+    <div className="card-inset relative flex-1 overflow-hidden rounded-[18px] bg-night text-white lg:flex lg:flex-col">
       <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-32 size-[420px] rounded-full border border-white/[0.06]" />
       <div aria-hidden className="pointer-events-none absolute -bottom-56 -left-10 size-[420px] rounded-full border border-white/[0.04]" />
 
@@ -104,22 +105,19 @@ export function EarningsCard({
           <span className="size-1.5 rounded-full bg-fuel" />
           Earnings
         </p>
-        <div role="tablist" aria-label="Range" className="flex rounded-full bg-white/[0.08] p-1">
+        <div role="group" aria-label="Range" className={`flex flex-wrap rounded-3xl ${TRACK}`}>
           {RANGES.map((r) => (
             <button
               key={r.key}
               type="button"
-              role="tab"
-              aria-selected={range === r.key}
+              aria-pressed={range === r.key}
               onClick={() => {
                 setRange(r.key);
                 setHover(null);
                 setFocused(null);
                 setActive(0);
               }}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                range === r.key ? "bg-tile-active text-ink" : "text-white/60 hover:text-white"
-              }`}
+              className={trackOption(range === r.key)}
             >
               {r.label}
             </button>
@@ -149,10 +147,10 @@ export function EarningsCard({
         </div>
       </div>
 
-      <div className="relative mt-6">
+      <div className="relative mt-6 lg:mt-4 lg:flex lg:flex-1 lg:flex-col">
         <div
           key={range}
-          className="flex h-28 items-end gap-1 max-[360px]:gap-0.5"
+          className="flex h-28 items-end gap-1 lg:h-auto lg:min-h-16 lg:flex-1 max-[360px]:gap-0.5"
           role="group"
           aria-label={`Money received per ${range === "30d" ? "day" : "month"}`}
           aria-describedby={current.cents === 0 ? emptyId : undefined}
@@ -207,7 +205,7 @@ export function EarningsCard({
         )}
       </div>
 
-      <dl className="relative mt-6 grid grid-cols-2 gap-y-4 border-t border-white/10 pt-5 sm:grid-cols-4">
+      <dl className="relative mt-6 grid grid-cols-2 gap-y-4 border-t border-white/10 pt-5 sm:grid-cols-4 lg:mt-4 lg:pt-4">
         {summary.map((s) => (
           <div key={s.label}>
             <dt className="text-xs text-white/50">{s.label}</dt>

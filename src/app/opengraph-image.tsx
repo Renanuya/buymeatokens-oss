@@ -17,8 +17,8 @@ const COIN_FACE = "#dfe3fd";
 
 export default async function Image() {
   const [bold, semibold] = await Promise.all([
-    readFile(join(process.cwd(), "assets/fonts/inter-tight-latin-700-normal.woff")),
-    readFile(join(process.cwd(), "assets/fonts/inter-tight-latin-600-normal.woff")),
+    readFile(join(process.cwd(), "src/assets/fonts/inter-tight-latin-700-normal.woff")),
+    readFile(join(process.cwd(), "src/assets/fonts/inter-tight-latin-600-normal.woff")),
   ]);
 
   return new ImageResponse(

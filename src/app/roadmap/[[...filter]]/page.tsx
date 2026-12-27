@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EmptyState } from "@/components/empty-state";
 import { ArrowUpRight } from "@/components/icons";
+import { BrowsePage } from "@/components/page-title";
 import { external, RoadmapGroups } from "@/components/roadmap-list";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -46,8 +47,8 @@ function Filters({ roadmap, filter }: { roadmap: Roadmap; filter: RoadmapFilter 
     <>
       <TabLinks
         label="Status"
+        variant="section"
         scroll={false}
-        className="mt-8"
         items={STAGES.map(({ key, label }) => {
           // Another tab keeps the area while it has something there.
           const area = filter.area && (key === filter.stage || has({ stage: key, area: filter.area })) ? filter.area : null;
@@ -60,6 +61,7 @@ function Filters({ roadmap, filter }: { roadmap: Roadmap; filter: RoadmapFilter 
             <Chip
               key={area ?? "all"}
               href={roadmapPath({ stage: filter.stage, area })}
+              scroll={false}
               picked={area === filter.area}
               aria-current={area === filter.area ? "page" : undefined}
             >
@@ -108,28 +110,24 @@ export default async function RoadmapPage({ params }: Props) {
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
-      <main className="wrap flex-1 py-14 md:py-20">
-        <div className="mx-auto max-w-4xl">
-          <h1 className="display text-heading">Roadmap</h1>
-          <p className="mt-4 leading-relaxed text-muted">
-            Straight from our <TextLink look="inline" href={ISSUES_URL} {...external(ISSUES_URL)}>issues on GitHub</TextLink>.
-          </p>
-          {roadmap ? (
-            <Board roadmap={roadmap} filter={filter} />
-          ) : (
-            // Only when GitHub couldn't be reached while the site was built; the next refresh fills the page in.
-            <EmptyState title="The roadmap is on its way" hint="It comes from GitHub, which didn't answer just now.">
-              <TextLink look="arrow" href={ISSUES_URL} {...external(ISSUES_URL)}>
-                See the issues on GitHub <ArrowUpRight className="size-3" />
-              </TextLink>
-            </EmptyState>
-          )}
-          <p className="mt-14 border-t border-line pt-6 text-sm text-muted">
-            Missing something? <TextLink look="inline" href={IDEAS_URL} {...external(IDEAS_URL)}>Share an idea</TextLink> or{" "}
-            <TextLink look="inline" href={DISCORD_URL} {...external(DISCORD_URL)}>talk to us on Discord</TextLink>.
-          </p>
-        </div>
-      </main>
+      <BrowsePage
+        title="Roadmap"
+        description={<>Follow our work on <TextLink look="inline" href={ISSUES_URL} {...external(ISSUES_URL)}>GitHub</TextLink>.</>}
+      >
+        {roadmap ? (
+          <Board roadmap={roadmap} filter={filter} />
+        ) : (
+          <EmptyState title="The roadmap is on its way" hint="It comes from GitHub, which didn't answer just now.">
+            <TextLink look="arrow" href={ISSUES_URL} {...external(ISSUES_URL)}>
+              See the issues on GitHub <ArrowUpRight className="size-3.5" />
+            </TextLink>
+          </EmptyState>
+        )}
+        <p className="mt-8 border-t border-line pt-5 text-sm leading-relaxed text-muted">
+          Missing something? <TextLink look="inline" href={IDEAS_URL} {...external(IDEAS_URL)}>Share an idea</TextLink> or{" "}
+          <TextLink look="inline" href={DISCORD_URL} {...external(DISCORD_URL)}>talk to us on Discord</TextLink>.
+        </p>
+      </BrowsePage>
       <SiteFooter />
     </div>
   );

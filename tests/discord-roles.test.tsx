@@ -30,15 +30,17 @@ vi.mock("../src/lib/ops", () => ({ reportError: mocks.reportError }));
 vi.mock("../src/lib/users", () => ({ upsertAuthUser: mocks.upsertAuthUser }));
 
 import { POST as interactions } from "../src/app/api/discord/interactions/route";
-import { GET as start } from "../src/app/api/discord/verify/route";
+import { GET as open, POST as start } from "../src/app/api/discord/verify/route";
 import { GET as callback } from "../src/app/api/auth/github/callback/route";
 import DiscordRolesPage from "../src/app/discord/roles/page";
+import { sign } from "../src/lib/crypto";
 import { SCHEMA } from "../src/lib/db";
 import { DISCORD_GUILD_ID, DISCORD_ROLE_CHANNEL_ID, REPLY_DELETE_DELAY_MS, ROLE_BUTTON, VERIFY_TTL_MS } from "../src/lib/discord-roles";
 
 const { publicKey, privateKey } = generateKeyPairSync("ed25519");
 const PUBLIC_KEY = publicKey.export({ format: "der", type: "spki" }).subarray(-32).toString("hex");
 const MEMBER = "111111111111111111";
+const NAME = "ada.dev";
 const APP = "1578251593600475136";
 const ROLES = { contributor: "1575546392821112872", creator: "1575546296834724090" };
 const OLD_BUTTONS = ["bmt_verify", "bmt_verify_creator"];
@@ -101,7 +103,7 @@ function click(customId = ROLE_BUTTON, overrides: Record<string, unknown> = {}) 
     token: `aW50ZXJhY3Rpb246${"x".repeat(180)}`,
     guild_id: DISCORD_GUILD_ID,
     channel_id: DISCORD_ROLE_CHANNEL_ID,
-    member: { user: { id: MEMBER } },
+    member: { user: { id: MEMBER, username: NAME } },
     data: { custom_id: customId },
     ...overrides,
   });
@@ -115,12 +117,30 @@ async function replyLink(customId = ROLE_BUTTON) {
   return reply.data.components[0].components[0].url as string;
 }
 
-/** Click, follow the private link, and return GitHub's way back plus the browser cookie. */
+/** Follow the private link to the confirmation page and return the ticket its button sends. */
+async function confirmTicket(link: string) {
+  const redirect = open(new NextRequest(link));
+  expect(redirect.status).toBe(307);
+  const page = new URL(redirect.headers.get("location")!);
+  expect(page.origin + page.pathname).toBe("https://buymeatokens.com/discord/roles");
+  const html = renderToStaticMarkup(await DiscordRolesPage({ searchParams: Promise.resolve(Object.fromEntries(page.searchParams)) }));
+  expect(html).toMatch(/<form [^>]*action="\/api\/discord\/verify" method="post"/);
+  return { redirect, html, ticket: /name="ticket" value="([^"]+)"/.exec(html)![1] };
+}
+
+/** Press the confirmation page's button. */
+function press(ticket: string, headers: Record<string, string> = { origin: "https://buymeatokens.com" }) {
+  return start(
+    new NextRequest("https://buymeatokens.com/api/discord/verify", { method: "POST", headers, body: new URLSearchParams({ ticket }) }),
+  );
+}
+
+/** Click, follow the private link, confirm, and return GitHub's way back plus the browser cookie. */
 async function verifyButton(customId = ROLE_BUTTON) {
   const link = new URL(await replyLink(customId));
   expect(link.origin + link.pathname).toBe("https://buymeatokens.com/api/discord/verify");
-  const redirect = start(new NextRequest(link));
-  expect(redirect.status).toBe(307);
+  const redirect = await press((await confirmTicket(link.href)).ticket);
+  expect(redirect.status).toBe(303);
   const github = new URL(redirect.headers.get("location")!);
   const cookie = redirect.cookies.get("bmt_discord_roles")!;
   return { github, cookie: `${cookie.name}=${cookie.value}`, state: github.searchParams.get("state")! };
@@ -228,6 +248,8 @@ describe("the interactions endpoint", () => {
       click("something_else"),
       click(ROLE_BUTTON, { guild_id: "999999999999999999" }),
       click(ROLE_BUTTON, { member: undefined }),
+      click(ROLE_BUTTON, { member: { user: { id: MEMBER } } }),
+      click(ROLE_BUTTON, { member: { user: { id: MEMBER, username: "\u202e\u200b" } } }),
       JSON.stringify({ type: 2, guild_id: DISCORD_GUILD_ID, data: { name: "role" } }),
     ]) {
       expect((await interactions(signed(body))).status).toBe(400);
@@ -242,9 +264,11 @@ describe("the interactions endpoint", () => {
 
   it("keeps the link inside Discord's 512-character limit for link buttons", async () => {
     const reply = await (
-      await interactions(signed(click(ROLE_BUTTON, { member: { user: { id: "9".repeat(25) } }, token: "t".repeat(1000) })))
+      await interactions(signed(click(ROLE_BUTTON, { member: { user: { id: "9".repeat(25), username: "😀".repeat(40) } }, token: "t".repeat(1000) })))
     ).json();
-    expect(reply.data.components[0].components[0].url.length).toBeLessThan(400);
+    const link = reply.data.components[0].components[0].url as string;
+    expect(link.length).toBeLessThanOrEqual(512);
+    expect((await confirmTicket(link)).html).toContain(`>${"😀".repeat(32)}<`);
   });
 
   it("sends the person to GitHub with the site's app, the login callback, PKCE and no scope", async () => {
@@ -282,14 +306,14 @@ describe("the private reply", () => {
       return realTimeout(fn, ms);
     }) as typeof setTimeout);
 
-    start(new NextRequest(link));
+    open(new NextRequest(link));
     expect(deleted).toEqual([]);
     await runAfter();
     expect(waits).toEqual([10_000]);
     expect(deleted).toEqual([`https://discord.com/api/v10/webhooks/${APP}/aW50ZXJhY3Rpb246${"x".repeat(180)}/messages/@original`]);
     expect((await mocks.db.query("SELECT 1 FROM discord_replies")).rows).toHaveLength(0);
 
-    start(new NextRequest(link));
+    open(new NextRequest(link));
     await runAfter();
     expect(deleted).toHaveLength(1);
   });
@@ -305,10 +329,85 @@ describe("the private reply", () => {
       fn();
       return 0;
     }) as typeof setTimeout);
-    start(new NextRequest(link));
+    open(new NextRequest(link));
     await runAfter();
     expect(deleted).toHaveLength(1);
     expect(mocks.reportError).not.toHaveBeenCalled();
+  });
+});
+
+describe("the confirmation page", () => {
+  /** A ticket or state as sealed before they carried the username. */
+  function withoutName(sealed: string) {
+    const data = JSON.parse(Buffer.from(sealed.split(".")[0], "base64url").toString());
+    delete (data.ticket ?? data).name;
+    const payload = Buffer.from(JSON.stringify(data)).toString("base64url");
+    return `${payload}.${sign(`discord-roles:${payload}`)}`;
+  }
+
+  it("names the Discord account and asks before anything happens: no cookie, no GitHub", async () => {
+    const { calls } = mockApis();
+    const { redirect, html } = await confirmTicket(await replyLink());
+    expect(redirect.headers.get("set-cookie")).toBeNull();
+    expect(redirect.headers.get("location")).not.toContain("github.com");
+    expect(html).toContain("Is this your Discord account?");
+    expect(html).toContain(`>${NAME}</bdi>`);
+    expect(html).toContain("Continue only if that is your own account");
+    expect(html.match(/<button/g)).toHaveLength(1);
+    expect(calls).toEqual([]);
+  });
+
+  it("shows the username as plain text, without invisible characters", async () => {
+    const reply = await (
+      await interactions(signed(click(ROLE_BUTTON, { member: { user: { id: MEMBER, username: "<b>a\u202eda</b>\u200b" } } })))
+    ).json();
+    const { html } = await confirmTicket(reply.data.components[0].components[0].url);
+    expect(html).toContain(">&lt;b&gt;ada&lt;/b&gt;</bdi>");
+  });
+
+  it("goes on only for a press on our own page", async () => {
+    const { ticket } = await confirmTicket(await replyLink());
+    const elsewhere: Record<string, string>[] = [
+      {},
+      { origin: "null" },
+      { origin: "https://example.com" },
+      { origin: "http://buymeatokens.com" },
+      { origin: "https://buymeatokens.com.example.com" },
+    ];
+    for (const headers of elsewhere) {
+      const res = await press(ticket, headers);
+      expect(res.status).toBe(303);
+      expect(result(res)).toBe("failed");
+      expect(res.headers.get("set-cookie")).toBeNull();
+    }
+    const res = await press(ticket);
+    expect(new URL(res.headers.get("location")!).hostname).toBe("github.com");
+    expect(res.cookies.get("bmt_discord_roles")?.value).toMatch(/^[\w-]{43}$/);
+  });
+
+  it("treats links and sign-ins from before the username was carried as expired", async () => {
+    const { calls, grants } = mockApis();
+    const old = withoutName((await confirmTicket(await replyLink())).ticket);
+    expect(result(open(new NextRequest(`https://buymeatokens.com/api/discord/verify?ticket=${old}`)))).toBe("expired");
+    expect(result(await press(old))).toBe("expired");
+    expect(renderToStaticMarkup(await DiscordRolesPage({ searchParams: Promise.resolve({ ticket: old }) }))).toContain("This link has expired");
+
+    const flow = await verifyButton();
+    const state = `discord.${withoutName(flow.state.slice("discord.".length))}`;
+    expect(result(await back(state, flow.cookie))).toBe("expired");
+    expect(calls).toEqual([]);
+    expect(grants).toEqual([]);
+  });
+
+  it("shows failed for a ticket we didn't make, and expired for one that is too old", async () => {
+    const page = async (ticket: string) => renderToStaticMarkup(await DiscordRolesPage({ searchParams: Promise.resolve({ ticket }) }));
+    const { ticket } = await confirmTicket(await replyLink());
+    const forged = await page(`${ticket.slice(0, -4)}AAAA`);
+    expect(forged).toContain("We couldn’t verify your role");
+    expect(forged).not.toContain("<form");
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + VERIFY_TTL_MS + 1);
+    expect(await page(ticket)).toContain("This link has expired");
+    expect(result(await press(ticket))).toBe("expired");
   });
 });
 
@@ -396,8 +495,9 @@ describe("verification", () => {
     vi.spyOn(Date, "now").mockReturnValue(now);
     const link = await replyLink();
     vi.spyOn(Date, "now").mockReturnValue(now + VERIFY_TTL_MS + 1);
-    expect(result(start(new NextRequest(link)))).toBe("expired");
-    expect(result(start(new NextRequest("https://buymeatokens.com/api/discord/verify?ticket=nope.nope")))).toBe("failed");
+    expect(result(open(new NextRequest(link)))).toBe("expired");
+    expect(result(open(new NextRequest("https://buymeatokens.com/api/discord/verify?ticket=nope.nope")))).toBe("failed");
+    expect(result(await press("nope.nope"))).toBe("failed");
   });
 
   it("reports a failed role grant to the operator and shows failed", async () => {
@@ -410,7 +510,8 @@ describe("verification", () => {
 
   it("is unavailable until the bot is configured", async () => {
     vi.stubEnv("DISCORD_BOT_TOKEN", "");
-    expect(result(start(new NextRequest("https://buymeatokens.com/api/discord/verify?ticket=x")))).toBe("unavailable");
+    expect(result(open(new NextRequest("https://buymeatokens.com/api/discord/verify?ticket=x")))).toBe("unavailable");
+    expect(result(await press("x"))).toBe("unavailable");
   });
 });
 

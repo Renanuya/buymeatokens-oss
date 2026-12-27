@@ -286,10 +286,11 @@ describe("guided setup", () => {
     const live = await summary();
     expect(live).toMatch(/href="\/dashboard\/settings"[^>]*>Customize page</);
     expect(live).toContain("live.");
-    // The celebration tiles stay under the card's top edge, 60px above the middle of the mark on phones.
-    const heights = [...live.matchAll(/--jy:(-?\d+)px/g)].map((match) => Number(match[1]));
-    expect(heights).toHaveLength(5);
-    expect(Math.min(...heights)).toBeGreaterThanOrEqual(-46);
+    expect(live).toContain("Your link");
+    expect(live).toContain("README badge");
+    expect(live).toContain("Copy Markdown");
+    expect(live.indexOf("Your link")).toBeLessThan(live.indexOf("README badge"));
+    expect(live.indexOf("README badge")).toBeLessThan(live.indexOf("Customize page"));
     expect(live).not.toContain("Add to your page");
     expect(live).not.toContain("Go to dashboard");
     expect(live).not.toContain("/onboarding/payments");

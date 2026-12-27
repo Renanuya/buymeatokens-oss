@@ -22,18 +22,18 @@ const props = { username: "demo", displayName: "Demo", avatarUrl: null, cardEnab
 
 describe("selected bundle tile subtitle", () => {
   const form = renderToStaticMarkup(<SupportForm {...props} />);
-  // The selected tile is bg-lilac-soft; read the subtitle's color class from what is really rendered.
+  // The selected tile is bg-selected-bg; read the subtitle's color class from what is really rendered.
   const colorOf = (html: string, pattern: RegExp) => html.match(pattern)?.[1] ?? "missing";
 
   it.each([
-    ["SupportForm", colorOf(form, /class="mt-1 text-2xs font-medium text-([a-z-]+)"/)],
+    ["SupportForm", colorOf(form, /class="mt-1 text-sm font-medium text-([a-z-]+)"/)],
   ])("%s subtitle reads at 4.5:1 on the selected tile", (_, color) => {
-    for (const scheme of SCHEMES) expect(contrast(token(color, scheme), token("lilac-soft", scheme)), scheme).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token(color, "dark"), darkCardBackground("support-card-tile-selected"))).toBeGreaterThanOrEqual(4.5);
+    for (const scheme of SCHEMES) expect(contrast(token(color, scheme), token("selected-bg", scheme)), scheme).toBeGreaterThanOrEqual(4.5);
+    expect(color).toBe("selected-text");
   });
 
   it("keeps unselected subtitles muted and readable", () => {
-    expect(form).toMatch(/class="mt-1 text-2xs font-medium text-muted"/);
+    expect(form).toMatch(/class="mt-1 text-sm font-medium text-muted"/);
     for (const scheme of SCHEMES) expect(contrast(token("muted", scheme), token("surface", scheme)), scheme).toBeGreaterThanOrEqual(4.5);
     expect(contrast(token("muted", "dark"), darkCardBackground("support-card-tile:not(.support-card-tile-selected)"))).toBeGreaterThanOrEqual(4.5);
   });

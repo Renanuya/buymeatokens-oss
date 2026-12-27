@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { takeCheckout } from "@/lib/checkout-limit";
 import { appUrl } from "@/lib/config";
 import { decrypt } from "@/lib/crypto";
 import { attachSession, createPendingDonation, markStatus } from "@/lib/donations";
@@ -35,6 +37,7 @@ export async function startPaypal(formData: FormData) {
   const creator = await getUserByUsername(username);
   if (!creator?.username) redirect("/");
   if (!creator.paypalEmail) redirect(`/${creator.username}?error=setup`);
+  if (!(await takeCheckout(await headers()))) redirect(`/${creator.username}?error=busy`);
 
   const amountCents = supportCents(units);
   const donationId = await createPendingDonation({
@@ -134,6 +137,7 @@ export async function startCheckout(formData: FormData) {
   if (!creator?.username) redirect("/");
   if (!creator.stripeKeyEnc || !creator.stripeMode) redirect(`/${creator.username}?error=setup`);
   const stripeKeyEnc = creator.stripeKeyEnc;
+  if (!(await takeCheckout(await headers()))) redirect(`/${creator.username}?error=busy`);
 
   const donationId = await createPendingDonation({
     creatorId: creator.id,

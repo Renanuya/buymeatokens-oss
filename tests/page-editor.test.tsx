@@ -40,7 +40,7 @@ const FULL: CreatorPageModel = {
 describe("the creator page body", () => {
   it("shows nothing for empty parts on the public page, with no editing marks", () => {
     const html = renderToStaticMarkup(<CreatorPageBody page={EMPTY} />);
-    for (const absent of ["About", "Where the tokens go", "Find Maker on", "Pinned note", "Token goal", "dashed", 'aria-label="Edit', "Add</"]) {
+    for (const absent of ["About", "Where the tokens go", "Find Maker on", "Pinned note", "Token goal", "border-dashed", 'aria-label="Edit', "Add</"]) {
       expect(html).not.toContain(absent);
     }
     expect(html).toContain("lg:sticky");

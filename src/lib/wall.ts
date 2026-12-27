@@ -1,5 +1,5 @@
 import { INTER_TIGHT_600, INTER_TIGHT_700, type BadgeFont } from "./badge-font";
-import { ARROW_PATH, INK, IRIS_INK, LILAC, LILAC_SOFT, LOGO_PATH, WHITE, baselineFor, esc, icon, n, run, wrap, type Run } from "./badge";
+import { INK, IRIS_INK, LILAC, LILAC_SOFT, WHITE, badgeIcon, baselineFor, esc, logo, n, run, wrap, type Run } from "./badge";
 import { TEST_MARK, type WallTheme } from "./badge-options";
 import { compactNumber, formatTokens, oneLine } from "./format";
 
@@ -129,7 +129,7 @@ export function renderWall(data: WallData, theme: WallTheme = "light", page = "b
 
   // Header: the logo tile, the headline and the token total.
   parts.push(`<circle cx="${PAD + 16}" cy="${headY}" r="16" fill="${t.tile}"/>`);
-  parts.push(icon(LOGO_PATH, PAD + 8, headY - 8, 16, t.tileInk, 1.8));
+  parts.push(logo(PAD + 8, headY - 8, 16, t.tileInk, 1.8));
   const headline = people === 0 ? "Be the first supporter" : `Supported by ${people.toLocaleString("en-US")} ${people === 1 ? "person" : "people"}`;
   const title = run(INTER_TIGHT_700, headline, 15.5, -0.01);
   parts.push(title.svg(PAD + 32 + 12, baselineFor(INTER_TIGHT_700, 15.5, headY), t.fg));
@@ -158,7 +158,7 @@ export function renderWall(data: WallData, theme: WallTheme = "light", page = "b
       const x = PAD + (i % 2) * (COL_W + GAP);
       const cy = bodyY + Math.floor(i / 2) * ROW_H + FACE / 2;
       parts.push(`<circle cx="${n(x + FACE / 2)}" cy="${n(cy)}" r="${FACE / 2}" fill="${t.more}"/>`);
-      parts.push(centered("+", 15, x + FACE / 2, cy, t.moreInk));
+      parts.push(badgeIcon("plus", x + FACE / 2 - 5, cy - 5, 10, t.moreInk));
       const label = `${compactNumber(more)} more ${more === 1 ? "supporter" : "supporters"}`;
       parts.push(run(INTER_TIGHT_600, label, 14).svg(x + FACE + 10, baselineFor(INTER_TIGHT_600, 14, cy), t.muted));
     }
@@ -178,7 +178,7 @@ export function renderWall(data: WallData, theme: WallTheme = "light", page = "b
   const ctaW = 16 + label.width + 8 + 11 + 14;
   parts.push(`<rect x="${PAD}" y="${n(ctaY)}" width="${n(ctaW)}" height="${ctaH}" rx="${ctaH / 2}" fill="${t.cta}"/>`);
   parts.push(label.svg(PAD + 16, baselineFor(INTER_TIGHT_600, 13.5, ctaY + ctaH / 2), t.ctaInk));
-  parts.push(icon(ARROW_PATH, PAD + 16 + label.width + 8, ctaY + ctaH / 2 - 5.5, 11, t.ctaInk, 1.9));
+  parts.push(badgeIcon("arrow-up-right", PAD + 16 + label.width + 8, ctaY + ctaH / 2 - 5.5, 11, t.ctaInk));
   const address = fitted(page, 12.5, W - 2 * PAD - ctaW - 16);
   parts.push(address.svg(W - PAD - address.width, baselineFor(INTER_TIGHT_600, 12.5, ctaY + ctaH / 2), t.muted));
 

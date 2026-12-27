@@ -8,7 +8,7 @@ import { CATEGORIES, LANGUAGES, languageFromGitHub } from "@/lib/directory";
 import { formatDate } from "@/lib/format";
 import { topRepos } from "@/lib/github";
 import { githubRepo } from "@/lib/profile";
-import { readmeBadgeNotice } from "@/lib/readme-badge";
+import { readmeAnswerNotice } from "@/lib/readme-answer";
 import { requireCreator } from "@/lib/session";
 import {
   hasPaymentMethod,
@@ -36,7 +36,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const host = new URL(appUrl()).host;
   // Back from "Add to README" (src/app/readme-badge-actions.ts), the answer shows under the project.
   const repo = githubRepo(user.projectUrl);
-  const readme = { repo, badgeSrc: `/api/badge/${user.username}`, notice: readmeBadgeNotice(await searchParams, repo) };
+  const readme = { repo, badgeSrc: `/api/badge/${user.username}`, notice: readmeAnswerNotice(await searchParams, user.id, repo) };
 
   return (
     <PreviewScope>
