@@ -130,11 +130,14 @@ export function NameStep({
   suggestions,
   displayName,
   legalDocuments,
+  repos = [],
   nav,
 }: {
   host: string;
   claimed: string | null;
   suggestions: string[];
+  /** The creator's own repositories, to pick the project from before copying the agent's prompt. */
+  repos?: RepoSuggestion[];
   displayName: string;
   legalDocuments: ConsentDocuments | null;
   nav: StepNav;
@@ -160,7 +163,9 @@ export function NameStep({
       {!claimed && (
         <div>
           <AgentFillButton
-            prompt={agentPrompt(null)}
+            project=""
+            repos={repos}
+            prompt={(project) => agentPrompt(null, project)}
             onFill={(answer) => {
               const fields = Object.keys(answer).filter((key) => key !== "problems");
               if (!fields.length) return { status: "same" };

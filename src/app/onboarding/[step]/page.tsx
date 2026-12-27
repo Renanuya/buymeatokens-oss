@@ -40,12 +40,15 @@ async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string)
     case "name": {
       const repoName = !user.username && user.login && user.authId.startsWith("github:") ? await mostStarredRepoName(user.login) : null;
       const suggestions = [...new Set([suggestUsername(user.login), suggestUsername(repoName)].filter(Boolean))];
+      // For "Fill with your AI agent", which asks for the project first. The project step asks for the same list next.
+      const repos = user.username ? [] : (await projectReposFor(user)).repos;
       return (
         <NameStep
           host={host}
           claimed={user.username}
           suggestions={suggestions}
           displayName={user.displayName}
+          repos={repos}
           legalDocuments={user.username ? null : {
             terms: <LegalMarkdown newTabLinks>{legalPageParts(getLegalDocument("terms")).body}</LegalMarkdown>,
             privacy: <LegalMarkdown newTabLinks>{legalPageParts(getLegalDocument("privacy")).body}</LegalMarkdown>,
