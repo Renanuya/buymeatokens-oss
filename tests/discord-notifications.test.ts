@@ -474,8 +474,8 @@ describe("Discord notifications", () => {
     await paid({ at: T + MIN, mode: "test", name: "Tester" });
     await paid({ at: T + MIN + 1, name: "Paula" });
     await processDiscordNotifications(T + 2 * MIN);
-    expect(sentBody().content).toContain("**Paula** bought 3M AI tokens");
-    expect(sentBody().content).not.toMatch(/Tester|\(test\)/);
+    expect(cardText()).toContain("**Paula** bought 3M AI tokens");
+    expect(cardText()).not.toMatch(/Tester|Test payment/);
   });
 
   it("makes hostile names and messages inert and keeps the whole payload short", async () => {
