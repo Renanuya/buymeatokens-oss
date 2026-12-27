@@ -1,38 +1,34 @@
-<div align="center">
+# Buy Me a Tokens
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg">
-  <img src=".github/assets/logo.svg" width="72" height="72" alt="buymeatokens logo">
-</picture>
+A support page and README badge for developers who build with AI. Payments go straight to your PayPal or Stripe, and we don't take a cut.
 
-# buymeatokens
+<p>
+<a href="https://buymeatokens.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/creator-page-dark.webp"><img src=".github/assets/readme/creator-page-light.webp" width="100%" alt="A creator's page with their supporters, monthly goal and support card"></picture></a>
+</p>
 
-An open-source support page where people help pay for the AI tools behind a developer's project.
+<p>
+<a href="https://buymeatokens.com"><picture><source media="(max-width: 480px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/button-create-phone-dark.webp"><source media="(max-width: 480px)" srcset=".github/assets/readme/button-create-phone-light.webp"><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-create-dark.webp"><img src=".github/assets/readme/button-create-light.webp" height="36" alt="Create your page"></picture></a>
+<a href="docs/README.md"><picture><source media="(max-width: 480px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/button-docs-phone-dark.webp"><source media="(max-width: 480px)" srcset=".github/assets/readme/button-docs-phone-light.webp"><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-docs-dark.webp"><img src=".github/assets/readme/button-docs-light.webp" height="36" alt="Docs"></picture></a>
+<a href="https://buymeatokens.com/roadmap"><picture><source media="(max-width: 480px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/button-roadmap-phone-dark.webp"><source media="(max-width: 480px)" srcset=".github/assets/readme/button-roadmap-phone-light.webp"><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-roadmap-dark.webp"><img src=".github/assets/readme/button-roadmap-light.webp" height="36" alt="Roadmap"></picture></a>
+<a href="https://discord.gg/CbaChQphmW"><picture><source media="(max-width: 480px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/button-discord-phone-dark.webp"><source media="(max-width: 480px)" srcset=".github/assets/readme/button-discord-phone-light.webp"><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-discord-dark.webp"><img src=".github/assets/readme/button-discord-light.webp" height="36" alt="Discord"></picture></a>
+</p>
 
-[Website](https://buymeatokens.com) · [Docs](docs/README.md) · [Discord](https://discord.gg/CbaChQphmW) · [Good first issues](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue)
+## Add it to your README
 
-[![CI](https://github.com/Renanuya/buymeatokens-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/Renanuya/buymeatokens-oss/actions/workflows/ci.yml)
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-1c1c1e)](LICENSE)
+Create a page at [buymeatokens.com](https://buymeatokens.com), then paste this and change `you` to your page name:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/creator-page-dark.png">
-  <img src=".github/assets/creator-page.png" width="720" alt="A creator page with demo data: the project, a token goal, recent supporters and a card for giving support">
-</picture>
+```markdown
+[![Buy me AI tokens](https://buymeatokens.com/api/badge/you)](https://buymeatokens.com/you)
+```
 
-</div>
+## What you get
 
-## What it does
+- A page with a tip button, messages you can reply to, and a one-time or monthly goal
+- Five badge styles in seven colours
+- Tip alerts for [OBS and Streamlabs](docs/stream-alerts.md)
+- [Signed webhooks](docs/webhooks.md) for your own tools
 
-A developer signs in with GitHub, claims `buymeatokens.com/<username>` and connects their own Stripe or PayPal
-account. Supporters pick an amount on that page, or get there from a badge in the project's README. Amounts are
-counted in AI tokens, 1M for $1. What arrives is money, not credits at an AI provider.
-
-Payments go straight to the developer. buymeatokens never holds the money and takes 0% commission. Payment
-provider fees still apply. USDC on Base is built in but inactive for now.
-
-[See everything it does](docs/features.md), or try the badge that supports this project:
-
-[![Buy me AI tokens](https://buymeatokens.com/api/badge/renanuya?style=pill)](https://buymeatokens.com/renanuya)
+1M tokens is always $1. You receive dollars, minus PayPal's or Stripe's fee. See [all features](docs/features.md).
 
 ## Run it locally
 
@@ -43,42 +39,16 @@ git clone https://github.com/Renanuya/buymeatokens-oss.git
 cd buymeatokens-oss
 npm ci
 docker compose up -d db
-cp .env.example .env.local
+cp .env.example .env.local   # then add three random secrets
+npm run dev
 ```
 
-Put three random secrets in `.env.local` ([one command makes them](docs/development.md#2-create-envlocal)), then
-run `npm run dev` and open http://localhost:3000. Choose **Continue without GitHub** to log in.
+The [development guide](docs/development.md) shows how to make the secrets and log in without GitHub. Use a throwaway
+database, because the app changes its tables.
 
-> [!WARNING]
-> Only point `POSTGRES_URL` at a local or throwaway database. The app changes the schema of the database it
-> connects to. You never need production credentials to contribute.
+## Contributing
 
-[Local development](docs/development.md) covers test payments, demo data, the checks and common problems.
+Start with the [contributing guide](.github/CONTRIBUTING.md) or a [good first issue](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue).
+Report security problems [privately](.github/SECURITY.md).
 
-## Contribute
-
-Small fixes can go straight to a pull request. Features need an issue labelled
-[`status: accepted`](https://github.com/Renanuya/buymeatokens-oss/labels/status%3A%20accepted) first. Start with the
-[contributing guide](.github/CONTRIBUTING.md) and a
-[good first issue](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue). If you change
-something people see, read the [design system](docs/design-system.md) too. AI coding agents should read
-[AGENTS.md](AGENTS.md).
-
-## Find your way
-
-| You want to | Go to |
-|---|---|
-| Understand the code | [Architecture](docs/architecture.md) and the [docs index](docs/README.md) |
-| See what's next | [Roadmap](https://buymeatokens.com/roadmap) and [project board](https://github.com/users/Renanuya/projects/7) |
-| See what changed | [Changelog](docs/CHANGELOG.md) |
-| Suggest an idea | [Discussions](https://github.com/Renanuya/buymeatokens-oss/discussions/categories/ideas) |
-| Get help | [Support](.github/SUPPORT.md) |
-| Report a security problem | [Security policy](.github/SECURITY.md). Please don't open a public issue. |
-
-## License
-
-The code is free software under the [GNU Affero General Public License v3.0](LICENSE). You can use, study, change
-and self-host it. If you run a modified version as a network service, you have to publish your changes under the
-same license.
-
-The buymeatokens name and logo are not covered by the license. See [TRADEMARKS.md](docs/TRADEMARKS.md).
+The code is [AGPL-3.0](LICENSE). The name and logo are [not included](docs/TRADEMARKS.md).

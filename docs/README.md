@@ -38,7 +38,7 @@
 ## The project
 
 - [Changelog](CHANGELOG.md): what changed
-- [Roadmap](https://buymeatokens.com/roadmap): what comes next
+- [Roadmap](https://buymeatokens.com/roadmap): what comes next, with the day-to-day work on the [project board](https://github.com/users/Renanuya/projects/7)
 - [Governance](GOVERNANCE.md): who decides what
 - [Getting help](../.github/SUPPORT.md), the [security policy](../.github/SECURITY.md) and the
   [Code of Conduct](../.github/CODE_OF_CONDUCT.md)
