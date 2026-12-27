@@ -11,12 +11,14 @@ import { formatDate } from "@/lib/format";
 import { contactEmail, legalValue } from "@/lib/legal/config";
 import { legalCopy } from "@/lib/legal/copy";
 import { exportPath } from "@/lib/payment-export";
+import { paymentHistory } from "@/lib/payment-history";
 import { requireCreator } from "@/lib/session";
 import { MAX_ENDPOINTS, listEndpoints } from "@/lib/webhooks";
 import { deletionConfirmationName } from "./confirm";
 import { DeleteAccountRow } from "./delete-account";
 import { DiscordWebhookForm } from "./discord-webhook-form";
 import { LeaderboardToggle } from "./leaderboard-toggle";
+import { PaymentHistory } from "./payment-history";
 import { OpeningRow, SettingRow, SettingsGroup } from "./settings-rows";
 import { SupportEmailToggle } from "./support-email-toggle";
 import { WebhookEndpoints } from "./webhook-endpoints";
@@ -28,7 +30,7 @@ export const metadata: Metadata = { title: { absolute: "Account · buymeatokens"
 export default async function AccountPage() {
   const user = await requireCreator();
   const email = contactEmail();
-  const endpoints = await listEndpoints(user.id);
+  const [endpoints, history] = await Promise.all([listEndpoints(user.id), paymentHistory(user.id)]);
   const discordHint = storedDiscordHint(user.discordWebhookEnc);
   const discordStopped = user.discordFailedAt !== null && !discordHint;
   const copy = legalCopy();
@@ -81,14 +83,23 @@ export default async function AccountPage() {
         </OpeningRow>
       </SettingsGroup>
 
-      <SettingsGroup title="Data">
+      <SettingsGroup title="Payment history">
+        <PaymentHistory history={history} />
         <OpeningRow
-          title="Payment history"
-          line="Your payments as a CSV file, before fees. Keep it for your tax records."
+          title="All your payments"
+          line="As a CSV file, before fees. Keep it for your tax records."
           control={<Button {...download}>Download</Button>}
         >
-          {copy.exportCoverage}
+          <p>{copy.exportCoverage}</p>
+          <p className="mt-3">
+            Refunded and reversed payments stay in the file. For what you kept, subtract the refunded amounts and leave out the
+            reversed payments. We don&apos;t hear about refunds and disputes in Stripe, or about PayPal reversals that were canceled
+            later, so those payments don&apos;t change here.
+          </p>
         </OpeningRow>
+      </SettingsGroup>
+
+      <SettingsGroup title="Data">
         <SettingRow
           title="Terms and privacy"
           line={

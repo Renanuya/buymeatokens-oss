@@ -19,6 +19,9 @@ vi.mock("react", async (importOriginal) => ({
 vi.mock("../src/lib/session", () => ({ requireCreator: async () => mocks.user }));
 vi.mock("../src/lib/consent", () => ({ hasCurrentConsent: () => mocks.accepted }));
 vi.mock("../src/lib/discord", () => ({ storedDiscordHint: () => mocks.hint }));
+vi.mock("../src/lib/payment-history", () => ({
+  paymentHistory: async () => ({ confirmed: [], more: false, unresolved: [], unresolvedTotal: 0, pending: 0 }),
+}));
 vi.mock("../src/lib/webhooks", () => ({ MAX_ENDPOINTS: 3, listEndpoints: async () => mocks.endpoints }));
 // The real one is a portal into the page, which doesn't exist here.
 vi.mock("../src/components/ui/dialog", () => ({

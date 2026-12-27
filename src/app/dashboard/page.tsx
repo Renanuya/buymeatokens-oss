@@ -251,6 +251,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                     message={d.message}
                     at={d.paidAt ?? d.createdAt}
                     amountCents={d.amountCents}
+                    refundedCents={d.refundedCents}
                     test={d.stripeMode === "test"}
                     compact
                     thread={{
