@@ -7,12 +7,14 @@ import { ArrowUpRight } from "@/components/icons";
 import { SiteFooter } from "@/components/site-footer";
 import { SignedInSwitch } from "@/components/signed-in-switch";
 import { SiteHeader } from "@/components/site-header";
+import { ShowHnChart } from "@/components/show-hn-chart";
 import { Button } from "@/components/ui/button";
 import { TextLink } from "@/components/ui/text-link";
+import { TokenCalculator } from "@/components/token-calculator";
 import { categoryOf, formatPostDate, relatedPosts } from "@/lib/blog";
 import { cachedPost, cachedPosts } from "@/lib/blog-cache";
 import { appUrl } from "@/lib/config";
-import { faqJsonLd, jsonLdScript } from "@/lib/seo";
+import { faqJsonLd, jsonLdScript, NOT_FOUND_METADATA } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,10 +24,11 @@ export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await cachedPost((await params).slug);
-  if (!post) return { title: "Not found" };
+  if (!post) return NOT_FOUND_METADATA;
   const url = `/blog/${post.slug}`;
   return {
-    title: post.title,
+    // Without the site's name after it: most titles would be cut off in search results.
+    title: { absolute: post.title },
     description: post.description,
     keywords: post.keywords,
     alternates: { canonical: url },
@@ -135,6 +138,8 @@ export default async function BlogPostPage({ params }: Props) {
                   <p className="mt-3 text-[17px] leading-relaxed text-ink">{post.answer}</p>
                 </section>
               )}
+              {post.slug === "what-1-million-tokens-buys" && <TokenCalculator />}
+              {post.slug === "show-hn-ai-co-author-data" && <ShowHnChart />}
               {post.headings.length > 2 && (
                 <details className="mb-10 rounded-2xl border border-line bg-surface px-5 py-4 lg:hidden">
                   <summary className="cursor-pointer text-sm font-semibold">On this page</summary>
@@ -154,7 +159,7 @@ export default async function BlogPostPage({ params }: Props) {
                 </p>
                 <p className="mt-4 max-w-lg leading-relaxed text-white/65">
                   Put a support button in your README. Fans buy you AI token bundles, the money goes straight to your
-                  own Stripe, PayPal or wallet, and we take 0%.
+                  own Stripe or PayPal, and we take 0%.
                 </p>
                 <div className="mt-7 flex flex-wrap gap-3">
                   <SignedInSwitch

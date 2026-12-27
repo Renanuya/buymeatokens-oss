@@ -3,6 +3,7 @@ title: "How to Write a CLAUDE.md or AGENTS.md That Saves Tokens"
 description: "Memory files are loaded into every agent session and re-sent every turn. What belongs in CLAUDE.md, AGENTS.md or Cursor rules, what doesn't, and a lean template."
 answer: "A memory file like CLAUDE.md, AGENTS.md or Cursor rules is loaded into every session and re-sent every turn, so each line has a recurring cost. Keep it to commands, a short project map, unusual conventions, gotchas and how to verify work. Link to longer docs instead of copying them, and prune it regularly."
 date: 2026-11-24
+updated: 2026-12-25
 category: coding-agents
 keywords: claude.md, agents.md, claude md best practices, cursor rules, copilot instructions, coding agent memory file
 ---
@@ -89,9 +90,9 @@ Review the file every few weeks:
 
 If you correct the agent on something in a session, that's a candidate for the file. If a rule hasn't mattered in a month, it's a candidate for deletion.
 
-## Don't edit it mid-session
+## Edits wait for the next session
 
-Memory files sit near the start of the prompt. Editing one mid-session changes the cached prefix, so the next turn re-reads the whole context at full price. Collect your changes and make them between sessions.
+Claude Code reads your main `CLAUDE.md` when a session starts and keeps that version, so editing the file mid-session doesn't touch the [prompt cache](/blog/prompt-caching-explained), and doesn't change what Claude knows either. Run `/clear` or `/compact`, or restart, to load the new version. Other agents may handle their files differently.
 
 ## Frequently asked questions
 
@@ -105,7 +106,7 @@ Both are project instruction files for coding agents. Claude Code reads `CLAUDE.
 
 ### Should I edit CLAUDE.md during a session?
 
-Better between sessions. The file sits near the start of the prompt, so editing it mid-session invalidates the prompt cache for everything after it.
+You can, but Claude Code keeps using the version it read at the start. Run /clear or /compact, or restart, to load your changes.
 
 ## The short version
 

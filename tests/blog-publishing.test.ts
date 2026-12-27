@@ -3,8 +3,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import { POST } from "@/app/api/blog/publish/route";
 import { GET as rss } from "@/app/blog/rss.xml/route";
 import sitemap from "@/app/sitemap";
-import { getBundledPublishedPosts } from "@/lib/blog";
-import { getPublishedPost, getPublishedPosts } from "@/lib/blog-store";
+import { getBundledPublishedPosts, readBundledPosts } from "@/lib/blog";
+import { getPublishedPost, getPublishedPosts, REFRESHES } from "@/lib/blog-store";
 import { SCHEMA } from "@/lib/db";
 
 const mocks = vi.hoisted(() => ({ db: null as PGlite | null }));
@@ -91,5 +91,52 @@ describe("database-backed blog", () => {
     expect((await sitemap()).some((entry) => entry.url.endsWith(`/blog/${slug}`))).toBe(false);
     await mocks.db!.query("UPDATE blog_posts SET draft = false, published_on = '2999-01-01' WHERE slug = $1", [slug]);
     expect(await getPublishedPost(slug)).toBeUndefined();
+  });
+});
+
+describe("posts updated after the first import", () => {
+  const [refresh2612] = REFRESHES;
+  const [untouched, edited, added] = refresh2612.slugs;
+
+  it("replaces only text we shipped, keeps an editor's version, adds new posts and runs once", async () => {
+    const db = mocks.db!;
+    const oldBody = "The text as it was first shipped";
+    const { rows } = await db.query<{ hash: string }>("SELECT md5($1) AS hash", [oldBody]);
+    // A database that had the first import, with one post an editor has changed since.
+    const reset = async () => {
+      await db.query("DELETE FROM schema_migrations WHERE id = $1", [refresh2612.id]);
+      await db.query("UPDATE blog_posts SET title = 'Old title', updated_on = NULL, body = $2 WHERE slug = $1", [untouched, oldBody]);
+      await db.query("UPDATE blog_posts SET title = 'Edited title', body = 'Edited body' WHERE slug = $1", [edited]);
+      await db.query("DELETE FROM blog_posts WHERE slug = $1", [added]);
+    };
+    await reset();
+    // A new server process: nothing remembered from the earlier reads.
+    vi.resetModules();
+    const fresh = await import("@/lib/blog-store");
+    fresh.REFRESHES[0].from.push(rows[0].hash);
+    await Promise.all([fresh.getPublishedPosts(), fresh.getPublishedPosts()]);
+
+    const bundled = readBundledPosts();
+    const current = await fresh.getPublishedPosts();
+    const find = (slug: string) => current.find((post) => post.slug === slug);
+    expect(find(untouched)).toEqual(bundled.find((post) => post.slug === untouched));
+    expect(find(edited)).toMatchObject({ title: "Edited title", body: "Edited body" });
+    expect(find(added)?.body).toBe(bundled.find((post) => post.slug === added)!.body);
+
+    // Later changes in the table stay, also after the next start.
+    await db.query("UPDATE blog_posts SET title = 'Changed later' WHERE slug = $1", [untouched]);
+    vi.resetModules();
+    const next = await import("@/lib/blog-store");
+    expect((await next.getPublishedPost(untouched))?.title).toBe("Changed later");
+  });
+
+  it("keeps the blog up when an update can't run", async () => {
+    vi.resetModules();
+    const broken = await import("@/lib/blog-store");
+    broken.REFRESHES.push({ id: "blog-refresh-test-broken", slugs: ["not-a-bundled-post"], from: [] });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await broken.getPublishedPosts()).length).toBeGreaterThan(30);
+    expect(log).toHaveBeenCalledOnce();
+    log.mockRestore();
   });
 });

@@ -10,7 +10,7 @@ import { LegalFooter } from "@/components/legal-footer";
 import { SignedInHint } from "@/components/signed-in";
 import { devLoginEnabled, githubConfigured } from "@/lib/config";
 import { DEMO_DASHBOARD_LOGIN, DEMO_SETUP_LOGIN, sampleDemoEnabled } from "@/lib/demo-seed";
-import { first } from "@/lib/format";
+import { first, messageFor } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Log in", robots: { index: false, follow: true } };
@@ -31,7 +31,7 @@ export default async function LoginPage({
   if (user) redirect(homePathFor(user));
 
   const query = await searchParams;
-  const error = ERRORS[first(query.error) ?? ""];
+  const error = messageFor(ERRORS, first(query.error));
   const deleted = first(query.deleted) === "1";
   const github = githubConfigured();
   const dev = devLoginEnabled();

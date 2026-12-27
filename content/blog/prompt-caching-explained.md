@@ -3,6 +3,7 @@ title: "Prompt Caching Explained: Cut Repeated Input Costs by 90%"
 description: "How prompt caching works on Claude, OpenAI and Gemini, how to structure prompts so the cache actually hits, the silent cache breakers, and when it isn't worth it."
 answer: "Prompt caching stores the processed prefix of a prompt so later requests that start with exactly the same content are billed at a steep discount, typically around 10% of the input price or less. Put stable content like tools and instructions first, keep changing content last, and keep timestamps and IDs out of the prefix."
 date: 2026-11-24
+updated: 2026-12-25
 category: api-costs
 keywords: prompt caching, prompt caching explained, claude prompt caching, openai prompt caching, context caching gemini, cache_control
 ---
@@ -99,8 +100,9 @@ These are the bugs we see most often. None of them throw an error; you just quie
 
 You don't configure caching in tools like Claude Code; they handle it for you. But your habits still decide how well it works:
 
-- **Editing your `CLAUDE.md` mid-session** changes the prefix and forces a re-read of everything after it.
-- **Adding or removing MCP servers mid-session** changes the tool block, the very start of the prefix.
+- **Switching the model mid-session** starts a new cache, so the next turn re-reads the whole conversation at full price.
+- **Changing the effort level** does the same on most Claude models.
+- **Editing your `CLAUDE.md`** doesn't break the cache in Claude Code: it keeps the version from the start of the session until you run `/clear` or `/compact`, or restart.
 - **Long idle breaks** can let the cache expire, making the next turn a full-price re-read of a big context.
 
 That's part of why a fresh session per task is so effective; see [/compact vs /clear](/blog/compact-vs-clear-context).

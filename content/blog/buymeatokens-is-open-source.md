@@ -13,7 +13,7 @@ buymeatokens started as a small experiment: a page where developers can ask thei
 
 A tool built for open source maintainers should be open source itself. There are three more concrete reasons.
 
-**Trust around money.** buymeatokens never holds supporters' money, and now you don't have to take our word for it. You can read exactly how a Stripe checkout is created with the creator's own restricted key, how a PayPal payment notification is confirmed with PayPal before it counts, and how a USDC transfer is read from the chain. The known limits of the experimental USDC flow are written down next to the code.
+**Trust around money.** buymeatokens never holds supporters' money, and now you don't have to take our word for it. You can read exactly how a Stripe checkout is created with the creator's own restricted key, how a PayPal payment notification is confirmed with PayPal before it counts, and how a USDC transfer is read from the chain. The known limits of the experimental USDC flow, which is inactive for now, are written down next to the code.
 
 **Better priorities.** The [roadmap](/roadmap) used to be a list we wrote alone. Now every item links to an issue where the details and the discussion live, and anyone can propose and vote on ideas.
 
