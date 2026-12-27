@@ -49,7 +49,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   await mocks.db.exec("TRUNCATE users CASCADE");
   vi.spyOn(Date, "now").mockReturnValue(NOW);
-  vi.stubEnv("ADMIN_GITHUB_LOGINS", "owner");
+  vi.stubEnv("ADMIN_GITHUB_IDS", "1");
   mocks.getCurrentUser.mockReset().mockResolvedValue({ login: "owner", authId: "github:1" });
   mocks.requireCreator.mockReset().mockResolvedValue({ id: "maker", username: "maker" });
 });

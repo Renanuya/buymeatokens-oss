@@ -77,7 +77,7 @@ Everything else is optional:
 | GitHub login | an OAuth app ([github.com/settings/developers](https://github.com/settings/developers)) with callback `http://localhost:3000/api/auth/github/callback`, then `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` |
 | USDC | optional `BASE_RPC_URL` if the public RPC rate-limits you |
 | Emails | a test inbox in `EMAIL_TEST_TO`; live sending stays off (see [emails.md](emails.md)) |
-| The admin page | your GitHub login in `ADMIN_GITHUB_LOGINS` (GitHub sign-in only; the development login is never an admin) |
+| The admin page | your numeric GitHub account id in `ADMIN_GITHUB_IDS`, from `https://api.github.com/users/<login>` (GitHub sign-in only; the development login is never an admin) |
 | "Write with AI" | a free `GROQ_API_KEY` or `GEMINI_API_KEY`; without one the button is hidden |
 | Repo stats, the Contributor badge | optional `GITHUB_TOKEN` (no permissions needed) to avoid GitHub's anonymous rate limit |
 
