@@ -1,4 +1,4 @@
-# buymeatokens
+# Buy Me a Tokens
 
 A support page and README badge for developers who build with AI. Payments go straight to your PayPal or Stripe, and we don't take a cut.
 
