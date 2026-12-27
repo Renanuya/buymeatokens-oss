@@ -392,7 +392,7 @@ describe("guided setup", () => {
 
   it("puts the main button first in the project form, so Enter checks and saves the step instead of skipping it", () => {
     const html = renderToStaticMarkup(
-      <ProjectStep defaultUrl="" defaultName="" repos={[]} nav={{ back: "/onboarding/name", finished: false }} />,
+      <ProjectStep defaultUrl="" defaultName="" repos={[]} current={{ projectUrl: null, projectName: null, bio: "", tokenUse: "", socials: {} }} nav={{ back: "/onboarding/name", finished: false }} />,
     );
     const submits = html.match(/<button[^>]*type="submit"[^>]*>/g) ?? [];
     // Enter presses the first submit button in the form: the form's own action, which checks the link first.

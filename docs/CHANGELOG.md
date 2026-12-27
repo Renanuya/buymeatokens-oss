@@ -8,6 +8,12 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **Fill with AI agent.** The setup's project step and the Page tab have a *Fill with AI agent* button. It gives a
+  prompt to copy into the AI agent you already code with (Claude Code, Cursor, Codex) and a box for its answer. The site
+  reads the project, description, "where the tokens go" and links from the answer, lists each part, and saves the ones
+  left ticked, through the same checks as typed values. The prompt names the page's project when it has one; without one
+  the agent uses the repository it is opened in, or asks, and the answer says which repository it described. The site
+  sends nothing to a model for this and needs no key.
 - **Find a creator in the admin area.** Registrations can be searched by name, GitHub login or page address (a pasted
   link works too), narrowed to creators who are missing a page, a project, a payment method or a README badge, with a
   count next to each, and sorted by date or badge copies. Paging keeps the search and stays at the list. Emails aren't

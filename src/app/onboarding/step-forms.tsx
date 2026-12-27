@@ -7,6 +7,7 @@ import { keepInPlace } from "@/app/dashboard/stripe/keep-in-place";
 import { EmailAddress, PaypalEmailForm } from "@/app/dashboard/stripe/paypal-form";
 import { StripeKeyForm } from "@/app/dashboard/stripe/stripe-key-form";
 import { UsdcAddressForm } from "@/app/dashboard/stripe/usdc-form";
+import { AgentFill } from "@/components/agent-fill";
 import { ConsentFields, type ConsentDocuments } from "@/components/consent-fields";
 import { FormMessage, type ActionState } from "@/components/form-message";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
@@ -17,11 +18,12 @@ import { CheckDot } from "@/components/icons";
 import { ProjectFields } from "@/components/profile-fields";
 import { Chip } from "@/components/ui/chip";
 import { Status } from "@/components/ui/status";
+import type { PageDetails } from "@/lib/agent-fill";
 import type { RepoSuggestion } from "@/lib/github";
 import type { SetupSlug } from "@/lib/setup";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import paymentStyles from "@/components/payment-feedback.module.css";
-import { advanceStepAction, checkUsernameAction, claimUsernameAction, saveProjectAction } from "./actions";
+import { advanceStepAction, checkUsernameAction, claimUsernameAction, fillFromAgentAction, saveProjectAction } from "./actions";
 
 /** Shared by every step: where the step sits in the flow, and whether the creator is editing a finished setup. */
 export type StepNav = { back: string | null; finished: boolean };
@@ -254,6 +256,7 @@ export function ProjectStep({
   repos,
   searchEnabled = false,
   reposError = null,
+  current,
   nav,
 }: {
   defaultUrl: string;
@@ -261,12 +264,25 @@ export function ProjectStep({
   repos: RepoSuggestion[];
   searchEnabled?: boolean;
   reposError?: string | null;
+  /** What the page holds so far, for "Fill with AI agent". */
+  current: PageDetails;
   nav: StepNav;
 }) {
   const [state, action, onInput] = useStepAction(saveProjectAction);
+  // The project in the fields right now: the agent's prompt names it, picked or typed, before it's saved.
+  const [project, setProject] = useState({ url: defaultUrl, name: defaultName });
   return (
     <form action={action} onInput={onInput} className="stagger mt-8 space-y-6">
-      <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} searchEnabled={searchEnabled} reposError={reposError} error={state.error ?? null} />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="min-w-0 text-sm text-muted">Or let the AI agent you code with fill in your page.</p>
+        <AgentFill
+          project={project.url.trim() ? project : null}
+          current={current}
+          apply={fillFromAgentAction}
+          applyLabel={nav.finished ? "Add to my page" : "Add and continue"}
+        />
+      </div>
+      <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} onValueChange={setProject} searchEnabled={searchEnabled} reposError={reposError} error={state.error ?? null} />
       <StepFooter step="project" nav={nav} submitLabel="Continue" skipLabel="Skip" />
     </form>
   );

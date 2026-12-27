@@ -63,6 +63,7 @@ async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string)
           repos={result.repos}
           searchEnabled={canSearchProjectRepos(user)}
           reposError={result.error ?? null}
+          current={{ projectUrl: user.projectUrl, projectName: user.projectName, bio: user.bio, tokenUse: user.tokenUse, socials: user.socials }}
           nav={nav}
         />
       );
