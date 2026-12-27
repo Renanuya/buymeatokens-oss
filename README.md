@@ -7,12 +7,14 @@
 
 # buymeatokens
 
-An open-source support page where people help pay for the AI tools behind a developer's project.
-
-[Website](https://buymeatokens.com) · [Docs](docs/README.md) · [Discord](https://discord.gg/CbaChQphmW) · [Good first issues](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue)
+**Let people help pay for the AI tools behind your project.**<br>
+Open-source support pages and README badges for developers, with 0% commission.
 
 [![CI](https://github.com/Renanuya/buymeatokens-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/Renanuya/buymeatokens-oss/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Renanuya/buymeatokens-oss?color=1c1c1e)](https://github.com/Renanuya/buymeatokens-oss/releases/latest)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-1c1c1e)](LICENSE)
+
+[Website](https://buymeatokens.com) · [Docs](docs/README.md) · [Roadmap](https://buymeatokens.com/roadmap) · [Discord](https://discord.gg/CbaChQphmW)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/creator-page-dark.png">
@@ -21,16 +23,35 @@ An open-source support page where people help pay for the AI tools behind a deve
 
 </div>
 
-## What it does
+## How it works
 
-A developer signs in with GitHub, claims `buymeatokens.com/<username>` and connects their own Stripe or PayPal
-account. Supporters pick an amount on that page, or get there from a badge in the project's README. Amounts are
-counted in AI tokens, 1M for $1. What arrives is money, not credits at an AI provider.
+1. **Claim your page.** Sign in with GitHub and pick `buymeatokens.com/<username>`.
+2. **Connect your account.** Use your own Stripe or PayPal.
+3. **Share it.** Link to the page or put a badge in your README. Supporters pick an amount, counted in AI tokens:
+   1M for $1.
 
-Payments go straight to the developer. buymeatokens never holds the money and takes 0% commission. Payment
-provider fees still apply. USDC on Base is built in but inactive for now.
+You receive money, not credits at an AI provider. Payments go straight to you: buymeatokens never holds them and
+takes no commission. Payment provider fees still apply.
 
-[See everything it does](docs/features.md), or try the badge that supports this project:
+## What you get
+
+- **Creator page** with your project, a funding goal and messages from supporters
+- **README badges** in five styles and seven themes, plus a supporter wall
+- **Website button** that needs one script tag and sets no cookies
+- **Stream alerts** for [OBS and Streamlabs](docs/stream-alerts.md)
+- **Signed webhooks** for [your own integrations](docs/webhooks.md)
+
+USDC on Base is built in but inactive for now. [See everything it does](docs/features.md).
+
+## Add a badge
+
+Replace `<username>` with your page name:
+
+```markdown
+[![Buy me AI tokens](https://buymeatokens.com/api/badge/<username>?style=pill)](https://buymeatokens.com/<username>)
+```
+
+This is the live badge that supports this project:
 
 [![Buy me AI tokens](https://buymeatokens.com/api/badge/renanuya?style=pill)](https://buymeatokens.com/renanuya)
 
@@ -57,12 +78,12 @@ run `npm run dev` and open http://localhost:3000. Choose **Continue without GitH
 
 ## Contribute
 
-Small fixes can go straight to a pull request. Features need an issue labelled
-[`status: accepted`](https://github.com/Renanuya/buymeatokens-oss/labels/status%3A%20accepted) first. Start with the
-[contributing guide](.github/CONTRIBUTING.md) and a
-[good first issue](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue). If you change
-something people see, read the [design system](docs/design-system.md) too. AI coding agents should read
-[AGENTS.md](AGENTS.md).
+- **Small fixes** can go straight to a pull request.
+- **Features** need an issue labelled [`status: accepted`](https://github.com/Renanuya/buymeatokens-oss/labels/status%3A%20accepted) first.
+- **New here?** Read the [contributing guide](.github/CONTRIBUTING.md) and pick a
+  [good first issue](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue).
+- **Changing something people see?** Read the [design system](docs/design-system.md).
+- **Using an AI coding agent?** Point it at [AGENTS.md](AGENTS.md).
 
 ## Find your way
 
@@ -72,7 +93,7 @@ something people see, read the [design system](docs/design-system.md) too. AI co
 | See what's next | [Roadmap](https://buymeatokens.com/roadmap) and [project board](https://github.com/users/Renanuya/projects/7) |
 | See what changed | [Changelog](docs/CHANGELOG.md) |
 | Suggest an idea | [Discussions](https://github.com/Renanuya/buymeatokens-oss/discussions/categories/ideas) |
-| Get help | [Support](.github/SUPPORT.md) |
+| Get help | [Support](.github/SUPPORT.md) or [Discord](https://discord.gg/CbaChQphmW) |
 | Report a security problem | [Security policy](.github/SECURITY.md). Please don't open a public issue. |
 
 ## License
