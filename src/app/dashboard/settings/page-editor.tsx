@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { AgentFillButton, type AgentFillResult } from "@/components/agent-fill";
 import { CreatorPageBody, EDITABLE_PARTS, type CreatorPageModel, type EditablePart } from "@/components/creator-page";
 import { RestingGoal } from "@/components/creator-profile";
 import { Message } from "@/components/form-message";
@@ -19,6 +20,7 @@ import {
 import { ReadmeQuickAdd } from "@/components/readme-quick-add";
 import { useReadmeCheck } from "@/components/use-readme-check";
 import { Button } from "@/components/ui/button";
+import { agentPrompt, answerDraft, type AgentAnswer } from "@/lib/agent-fill";
 import { shortName } from "@/lib/format";
 import type { RepoStats, RepoSuggestion } from "@/lib/github";
 import { draftPage, keptName, nameBase, pageShowsSave, settleSave, type PageDraft, type SavedChanges } from "@/lib/page-draft";
@@ -63,6 +65,8 @@ const KEY: Record<FieldPart, keyof PageDraft> = {
   links: "socials",
   "thank-you": "thankYou",
 };
+
+const FIELD_PARTS = Object.keys(KEY) as FieldPart[];
 
 const isPart = (value: string): value is EditablePart => (EDITABLE_PARTS as readonly string[]).includes(value);
 
@@ -729,7 +733,7 @@ function GoalEditor({
   );
 }
 
-/** A part's fields, starting from what's saved; each change shows on the page at once. */
+/** A part's fields, starting from what's saved (or from the agent's answer that filled the part); each change shows on the page at once. */
 function PartFields({
   part,
   saved,
@@ -875,11 +879,16 @@ function SaveBar({
  * bar that rises once something changed. /dashboard/settings#about (and the other parts) opens that part.
  */
 export function PageEditor({
+  address,
+  openLink,
   saved,
   repos,
   aiDrafts,
   readme,
 }: {
+  /** The line above the page: its address, and the link that opens it. */
+  address: ReactNode;
+  openLink: ReactNode;
   saved: CreatorPageModel;
   repos: RepoSuggestion[];
   aiDrafts: boolean;
@@ -916,9 +925,20 @@ export function PageEditor({
   const [resets, setResets] = useState<Partial<Record<FieldPart, number>>>({});
   const [inputs, setInputs] = useState(0);
 
+  // Parts filled from the agent's answer: their fields open with these values instead of the saved ones.
+  const [fills, setFills] = useState<PageDraft>({});
+  const filled = useRef(fills);
+  const changeFills = (next: PageDraft) => {
+    filled.current = next;
+    setFills(next);
+  };
+  const dropFills = (parts: FieldPart[]) =>
+    changeFills(Object.fromEntries(Object.entries(filled.current).filter(([key]) => !parts.some((part) => KEY[part] === key))));
+
   const forms = useRef(new Map<FieldPart, { form: HTMLFormElement; first: string }>());
   const register = useCallback((part: FieldPart, form: HTMLFormElement | null) => {
-    if (form) forms.current.set(part, { form, first: formValues(form) });
+    // A filled form opens already changed, so it isn't measured from how it opened: "" is what no form reads as.
+    if (form) forms.current.set(part, { form, first: KEY[part] in filled.current ? "" : formValues(form) });
     else forms.current.delete(part);
     setInputs((n) => n + 1);
   }, []);
@@ -1061,6 +1081,7 @@ export function PageEditor({
   const undoPart = (part: FieldPart) => {
     setResets((current) => ({ ...current, [part]: (current[part] ?? 0) + 1 }));
     setError(part, null);
+    dropFills([part]);
     update({ [KEY[part]]: undefined });
     // A goal that wasn't there before has nothing to go back to but its empty part.
     if (part === "goal" && !saved.goal) closePart("goal");
@@ -1069,6 +1090,7 @@ export function PageEditor({
   const removeGoal = () => (saved.goal ? closePart("goal") : undoPart("goal"));
   const startOver = () => {
     setDraft({});
+    changeFills({});
     setPhoto(null);
     setOpen([]);
     setErrors({});
@@ -1076,6 +1098,26 @@ export function PageEditor({
     setNote(null);
     setPreviewing(false);
     setGeneration((n) => n + 1);
+  };
+
+  /**
+   * Puts an agent's answer on the page as unsaved changes. Each filled part's fields start over from the answer, open
+   * or not, so Save sends them like anything typed; Undo and Discard put the saved values back.
+   */
+  const fillFrom = (answer: AgentAnswer, replace: boolean): AgentFillResult => {
+    const next = answerDraft(answer, page);
+    const parts = FIELD_PARTS.filter((part) => KEY[part] in next);
+    if (!parts.length && next.name === undefined) return { status: "same" };
+    const typed = [...(next.name !== undefined && nameChanged ? ["Display name"] : []), ...parts.filter((part) => changedForms.includes(part)).map((part) => TITLES[part])];
+    if (typed.length && !replace) return { status: "replaces", parts: typed };
+    // The name is edited where it stands, so its draft is all it needs.
+    const values: PageDraft = { ...next };
+    delete values.name;
+    changeFills({ ...filled.current, ...values });
+    setResets((current) => ({ ...current, ...Object.fromEntries(parts.map((part) => [part, (current[part] ?? 0) + 1])) }));
+    setErrors((current) => Object.fromEntries(Object.entries(current).filter(([part]) => !parts.includes(part as FieldPart))));
+    update(next);
+    return { status: "filled" };
   };
 
   // The unsaved values stay on the page until the saved page arrives showing them, then the editor starts over from
@@ -1102,6 +1144,8 @@ export function PageEditor({
       }
       // Something was typed while saving: only what was sent is put away; the rest stays, unsaved.
       setDraft(result.draft);
+      // Saved or edited since, a sent part has nothing left to do with the answer that filled it.
+      dropFills([...result.cleared, ...result.rebased]);
       if (!result.keepPhoto) setPhoto(null);
       setOpen((current) => current.filter((part) => !result.cleared.includes(part)));
       setResets((current) => ({ ...current, ...Object.fromEntries(result.cleared.map((part) => [part, (current[part] ?? 0) + 1])) }));
@@ -1221,7 +1265,8 @@ export function PageEditor({
             title={title}
             content={content}
             editing={open.includes(part)}
-            keep={isChanged}
+            // A part the answer just filled has its form made here, before it can read as changed.
+            keep={isChanged || KEY[part] in fills}
             onEdit={() => openPart(part)}
             after={
               part === "project" && shownRepo ? (
@@ -1268,7 +1313,7 @@ export function PageEditor({
             >
               <PartFields
                 part={part}
-                saved={saved}
+                saved={KEY[part] in fills ? draftPage(saved, fills) : saved}
                 page={page}
                 goalStartAt={!saved.goal && open.includes("goal") ? GOAL_START_UNITS : null}
                 onRemoveGoal={removeGoal}
@@ -1285,6 +1330,13 @@ export function PageEditor({
 
   return (
     <>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-3 text-note text-muted">
+        {address}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {!previewing && <AgentFillButton prompt={agentPrompt(page)} disabled={busy} onFill={fillFrom} />}
+          {openLink}
+        </div>
+      </div>
       {/* The editor stays in the page while previewing (hidden), so nothing typed is lost by looking. */}
       <div hidden={previewing}>{body}</div>
       {previewing && (
