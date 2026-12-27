@@ -5,7 +5,7 @@ import { decrypt, encrypt } from "../src/lib/crypto";
 
 beforeEach(() => {
   vi.stubEnv("ENCRYPTION_KEY", randomBytes(32).toString("base64"));
-  vi.stubEnv("ADMIN_GITHUB_LOGINS", "Octo-Admin, second");
+  vi.stubEnv("ADMIN_GITHUB_IDS", "1, 22");
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -32,15 +32,31 @@ describe("Stripe key encryption", () => {
 });
 
 describe("isAdmin", () => {
-  it("accepts listed GitHub logins, case-insensitively", () => {
-    expect(isAdmin({ login: "octo-admin", authId: "github:1" })).toBe(true);
-    expect(isAdmin({ login: "SECOND", authId: "github:2" })).toBe(true);
-    expect(isAdmin({ login: "someone", authId: "github:3" })).toBe(false);
+  it("accepts the listed GitHub account ids", () => {
+    expect(isAdmin({ authId: "github:1" })).toBe(true);
+    expect(isAdmin({ authId: "github:22" })).toBe(true);
+    expect(isAdmin({ authId: "github:2" })).toBe(false);
     expect(isAdmin(null)).toBe(false);
   });
 
-  it("never accepts a development login with an admin's name", () => {
-    expect(isAdmin({ login: "octo-admin", authId: "dev:octo-admin" })).toBe(false);
+  it("goes by the account, not by the login it has now", () => {
+    vi.stubEnv("ADMIN_GITHUB_LOGINS", "octo-admin");
+    const renamed = { login: "new-name", authId: "github:1" };
+    const other = { login: "octo-admin", authId: "github:3" };
+    expect(isAdmin(renamed)).toBe(true);
+    expect(isAdmin(other)).toBe(false);
+  });
+
+  it("never accepts a development login", () => {
+    expect(isAdmin({ authId: "dev:1" })).toBe(false);
+    expect(isAdmin({ authId: "dev:octo-admin" })).toBe(false);
+  });
+
+  it("accepts nobody while the list is missing or has anything but numbers in it", () => {
+    for (const list of [undefined, "", " , ", "octo-admin", "1, octo-admin", "github:1", "1 22", "1;22", "01", "-1", "1.0"]) {
+      vi.stubEnv("ADMIN_GITHUB_IDS", list);
+      for (const id of ["1", "22", "01", ""]) expect(isAdmin({ authId: `github:${id}` })).toBe(false);
+    }
   });
 });
 

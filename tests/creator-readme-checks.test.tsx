@@ -33,7 +33,7 @@ beforeEach(async () => {
   now = NOW;
   vi.spyOn(Date, "now").mockImplementation(() => now);
   vi.stubEnv("GITHUB_TOKEN", "");
-  vi.stubEnv("ADMIN_GITHUB_LOGINS", "maker");
+  vi.stubEnv("ADMIN_GITHUB_IDS", "1");
   vi.stubEnv("EMAIL_LIVE_ENABLED", "false");
   mocks.getCurrentUser.mockReset().mockResolvedValue({ id: "maker", login: "maker", authId: "github:1", username: "maker" });
 });

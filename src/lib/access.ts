@@ -9,26 +9,23 @@ export function signupsGated(): boolean {
 }
 
 /**
- * GitHub logins allowed into /admin, from ADMIN_GITHUB_LOGINS (comma separated, case-insensitive). Only accounts that
- * signed in with GitHub count, so a development login that picks the same name never does. A renamed GitHub login
- * can be claimed by someone else, so when an admin renames their account, update the list.
+ * Who may use /admin: the numeric GitHub account ids in ADMIN_GITHUB_IDS (comma separated). An id stays with its account
+ * for good; a login can change. A list that is missing, or has anything but numbers in it, admits nobody. A development
+ * login has no GitHub id, so it is never an admin.
  */
-export function isAdmin(user: Pick<User, "login" | "authId"> | null): boolean {
-  if (!user?.login || !user.authId.startsWith("github:")) return false;
-  const admins = (process.env.ADMIN_GITHUB_LOGINS ?? "")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  return admins.includes(user.login.toLowerCase());
+export function isAdmin(user: Pick<User, "authId"> | null): boolean {
+  if (!user) return false;
+  const ids = (process.env.ADMIN_GITHUB_IDS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  return ids.every((id) => /^[1-9]\d*$/.test(id)) && ids.some((id) => user.authId === `github:${id}`);
 }
 
-export function hasAccess(user: Pick<User, "accessStatus" | "login" | "authId" | "username">): boolean {
+export function hasAccess(user: Pick<User, "accessStatus" | "authId" | "username">): boolean {
   return !signupsGated() || Boolean(user.username) || user.accessStatus === "approved" || isAdmin(user);
 }
 
 /** Where a signed-in user belongs: their dashboard, the next setup step, or the application. */
 export function homePathFor(
-  user: Pick<User, "accessStatus" | "login" | "authId" | "username" | "setupProgress" | "setupDoneAt">,
+  user: Pick<User, "accessStatus" | "authId" | "username" | "setupProgress" | "setupDoneAt">,
 ): string {
   if (user.username) return resumePath(user);
   return hasAccess(user) ? "/onboarding" : "/apply";
