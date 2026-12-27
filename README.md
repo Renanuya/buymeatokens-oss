@@ -12,7 +12,12 @@
 **A support page and README badge for developers who build with AI.** People who like your project pay for the AI
 tools behind it. The money goes straight to your own PayPal or Stripe account, and we take 0%.
 
-**[Create your page](https://buymeatokens.com)** · [Docs](docs/README.md) · [Roadmap](https://buymeatokens.com/roadmap) · [Discord](https://discord.gg/CbaChQphmW)
+<p>
+<a href="https://buymeatokens.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-create-dark.webp"><img src=".github/assets/readme/button-create-light.webp" height="40" alt="Create your page"></picture></a>
+<a href="docs/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-docs-dark.webp"><img src=".github/assets/readme/button-docs-light.webp" height="40" alt="Docs"></picture></a>
+<a href="https://buymeatokens.com/roadmap"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-roadmap-dark.webp"><img src=".github/assets/readme/button-roadmap-light.webp" height="40" alt="Roadmap"></picture></a>
+<a href="https://discord.gg/CbaChQphmW"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-discord-dark.webp"><img src=".github/assets/readme/button-discord-light.webp" height="40" alt="Discord"></picture></a>
+</p>
 
 ## Get started
 
