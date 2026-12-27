@@ -9,6 +9,13 @@ const attr = (html: string, tag: string, name: string) =>
   html.match(new RegExp(`<${tag}\\b[^>]*?\\s${name}="([^"]*)"`))?.[1];
 
 describe("Field", () => {
+  it("pairs the quiet search edge with a persistent magnifier", () => {
+    const search = renderToStaticMarkup(<Input type="search" aria-label="Search" />);
+    expect(search).toContain('aria-hidden="true"');
+    expect(attr(search, "input", "class")).toContain("field-filter");
+    expect(renderToStaticMarkup(<Input type="text" />)).not.toContain("field-filter");
+  });
+
   it("ties the label to the control and adds nothing else when there is nothing to say", () => {
     const html = renderToStaticMarkup(
       <Field id="email" label="Email">
@@ -84,7 +91,7 @@ describe("Checkbox", () => {
           Yes
         </Checkbox>,
       );
-    expect(box(true)).toContain("border-focus");
+    expect(box(true)).toContain("choice-selected");
     expect(box(false)).toContain(" hover:border-field-hover-edge");
   });
 });

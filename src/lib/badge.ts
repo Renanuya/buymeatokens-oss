@@ -1,6 +1,7 @@
 import { INTER_TIGHT_600, INTER_TIGHT_700, type BadgeFont } from "./badge-font";
 import { BADGE_BACKGROUNDS, TEST_MARK, type BadgeStyle, type BadgeTheme } from "./badge-options";
 import { formatTokens } from "./format";
+import * as fa from "./font-awesome";
 
 export { TEST_MARK };
 export type { BadgeStyle, BadgeTheme };
@@ -17,9 +18,8 @@ export const PAPER = BADGE_BACKGROUNDS.paper;
 export const SLATE = BADGE_BACKGROUNDS.slate;
 export const WHITE = BADGE_BACKGROUNDS.light;
 
-// The </> mark and the ↗ arrow from the site, drawn on a 16×16 grid.
-export const LOGO_PATH = "M5.5 4.75 2.25 8l3.25 3.25M10.5 4.75 13.75 8l-3.25 3.25M9 3.25 7 12.75";
-export const ARROW_PATH = "M4.5 11.5 11.5 4.5M5.5 4.5h6v6";
+// The </> site logo on a 16×16 grid.
+const LOGO_PATH = "M5.5 4.75 2.25 8l3.25 3.25M10.5 4.75 13.75 8l-3.25 3.25M9 3.25 7 12.75";
 
 /**
  * Colour sets. `bg`/`fg` are the badge and its label; `tile`/`tileInk` the round logo tile; `chip`/`chipInk` the
@@ -66,12 +66,20 @@ export function baselineFor(font: BadgeFont, size: number, centerY: number) {
   return centerY + (font.capHeight / font.unitsPerEm) * size * 0.5;
 }
 
-export function icon(path: string, x: number, y: number, size: number, color: string, strokeWidth: number) {
-  return `<path transform="translate(${n(x)} ${n(y)}) scale(${n(size / 16)})" d="${path}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`;
+export function logo(x: number, y: number, size: number, color: string, strokeWidth: number) {
+  return `<path transform="translate(${n(x)} ${n(y)}) scale(${n(size / 16)})" d="${LOGO_PATH}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+/** Standalone SVGs cannot reference the site's icon components. Use the same filled paths and rotation. */
+export function badgeIcon(name: "arrow-up-right" | "plus", x: number, y: number, size: number, color: string) {
+  const icon = name === "plus" ? fa.plus : fa.arrowRight;
+  const rotate = name === "plus" ? "" : " " + fa.diagonal;
+  const left = x + ((512 - icon.width) * size) / 1024;
+  return `<path transform="translate(${n(left)} ${n(y)}) scale(${size / 512})${rotate}" d="${icon.path}" fill="${color}"/>`;
 }
 
 export function wrap(width: number, height: number, title: string, body: string) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(width)}" height="${height}" viewBox="0 0 ${n(width)} ${height}" role="img" aria-label="${title}"><title>${title}</title>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${n(width)}" height="${height}" viewBox="0 0 ${n(width)} ${height}" role="img" aria-label="${title}"><title>${title}</title><!--! ${fa.credit} -->${body}</svg>`;
 }
 
 /** A rounded shape with its hairline edge. */
@@ -105,7 +113,7 @@ function buttonBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], title
   } else {
     const arrowX = labelX + label.width + 7;
     width = arrowX + 11 + 15;
-    tail = icon(ARROW_PATH, arrowX, h / 2 - 5.5, 11, t.fg, 1.9);
+    tail = badgeIcon("arrow-up-right", arrowX, h / 2 - 5.5, 11, t.fg);
   }
 
   const title = esc(titleText ?? (count ? `Buy me AI tokens: ${count}` : "Buy me AI tokens"));
@@ -115,7 +123,7 @@ function buttonBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], title
     title,
     shape(width, h, h / 2, t) +
       `<circle cx="${pad + tile / 2}" cy="${h / 2}" r="${tile / 2}" fill="${t.tile}"/>` +
-      icon(LOGO_PATH, pad + tile / 2 - 7, h / 2 - 7, 14, t.tileInk, 1.8) +
+      logo(pad + tile / 2 - 7, h / 2 - 7, 14, t.tileInk, 1.8) +
       label.svg(labelX, baselineFor(INTER_TIGHT_600, 14, h / 2), t.fg) +
       tail,
   );
@@ -151,7 +159,7 @@ function flatBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], test: b
       edge(t.edge, t.edgeOpacity) +
       valueEdge +
       `<rect x="4" y="4" width="12" height="12" rx="3.5" fill="${t.tile}"/>` +
-      icon(LOGO_PATH, 4.75, 4.75, 10.5, t.tileInk, 2) +
+      logo(4.75, 4.75, 10.5, t.tileInk, 2) +
       label.svg(labelX, baselineFor(INTER_TIGHT_600, 11, h / 2), t.fg) +
       value.svg(split + 7, baselineFor(INTER_TIGHT_700, 11, h / 2), t.chipInk),
   );
@@ -175,7 +183,7 @@ function pillBadge(count: string | null, t: (typeof THEMES)[BadgeTheme]): string
     title,
     shape(width, h, h / 2, t) +
       `<circle cx="${pad + tile / 2}" cy="${h / 2}" r="${tile / 2}" fill="${t.tile}"/>` +
-      icon(LOGO_PATH, pad + tile / 2 - 6, h / 2 - 6, 12, t.tileInk, 1.9) +
+      logo(pad + tile / 2 - 6, h / 2 - 6, 12, t.tileInk, 1.9) +
       label.svg(labelX, baselineFor(INTER_TIGHT_600, 12.5, h / 2), t.fg) +
       (value
         ? `<rect x="${n(dividerX)}" y="8" width="1" height="12" fill="${t.fg}" fill-opacity=".25"/>` +

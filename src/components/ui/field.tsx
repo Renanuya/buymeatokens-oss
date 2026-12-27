@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import { SolidGlyph } from "../glyph";
 import { Message } from "@/components/form-message";
 
 // Form fields. `className` is for layout only (margin, width, placement, order); colours, corners and the error look
@@ -71,6 +72,14 @@ export function Field({
 
 /** A one-line text field. It turns red with `aria-invalid`, which Field sets. */
 export function Input({ className, ...props }: ComponentProps<"input">) {
+  if (props.type === "search") {
+    return (
+      <div className="relative">
+        <SolidGlyph name="search" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted big-text:hidden" />
+        <input {...props} className={join("field field-filter pl-10 big-text:pl-3.5", className)} />
+      </div>
+    );
+  }
   return <input {...props} className={join("field", className)} />;
 }
 
@@ -98,7 +107,7 @@ export function Checkbox({
     <label
       className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-note leading-relaxed transition ${
         checked
-          ? "border-focus bg-lilac-soft text-ink"
+          ? "choice-selected text-ink"
           : "border-field-edge bg-surface text-ink/80 hover:border-field-hover-edge"
       }`}
     >

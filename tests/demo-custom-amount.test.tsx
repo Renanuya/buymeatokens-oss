@@ -42,6 +42,7 @@ describe("the homepage demo's custom amount", () => {
 
   it.each(["0", "1.5", "abc", String(MAX_SUPPORT_UNITS + 1)])("can't be paid at %s, like the real one", (custom) => {
     const { amount, pay, words } = render(custom);
+    expect(render(custom).html).toMatch(/<label class="[^"]*border-danger-edge/);
     expect(amount).toContain('aria-invalid="true"');
     expect(pay).toContain('disabled=""');
     expect(words).toBe("Pay with PayPal");
@@ -51,6 +52,15 @@ describe("the homepage demo's custom amount", () => {
 describe("the homepage demo's pay button", () => {
   it("has the look of the real one", () => {
     expect(render("").pay).toMatch(/class="btn-iris [^"]*support-card-pay /);
+  });
+
+  it("keeps the same button size and icon slot while paying and confirming", () => {
+    for (const status of ["idle", "processing", "done"]) {
+      const { pay } = render("", status);
+      expect(pay).toContain("btn-xl");
+      expect(pay).toContain("size-4 shrink-0");
+      expect(pay).toContain(`aria-busy="${status === "processing"}"`);
+    }
   });
 
   it("keeps the tick whole when the thank-you takes two lines", () => {

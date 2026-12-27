@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SolidGlyph } from "./glyph";
 
 export function EarlySupporterBadge({ grantedAt }: { grantedAt: number | null }) {
   if (grantedAt === null) return null;
@@ -9,9 +10,7 @@ export function EarlySupporterBadge({ grantedAt }: { grantedAt: number | null })
       title="Joined as a creator during early access. Lifetime free access."
       className="early-supporter-badge inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 font-sans text-xs font-semibold tracking-normal"
     >
-      <svg aria-hidden viewBox="0 0 20 20" fill="none" className="size-4 shrink-0">
-        <path d="m10 2 2.25 5.75L18 10l-5.75 2.25L10 18l-2.25-5.75L2 10l5.75-2.25L10 2Z" fill="currentColor" />
-      </svg>
+      <SolidGlyph name="award" className="size-4 shrink-0" />
       <span>Early supporter</span>
     </Link>
   );
@@ -25,10 +24,7 @@ export function ContributorBadge({ show }: { show: boolean }) {
       title="Helped build buymeatokens with code in the open-source repo."
       className="contributor-badge inline-flex cursor-default items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 font-sans text-xs font-semibold tracking-normal"
     >
-      <svg aria-hidden viewBox="0 0 20 20" fill="none" className="size-4 shrink-0">
-        <circle cx="10" cy="10" r="3" stroke="currentColor" strokeWidth="2" />
-        <path d="M2.5 10h4.5M13 10h4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
+      <SolidGlyph name="commit" className="size-4 shrink-0" />
       <span>Contributor</span>
     </span>
   );

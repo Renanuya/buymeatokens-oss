@@ -245,6 +245,7 @@ describe("a page past the last one", () => {
     expect(out).not.toContain("No projects");
     expect(out).toContain('href="/maker1"');
     expect(out).toContain("Previous");
+    expect(out).toContain('aria-current="page">Page 2</span>');
     expect(out).not.toContain("Next");
     expect(await listDirectory({ page: "999" })).toEqual(await listDirectory({ page: "2" }));
   });
@@ -366,6 +367,18 @@ describe("opting in", () => {
 });
 
 describe("the page", () => {
+  it("exposes a labeled search and both filters as a GET form, even before there are results", async () => {
+    const html = renderToStaticMarkup(<DirectoryView result={await listDirectory({})} />);
+    expect(html).toMatch(/<h1 [^>]*>Directory<\/h1>/);
+    const form = html.match(/<form [^>]*role="search"[^>]*>.*?<\/form>/)?.[0] ?? "";
+    expect(form).toContain('action="/directory/search"');
+    expect(form).not.toContain('method="post"');
+    expect(form).toMatch(/<label [^>]*for="directory-q"[^>]*>Search projects<\/label>/);
+    expect(form).toContain('aria-label="Category"');
+    expect(form).toContain('aria-label="Language"');
+    expect(form).toMatch(/<button [^>]*type="submit"[^>]*>Search<\/button>/);
+  });
+
   it("renders cards with public fields only, and the footer link", async () => {
     await creator({ username: "pub", displayName: "Pat", project: "Pat Tool", bio: "Does **things**.", category: "Web", language: "Go", email: "secret@example.com" });
     await query(
@@ -406,7 +419,7 @@ describe("the page", () => {
       await creator();
       const html = await failed({});
       expect(html).toContain("The directory is unavailable.");
-      expect(html).toMatch(/<form[^>]*>.*<button type="submit" class="link-arrow[^"]*">Try again<\/button><\/form>/);
+      expect(html).toMatch(/<form[^>]*>.*<button [^>]*type="submit"[^>]*>Try again<\/button><\/form>/);
       expect(html).toContain('content="noindex"');
       expect(html).not.toContain("No projects listed yet.");
       expect(html).not.toContain("No projects match.");
@@ -420,7 +433,7 @@ describe("the page", () => {
       expect(html).toContain('value="engine"');
       expect(html).toContain('<option selected="">AI &amp; ML</option>');
       expect(html).toContain('<option selected="">Go</option>');
-      expect(html).toContain('class="link-arrow" href="/directory/search?q=engine&amp;category=AI+%26+ML&amp;language=Go&amp;page=2">Try again');
+      expect(html).toMatch(/<a [^>]*href="\/directory\/search\?q=engine&amp;category=AI\+%26\+ML&amp;language=Go&amp;page=2"[^>]*>Try again<\/a>/);
       expect(html).not.toContain("No projects match.");
     });
 

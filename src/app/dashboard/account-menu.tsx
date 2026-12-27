@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { logout } from "@/app/actions/auth";
 import { Avatar } from "@/components/avatar";
-import { Glyph, SolidGlyph, type SolidGlyphName } from "@/components/glyph";
+import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import { SocialIcon } from "@/components/social-icons";
 import { forgetSignedIn } from "@/components/signed-in";
 import { ThemePicker } from "@/components/theme-picker";
@@ -82,7 +82,7 @@ export function AccountMenu({
       >
         <Avatar name={name} url={avatarUrl} className="size-8 rounded-full! text-[11px]" />
         <span className="hidden max-w-[9rem] truncate text-[13px] font-semibold sm:block lg:hidden xl:block">{name}</span>
-        <Glyph name="chevron-down" strokeWidth={2} className={`size-3.5 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        <SolidGlyph name="chevron-down" className={`size-3.5 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
       <div
         id={panelId}

@@ -49,9 +49,9 @@ export function WallBuilder({ username, pageUrl, base }: { username: string; pag
         badgeStyle="wall"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={src} src={src} alt="Your supporter wall" className="rise-in h-auto w-full max-w-[480px]" />
+        <img src={src} alt="Your supporter wall" className="h-auto w-full max-w-[480px]" />
       </ReadmePreview>
-      <p className="mt-2.5 text-xs text-muted">
+      <p className="mt-3 text-sm leading-5 text-muted">
         {look === "auto"
           ? "Shows your latest supporters by name and switches with GitHub’s light and dark mode."
           : "Shows your latest supporters by name and updates by itself."}

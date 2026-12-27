@@ -23,25 +23,25 @@ function day(at: number): string {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: thisYear ? undefined : "numeric", timeZone: "UTC" });
 }
 
-/** What it is, where it belongs, its pull request or number, and the date. One muted line on a phone, columns beside the title from md. */
+/** Keep the metadata together under a narrow title. The desktop date column also fits a previous year. */
 function Details({ item, showKind }: { item: RoadmapItem; showKind: boolean }) {
   // Without a type label nobody has said what it is, so the row doesn't either.
   const kind = item.kind === "improvement" ? "" : KIND_LABELS[item.kind];
   const area = item.areas[0] === "other" ? "" : areaLabel(item.areas[0]);
   return (
-    <span className="flex shrink-0 flex-wrap items-baseline gap-x-3 text-note text-muted">
-      {showKind && <span className={kind ? "md:w-14" : "hidden md:block md:w-14"}>{kind}</span>}
-      <span className={area ? "md:w-24" : "hidden md:block md:w-24"}>{area}</span>
-      <span className="tabular-nums md:w-16 md:text-right">
+    <span className="flex max-w-full shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-note leading-5 text-muted">
+      {showKind && <span className={kind ? "lg:w-14" : "hidden lg:block lg:w-14"}>{kind}</span>}
+      <span className={area ? "lg:w-24" : "hidden lg:block lg:w-24"}>{area}</span>
+      <span className="whitespace-nowrap tabular-nums lg:w-20 lg:text-right">
         {item.pull ? (
-          <a href={`${SOURCE_URL}/pull/${item.pull}`} {...external(SOURCE_URL)} aria-label={`Pull request ${item.pull}`} className="relative z-10 transition hover:text-ink hover:underline">
+          <a href={`${SOURCE_URL}/pull/${item.pull}`} {...external(SOURCE_URL)} aria-label={`Pull request ${item.pull}`} className="relative z-10 inline-flex min-h-6 items-center font-medium text-accent-text hover:underline focus-visible:outline-2 focus-visible:outline-focus">
             PR #{item.pull}
           </a>
         ) : (
           `#${item.number}`
         )}
       </span>
-      <time dateTime={new Date(item.at).toISOString().slice(0, 10)} className="whitespace-nowrap tabular-nums md:w-14 md:text-right">
+      <time dateTime={new Date(item.at).toISOString().slice(0, 10)} className="whitespace-nowrap tabular-nums lg:w-24 lg:text-right">
         <span className="sr-only">{item.stage === "shipped" ? "Shipped " : "Added "}</span>
         {day(item.at)}
       </time>
@@ -49,15 +49,21 @@ function Details({ item, showKind }: { item: RoadmapItem; showKind: boolean }) {
   );
 }
 
+const ROW = "flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-tile motion-reduce:transition-none sm:px-5";
+const CONTENT = "flex min-w-0 flex-1 flex-col gap-x-6 gap-y-1 lg:flex-row lg:items-center lg:justify-between";
+const SUMMARY = "cursor-pointer list-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden";
+
 function Row({ item, showKind }: { item: RoadmapItem; showKind: boolean }) {
   return (
-    <li className={`relative flex flex-col gap-x-6 gap-y-1 px-5 py-3 transition hover:bg-tile md:flex-row md:items-baseline md:justify-between ${showKind ? "md:pr-11" : ""}`}>
-      {/* In a month, room for the plus of the milestones above keeps the columns in line. */}
-      {/* The link covers the row; the pull request's own link lies above it. */}
-      <a href={issueUrl(item)} {...external(SOURCE_URL)} className="min-w-0 text-sm font-medium text-ink after:absolute after:inset-0">
-        {item.title}
-      </a>
-      <Details item={item} showKind={showKind} />
+    <li className={`group/issue relative ${ROW}`}>
+      <div className={CONTENT}>
+        {/* The issue link covers the row. Its pull request keeps its own focus and pointer target above it. */}
+        <a href={issueUrl(item)} {...external(SOURCE_URL)} className="min-w-0 text-lead font-medium leading-snug text-ink after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus">
+          {item.title}
+        </a>
+        <Details item={item} showKind={showKind} />
+      </div>
+      <ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover/issue:text-ink motion-reduce:transition-none" />
     </li>
   );
 }
@@ -65,14 +71,14 @@ function Row({ item, showKind }: { item: RoadmapItem; showKind: boolean }) {
 function MilestoneMore({ item, milestone }: { item: RoadmapItem; milestone: Milestone }) {
   const links = [...milestone.links, { href: issueUrl(item), label: "Follow it on GitHub" }];
   return (
-    <div className="px-5 pb-5 md:pl-17">
+    <div className="px-4 pb-5 pt-1 sm:px-5 sm:pl-17">
       {milestone.summary && <p className="max-w-2xl text-sm leading-relaxed text-muted">{milestone.summary}</p>}
       {milestone.tasks.length > 0 && (
         <ul className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
           {milestone.tasks.map((task, index) => (
             <li key={index} className="flex gap-2.5 text-sm">
-              <span aria-hidden className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-full ${task.done ? "bg-primary text-on-primary" : "bg-track"}`}>
-                {task.done && <SolidGlyph name="check" className="size-2" />}
+              <span aria-hidden className={`mt-0.5 grid size-4 shrink-0 place-items-center rounded-full ${task.done ? "bg-primary text-on-primary" : "border border-button-edge bg-tile"}`}>
+                {task.done && <SolidGlyph name="check" className="size-2.5" />}
               </span>
               <span>
                 <span className="font-medium">{task.title}</span>
@@ -95,29 +101,23 @@ function MilestoneMore({ item, milestone }: { item: RoadmapItem; milestone: Mile
   );
 }
 
-const SUMMARY = "cursor-pointer list-none [&::-webkit-details-marker]:hidden";
-
-function Toggle() {
-  return <SolidGlyph name="plus" className="size-3 shrink-0 text-muted transition group-open:rotate-45" />;
-}
-
 /** A big milestone: one row like the others, with an icon, that opens to its summary and parts. */
 function MilestoneRow({ item, milestone, showKind }: { item: RoadmapItem; milestone: Milestone; showKind: boolean }) {
   return (
     <li>
-      <details className="group">
-        <summary className={`flex items-center gap-3 px-5 py-3 transition hover:bg-tile ${SUMMARY}`}>
-          <IconTile size="sm" tone="soft">
+      <details className="roadmap-details group/milestone">
+        <summary className={`${ROW} ${SUMMARY}`}>
+          <IconTile size="sm" tone="soft" className="shrink-0 big-text:hidden">
             <SolidGlyph name="flag" className="size-4" />
           </IconTile>
-          <span className="flex min-w-0 flex-1 flex-col gap-x-6 gap-y-1 md:flex-row md:items-baseline md:justify-between">
-            <span className="min-w-0 text-sm font-semibold">
+          <span className={CONTENT}>
+            <span className="min-w-0 text-lead font-semibold leading-snug">
               {item.title}
-              {milestone.first && item.stage !== "shipped" && <Pill tone="accent" className="ml-2 whitespace-nowrap">Next up</Pill>}
+              {milestone.first && item.stage !== "shipped" && <Pill tone="accent" className="ml-2 inline-block whitespace-nowrap">Next up</Pill>}
             </span>
             <Details item={item} showKind={showKind} />
           </span>
-          <Toggle />
+          <SolidGlyph name="chevron-down" className="size-4 shrink-0 text-muted transition-transform duration-200 group-open/milestone:rotate-180 motion-reduce:transition-none" />
         </summary>
         <MilestoneMore item={item} milestone={milestone} />
       </details>
@@ -147,13 +147,16 @@ function GroupCard({ group, showKind }: { group: RoadmapGroup; showKind: boolean
     <Card inset="none" className="mt-3 overflow-hidden">
       <Rows items={shown} showKind={showKind} label={group.title} />
       {rest.length > 0 && (
-        // Opened, the button moves under the rows it added.
-        <details className="group border-t border-line open:flex open:flex-col">
-          <summary className={`px-5 py-3 text-center text-note font-semibold text-muted transition hover:text-ink group-open:order-last group-open:border-t group-open:border-line ${SUMMARY}`}>
-            <span className="group-open:hidden">Show {rest.length} more</span>
-            <span className="hidden group-open:inline">Show fewer</span>
+        // Keep the disclosure above the added rows so focus stays in view even for a long month.
+        <details className="roadmap-details group/more border-t border-line">
+          <summary className={`flex min-h-11 items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-muted transition-colors hover:bg-tile hover:text-ink motion-reduce:transition-none ${SUMMARY}`}>
+            <span className="group-open/more:hidden">Show {rest.length} more</span>
+            <span className="hidden group-open/more:inline">Show fewer</span>
+            <SolidGlyph name="chevron-down" className="size-4 text-muted transition-transform duration-200 group-open/more:rotate-180 motion-reduce:transition-none" />
           </summary>
-          <Rows items={rest} showKind={showKind} label={`More ${group.title.toLowerCase()}`} />
+          <div className="border-t border-line">
+            <Rows items={rest} showKind={showKind} label={`More ${group.title.toLowerCase()}`} />
+          </div>
         </details>
       )}
     </Card>
@@ -162,24 +165,24 @@ function GroupCard({ group, showKind }: { group: RoadmapGroup; showKind: boolean
 
 function Heading({ title, count, children }: { title: string; count: number; children?: ReactNode }) {
   return (
-    <span className="flex items-center gap-2 px-1">
-      <h2 className="text-lead font-semibold">{title}</h2>
-      <span className="text-note tabular-nums text-muted">{count}</span>
+    <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold [overflow-wrap:anywhere]">
+      {title}
+      <span className="text-sm font-medium tabular-nums text-muted">{count}</span>
       {children}
-    </span>
+    </h2>
   );
 }
 
 /** The groups of one tab. `showKind` is for groups that mix features and fixes, like a month. */
 export function RoadmapGroups({ groups, showKind }: { groups: RoadmapGroup[]; showKind: boolean }) {
   return (
-    <div className="mt-8 space-y-9">
+    <div className="mt-6 space-y-7">
       {groups.map((group) =>
         group.folded ? (
-          <details key={group.title} className="group/fold">
-            <summary className={`w-fit ${SUMMARY}`}>
+          <details key={group.title} className="roadmap-details group/fold">
+            <summary className={`flex min-h-11 items-center ${SUMMARY}`}>
               <Heading title={group.title} count={group.items.length}>
-                <SolidGlyph name="plus" className="size-3 text-muted transition group-open/fold:rotate-45" />
+                <SolidGlyph name="chevron-down" className="size-4 text-muted transition-transform duration-200 group-open/fold:rotate-180 motion-reduce:transition-none" />
               </Heading>
             </summary>
             <GroupCard group={group} showKind={showKind} />

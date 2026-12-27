@@ -4,45 +4,45 @@ import { cardLines } from "@/lib/creator-card";
 import { CATEGORIES, LANGUAGES, MAX_PAGE, PAGE_SIZE, QUERY_MAX, QUERY_MIN, type DirectoryEntry, type DirectoryResult, type DirectoryUnavailable } from "@/lib/directory";
 import { Avatar } from "./avatar";
 import { EmptyState } from "./empty-state";
-import { PageTitle } from "./page-title";
+import { ArrowUpRight } from "./icons";
+import { BrowsePage } from "./page-title";
+import { SubmitButton } from "./submit-button";
+import { Button } from "./ui/button";
+import { Card } from "./ui/card";
 import { Field, Input } from "./ui/field";
 import { Select } from "./ui/select";
+import { Pill } from "./ui/status";
 import { TextLink } from "./ui/text-link";
 
-function Chip({ children }: { children: string }) {
-  return <span className="rounded-full bg-lilac-soft px-2.5 py-0.5 text-[11px] font-semibold text-ink">{children}</span>;
-}
-
-function Card({ entry }: { entry: DirectoryEntry }) {
+function ProjectCard({ entry }: { entry: DirectoryEntry }) {
   const name = entry.displayName || entry.username;
   const lines = cardLines({ projectName: null, bio: entry.bio });
   return (
-    <Link href={`/${entry.username}`} className="card flex w-full flex-col gap-3 p-5 transition hover:border-ink/40">
-      <div className="flex items-center gap-3">
-        <Avatar name={name} url={entry.avatarUrl} className="size-11 text-sm" />
-        <div className="min-w-0">
-          {/* <bdi>: a right-to-left override in a creator's name can't reorder the text around it. */}
-          <p className="truncate font-semibold">
-            <bdi>{entry.projectName || name}</bdi>
-          </p>
-          <p className="truncate text-xs text-muted">
-            {entry.projectName && (
-              <>
-                <bdi>{name}</bdi> ·{" "}
-              </>
-            )}
-            @{entry.username}
-          </p>
+    <Card inset="none" className="@container h-full transition-colors hover:border-button-hover-edge motion-reduce:transition-none">
+      <Link
+        href={`/${entry.username}`}
+        className="group grid h-full min-w-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[max-content] gap-3 rounded-panel p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:p-5 @xl:grid-cols-[minmax(0,1fr)_auto_auto] @xl:gap-x-5 @xl:gap-y-2"
+      >
+        <div className="flex items-center gap-3 big-text:col-span-full">
+          <Avatar name={name} url={entry.avatarUrl} className="size-11 text-sm big-text:hidden" />
+          <div className="min-w-0 flex-1">
+            <h2 className="line-clamp-2 font-semibold leading-snug"><bdi>{entry.projectName || name}</bdi></h2>
+            <p className="mt-0.5 truncate text-sm text-muted big-text:whitespace-normal big-text:[overflow-wrap:anywhere]">
+              {entry.projectName && <><bdi>{name}</bdi> · </>}
+              @{entry.username}
+            </p>
+          </div>
         </div>
-      </div>
-      {lines[0] && <p className="text-sm leading-relaxed text-ink/75">{lines[0]}</p>}
-      {(entry.category || entry.language) && (
-        <div className="mt-auto flex flex-wrap gap-1.5">
-          {entry.category && <Chip>{entry.category}</Chip>}
-          {entry.language && <Chip>{entry.language}</Chip>}
-        </div>
-      )}
-    </Link>
+        <ArrowUpRight className="col-start-2 row-start-1 size-4 self-center text-muted transition-colors group-hover:text-ink group-focus-visible:text-ink motion-reduce:transition-none @xl:col-start-3 big-text:hidden" />
+        {lines[0] && <p className="col-span-full max-w-2xl text-sm leading-relaxed text-ink/75 @xl:ml-14">{lines[0]}</p>}
+        {(entry.category || entry.language) && (
+          <div className="col-span-full flex flex-wrap gap-2 self-end @xl:col-span-1 @xl:col-start-2 @xl:row-start-1 @xl:self-center">
+            {entry.category && <Pill tone="accent">{entry.category}</Pill>}
+            {entry.language && <Pill tone="quiet">{entry.language}</Pill>}
+          </div>
+        )}
+      </Link>
+    </Card>
   );
 }
 
@@ -59,7 +59,7 @@ function Summary({ result: { filters, entries, hasNext } }: { result: DirectoryR
   const picked = [filters.category, filters.language].filter(Boolean).join(", ");
   return (
     <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted">
-      <span className="min-w-0">
+      <span className="min-w-0 [overflow-wrap:anywhere]">
         {total === null ? "Projects" : total === 1 ? "1 project" : `${total} projects`}
         {filters.q && <> for “<bdi>{filters.q}</bdi>”</>}
         {picked && ` in ${picked}`}
@@ -78,14 +78,14 @@ export function DirectoryView({ result }: { result: DirectoryResult | DirectoryU
   const { entries, hasNext } = unavailable ? { entries: [], hasNext: false } : result;
   const filtered = Boolean(filters.q || filters.category || filters.language);
   return (
-    <main className="wrap py-16 md:py-24">
-      <PageTitle eyebrow="Directory" title="Find a project to support.">
-        Projects whose creators chose to be listed. Search by name or description, or filter by category and language.
-      </PageTitle>
-
-      {/* The search field has its own row until all four fit beside each other. The dropdowns share a row when both fit in it. */}
-      <form action="/directory/search" role="search" className="mt-10 flex flex-wrap items-start gap-3 md:flex-nowrap">
-        <div className="w-full min-w-0 md:w-auto md:flex-1">
+    <BrowsePage title="Directory" description="Search by name or description.">
+      {/* Keep the native selects wide enough for their longest option at the phone's 16px text size. */}
+      <form
+        action="/directory/search"
+        role="search"
+        className="grid grid-cols-1 items-start gap-3 min-[24.375rem]:grid-cols-2 sm:grid-cols-[1fr_1fr_auto] md:grid-cols-[minmax(0,1fr)_11rem_11rem_auto] big-text:text-sm big-text:[&_select]:pl-2"
+      >
+        <div className="col-span-full min-w-0 md:col-span-1">
           <Field
             id="directory-q"
             label="Search projects"
@@ -105,15 +105,15 @@ export function DirectoryView({ result }: { result: DirectoryResult | DirectoryU
             )}
           </Field>
         </div>
-        <Select name="category" defaultValue={filters.category} aria-label="Category" className="flex-auto md:flex-none">
+        <Select name="category" defaultValue={filters.category} aria-label="Category" className="min-w-0">
           <option value="">All categories</option>
           {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
         </Select>
-        <Select name="language" defaultValue={filters.language} aria-label="Language" className="flex-auto md:flex-none">
+        <Select name="language" defaultValue={filters.language} aria-label="Language" className="min-w-0">
           <option value="">All languages</option>
           {LANGUAGES.map((l) => <option key={l}>{l}</option>)}
         </Select>
-        <button type="submit" className="btn-dark h-11 w-full py-0 sm:w-auto">Search</button>
+        <Button type="submit" look="primary" size="md" className="col-span-full sm:col-span-1">Search</Button>
       </form>
 
       {unavailable ? (
@@ -121,25 +121,25 @@ export function DirectoryView({ result }: { result: DirectoryResult | DirectoryU
           {/* Not an empty directory, so keep it out of the index (the page may be a cached build). */}
           <meta name="robots" content="noindex" />
           {filtered || filters.page > 1 ? (
-            <Link href={pageHref(filters, filters.page)} className="link-arrow">
+            <Button href={pageHref(filters, filters.page)} look="primary" size="sm">
               Try again
-            </Link>
+            </Button>
           ) : (
             // The unfiltered page is cached, so a link back to it could show this same card again.
             <form action={retryList.bind(null, "/directory")}>
-              <button type="submit" className="link-arrow cursor-pointer">
+              <SubmitButton look="primary" size="sm" pendingText="Retrying…">
                 Try again
-              </button>
+              </SubmitButton>
             </form>
           )}
         </EmptyState>
       ) : entries.length > 0 ? (
         <>
           {filtered && <Summary result={result} />}
-          <ul className={`${filtered ? "mt-4" : "mt-8"} grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3`}>
+          <ul aria-label="Projects" className={`${filtered ? "mt-4" : "mt-6"} grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3`}>
             {entries.map((entry) => (
-              <li key={entry.username} className="flex">
-                <Card entry={entry} />
+              <li key={entry.username} className="min-w-0 only:col-span-full">
+                <ProjectCard entry={entry} />
               </li>
             ))}
           </ul>
@@ -155,18 +155,21 @@ export function DirectoryView({ result }: { result: DirectoryResult | DirectoryU
                 : "Creators can list theirs from their page settings."
           }
         >
-          <Link href={filtered ? "/directory" : "/apply"} className="link-arrow">
-            {filtered ? clearLabel(filters) : "Create your page"}
-          </Link>
+          {filtered ? (
+            <TextLink href="/directory" look="arrow">{clearLabel(filters)}</TextLink>
+          ) : (
+            <Button href="/apply" look="primary" size="sm">Create your page</Button>
+          )}
         </EmptyState>
       )}
 
       {(filters.page > 1 || hasNext) && (
-        <nav aria-label="Pages" className="mt-8 flex items-center justify-between gap-4 text-sm font-semibold">
-          {filters.page > 1 ? <Link href={pageHref(filters, filters.page - 1)} className="link-arrow">Previous</Link> : <span />}
-          {hasNext && <Link href={pageHref(filters, filters.page + 1)} className="link-arrow">Next</Link>}
+        <nav aria-label="Pages" className="mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-3 big-text:grid-cols-2">
+          {filters.page > 1 && <TextLink href={pageHref(filters, filters.page - 1)} look="arrow" className="col-start-1 justify-self-start">Previous</TextLink>}
+          <span className="col-start-2 justify-self-center text-sm font-medium tabular-nums text-muted big-text:col-span-full big-text:row-start-1" aria-current="page">Page {filters.page}</span>
+          {hasNext && <TextLink href={pageHref(filters, filters.page + 1)} look="arrow" className="col-start-3 justify-self-end big-text:col-start-2">Next</TextLink>}
         </nav>
       )}
-    </main>
+    </BrowsePage>
   );
 }

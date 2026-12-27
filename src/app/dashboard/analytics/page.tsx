@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { Glyph, type GlyphName } from "@/components/glyph";
-import { GitHubIcon } from "@/components/icons";
+import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import { LogoMark } from "@/components/logo";
 import { Reveal } from "@/components/reveal";
-import { ShareButtons, ThreadsIcon } from "@/components/share-buttons";
-import { SocialIcon } from "@/components/social-icons";
+import { ShareButtons } from "@/components/share-buttons";
 import { Card, CardHead } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Pill } from "@/components/ui/status";
@@ -117,7 +115,7 @@ function Funnel({ totals, converted, previous, previousConverted }: {
   const before = previous.visitors > 0 ? previousConverted / previous.visitors : null;
   const unmatched = totals.supported - converted;
   // `reached` is the part of the visitors behind the percentage and the bar.
-  const steps: { icon: GlyphName; label: string; value: number; reached: number; note?: string }[] = [
+  const steps: { icon: SolidGlyphName; label: string; value: number; reached: number; note?: string }[] = [
     { icon: "users", label: "Visitors", value: totals.visitors, reached: totals.visitors },
     { icon: "heart", label: "Started support", value: totals.starts, reached: Math.min(totals.starts, totals.visitors) },
     { icon: "check", label: "Supported", value: totals.supported, reached: converted, note: totals.cents > 0 ? formatUsd(totals.cents) : undefined },
@@ -143,7 +141,7 @@ function Funnel({ totals, converted, previous, previousConverted }: {
           <li key={step.label}>
             <div className="flex items-center gap-3">
               <IconTile size="sm" tone="soft">
-                <Glyph name={step.icon} className="size-4" strokeWidth={2} />
+                <SolidGlyph name={step.icon} className="size-4" />
               </IconTile>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold leading-5">{step.label}</span>
@@ -169,39 +167,29 @@ function Funnel({ totals, converted, previous, previousConverted }: {
   );
 }
 
+const sourceIcons: Record<Exclude<SourceKey, "buymeatokens">, SolidGlyphName> = {
+  badge: "badge-check",
+  wall: "users",
+  github: "github",
+  x: "x-twitter",
+  linkedin: "linkedin",
+  threads: "threads",
+  discord: "discord",
+  youtube: "youtube",
+  reddit: "reddit",
+  hackernews: "hackernews",
+  search: "search",
+  ai: "sparkles",
+  site: "link",
+  tag: "tag",
+  direct: "arrow-up-right",
+  unknown: "info",
+};
+
 function SourceIcon({ source }: { source: SourceKey }) {
-  const brand = "size-4";
-  const icon =
-    source === "github" ? (
-      <GitHubIcon className={brand} />
-    ) : source === "x" || source === "linkedin" || source === "discord" || source === "youtube" ? (
-      <SocialIcon network={source} className={brand} />
-    ) : source === "threads" ? (
-      <ThreadsIcon className={brand} />
-    ) : source === "buymeatokens" ? (
-      <LogoMark className="size-4" />
-    ) : (
-      <Glyph
-        className="size-4"
-        name={
-          ({
-            badge: "badge-check",
-            wall: "users",
-            reddit: "message",
-            hackernews: "trending",
-            search: "search",
-            ai: "sparkles",
-            site: "link",
-            tag: "tag",
-            direct: "arrow-up-right",
-            unknown: "info",
-          } as Record<string, GlyphName>)[source] ?? "link"
-        }
-      />
-    );
   return (
     <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink sm:size-8">
-      {icon}
+      {source === "buymeatokens" ? <LogoMark className="size-4" /> : <SolidGlyph name={sourceIcons[source]} />}
     </span>
   );
 }
@@ -246,7 +234,7 @@ function Sources({ sources, pageUrl, emptyTitle }: { sources: SourceStats[]; pag
       {sources.length === 0 ? (
         <EmptyState
           variant="inline"
-          icon={<Glyph name="chart" strokeWidth={2} className="size-5" />}
+          icon={<SolidGlyph name="chart" className="size-5" />}
           title={emptyTitle}
           hint="Share your page or add the README badge. Each visit shows up here within a minute, with where it came from."
         >
@@ -270,7 +258,7 @@ function Sources({ sources, pageUrl, emptyTitle }: { sources: SourceStats[]; pag
               <summary className="mt-1 flex cursor-pointer list-none items-center gap-1.5 px-2 py-2 text-sm font-semibold text-muted transition hover:text-ink [&::-webkit-details-marker]:hidden">
                 <span className="group-open:hidden">Show {more.length} more</span>
                 <span className="hidden group-open:inline">Show fewer</span>
-                <Glyph name="chevron-down" className="size-4 transition group-open:rotate-180" />
+                <SolidGlyph name="chevron-down" className="size-4 transition group-open:rotate-180" />
               </summary>
               <ul>
                 {more.map((row, i) => (
