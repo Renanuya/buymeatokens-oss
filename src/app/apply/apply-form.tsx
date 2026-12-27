@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useFreshAnswer } from "@/components/use-fresh-answer";
+import { SolidGlyph } from "@/components/glyph";
 import { ArrowUpRight } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
 import { Field, Input, Textarea } from "@/components/ui/field";
@@ -89,11 +90,17 @@ export function ApplyForm({
                       if (!projectName) setProjectName(r.name);
                     }}
                     className={`max-w-full rounded-full border px-3 py-1.5 text-left text-xs font-medium transition [overflow-wrap:anywhere] ${
-                      projectUrl === r.url ? "border-iris bg-lilac-soft text-ink" : "border-button-edge bg-surface text-muted hover:text-ink"
+                      projectUrl === r.url ? "choice-selected text-ink" : "border-button-edge bg-surface text-muted hover:text-ink"
                     }`}
                   >
                     {r.name}
-                    {r.stars > 0 && <span className="ml-1.5 text-muted">★ {r.stars.toLocaleString("en-US")}</span>}
+                    {r.stars > 0 && (
+                      <span className="ml-1.5 inline-flex items-center gap-1 text-muted">
+                        <SolidGlyph name="star" className="size-3" />
+                        <span className="sr-only">Stars</span>
+                        {r.stars.toLocaleString("en-US")}
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>

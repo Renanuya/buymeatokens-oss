@@ -28,8 +28,11 @@ describe("rows", () => {
   it("keeps the rest behind Show more, and never for a single row", () => {
     const many = (count: number) => list(Array.from({ length: count }, (_, i) => issue(i + 1)));
     expect(many(11)).not.toContain("<details");
-    expect(many(300)).toContain("Show 290 more");
-    expect(many(300).match(/<li/g)).toHaveLength(300);
+    const expanded = many(300);
+    const disclosure = expanded.slice(expanded.indexOf("<details"));
+    expect(disclosure).toMatch(/<summary[^>]*>.*Show 290 more.*Show fewer.*<\/summary>.*<ul aria-label="More /);
+    expect(disclosure).not.toContain("order-last");
+    expect(expanded.match(/<li/g)).toHaveLength(300);
   });
 
   it("opens a milestone to its summary, parts and links", () => {
@@ -62,6 +65,9 @@ describe("the page", () => {
   it("offers only areas that have something, and keeps the area on a tab where it does", async () => {
     github([raw(1, { labels: [{ name: "area: site" }] }), raw(2, { labels: [{ name: "area: payments" }] }), raw(3, { labels: [{ name: "area: site" }], assignees: [{}] })]);
     const html = await render(["planned", "site"]);
+    expect(html).toMatch(/<h1 [^>]*>Roadmap<\/h1>/);
+    expect(html).toMatch(/<nav aria-label="Status"[^>]*>.*?<a [^>]*aria-current="page"[^>]*>Planned<\/a>/);
+    expect(html).toMatch(/<nav aria-label="Area"[^>]*>.*?<a [^>]*aria-current="page"[^>]*>Site<\/a>/);
     expect(html).toContain("Issue 1");
     expect(html).not.toContain("Issue 2");
     expect(html).toContain('href="/roadmap/planned/payments"');
@@ -76,6 +82,8 @@ describe("the page", () => {
     const html = await render(["in-progress"]);
     expect(html).toContain("Issue 1");
     expect(html).toContain('href="https://github.com/Renanuya/buymeatokens-oss/pull/9"');
+    expect(html).toContain('aria-label="Pull request 9"');
+    expect(html).toContain('href="https://github.com/Renanuya/buymeatokens-oss/issues/1"');
     expect(html).not.toContain("Issue 9");
   });
 

@@ -12,9 +12,10 @@ import { FormMessage, type ActionState } from "@/components/form-message";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
 import { AvailabilityLine, useAvailabilityCheck } from "@/components/use-availability-check";
 import { useFreshAnswer } from "@/components/use-fresh-answer";
-import { Glyph, PaymentMark, SolidGlyph, Spinner } from "@/components/glyph";
+import { PaymentMark, SolidGlyph, Spinner } from "@/components/glyph";
 import { CheckDot } from "@/components/icons";
 import { ProjectFields } from "@/components/profile-fields";
+import { Chip } from "@/components/ui/chip";
 import { Status } from "@/components/ui/status";
 import type { RepoSuggestion } from "@/lib/github";
 import type { SetupSlug } from "@/lib/setup";
@@ -54,7 +55,7 @@ function StepFooter({
   const label = nav.finished ? (step === "payments" ? "Done" : "Save") : submitLabel;
   const skip = nav.finished ? undefined : skipLabel;
   return (
-    <div className="mt-8 flex items-center gap-3 border-t border-line pt-6">
+    <div className="mt-8 flex items-center gap-3 border-t border-line pt-6 big-text:flex-wrap">
       <input type="hidden" name="step" value={step} />
       {nav.back && (
         <Link
@@ -63,10 +64,10 @@ function StepFooter({
           title="Back"
           className="group grid size-12 shrink-0 place-items-center rounded-full border border-button-edge bg-surface text-ink transition hover:border-button-hover-edge"
         >
-          <Glyph name="arrow-left" className="size-[18px] transition-transform duration-300 group-hover:-translate-x-0.5" />
+          <SolidGlyph name="arrow-left" className="size-[18px] transition-transform duration-300 group-hover:-translate-x-0.5" />
         </Link>
       )}
-      <div className="ml-auto flex items-center gap-1 sm:gap-2">
+      <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2 big-text:flex-wrap big-text:justify-end">
         {skip && (
           // Enter in a field presses the form's first submit button. This unseen copy of the main button comes before
           // Skip, so Enter checks and saves the step; only a click on Skip skips it.
@@ -90,7 +91,7 @@ function StepFooter({
         <button
           type="submit"
           disabled={pending || disabled}
-          className={`group whitespace-nowrap max-[360px]:gap-2 max-[360px]:px-5 sm:min-w-[9.5rem] ${quiet ? "btn-line h-12 py-0" : "btn-dark"}`}
+          className={`group whitespace-nowrap max-xs:gap-2 max-xs:px-5 sm:min-w-[9.5rem] big-text:whitespace-normal big-text:px-3 ${quiet ? "btn-line min-h-12 py-0" : "btn-dark"}`}
         >
           {pending && !skipping ? (
             <>
@@ -99,9 +100,8 @@ function StepFooter({
           ) : (
             <>
               {label}
-              <Glyph
+              <SolidGlyph
                 name={nav.finished ? "check" : "arrow-right"}
-                strokeWidth={2}
                 className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
               />
             </>
@@ -154,9 +154,9 @@ export function NameStep({
             Your link
           </label>
           {!claimed && suggestions.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               {suggestions.map((suggestion) => (
-                <button
+                <Chip
                   key={suggestion}
                   type="button"
                   aria-label={`Use ${suggestion}`}
@@ -164,10 +164,9 @@ export function NameStep({
                     setUsername(suggestion);
                     usernameInput.current?.focus();
                   }}
-                  className="-my-0.5 inline-flex h-6 items-center rounded-full border border-line bg-paper px-2 text-[13px] font-medium text-ink transition hover:border-focus hover:bg-lilac-soft"
                 >
                   {suggestion}
-                </button>
+                </Chip>
               ))}
             </div>
           )}
@@ -186,11 +185,11 @@ export function NameStep({
         ) : (
           <>
             <div
-              className={`flex items-center gap-2 rounded-xl border bg-surface px-3.5 py-2.5 text-sm transition focus-within:ring-4 max-[360px]:flex-wrap max-[360px]:gap-y-0 ${
+              className={`flex items-center gap-2 rounded-xl border bg-surface px-3.5 py-2.5 text-sm transition focus-within:ring-4 max-xs:flex-wrap max-xs:gap-y-0 ${
                 taken ? "border-danger-edge focus-within:border-danger-focus focus-within:ring-danger-ring" : "border-field-edge focus-within:border-focus focus-within:ring-focus/15"
               }`}
             >
-              <span className="select-none whitespace-nowrap text-muted max-[360px]:basis-full max-[360px]:text-xs">{host}/</span>
+              <span className="select-none whitespace-nowrap text-muted max-xs:basis-full max-xs:wrap-anywhere max-xs:whitespace-normal max-xs:text-xs">{host}/</span>
               {/* Links are saved in small letters, so the field shows what's typed that way. */}
               <input
                 ref={usernameInput}
@@ -207,7 +206,7 @@ export function NameStep({
                 spellCheck={false}
                 aria-describedby="username-status"
                 aria-invalid={taken || undefined}
-                className="-ml-2 w-full min-w-0 bg-transparent font-semibold lowercase text-ink outline-none placeholder:font-normal placeholder:text-placeholder max-[360px]:ml-0 max-[360px]:w-0 max-[360px]:flex-1"
+                className="-ml-2 w-full min-w-0 bg-transparent font-semibold lowercase text-ink outline-none placeholder:font-normal placeholder:text-placeholder max-xs:ml-0 max-xs:w-0 max-xs:flex-1"
               />
               {/* The line under the field says how the check went; the field only shows that it's checking. */}
               <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
@@ -379,7 +378,7 @@ export function PaymentsStep({
                 isOpen
                   ? "border-button-edge shadow-[0_18px_40px_-28px_rgba(28,28,30,0.45)]"
                   : on
-                    ? "border-focus"
+                    ? "border-selected-edge"
                     : "border-field-edge hover:border-field-hover-edge"
               }`}
             >
@@ -425,7 +424,7 @@ export function PaymentsStep({
                     {inactive ? "Inactive" : info.time}
                   </span>
                 )}
-                <Glyph
+                <SolidGlyph
                   name="chevron-down"
                   className={`size-4 shrink-0 text-muted transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
                 />

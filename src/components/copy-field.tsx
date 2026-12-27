@@ -20,8 +20,8 @@ export function LinkText({ className = "", children }: { className?: string; chi
 /** A link shown as a field (its text as in LinkText), with "open" and "copy" icon buttons inside its right edge. */
 export function LinkField({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <div className="flex h-12 min-w-0 items-center gap-2.5 rounded-xl border border-line bg-paper pl-3.5 pr-1.5 text-sm">
-      <SolidGlyph name="link" className="size-4 shrink-0 text-muted" />
+    <div className="flex h-12 min-w-0 items-center gap-1 rounded-xl border border-line bg-paper pl-3.5 pr-1.5 text-sm">
+      <SolidGlyph name="link" className="mr-1 size-4 shrink-0 text-muted max-xs:hidden" />
       <LinkText className="flex-1">{children}</LinkText>
       <a
         href={href}

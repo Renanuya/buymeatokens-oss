@@ -30,7 +30,7 @@ export function ConsentFields({ onChange, autoFocus = false, documents }: {
   useEffect(() => onChange?.(terms && age && (!documents || privacy)), [terms, age, privacy, documents, onChange]);
 
   return (
-    <fieldset className="space-y-2.5">
+    <fieldset className="min-w-0 space-y-2.5">
       <legend className="sr-only">Terms and age confirmation</legend>
       {documents ? (
         <>
@@ -39,10 +39,16 @@ export function ConsentFields({ onChange, autoFocus = false, documents }: {
           {(["terms", "privacy"] as const).map((kind) => {
             const accepted = kind === "terms" ? terms : privacy;
             return (
-              <button key={kind} type="button" onClick={() => setReviewing(kind)} aria-haspopup="dialog" className={`flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-3 rounded-xl border px-3.5 py-3 text-left text-sm transition ${accepted ? "border-focus bg-lilac-soft" : "border-field-edge hover:border-field-hover-edge"}`}>
+              <button key={kind} type="button" onClick={() => setReviewing(kind)} aria-haspopup="dialog" className={`flex w-full flex-wrap items-center justify-between gap-x-1.5 gap-y-1 rounded-xl border px-3.5 py-3 text-left text-sm transition max-xs:flex-col max-xs:items-start ${accepted ? "choice-selected" : "border-field-edge hover:border-field-hover-edge"}`}>
                 <span className="font-semibold">{copy.links[LABEL[kind]]}</span>
-                <span className="flex shrink-0 items-center gap-2 text-muted">
-                  {accepted ? <>Accepted <SolidGlyph name="check" className="size-4 text-accent-text" /></> : <>Read and accept <SolidGlyph name="arrow-up-right" className="size-3" /></>}
+                {/* Reserve the same space for both labels so the next choice stays in place. */}
+                <span className="grid min-w-0 max-w-full wrap-anywhere text-muted">
+                  <span aria-hidden={accepted} className="col-start-1 row-start-1 flex items-center gap-1.5 aria-hidden:invisible">
+                    Read and accept <SolidGlyph name="arrow-up-right" className="size-4 shrink-0" />
+                  </span>
+                  <span aria-hidden={!accepted} className="col-start-1 row-start-1 flex items-center gap-1.5 xs:justify-end aria-hidden:invisible">
+                    Accepted <SolidGlyph name="check" className="size-4 shrink-0 text-accent-text" />
+                  </span>
                 </span>
               </button>
             );

@@ -30,12 +30,6 @@ async function encode(canvas: HTMLCanvasElement): Promise<Blob> {
   return jpeg;
 }
 
-const ZoomIcon = ({ plus }: { plus?: boolean }) => (
-  <svg viewBox="0 0 24 24" aria-hidden className="size-3.5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round">
-    <path d={plus ? "M5 12h14M12 5v14" : "M5 12h14"} />
-  </svg>
-);
-
 /**
  * Placing a new photo before it's used: the photo in the same rounded square the page shows it in, dragged to move
  * (one finger or the mouse), zoomed with the slider, the wheel or two fingers, or moved with the arrow keys and
@@ -228,7 +222,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
             aria-label="Zoom out"
             className="grid size-9 shrink-0 place-items-center rounded-full text-ink/60 transition hover:bg-tile hover:text-ink disabled:opacity-35"
           >
-            <ZoomIcon />
+            <SolidGlyph name="minus" className="size-3.5" />
           </button>
           <input
             type="range"
@@ -248,7 +242,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
             aria-label="Zoom in"
             className="grid size-9 shrink-0 place-items-center rounded-full text-ink/60 transition hover:bg-tile hover:text-ink disabled:opacity-35"
           >
-            <ZoomIcon plus />
+            <SolidGlyph name="plus" className="size-3.5" />
           </button>
         </div>
         {failed && (

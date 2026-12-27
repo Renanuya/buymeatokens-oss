@@ -1,7 +1,7 @@
 // Pieces of a creator's public page, some shared with the dashboard. No hooks, so they render on the server.
 
 import type { ReactNode } from "react";
-import { Glyph, SolidGlyph, type GlyphName, type SolidGlyphName } from "@/components/glyph";
+import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import { ArrowUpRight, GitHubIcon, LinkIcon } from "@/components/icons";
 import { SocialIcon } from "@/components/social-icons";
 import { SupportThread, type ThreadCreator } from "@/components/support-thread";
@@ -41,11 +41,11 @@ export function SocialLinks({ socials, className = "", appear = false }: { socia
   );
 }
 
-function RepoStat({ icon, value, label }: { icon: GlyphName; value: string; label: string }) {
+function RepoStat({ icon, value, label }: { icon: SolidGlyphName; value: string; label: string }) {
   return (
     <div className="@xl:px-5 @xl:first:pl-0">
       <p className="flex items-center gap-1.5 text-xs text-muted">
-        <Glyph name={icon} className="size-3.5" />
+        <SolidGlyph name={icon} className="size-3.5" />
         {label}
       </p>
       <p className="mt-2 font-display text-2xl font-semibold leading-none tracking-[-0.035em] tabular-nums">{value}</p>
@@ -107,13 +107,13 @@ export function ProjectCard({
         <span className="truncate">{stats?.fullName ? `github.com/${stats.fullName}` : displayUrl(url)}</span>
         {stats?.language && (
           <span className="inline-flex items-center gap-1.5">
-            <Glyph name="code" className="size-3.5" />
+            <SolidGlyph name="code" className="size-3.5" />
             {stats.language}
           </span>
         )}
         {stats?.pushedAt && (
           <span className="inline-flex items-center gap-1.5">
-            <Glyph name="clock" className="size-3.5" />
+            <SolidGlyph name="clock" className="size-3.5" />
             Updated {timeAgo(stats.pushedAt)}
           </span>
         )}

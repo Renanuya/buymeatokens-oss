@@ -14,17 +14,17 @@ const LINKS = [
 ];
 
 const CTA =
-  "btn-dark hidden gap-2.5 whitespace-nowrap py-2 pl-4 pr-3 text-[12px] min-[400px]:inline-flex md:gap-4 md:py-2.5 md:pl-5 md:pr-4 md:text-[13px]";
+  "btn-dark hidden gap-2.5 whitespace-nowrap py-2 pl-4 pr-3 text-[12px] min-[25rem]:inline-flex md:gap-4 md:py-2.5 md:pl-5 md:pr-4 md:text-[13px]";
 
-// What the bar already shows beside the menu: the button from 400px, "Log in" from 768px. The menu leaves it out there.
-const WITH_BUTTON = "min-[400px]:hidden";
+// Use the same text-relative breakpoints in the bar and menu, including when the browser enlarges text.
+const WITH_BUTTON = "min-[25rem]:hidden";
 const WITH_LOG_IN = "md:hidden";
 
 /** The marketing header. Signed-in visitors get a single Dashboard action. */
 export function SiteHeader() {
   return (
     <header className="border-b border-line print:hidden">
-      <div className="wrap flex h-[68px] items-center md:h-[84px] justify-between gap-3 md:gap-6">
+      <div className="wrap relative flex h-[68px] items-center justify-between gap-3 md:h-[84px] md:gap-6 big-text:px-2">
         <Logo />
         <div className="flex items-center gap-3 md:gap-10">
           <SiteNav links={LINKS} />
