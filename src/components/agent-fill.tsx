@@ -1,18 +1,22 @@
 "use client";
 
 // "Fill with AI agent": a prompt to copy into the creator's own AI agent and a box to paste its answer into. The answer
-// is read in the browser (src/lib/agent-fill.ts) and shown part by part; what the creator keeps ticked is saved by
+// is read in the browser (src/lib/agent-fill.ts) and shown part by part as the page will show it; what the creator keeps is saved by
 // whoever renders this: a step of the guided setup, or the dialog behind the Page tab's button. Offered only once the
 // page has a project, which the prompt names. Nothing is sent to a model from here.
 
 import { useId, useMemo, useState, useTransition } from "react";
+import { SocialLinks, TokenUse } from "@/components/creator-profile";
 import { Message, type ActionState } from "@/components/form-message";
 import { SolidGlyph, Spinner } from "@/components/glyph";
+import { ProfileMarkdown } from "@/components/profile-markdown";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Dialog } from "@/components/ui/dialog";
-import { Checkbox, Field, Textarea } from "@/components/ui/field";
+import { Field, Textarea } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
+import { TextButton } from "@/components/ui/text-link";
 import {
   agentPrompt,
   fillChanges,
@@ -58,9 +62,10 @@ export function useAgentFill(project: KnownProject, current: PageDetails) {
 
 export type AgentFillState = ReturnType<typeof useAgentFill>;
 
-/** The prompt with its copy button, the box for the answer, and what the answer would put on the page. */
+/** The prompt with its copy button and the box for the answer; once an answer is read, what it would put on the page. */
 export function AgentFillFields({ fill }: { fill: AgentFillState }) {
   const id = useId();
+  if (fill.changes.length > 0) return <AgentFillReview fill={fill} />;
   return (
     <div className="space-y-5">
       <div>
@@ -93,36 +98,69 @@ export function AgentFillFields({ fill }: { fill: AgentFillState }) {
           />
         )}
       </Field>
-      {fill.changes.length > 0 && (
-        <div>
-          <p className="label">What goes on your page</p>
-          <div className="space-y-2">
-            {fill.changes.map((change) => (
-              <Checkbox key={change.part} checked={!fill.unticked.includes(change.part)} onChange={(event) => fill.tick(change.part, event.target.checked)}>
-                <span className="block font-semibold text-ink">
-                  {change.title}
-                  {change.replaces && <span className="font-normal text-muted"> · replaces what&apos;s there now</span>}
-                </span>
-                {change.lines.map((line, i) => (
-                  <span key={i} className="mt-0.5 block text-muted wrap-anywhere">
-                    {line}
-                  </span>
-                ))}
-              </Checkbox>
-            ))}
-          </div>
-          {fill.other && (
-            <Message className="mt-2">
-              This answer is about {fill.other}, not {fill.repo}. Check that your agent read the right project.
-            </Message>
-          )}
-          {fill.notes.map((note) => (
-            <p key={note} className="hint">
-              {note}
-            </p>
-          ))}
-        </div>
+    </div>
+  );
+}
+
+/**
+ * What a read answer would put on the page: each part under the heading it has there and drawn by the page's own
+ * components, with one button to leave it out. It takes the place of the prompt and the pasted answer.
+ */
+function AgentFillReview({ fill }: { fill: AgentFillState }) {
+  return (
+    <div>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className="label mb-0">Your agent wrote this for your page</p>
+        <TextButton type="button" look="quiet" onClick={() => fill.paste("")}>
+          Paste another answer
+        </TextButton>
+      </div>
+      <p className="hint mt-1">This is how it will look. Leave out anything you don&apos;t want. You can edit the rest later.</p>
+      <div className="mt-3 space-y-3">
+        {fill.changes.map((change) => {
+          const out = fill.unticked.includes(change.part);
+          return (
+            <Card as="section" inset="compact" key={change.part} aria-label={change.title}>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="min-w-0 font-display text-base font-semibold">{change.title}</h3>
+                <Button
+                  look="secondary"
+                  size="xs"
+                  type="button"
+                  aria-label={`${out ? "Put back" : "Leave out"}: ${change.title}`}
+                  onClick={() => fill.tick(change.part, out)}
+                >
+                  {out ? "Put back" : "Leave out"}
+                </Button>
+              </div>
+              {out ? (
+                <p className="mt-1 text-sm text-muted">Left out. Your page keeps what it has now.</p>
+              ) : (
+                <div className="mt-3">
+                  {change.part === "about" && (
+                    <div className="text-sm">
+                      <ProfileMarkdown>{change.value}</ProfileMarkdown>
+                    </div>
+                  )}
+                  {change.part === "token-use" && <TokenUse text={change.value} />}
+                  {change.part === "links" && <SocialLinks socials={change.value} narrow />}
+                  {change.replaces && <p className="hint">This replaces what your page has now.</p>}
+                </div>
+              )}
+            </Card>
+          );
+        })}
+      </div>
+      {fill.other && (
+        <Message className="mt-3">
+          This answer is about {fill.other}, not {fill.repo}. Check that your agent read the right project.
+        </Message>
       )}
+      {fill.notes.map((note) => (
+        <p key={note} className="hint">
+          {note}
+        </p>
+      ))}
     </div>
   );
 }
@@ -194,7 +232,7 @@ function AgentFillDialog({ project, current, apply, onApplied, onClose }: Omit<P
   };
 
   return (
-    <Dialog aria-labelledby={`${id}-title`} aria-describedby={`${id}-intro`} onClose={onClose} className="max-w-xl">
+    <Dialog aria-labelledby={`${id}-title`} aria-describedby={fill.changes.length === 0 ? `${id}-intro` : undefined} onClose={onClose} className="max-w-xl">
       <div className="flex min-h-0 flex-col *:px-5 sm:*:px-6">
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-4">
           <h2 id={`${id}-title`} className="min-w-0 font-display text-xl font-semibold">
@@ -205,9 +243,11 @@ function AgentFillDialog({ project, current, apply, onApplied, onClose }: Omit<P
           </IconButton>
         </div>
         <div className="min-h-0 space-y-5 overflow-y-auto overscroll-contain py-5">
-          <p id={`${id}-intro`} className="text-sm leading-relaxed text-muted">
-            <AgentFillIntro fill={fill} />
-          </p>
+          {fill.changes.length === 0 && (
+            <p id={`${id}-intro`} className="text-sm leading-relaxed text-muted">
+              <AgentFillIntro fill={fill} />
+            </p>
+          )}
           <AgentFillFields fill={fill} />
         </div>
         <div className="shrink-0 border-t border-line py-4">

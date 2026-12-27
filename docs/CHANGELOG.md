@@ -10,8 +10,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 - **Fill with AI agent.** After the project is chosen, the guided setup has a new step before payments: it gives a
   prompt to copy into the AI agent you already code with (Claude Code, Cursor, Codex) and a box for its answer. The site
-  reads the description, "where the tokens go" and links from the answer, lists each part, and saves the ones left
-  ticked, through the same checks as typed values. The prompt always names the project you chose, and an answer about
+  reads the description, "where the tokens go" and links from the answer, shows each part as the page will show it
+  with a button to leave it out, and saves the rest through the same checks as typed values. The prompt always names the project you chose, and an answer about
   another repository is flagged. It has the agent study the repository first, then introduce the project to someone
   deciding whether to support it: what it is, what a person does with it and what sets it apart, in three paragraphs
   of facts it found, with no status updates or internals and in plain wording without filler phrases. The step can be skipped, and is passed over when no project was chosen. The

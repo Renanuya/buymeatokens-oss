@@ -202,7 +202,11 @@ export const FILL_PARTS = ["about", "token-use", "links"] as const;
 export type FillPart = (typeof FILL_PARTS)[number];
 
 /** One part of the page an answer would change: what it is, what it would read, and whether something is there now. */
-export type FillChange = { part: FillPart; title: string; lines: string[]; replaces: boolean };
+/** One part of the page an answer would change. `value` is what it would hold, in the shape the page shows that part from. */
+export type FillChange = { title: string; lines: string[]; replaces: boolean } & (
+  | { part: "about" | "token-use"; value: string }
+  | { part: "links"; value: Socials }
+);
 
 /** The links an answer adds or changes; the page's other links stay as they are. */
 function changedLinks(fill: AgentFill, current: PageDetails): SocialKey[] {
@@ -213,12 +217,13 @@ function changedLinks(fill: AgentFill, current: PageDetails): SocialKey[] {
 export function fillChanges(fill: AgentFill, current: PageDetails): FillChange[] {
   const changes: FillChange[] = [];
   if (fill.bio && fill.bio !== current.bio.trim()) {
-    changes.push({ part: "about", title: "About", lines: [fill.bio], replaces: Boolean(current.bio.trim()) });
+    changes.push({ part: "about", title: "About", value: fill.bio, lines: [fill.bio], replaces: Boolean(current.bio.trim()) });
   }
   if (fill.tokenUse && fill.tokenUse !== current.tokenUse) {
     changes.push({
       part: "token-use",
       title: "Where the tokens go",
+      value: fill.tokenUse,
       lines: tokenUseEntries(fill.tokenUse).map((entry) => entry.text),
       replaces: Boolean(current.tokenUse.trim()),
     });
@@ -228,6 +233,7 @@ export function fillChanges(fill: AgentFill, current: PageDetails): FillChange[]
     changes.push({
       part: "links",
       title: "Links",
+      value: Object.fromEntries(links.map((key) => [key, fill.socials![key]!])),
       lines: links.map((key) => {
         const url = fill.socials![key]!;
         return `${SOCIAL_NETWORKS.find((network) => network.key === key)!.label}: ${socialDetail(key, url) ?? displayUrl(url)}`;

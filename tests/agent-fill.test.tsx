@@ -29,7 +29,7 @@ vi.mock("../src/lib/session", async () => {
 
 import { fillFromAgentAction } from "../src/app/onboarding/actions";
 import { updateProfileAction } from "../src/app/dashboard/actions";
-import { AgentFill } from "../src/components/agent-fill";
+import { AgentFill, AgentFillFields, type AgentFillState } from "../src/components/agent-fill";
 import { AgentStep } from "../src/app/onboarding/step-forms";
 import {
   agentPrompt,
@@ -39,6 +39,7 @@ import {
   promptRepo,
   readAgentAnswer,
   type AgentFill as Fill,
+  type FillPart,
   type PageDetails,
 } from "../src/lib/agent-fill";
 import { SCHEMA, query } from "../src/lib/db";
@@ -181,11 +182,50 @@ describe("reading the agent's answer", () => {
   });
 });
 
+describe("the answer as the creator checks it", () => {
+  const read = readAgentAnswer(JSON.stringify(ANSWER));
+  if ("error" in read) throw new Error(read.error);
+  const state = (unticked: FillPart[]): AgentFillState => ({
+    prompt: "",
+    repo: "maker/tiny-llm",
+    pasted: "{}",
+    paste: () => {},
+    changes: fillChanges(read.fill, EMPTY),
+    picked: [],
+    unticked,
+    tick: () => {},
+    notes: [],
+    other: null,
+    problem: null,
+    form: () => null,
+  });
+
+  it("shows each part under the page's heading, drawn as the page draws it, in place of the prompt and the pasted text", () => {
+    const html = renderToStaticMarkup(<AgentFillFields fill={state([])} />);
+    expect(html).not.toContain("<textarea");
+    expect(html).not.toContain("<pre");
+    expect(html).not.toContain('type="checkbox"');
+    expect(html).toContain("Your agent wrote this for your page");
+    expect(html).toContain("Paste another answer");
+    for (const title of ["About", "Where the tokens go", "Links"]) expect(html).toContain(`aria-label="Leave out: ${title}"`);
+    expect(html).toContain('class="profile-markdown');
+    expect(html).toContain('aria-label="Links"');
+  });
+
+  it("hides a part that was left out and offers to put it back", () => {
+    const html = renderToStaticMarkup(<AgentFillFields fill={state(["links"])} />);
+    expect(html).toContain('aria-label="Put back: Links"');
+    expect(html).toContain("Left out. Your page keeps what it has now.");
+    expect(html).not.toContain('rel="me');
+    expect(html).toContain('aria-label="Leave out: About"');
+  });
+});
+
 describe("what an answer changes", () => {
   const fill = fillOf(reply(ANSWER));
 
   it("lists every part for an empty page, in the page's order, and never the project", () => {
-    expect(fillChanges(fill, EMPTY)).toEqual([
+    expect(fillChanges(fill, EMPTY)).toMatchObject([
       { part: "about", title: "About", lines: [ANSWER.about], replaces: false },
       { part: "token-use", title: "Where the tokens go", lines: ["Reviewing pull requests", "Writing tests for the tokenizer", "Keeping the docs current"], replaces: false },
       { part: "links", title: "Links", lines: ["GitHub: @maker", "Website: tiny-llm.dev"], replaces: false },
@@ -198,7 +238,7 @@ describe("what an answer changes", () => {
       tokenUse: fill.tokenUse!,
       socials: { github: "https://github.com/maker", x: "https://x.com/maker" },
     };
-    expect(fillChanges(fill, current)).toEqual([
+    expect(fillChanges(fill, current)).toMatchObject([
       { part: "about", title: "About", lines: [ANSWER.about], replaces: true },
       { part: "links", title: "Links", lines: ["Website: tiny-llm.dev"], replaces: false },
     ]);
