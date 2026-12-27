@@ -13,6 +13,13 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   count next to each, and sorted by date or badge copies. Paging keeps the search and stays at the list. Emails aren't
   searched, so none ends up in an address or a request log ([#163](https://github.com/Renanuya/buymeatokens-oss/issues/163)).
 
+### Changed
+
+- **Discord notifications are cards.** Support and the test message are posted as one Components V2 card: a title,
+  numbered supporters with their message and payment time, a divider, a line of details and a *View page* button.
+  Missing details are left out rather than failing the message, and if Discord refuses a card the old plain message is
+  sent instead ([#142](https://github.com/Renanuya/buymeatokens-oss/issues/142)).
+
 ### Removed
 
 - **Applications for early access:** the form, its review actions and email, and the `GATED_SIGNUPS` setting. Anyone can sign in
