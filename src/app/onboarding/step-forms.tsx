@@ -7,8 +7,9 @@ import { keepInPlace } from "@/app/dashboard/stripe/keep-in-place";
 import { EmailAddress, PaypalEmailForm } from "@/app/dashboard/stripe/paypal-form";
 import { StripeKeyForm } from "@/app/dashboard/stripe/stripe-key-form";
 import { UsdcAddressForm } from "@/app/dashboard/stripe/usdc-form";
+import { AgentFillButton } from "@/components/agent-fill";
 import { ConsentFields, type ConsentDocuments } from "@/components/consent-fields";
-import { FormMessage, type ActionState } from "@/components/form-message";
+import { FormMessage, Message, type ActionState } from "@/components/form-message";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
 import { AvailabilityLine, useAvailabilityCheck } from "@/components/use-availability-check";
 import { useFreshAnswer } from "@/components/use-fresh-answer";
@@ -17,9 +18,11 @@ import { CheckDot } from "@/components/icons";
 import { ProjectFields } from "@/components/profile-fields";
 import { Chip } from "@/components/ui/chip";
 import { Status } from "@/components/ui/status";
+import { agentPrompt } from "@/lib/agent-fill";
 import type { RepoSuggestion } from "@/lib/github";
 import type { SetupSlug } from "@/lib/setup";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
+import { clearWaitingFill, keepWaitingFill, waitingProject } from "@/lib/waiting-fill";
 import paymentStyles from "@/components/payment-feedback.module.css";
 import { advanceStepAction, checkUsernameAction, claimUsernameAction, saveProjectAction } from "./actions";
 
@@ -142,12 +145,38 @@ export function NameStep({
   const [consentReady, setConsentReady] = useState(false);
   const [name, setName] = useState(displayName);
   const value = username.trim().toLowerCase();
+  // What the last agent's answer left for later: the project step, and the page editor after the setup.
+  const [filled, setFilled] = useState<"here" | "more" | null>(null);
+  // Someone claiming a page starts clean: an answer left in this tab belongs to an earlier try.
+  useEffect(() => {
+    if (!claimed) clearWaitingFill();
+  }, [claimed]);
 
   const { status, retry } = useAvailabilityCheck(checkUsernameAction, value, !claimed);
   const taken = Boolean(status && !status.failed && !status.available);
 
   return (
     <form action={action} onInput={onInput} className="stagger mt-8 space-y-6">
+      {!claimed && (
+        <div>
+          <AgentFillButton
+            prompt={agentPrompt(null)}
+            onFill={(answer) => {
+              const fields = Object.keys(answer).filter((key) => key !== "problems");
+              if (!fields.length) return { status: "same" };
+              if (answer.username) setUsername(answer.username);
+              if (answer.name) setName(answer.name);
+              setFilled(keepWaitingFill(answer) ? "more" : "here");
+              return { status: "filled" };
+            }}
+          />
+          {filled && (
+            <Message tone="success" role="status" className="mt-2">
+              {filled === "more" ? "Filled in. The rest waits for the end of the setup." : "Filled in. Check it before you continue."}
+            </Message>
+          )}
+        </div>
+      )}
       <div>
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <label htmlFor="username" className="text-sm font-medium text-ink">
@@ -264,9 +293,15 @@ export function ProjectStep({
   nav: StepNav;
 }) {
   const [state, action, onInput] = useStepAction(saveProjectAction);
+  // The project from the agent's answer in the first step, unless one is saved already. Read after the first render:
+  // the server can't see this tab's storage.
+  const [filled, setFilled] = useState<{ url: string; name: string } | null>(null);
+  useEffect(() => {
+    if (!defaultUrl) setFilled(waitingProject());
+  }, [defaultUrl]);
   return (
     <form action={action} onInput={onInput} className="stagger mt-8 space-y-6">
-      <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} searchEnabled={searchEnabled} reposError={reposError} error={state.error ?? null} />
+      <ProjectFields key={filled ? "filled" : "saved"} defaultUrl={filled?.url ?? defaultUrl} defaultName={filled?.name ?? defaultName} repos={repos} searchEnabled={searchEnabled} reposError={reposError} error={state.error ?? null} />
       <StepFooter step="project" nav={nav} submitLabel="Continue" skipLabel="Skip" />
     </form>
   );

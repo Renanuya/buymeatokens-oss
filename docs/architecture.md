@@ -105,6 +105,7 @@ Key modules in `src/lib`:
 | `stream-alerts.ts` | Stream alert token (stored as a hash), the feed query and its cursor, the widget's URL options ([stream-alerts.md](stream-alerts.md)) |
 | `ai-draft.ts` | Prompts, provider chain and daily caps for "Write with AI" |
 | `agent-fill.ts` | "Fill with your AI agent": the prompt a creator gives their own agent, and the reading of the answer they paste back. Pure; an answer only becomes unsaved form values |
+| `waiting-fill.ts` | What the guided setup keeps of an agent's answer in the browser tab until the Page tab opens |
 | `page-visits.ts`, `visit-source.ts`, `visit-client.ts` | Page analytics without cookies: counting visits and support starts with a daily salted mark, where visits come from, and the Analytics tab's numbers. The browser sends only `{ kind: "view" \| "start", ref: <?ref= tag>, referrer: <referring host> }`, never a page path or query; the same `ref` and `referrer` ride along on support actions. The server checks the types, ignores other fields, and keeps just the source category and domain |
 
 ## Access and pricing rules

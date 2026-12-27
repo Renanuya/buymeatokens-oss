@@ -11,7 +11,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 - **Fill with your AI agent.** The Page tab gives creators a prompt for the agent they already use (Claude Code, Cursor,
   ChatGPT). Pasting its answer back fills in or corrects the name, project, About, "Where the tokens go", goal, links and
   thank-you note as unsaved changes. Nothing is saved until the creator presses Save, and payment details are never part
-  of it.
+  of it. The guided setup's first step has it too: it fills the page address, name and project, and the rest waits for
+  the Page tab.
 - **Find a creator in the admin area.** Registrations can be searched by name, GitHub login or page address (a pasted
   link works too), narrowed to creators who are missing a page, a project, a payment method or a README badge, with a
   count next to each, and sorted by date or badge copies. Paging keeps the search and stays at the list. Emails aren't

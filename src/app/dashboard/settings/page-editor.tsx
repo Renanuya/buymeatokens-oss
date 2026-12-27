@@ -33,6 +33,7 @@ import { uploadAvatarAction } from "./avatar-actions";
 import { guardHistory } from "@/lib/history-guard";
 import { PhotoCropper } from "./photo-cropper";
 import { previewRepoStatsAction } from "./preview-actions";
+import { clearWaitingFill, waitingForEditor } from "@/lib/waiting-fill";
 import { usePreviewing } from "./preview-scope";
 
 // The parts with fields that open under them (the photo and the name are edited where they are).
@@ -1119,6 +1120,14 @@ export function PageEditor({
     update(next);
     return { status: "filled" };
   };
+
+  // What the guided setup kept from the agent's answer is put on the page once, the first time it opens after it.
+  useEffect(() => {
+    const waiting = waitingForEditor();
+    clearWaitingFill();
+    if (waiting) fillFrom(waiting, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the editor opens
+  }, []);
 
   // The unsaved values stay on the page until the saved page arrives showing them, then the editor starts over from
   // it, so nothing flashes back to how it was. If the page is slow to come, the editor starts over anyway.

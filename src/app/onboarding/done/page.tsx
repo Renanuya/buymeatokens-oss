@@ -12,6 +12,7 @@ import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { hasLivePaymentMethod, hasPaymentMethod } from "@/lib/users";
 import { StepBody, StepHead } from "../step-head";
+import { WaitingNote } from "../waiting-note";
 
 export const metadata: Metadata = { title: "Your page is ready", robots: { index: false, follow: false } };
 
@@ -41,6 +42,7 @@ export default async function SetupDonePage({ searchParams }: Props) {
               : "Connect a payment method to start receiving support."}
           </p>
         </div>
+        <WaitingNote />
         <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:grid sm:grid-cols-2">
           <Button look="secondary" href={`/${user.username}`}>
             Preview page
@@ -82,6 +84,7 @@ export default async function SetupDonePage({ searchParams }: Props) {
         />
       </div>
 
+      <WaitingNote />
       <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:grid sm:grid-cols-2">
         <Button look="secondary" href="/dashboard/settings">
           Customize page
