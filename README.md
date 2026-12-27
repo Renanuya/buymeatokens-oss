@@ -1,22 +1,19 @@
-<p>
-<a href="https://buymeatokens.com"><picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/cover-mobile-dark.webp">
-  <source media="(max-width: 600px)" srcset=".github/assets/readme/cover-mobile-light.webp">
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/cover-dark.webp">
-  <img src=".github/assets/readme/cover-light.webp" width="1040" alt="buymeatokens: You ship the code. They cover the AI tokens. Next to it, the card supporters use to pick an amount and pay.">
-</picture></a>
+<h1 align="center">buymeatokens</h1>
+
+<p align="center">
+<b>A support page and README badge for developers who build with AI.</b><br>
+People pay for the AI tools behind your project. The money goes straight to you, and we take 0%.
 </p>
 
-# buymeatokens
-
-**A support page and README badge for developers who build with AI.** People who like your project pay for the AI
-tools behind it. The money goes straight to your own PayPal or Stripe account, and we take 0%.
-
-<p>
+<p align="center">
 <a href="https://buymeatokens.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-create-dark.webp"><img src=".github/assets/readme/button-create-light.webp" height="40" alt="Create your page"></picture></a>
 <a href="docs/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-docs-dark.webp"><img src=".github/assets/readme/button-docs-light.webp" height="40" alt="Docs"></picture></a>
 <a href="https://buymeatokens.com/roadmap"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-roadmap-dark.webp"><img src=".github/assets/readme/button-roadmap-light.webp" height="40" alt="Roadmap"></picture></a>
 <a href="https://discord.gg/CbaChQphmW"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-discord-dark.webp"><img src=".github/assets/readme/button-discord-light.webp" height="40" alt="Discord"></picture></a>
+</p>
+
+<p align="center">
+<a href="https://buymeatokens.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/support-card-dark.webp"><img src=".github/assets/readme/support-card-light.webp" width="340" alt="The card on a creator's page: supporters pick 5M, 10M or 25M AI tokens, leave a message and pay"></picture></a>
 </p>
 
 ## Get started
