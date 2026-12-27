@@ -1,11 +1,13 @@
 <div align="center">
 
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/cover-mobile-dark.webp">
   <source media="(max-width: 600px)" srcset=".github/assets/readme/cover-mobile-light.webp">
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/cover-dark.webp">
   <img src=".github/assets/readme/cover-light.webp" width="1280" alt="buymeatokens. You ship the code. They cover the AI tokens. Support pages and README badges for developers who build with AI.">
 </picture>
+</p>
 
 [![CI](https://github.com/Renanuya/buymeatokens-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/Renanuya/buymeatokens-oss/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Renanuya/buymeatokens-oss?color=1c1c1e)](https://github.com/Renanuya/buymeatokens-oss/releases/latest)
@@ -21,21 +23,25 @@ provider fees still apply.
 
 ## How it works
 
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/steps-mobile-dark.webp">
   <source media="(max-width: 600px)" srcset=".github/assets/readme/steps-mobile-light.webp">
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/steps-dark.webp">
   <img src=".github/assets/readme/steps-light.webp" width="1280" alt="Three steps: 1. Claim your page at buymeatokens.com/yourname with GitHub. 2. Connect your Stripe or PayPal account. 3. Share your badge in your README.">
 </picture>
+</p>
 
 ## What you get
 
+<p>
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/features-mobile-dark.webp">
   <source media="(max-width: 600px)" srcset=".github/assets/readme/features-mobile-light.webp">
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/features-dark.webp">
   <img src=".github/assets/readme/features-light.webp" width="1280" alt="README badges in five styles and seven themes, one-time or monthly funding goals, stream alerts for OBS and Streamlabs, and signed webhooks. All numbers are demo data.">
 </picture>
+</p>
 
 There is also a supporter wall for your README and a website button that sets no cookies. Read more about
 [every feature](docs/features.md), [stream alerts](docs/stream-alerts.md) and [webhooks](docs/webhooks.md).
