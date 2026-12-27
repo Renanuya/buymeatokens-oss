@@ -1333,7 +1333,7 @@ export function PageEditor({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-3 text-note text-muted">
         {address}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {!previewing && <AgentFillButton prompt={agentPrompt(page)} disabled={busy} onFill={fillFrom} />}
+          {!previewing && <AgentFillButton project={page.projectUrl ?? ""} repos={repos} prompt={(project) => agentPrompt(page, project)} disabled={busy} onFill={fillFrom} />}
           {openLink}
         </div>
       </div>

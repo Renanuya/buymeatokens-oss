@@ -9,7 +9,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 ### Added
 
 - **Fill with your AI agent.** The Page tab gives creators a prompt for the agent they already use (Claude Code, Cursor,
-  ChatGPT). Pasting its answer back fills in or corrects the name, project, About, "Where the tokens go", goal, links and
+  ChatGPT). They say which project the page is for first; the prompt names it and tells the agent to ask instead of
+  guessing, and an answer about another repository is refused. Pasting its answer back fills in or corrects the name, project, About, "Where the tokens go", goal, links and
   thank-you note as unsaved changes. Nothing is saved until the creator presses Save, and payment details are never part
   of it.
 - **Find a creator in the admin area.** Registrations can be searched by name, GitHub login or page address (a pasted
