@@ -86,7 +86,7 @@ Key modules in `src/lib`:
 | `crypto.ts` | AES-256-GCM encryption of creators' Stripe keys with `ENCRYPTION_KEY`, HMAC signing |
 | `redact.ts` | `logError`, which blanks out anything shaped like a key before it reaches the logs |
 | `stripe.ts`, `paypal.ts`, `usdc.ts`, `usdc-payments.ts` | The three payment rails and USDC payment records ([payments.md](payments.md)) |
-| `donations.ts`, `reconcile.ts` | Recording support and confirming pending payments |
+| `donations.ts`, `reconcile.ts`, `checkout-limit.ts` | Recording support, confirming pending payments and limiting checkouts per address |
 | `access.ts`, `billing.ts`, `access-copy.ts` | Admins and where a signed-in person belongs; the creator's plan (lifetime free or early access) and its wording |
 | `users.ts`, `handle-redirect.ts` | Accounts; claiming a username, which also grants lifetime free access; changing it once per 90 days. For 10 days an old handle still leads to its creator (`username_redirects`): pages redirect temporarily, badges, walls and preview images are served as usual; then anyone can take it |
 | `creator-emails.ts`, `email.ts`, `email-layout.ts` | Email flow, providers and templates ([emails.md](emails.md)) |
