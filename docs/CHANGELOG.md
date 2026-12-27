@@ -13,6 +13,22 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **New home page:** a new hero, a self-playing payment demo that matches the real support card, a shorter FAQ, and the blog
+  and Discord together on one screen. Clicking the token in the headline tosses it
+  ([#126](https://github.com/Renanuya/buymeatokens-oss/pull/126), [#127](https://github.com/Renanuya/buymeatokens-oss/pull/127)).
+- **Project picker in the setup:** it suggests your public repos with the most stars and searches the rest, public forks
+  included, and offers the repo's name as the project name ([#203](https://github.com/Renanuya/buymeatokens-oss/pull/203), [#236](https://github.com/Renanuya/buymeatokens-oss/pull/236)).
+- **The blog is published from the database:** new and edited posts go live without a deployment, and automation can
+  publish through `POST /api/blog/publish`. See [docs/maintainers/releasing.md](maintainers/releasing.md#publishing-blog-posts)
+  ([#242](https://github.com/Renanuya/buymeatokens-oss/pull/242)).
+- **Visit counts for our own pages** with Vercel Web Analytics, without cookies. Creator pages, the dashboard and private
+  links are never sent, and query strings are removed. The Privacy Policy describes it ([#424](https://github.com/Renanuya/buymeatokens-oss/pull/424)).
+- **`funding.json`:** a [funding manifest](https://buymeatokens.com/funding.json) for funding directories, with the live
+  payment methods and prices ([#76](https://github.com/Renanuya/buymeatokens-oss/pull/76), [#427](https://github.com/Renanuya/buymeatokens-oss/pull/427)).
+- **For contributors:** `npm run db:seed` fills a local database with demo creators, and the local login offers a sample
+  dashboard and a sample setup ([#124](https://github.com/Renanuya/buymeatokens-oss/pull/124), [#208](https://github.com/Renanuya/buymeatokens-oss/pull/208)). Shared UI parts have a guide,
+  [docs/design-system.md](design-system.md), and a check, `npm run check:ui` ([#348](https://github.com/Renanuya/buymeatokens-oss/pull/348)). `npm run lint` runs on every pull
+  request ([#417](https://github.com/Renanuya/buymeatokens-oss/pull/417)).
 - **Blog post with our own data:** how many projects posted to Show HN have an AI co-author line in their commits, month
   by month, with a chart, a table and a CSV.
 - **Token cost calculator** in the blog post about 1 million tokens, with current Claude prices. The Claude Code guide
@@ -174,6 +190,20 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **Calmer light and dark themes:** softer page and card colours with readable contrast, and the same filled icons and
+  selected states across the support form, creator pages and dashboard ([#397](https://github.com/Renanuya/buymeatokens-oss/pull/397), [#418](https://github.com/Renanuya/buymeatokens-oss/pull/418), [#440](https://github.com/Renanuya/buymeatokens-oss/pull/440)).
+- **Redesigned roadmap, Payments, Account and legal pages** ([#396](https://github.com/Renanuya/buymeatokens-oss/pull/396)). The roadmap, directory and leaderboard now
+  share one header and control layout ([#440](https://github.com/Renanuya/buymeatokens-oss/pull/440)).
+- **The site menu leads to the directory, leaderboard and roadmap,** and signed-in visitors get links to their dashboard
+  and page instead of sign-up ([#46](https://github.com/Renanuya/buymeatokens-oss/pull/46), [#47](https://github.com/Renanuya/buymeatokens-oss/pull/47), [#113](https://github.com/Renanuya/buymeatokens-oss/pull/113), [#117](https://github.com/Renanuya/buymeatokens-oss/pull/117)). The 404 page links to the directory ([#166](https://github.com/Renanuya/buymeatokens-oss/pull/166)).
+- **Claiming a page** starts with an empty address and suggestions to pick from, and the Terms and the Privacy Policy are
+  each reviewed and accepted in their own dialog ([#195](https://github.com/Renanuya/buymeatokens-oss/pull/195)).
+- **Faster pages:** the blog is served from a cache, creator pages read the database once, and the header's links no longer
+  reload the whole page ([#416](https://github.com/Renanuya/buymeatokens-oss/pull/416)).
+- **A deleted account's page name stays unavailable for 30 days,** so old links and badges don't lead to someone else's
+  page ([#412](https://github.com/Renanuya/buymeatokens-oss/pull/412)).
+- **Sign-in says what it reads:** `/apply` and `/login` show the same note about your GitHub profile and email
+  ([#312](https://github.com/Renanuya/buymeatokens-oss/pull/312)).
 - **Creator pages show no zeros.** Tokens received and the supporter count appear with the first support.
 - **Add to README** says that GitHub access is used once, for that README, and then revoked.
 - **USDC is inactive for now** because of legal uncertainty, with no confirmed date for turning it back on. It stays
@@ -278,6 +308,29 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **Partial PayPal refunds** take off only what was refunded instead of the whole payment, and a Stripe checkout paid after
+  it was marked expired is found and counted ([#343](https://github.com/Renanuya/buymeatokens-oss/pull/343)).
+- **Custom amounts** stay as typed, with an error when they aren't whole dollars from $1 to $500, instead of being
+  rewritten ([#310](https://github.com/Renanuya/buymeatokens-oss/pull/310)).
+- **Test-mode support is labelled** in README badges and kept apart from live totals in support emails ([#311](https://github.com/Renanuya/buymeatokens-oss/pull/311)).
+- **The setup's last screen** calls the page a preview until a live payment method is connected ([#316](https://github.com/Renanuya/buymeatokens-oss/pull/316)). Payment
+  methods are saved before the setup moves on ([#201](https://github.com/Renanuya/buymeatokens-oss/pull/201), [#204](https://github.com/Renanuya/buymeatokens-oss/pull/204)).
+- **The page editor keeps your changes:** typing during a save is no longer lost ([#314](https://github.com/Renanuya/buymeatokens-oss/pull/314)), and browser Back and Forward
+  ask before dropping unsaved changes ([#337](https://github.com/Renanuya/buymeatokens-oss/pull/337)). The photo cropper's buttons stay visible on short screens ([#318](https://github.com/Renanuya/buymeatokens-oss/pull/318)).
+- **Page address check:** a failed availability check shows an error with *Retry* instead of staying on "Checking…"
+  ([#315](https://github.com/Renanuya/buymeatokens-oss/pull/315)).
+- **Directory and leaderboard:** a failed load is no longer shown as an empty list ([#326](https://github.com/Renanuya/buymeatokens-oss/pull/326)), a page number past the end
+  shows the last page ([#323](https://github.com/Renanuya/buymeatokens-oss/pull/323)), a search that is too short says so ([#325](https://github.com/Renanuya/buymeatokens-oss/pull/325)), and projects to discover show the
+  project's name ([#307](https://github.com/Renanuya/buymeatokens-oss/pull/307)).
+- **Keyboard and screen readers:** the dashboard charts, repository picker, payment methods, README tabs, option groups and
+  account menu work with the keyboard ([#306](https://github.com/Renanuya/buymeatokens-oss/pull/306), [#320](https://github.com/Renanuya/buymeatokens-oss/pull/320), [#321](https://github.com/Renanuya/buymeatokens-oss/pull/321), [#322](https://github.com/Renanuya/buymeatokens-oss/pull/322), [#324](https://github.com/Renanuya/buymeatokens-oss/pull/324), [#334](https://github.com/Renanuya/buymeatokens-oss/pull/334)). The support form's name and message keep visible
+  labels ([#333](https://github.com/Renanuya/buymeatokens-oss/pull/333)).
+- **USDC:** once a transfer is sent, the button checks it instead of asking the wallet for a second one, and submitted
+  transfers are recorded so they can be checked again later ([#84](https://github.com/Renanuya/buymeatokens-oss/pull/84), [#313](https://github.com/Renanuya/buymeatokens-oss/pull/313)). USDC is inactive for now (see *Changed*), and blog posts
+  no longer offer it ([#429](https://github.com/Renanuya/buymeatokens-oss/pull/429)).
+- **Malformed URLs** no longer cause a server error ([#428](https://github.com/Renanuya/buymeatokens-oss/pull/428)).
+- **Smaller fixes:** creator emails greet people by their whole name, the earnings card counts "Payments" ([#349](https://github.com/Renanuya/buymeatokens-oss/pull/349)),
+  and "Copied" stays for its full time when you copy twice ([#362](https://github.com/Renanuya/buymeatokens-oss/pull/362)).
 - **A check of every page:** the site has its own error pages; the pay button on a creator page can always be reached; price
   tables fit on phones; removing a Stripe key, a wallet or a reply asks first; the menu marks the current page; keyboard focus
   shows everywhere; and text follows the browser's size setting, up to 200%
@@ -347,6 +400,15 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 - The landing intro plays on the first visit only: a reload, a new tab, a later visit, a full page load (the header
   and footer links) or a client-side navigation back to `/` no longer shows it again, not even for a frame
   ([#20](https://github.com/Renanuya/buymeatokens-oss/issues/20)).
+
+### Security
+
+- **Deleted profile photos disappear from caches** within minutes; before, a browser could keep one for up to a year
+  ([#341](https://github.com/Renanuya/buymeatokens-oss/pull/341)).
+- **Analytics receive only the referring site's host,** never the full address a visitor came from ([#309](https://github.com/Renanuya/buymeatokens-oss/pull/309)).
+- Other sites can't show our pages in a frame, browsers no longer guess file types, and simultaneous requests can't get
+  past the daily AI draft limit ([#411](https://github.com/Renanuya/buymeatokens-oss/pull/411)).
+- `.` and `..` are rejected as GitHub owner or repo names ([#48](https://github.com/Renanuya/buymeatokens-oss/pull/48)).
 
 ## [0.1.0] - 2026-11-26
 
