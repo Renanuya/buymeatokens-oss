@@ -173,7 +173,8 @@ describe("leaderboard", () => {
     expect(html).toContain("5M tokens");
     expect(html).toContain("2 supporters");
     expect(html).not.toMatch(/\$|999|USD|cents/i);
-    expect(html).toContain("not verified popularity");
+    expect(html).toContain("Rankings count AI tokens from card and PayPal payments.");
+    expect(html).toContain("Creators opt in and can pay themselves, so totals don’t prove popularity.");
   });
 
   it("wraps a ranked name instead of cutting it, and keeps the initials tile apart from a hovered dark row", async () => {
@@ -187,11 +188,16 @@ describe("leaderboard", () => {
     expect(html).toMatch(/<span aria-hidden="true" class="[^"]*dark-theme:group-hover:bg-tile-active/);
   });
 
-  it("introduces each period in a correct sentence", async () => {
-    expect(renderToStaticMarkup(await Board({ period: "weekly" }))).toContain("the AI tokens their supporters bought in the last 7 days.");
-    const lifetime = renderToStaticMarkup(await Board({ period: "lifetime" }));
-    expect(lifetime).toContain("Projects ranked by all the AI tokens their supporters have bought.");
-    expect(lifetime).not.toContain("in all time");
+  it.each([
+    ["daily", "Top projects in the last 24 hours.", "Daily"],
+    ["weekly", "Top projects in the last 7 days.", "Weekly"],
+    ["monthly", "Top projects in the last 30 days.", "Monthly"],
+    ["lifetime", "Top projects of all time.", "All time"],
+  ] as const)("keeps the %s window and selected link in sync", async (period, description, label) => {
+    const html = renderToStaticMarkup(await Board({ period }));
+    expect(html).toContain(description);
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html).toMatch(new RegExp(`<a [^>]*aria-current="page"[^>]*>${label}</a>`));
   });
 });
 
@@ -232,10 +238,11 @@ describe("with nothing to rank", () => {
 
     await creator("maker");
     const daily = renderToStaticMarkup(await Board({ period: "daily" }));
-    expect(daily).toContain("No support in the last 24 hours yet. Some projects to");
+    expect(daily).toContain("Projects to discover</h2>");
+    expect(daily).toContain("No support in the last 24 hours yet. These projects appear in random order.");
     expect(daily).toContain('href="/maker"');
-    expect(daily).toContain("Picked at random, not ranked.");
-    expect(daily).not.toContain("Ranked by");
+    expect(daily).not.toContain("Rankings count");
+    expect(daily).not.toContain("<ol");
     expect(daily).not.toContain("tokens</span>");
     expect(daily).not.toContain("Nobody is on the board yet.");
     expect(renderToStaticMarkup(await Board({ period: "lifetime" }))).toContain("No support on the board yet.");

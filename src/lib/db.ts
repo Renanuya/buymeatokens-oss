@@ -635,7 +635,9 @@ function getSql(): Promise<postgres.Sql> {
     const ready = (async () => {
       const url = connectionUrl();
       // Supabase's pooler runs in transaction mode, which doesn't support prepared statements.
-      const sql = postgres(url, { prepare: false, max: 5, idle_timeout: 20, connect_timeout: 10 });
+      // A local PGlite socket shares a single session across clients.
+      const single = process.env.NODE_ENV === "development" && process.env.DEV_DB_SINGLE_CONNECTION === "true" && isLocalDatabaseHost(new URL(url).hostname);
+      const sql = postgres(url, { prepare: false, max: single ? 1 : 5, idle_timeout: 20, connect_timeout: 10 });
       await applySchema(sql, url);
       return sql;
     })();

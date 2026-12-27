@@ -9,7 +9,7 @@ import { CreatorBadges } from "@/components/early-supporter-badge";
 import { EmptyState } from "@/components/empty-state";
 import { EarningsCard } from "./earnings-card";
 import { AlertsCard } from "./alerts-card";
-import { Glyph, PaymentMark } from "@/components/glyph";
+import { SolidGlyph, PaymentMark } from "@/components/glyph";
 import { ArrowUpRight, CheckDot } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
 import { ShareButtons } from "@/components/share-buttons";
@@ -24,7 +24,7 @@ import { visitorsSince } from "@/lib/page-visits";
 import { formatTokens, formatUsd, shortName } from "@/lib/format";
 import { supportCents } from "@/lib/pricing";
 import { githubRepo } from "@/lib/profile";
-import { readmeBadgeNotice } from "@/lib/readme-badge";
+import { readmeAnswerNotice } from "@/lib/readme-answer";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { syncCreator } from "@/lib/reconcile";
 import { reportError } from "@/lib/ops";
@@ -86,7 +86,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const shortList = recent.length < RECENT_SHOWN;
   const alerts = (
     <Reveal delay={285} className={shortList ? "lg:col-span-7 lg:col-start-1 lg:row-start-3" : ""}>
-      <div className="card card-inset h-full">
+      <div className="card card-inset">
         <CardHead title="Stream alerts" />
         <AlertsCard enabled={user.alertsEnabled} />
       </div>
@@ -126,7 +126,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
           <Link href={resumePath(user)} className="btn-dark group self-start md:self-auto">
             Continue setup
-            <Glyph name="arrow-right" strokeWidth={2} className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+            <SolidGlyph name="arrow-right" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
           </Link>
         </Reveal>
       )}
@@ -147,15 +147,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
           <Link href="/dashboard/stripe" className="btn-iris group self-start md:self-auto">
             Set up payments
-            <Glyph name="arrow-right" strokeWidth={2} className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+            <SolidGlyph name="arrow-right" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
           </Link>
         </Reveal>
       )}
 
       <BillingBanner state={planState(user)} />
 
-      {/* Two rows. In each, the cards on the left and the stack on the right end on the same line: the stack's last card
-          grows to match, or the Recent support card above Stream alerts. A full Recent support list keeps its own height. */}
+      {/* The earnings chart grows to match the goal and sharing cards. A full Recent support list keeps its own height. */}
       <div className={`grid grid-cols-1 gap-4 lg:grid-cols-12 ${shortList ? "lg:grid-rows-[auto_1fr_auto]" : ""}`}>
         <Reveal delay={60} className="flex flex-col lg:col-span-7">
           <EarningsCard history={history} lifetime={stats} now={Date.now()} />
@@ -163,7 +162,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <p className="mt-2 text-xs text-accent-text">Showing test-mode numbers. Switch to a live key to go public.</p>
           )}
         </Reveal>
-        <div className="flex flex-col gap-4 lg:col-span-5 [&>:last-child]:flex-1">
+        <div className="flex flex-col gap-4 lg:col-span-5">
           <Reveal delay={90}>
             <div className="card card-inset">
               <CardHead title="Token goal">
@@ -187,7 +186,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       {user.goalPeriod === "monthly" && ", this month"}
                     </p>
                     <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-tile px-2.5 py-1 text-xs font-semibold text-ink/75">
-                      <Glyph name="trending" className="size-3.5 text-accent-text" />
+                      <SolidGlyph name="trending" className="size-3.5 text-accent-text" />
                       {goalReached >= user.goalUnits! ? "Goal reached" : `${formatTokens(user.goalUnits! - goalReached)} to go`}
                     </p>
                   </div>
@@ -203,7 +202,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-ink transition hover:text-link-hover"
                     >
                       Set a goal
-                      <Glyph name="arrow-right" strokeWidth={2} className="size-3.5" />
+                      <SolidGlyph name="arrow-right" className="size-3.5" />
                     </Link>
                   </div>
                 </div>
@@ -240,7 +239,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             {recent.length === 0 ? (
               <EmptyState
                 variant="inline"
-                icon={<Glyph name="heart" strokeWidth={2} className="size-5" />}
+                icon={<SolidGlyph name="heart" className="size-5" />}
                 title="No support yet"
                 hint="Share your page or add the badge to your README to get the first tokens rolling in."
               >
@@ -323,7 +322,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 base={base}
                 hasGoal={hasGoal}
                 repo={githubRepo(user.projectUrl)}
-                notice={readmeBadgeNotice(await searchParams, githubRepo(user.projectUrl))}
+                notice={readmeAnswerNotice(await searchParams, user.id, githubRepo(user.projectUrl))}
               />
             </div>
           </Reveal>
@@ -398,7 +397,7 @@ function GoalRing({ percent }: { percent: number | null }) {
       </svg>
       {percent === null ? (
         <span className="absolute inset-0 grid place-items-center text-accent-text">
-          <Glyph name="goal" className="size-7" />
+          <SolidGlyph name="goal" className="size-7" />
         </span>
       ) : (
         <p className="absolute inset-0 grid place-items-center font-display text-2xl font-semibold tracking-[-0.04em] tabular-nums">

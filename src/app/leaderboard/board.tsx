@@ -1,11 +1,16 @@
-import { TabLinks } from "@/components/ui/tab-links";
 import Link from "next/link";
 import { retryList } from "@/app/actions/retry-list";
 import { Avatar } from "@/components/avatar";
 import { EmptyState } from "@/components/empty-state";
+import { SolidGlyph } from "@/components/glyph";
 import { ArrowUpRight } from "@/components/icons";
-import { PageTitle } from "@/components/page-title";
+import { BrowsePage } from "@/components/page-title";
 import { SignedInSwitch } from "@/components/signed-in-switch";
+import { SubmitButton } from "@/components/submit-button";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { TabLinks } from "@/components/ui/tab-links";
+import { TextLink } from "@/components/ui/text-link";
 import { formatTokens } from "@/lib/format";
 import { discoverCreators, topCreators, type Period } from "@/lib/leaderboard";
 import { reportError } from "@/lib/ops";
@@ -33,19 +38,16 @@ function Unavailable({ title, hint, href }: { title: string; hint: string; href:
       {/* Not an empty board, so keep it out of the index (the page may be a cached build). */}
       <meta name="robots" content="noindex" />
       <form action={retryList.bind(null, href)}>
-        <button type="submit" className="btn-dark inline-flex cursor-pointer px-5 py-2.5 text-[13px]">Try again</button>
+        <SubmitButton look="primary" size="sm" pendingText="Retrying…">Try again</SubmitButton>
       </form>
     </EmptyState>
   );
 }
 
-// Shared by the ranked and the unranked list. The wrapper's 1px border leaves its inner corners 1px tighter than
-// rounded-2xl, so the first and last row fills round to that radius. The focus ring is drawn inside the row (negative
-// offset), so it follows those corners and is never cut off by the border.
-const LIST = "card divide-y divide-line [&>li:first-child>a]:rounded-t-[calc(var(--radius-2xl)-1px)] [&>li:last-child>a]:rounded-b-[calc(var(--radius-2xl)-1px)]";
-const ROW = "group flex items-center gap-3 p-4 transition hover:bg-lilac-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:gap-4 sm:px-5 big-text:flex-wrap";
-// The dark theme's hovered row is almost the colour of the initials tile, so the tile gets lighter with it.
-const AVATAR = "size-11 text-sm transition dark-theme:group-hover:bg-tile-active";
+// The same card clips the row hover to its corners in both lists. Keep keyboard focus inside the link.
+const LIST = "divide-y divide-line";
+const ROW = "group flex items-center gap-2.5 px-3 py-4 transition-colors hover:bg-lilac-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none sm:gap-4 sm:px-5 big-text:flex-wrap";
+const AVATAR = "size-10 text-sm transition-colors dark-theme:group-hover:bg-tile-active motion-reduce:transition-none sm:size-11";
 
 /** One leaderboard view. Pages render it statically and revalidate every few minutes (see their `revalidate`). */
 export async function Board({ period }: { period: Period }) {
@@ -56,91 +58,93 @@ export async function Board({ period }: { period: Period }) {
   const tab = TABS.find((t) => t.period === period)!;
   const noSupport = tab.window ? `No support in ${tab.window} yet.` : "No support on the board yet.";
   return (
-    <main className="wrap py-16 md:py-24">
-      <div className="max-w-3xl">
-        <PageTitle eyebrow="Leaderboard" title="Most supported.">
-          <p>
-            Projects ranked by{" "}
-            {tab.window ? `the AI tokens their supporters bought in ${tab.window}` : "all the AI tokens their supporters have bought"}.
-            Only creators who chose to be listed are ranked.
-          </p>
-        </PageTitle>
-        <TabLinks
-          label="Period"
-          className="mt-8"
-          items={TABS.map((t) => ({ href: t.href, label: t.label, current: t.period === period }))}
-        />
+    <BrowsePage
+      title="Leaderboard"
+      description={tab.window ? `Top projects in ${tab.window}.` : "Top projects of all time."}
+    >
+      <TabLinks
+        label="Period"
+        variant="section"
+        scroll={false}
+        items={TABS.map((t) => ({ href: t.href, label: t.label, current: t.period === period }))}
+      />
 
-        {entries === null ? (
-          <Unavailable title="The leaderboard is unavailable." hint="We couldn't load the ranking. Try again in a moment." href={tab.href} />
-        ) : entries.length === 0 && picks?.length ? (
-          <>
-            <p className="mt-8 font-semibold text-ink">
-              {noSupport} Some projects to
-              discover:
-            </p>
-            <ul className={`mt-4 ${LIST}`}>
+      {entries === null ? (
+        <Unavailable title="The leaderboard is unavailable." hint="We couldn't load the ranking. Try again in a moment." href={tab.href} />
+      ) : entries.length === 0 && picks?.length ? (
+        <>
+          <h2 className="mt-6 text-lg font-semibold">Projects to discover</h2>
+          <p className="mt-1 text-sm leading-relaxed text-muted">{noSupport} These projects appear in random order.</p>
+          <Card inset="none" className="mt-4 overflow-hidden">
+            <ul className={LIST}>
               {picks.map((p) => (
                 <li key={p.username}>
                   <Link href={`/${p.username}`} className={ROW}>
                     <Avatar name={p.displayName || p.username} url={p.avatarUrl} className={AVATAR} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold text-ink">{p.displayName || p.username}</span>
-                      <span className="block truncate text-[13px] text-muted">{`${p.projectName ? `${p.projectName} · ` : ""}@${p.username}`}</span>
+                      <span className="block truncate text-sm text-muted">{`${p.projectName ? `${p.projectName} · ` : ""}@${p.username}`}</span>
                     </span>
-                    <ArrowUpRight className="size-3.5 shrink-0 text-muted transition group-hover:text-ink" />
+                    <ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-ink motion-reduce:transition-none" />
                   </Link>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-[13px] text-muted">
-              Picked at random, not ranked.{" "}
-              <SignedInSwitch
-                signedOut={
-                  <>
-                    Want your project here?{" "}
-                    <Link href="/apply" className="font-semibold text-ink underline underline-offset-2">Create your page</Link>.
-                  </>
-                }
-                signedIn={
-                  <>
-                    Join the ranking from{" "}
-                    <Link href="/dashboard/account#leaderboard" className="font-semibold text-ink underline underline-offset-2">
-                      Account settings
-                    </Link>
-                    .
-                  </>
-                }
-              />
-            </p>
-          </>
-        ) : entries.length === 0 && picks === null ? (
-          // Nobody is ranked, which is true; only the projects to discover couldn't be loaded.
-          <Unavailable title={noSupport} hint="Projects to discover are unavailable right now." href={tab.href} />
-        ) : entries.length === 0 ? (
-          <EmptyState title="Nobody is on the board yet." hint="Creators appear once they receive support, and can leave it from their Account page.">
+          </Card>
+          <p className="mt-4 text-sm leading-relaxed text-muted">
             <SignedInSwitch
-              signedOut={<Link href="/apply" className="btn-dark inline-flex px-5 py-2.5 text-[13px]">Create your page</Link>}
-              signedIn={<Link href="/dashboard/account#leaderboard" className="btn-dark inline-flex px-5 py-2.5 text-[13px]">Open Account settings</Link>}
+              signedOut={
+                <>
+                  Want your project here?{" "}
+                  <TextLink href="/apply" look="inline">Create your page</TextLink>.
+                </>
+              }
+              signedIn={
+                <>
+                  Join the ranking from{" "}
+                  <TextLink href="/dashboard/account#leaderboard" look="inline">
+                    Account settings
+                  </TextLink>
+                  .
+                </>
+              }
             />
-          </EmptyState>
-        ) : (
-          <ol className={`mt-8 ${LIST}`}>
+          </p>
+        </>
+      ) : entries.length === 0 && picks === null ? (
+        // Nobody is ranked, which is true; only the projects to discover couldn't be loaded.
+        <Unavailable title={noSupport} hint="Projects to discover are unavailable right now." href={tab.href} />
+      ) : entries.length === 0 ? (
+        <EmptyState title="Nobody is on the board yet." hint="Creators appear once they receive support, and can leave it from their Account page.">
+          <SignedInSwitch
+            signedOut={<Button href="/apply" look="primary" size="sm">Create your page</Button>}
+            signedIn={<Button href="/dashboard/account#leaderboard" look="primary" size="sm">Open Account settings</Button>}
+          />
+        </EmptyState>
+      ) : (
+        <Card inset="none" className="mt-6 overflow-hidden">
+          <ol className={LIST}>
             {entries.map((e) => (
               <li key={e.username}>
                 <Link href={`/${e.username}`} className={ROW}>
-                  <span className="w-5 shrink-0 text-center font-mono text-sm tabular-nums text-muted sm:w-7 sm:text-right">{e.rank}</span>
-                  <Avatar name={e.displayName || e.username} url={e.avatarUrl} className={AVATAR} />
+                  <span className="w-5 shrink-0 text-center text-sm font-semibold tabular-nums text-muted sm:w-7 big-text:w-auto">
+                    <span aria-hidden className="hidden big-text:inline">#</span>{e.rank}
+                  </span>
+                  <Avatar name={e.displayName || e.username} url={e.avatarUrl} className={`${AVATAR} max-xs:hidden`} />
                   {/* A name wraps between its words. When its longest word has no room beside the total, the total goes under it. */}
-                  <span className="flex min-w-0 flex-1 flex-wrap big-text:basis-full items-center gap-x-3 gap-y-1 sm:gap-x-4">
+                  <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-4 big-text:basis-full">
                     <span className="min-w-0 grow basis-[min-content]">
                       <span className="line-clamp-2 font-semibold text-ink">{e.displayName || e.username}</span>
                       {/* No width of its own, so a long username is cut instead of taking the total's place. */}
-                      <span className="block w-0 min-w-full truncate text-[13px] text-muted">@{e.username}</span>
+                      <span className="block w-0 min-w-full truncate text-sm text-muted">@{e.username}</span>
                     </span>
-                    <span className="ml-auto shrink-0 text-right big-text:ml-0 big-text:text-left">
-                      <span className="block font-semibold tabular-nums text-ink">{formatTokens(e.units)} tokens</span>
-                      <span className="block text-[13px] text-muted">
+                    <span className="ml-auto max-w-full shrink-0 text-right tabular-nums sm:flex sm:items-center sm:gap-6 big-text:ml-0 big-text:text-left">
+                      <span className="flex items-center justify-end gap-2 font-semibold text-ink sm:order-last sm:min-w-36 big-text:justify-start">
+                        <SolidGlyph name="token" className="hidden size-4 shrink-0 text-muted sm:block" />
+                        {formatTokens(e.units)} tokens
+                      </span>
+                      <span className="flex items-center justify-end gap-2 text-sm text-muted big-text:justify-start">
+                        <SolidGlyph name="users" className="hidden size-4 shrink-0 sm:block" />
                         {e.supporters === 1 ? "1 supporter" : `${e.supporters.toLocaleString("en-US")} supporters`}
                       </span>
                     </span>
@@ -149,16 +153,17 @@ export async function Board({ period }: { period: Period }) {
               </li>
             ))}
           </ol>
-        )}
-        {/* About the ranking, so only under one: not under projects picked at random. */}
-        {!!entries?.length && (
-          <p className="mt-4 text-[13px] text-muted">
-            Ranked by recorded card and PayPal support, not verified popularity: payments aren't checked, so a creator could
-            pay themselves. Windows are rolling, not calendar days. Updated every
-            few minutes.
+        </Card>
+      )}
+      {!!entries?.length && (
+        <div className="mt-5 flex items-start gap-2 text-sm leading-relaxed text-muted">
+          <SolidGlyph name="info" className="mt-1 size-4 shrink-0" />
+          <p className="max-w-3xl">
+            Rankings count AI tokens from card and PayPal payments. Creators opt in and can pay themselves, so totals don’t
+            prove popularity. Updated every few minutes.
           </p>
-        )}
-      </div>
-    </main>
+        </div>
+      )}
+    </BrowsePage>
   );
 }
