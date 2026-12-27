@@ -4,10 +4,9 @@ buymeatokens is a tip page for developers who pay for AI tools. A $5 tip shows u
 your own PayPal or Stripe account. We don't take a cut.
 
 <p>
-<a href="https://buymeatokens.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-create-dark.webp"><img src=".github/assets/readme/button-create-light.webp" height="32" alt="Create your page"></picture></a>
-<a href="docs/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-docs-dark.webp"><img src=".github/assets/readme/button-docs-light.webp" height="32" alt="Docs"></picture></a>
-<a href="https://buymeatokens.com/roadmap"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-roadmap-dark.webp"><img src=".github/assets/readme/button-roadmap-light.webp" height="32" alt="Roadmap"></picture></a>
-<a href="https://discord.gg/CbaChQphmW"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-discord-dark.webp"><img src=".github/assets/readme/button-discord-light.webp" height="32" alt="Discord"></picture></a>
+<a href="https://buymeatokens.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-create-dark.webp"><img src=".github/assets/readme/button-create-light.webp" height="36" alt="Create your page"></picture></a>
+<a href="docs/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-docs-dark.webp"><img src=".github/assets/readme/button-docs-light.webp" height="36" alt="Docs"></picture></a>
+<a href="https://buymeatokens.com/roadmap"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-roadmap-dark.webp"><img src=".github/assets/readme/button-roadmap-light.webp" height="36" alt="Roadmap"></picture></a>&nbsp;<a href="https://discord.gg/CbaChQphmW"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-discord-dark.webp"><img src=".github/assets/readme/button-discord-light.webp" height="36" alt="Discord"></picture></a>
 </p>
 
 <p>
@@ -17,7 +16,7 @@ your own PayPal or Stripe account. We don't take a cut.
 ## Set up your page
 
 Sign in at [buymeatokens.com](https://buymeatokens.com) with your GitHub account and choose a page name. For PayPal, all
-we need is your PayPal email. Stripe takes a restricted key that you create in your Stripe dashboard. Both still charge
+we need is your PayPal email. Stripe takes a restricted key that you create in your Stripe dashboard. Both charge
 their usual fees.
 
 Then paste this into your project's README, with your page name in place of `you`:
@@ -26,7 +25,7 @@ Then paste this into your project's README, with your page name in place of `you
 [![Buy me AI tokens](https://buymeatokens.com/api/badge/you)](https://buymeatokens.com/you)
 ```
 
-It looks like this. This one goes to the page of Renan, who builds buymeatokens:
+This one is live and opens the page of Renan, who builds buymeatokens:
 
 [![Buy me AI tokens](https://buymeatokens.com/api/badge/renanuya)](https://buymeatokens.com/renanuya)
 
