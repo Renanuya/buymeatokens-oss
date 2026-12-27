@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Glyph, SolidGlyph, type SolidGlyphName } from "@/components/glyph";
+import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
 import { DirectoryCard } from "./directory-card";
 import { HandleCard } from "./handle-card";
@@ -80,7 +80,7 @@ function Row({
         </span>
         <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-accent-text transition group-hover:brightness-90 dark-theme:group-hover:underline dark-theme:group-hover:brightness-100">
           {open ? "Close" : "Edit"}
-          <Glyph name="chevron-down" className={`size-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+          <SolidGlyph name="chevron-down" className={`size-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
         </span>
       </button>
       <div id={`${id}-panel`} role="region" aria-labelledby={`${id}-toggle`} className={`expand ${styles.panel}`} data-open={open ? "" : undefined} inert={!open}>
@@ -103,7 +103,8 @@ export function PageSettings({ address, directory }: { address: Address; directo
 
   useEffect(() => {
     const fromHash = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
+      // Not decoded: the ids are plain letters, and a hash can hold anything.
+      const id = window.location.hash.slice(1);
       if (!isRowId(id)) return;
       setOpen(id);
       requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));

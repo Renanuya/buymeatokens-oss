@@ -931,7 +931,8 @@ export function PageEditor({
 
   useEffect(() => {
     const fromHash = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
+      // Not decoded: the ids are plain letters, and a hash can hold anything.
+      const id = window.location.hash.slice(1);
       if (!isPart(id)) return;
       setPreviewing(false);
       if (id !== "avatar" && id !== "name") setOpen((current) => (current.includes(id) ? current : [...current, id]));

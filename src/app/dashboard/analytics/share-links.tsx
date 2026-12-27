@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { LinkText } from "@/components/copy-field";
 import { CopyIconButton } from "@/components/ui/copy-button";
-import { Glyph } from "@/components/glyph";
+import { SolidGlyph } from "@/components/glyph";
 import { SocialIcon } from "@/components/social-icons";
 import { tagName } from "@/lib/visit-source";
 
@@ -13,7 +13,7 @@ const PLACES: { tag: string; label: string; icon: ReactNode }[] = [
   { tag: "youtube", label: "YouTube", icon: <SocialIcon network="youtube" className="size-4 text-[#ff0000]" /> },
   { tag: "x", label: "X", icon: <SocialIcon network="x" className="size-4" /> },
   { tag: "linkedin", label: "LinkedIn", icon: <SocialIcon network="linkedin" className="size-4" /> },
-  { tag: "newsletter", label: "Newsletter", icon: <Glyph name="at-sign" className="size-4" /> },
+  { tag: "newsletter", label: "Newsletter", icon: <SolidGlyph name="at-sign" className="size-4" /> },
 ];
 
 const row = "flex h-[60px] items-center gap-3 rounded-xl border px-3";
@@ -43,7 +43,7 @@ export function ShareLinks({ pageUrl, display }: { pageUrl: string; display: str
       ))}
       <li className={`${row} border-field-edge transition focus-within:border-iris focus-within:ring-4 focus-within:ring-iris/15`}>
         <span aria-hidden className={tile}>
-          <Glyph name="pen-line" className="size-4" />
+          <SolidGlyph name="pencil" className="size-4" />
         </span>
         <span className="min-w-0 flex-1">
           <input

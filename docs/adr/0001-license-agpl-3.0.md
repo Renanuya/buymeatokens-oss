@@ -13,7 +13,7 @@ service on our work.
 
 - The code is licensed under the **GNU Affero General Public License v3.0** (`AGPL-3.0-only`).
 - Contributions are accepted **inbound = outbound**: a contribution is licensed under the AGPL-3.0, with no CLA.
-- The name and logo are kept out of the license and covered by [TRADEMARKS.md](../../TRADEMARKS.md).
+- The name and logo are kept out of the license and covered by [TRADEMARKS.md](../TRADEMARKS.md).
 
 ## Consequences
 

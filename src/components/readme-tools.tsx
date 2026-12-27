@@ -67,11 +67,10 @@ export function ReadmeTools({
             role="tab"
             id={`readme-tab-${t.key}`}
             aria-selected={tab === t.key}
-            // Only the open panel is mounted, so only its tab can point at it.
-            aria-controls={tab === t.key ? `readme-panel-${t.key}` : undefined}
+            aria-controls={`readme-panel-${t.key}`}
             tabIndex={tab === t.key ? 0 : -1}
             onClick={() => setTab(t.key)}
-            className={`-mb-px whitespace-nowrap border-b-2 pb-2.5 text-[13px] font-semibold transition ${
+            className={`-mb-px min-h-9 border-b-2 pb-2.5 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
               tab === t.key ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
             }`}
           >
@@ -79,18 +78,25 @@ export function ReadmeTools({
           </button>
         ))}
       </div>
-      <div
-        role="tabpanel"
-        id={`readme-panel-${tab}`}
-        aria-labelledby={`readme-tab-${tab}`}
-        key={tab}
-        className="rise-in mt-4 flex flex-1 flex-col"
-      >
-        {tab === "badge" && (
-          <BadgeBuilder username={username} base={base} hasGoal={hasGoal} repo={repo} back="/dashboard" notice={notice} className="flex flex-1 flex-col" />
-        )}
-        {tab === "wall" && <WallBuilder username={username} pageUrl={pageUrl} base={base} />}
-        {tab === "website" && <WebsiteBuilder username={username} pageUrl={pageUrl} base={base} />}
+      {/* All panels size the same grid cell. Only the active one accepts focus or pointer input. */}
+      <div className="mt-4 grid min-w-0 flex-1 grid-cols-1">
+        {TABS.map(({ key }) => (
+          <div
+            key={key}
+            role="tabpanel"
+            id={`readme-panel-${key}`}
+            aria-labelledby={`readme-tab-${key}`}
+            aria-hidden={tab !== key}
+            inert={tab !== key}
+            className={`col-start-1 row-start-1 flex min-w-0 flex-col ${tab === key ? "fade-in" : "invisible"}`}
+          >
+            {key === "badge" && (
+              <BadgeBuilder username={username} base={base} hasGoal={hasGoal} repo={repo} back="/dashboard" notice={notice} className="flex flex-1 flex-col" />
+            )}
+            {key === "wall" && <WallBuilder username={username} pageUrl={pageUrl} base={base} />}
+            {key === "website" && <WebsiteBuilder username={username} pageUrl={pageUrl} base={base} />}
+          </div>
+        ))}
       </div>
     </div>
   );

@@ -1,11 +1,14 @@
 ---
-title: "How to Apply for Free ChatGPT Pro With Codex for Open Source"
+title: "Codex for Open Source Application Form: Get Free ChatGPT Pro"
 description: "Open source maintainers can apply for six months of ChatGPT Pro with Codex. See who qualifies, what to put on the form and how API credits work."
 answer: "OpenAI's Codex for Open Source program offers eligible maintainers six months of ChatGPT Pro with Codex. Apply with the email on your ChatGPT account, your public GitHub username and repository URL, and your maintainer role. API credits and Codex Security access are additional benefits subject to review."
 date: 2026-12-05
+updated: 2026-12-27
 category: open-source
 keywords: Codex for Open Source, Codex for OSS, free ChatGPT Pro, OpenAI open source maintainers, Codex application
 ---
+
+**[Open the Codex for Open Source application form](https://openai.com/form/codex-for-oss/)** on OpenAI's site.
 
 If you spend your evenings reviewing pull requests or getting the next release out, OpenAI's **Codex for Open Source** program can help cover the tools you use for that work. The advertised benefit is **six months of ChatGPT Pro with Codex**. The program also considers projects for API credits and qualified maintainers for Codex Security. [Official program page](https://developers.openai.com/community/codex-for-oss)
 

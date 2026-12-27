@@ -5,13 +5,15 @@ import { trackBadgeCopy } from "../src/app/dashboard/badge-actions";
 import * as oldButton from "../src/components/copy-button";
 import { CopyFailure } from "../src/components/copy-failure";
 import * as oldField from "../src/components/copy-field";
+import { LegalReviewDialog } from "../src/components/legal-review-dialog";
 import * as oldPreview from "../src/components/readme-preview";
+import { Button } from "../src/components/ui/button";
 import { CopyButton, CopyIconButton } from "../src/components/ui/copy-button";
 import { nextSegmentedIndex, Segmented } from "../src/components/ui/segmented";
 import { SwatchPicker } from "../src/components/ui/swatch-picker";
 import { Switch } from "../src/components/ui/switch";
 
-// No DOM environment is set up in this repo, so the copy buttons are called directly. While `hooks.on`, useState and
+// No DOM environment is set up in this repo, so controls are called directly. While `hooks.on`, useState and
 // useRef keep their values here between calls, which is enough to click a button and look at it again.
 const hooks = vi.hoisted(() => ({ on: false, slots: [] as unknown[], next: 0 }));
 vi.mock("react", async (importOriginal) => {
@@ -23,6 +25,7 @@ vi.mock("react", async (importOriginal) => {
   };
   return {
     ...actual,
+    useId: () => (hooks.on ? "control" : actual.useId()),
     useState: (initial: unknown) => {
       if (!hooks.on) return actual.useState(initial);
       const i = slot(initial);
@@ -36,14 +39,51 @@ vi.mock("@/app/dashboard/badge-actions", () => ({ trackBadgeCopy: vi.fn().mockRe
 
 type AnyElement = ReactElement<Record<string, unknown> & { children?: ReactNode }>;
 
-function find(node: ReactNode, type: unknown): AnyElement | undefined {
+function find(node: ReactNode, type: unknown, role?: string): AnyElement | undefined {
   for (const child of Children.toArray(node)) {
     if (!isValidElement(child)) continue;
     const element = child as AnyElement;
-    const found = element.type === type ? element : find(element.props.children, type);
+    const found = element.type === type && (!role || element.props.role === role) ? element : find(element.props.children, type, role);
     if (found) return found;
   }
 }
+
+describe("LegalReviewDialog", () => {
+  afterEach(() => {
+    hooks.on = false;
+    vi.unstubAllGlobals();
+  });
+
+  it.each(["smooth", "instant"])("keeps %s scrolling separate from consent", (behavior) => {
+    hooks.on = true;
+    hooks.slots = [];
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: behavior === "instant" }) });
+    const onAccept = vi.fn();
+    const render = () => {
+      hooks.next = 0;
+      return LegalReviewDialog({ title: "Terms", children: "Document", onAccept, onClose: vi.fn() });
+    };
+    const region = find(render(), "div", "region")!.props;
+    const viewport = { clientHeight: 200, scrollHeight: 800, scrollTop: 0, scrollTo: vi.fn() };
+    (region.ref as { current: unknown }).current = viewport;
+    const button = () => find(render(), Button)!.props;
+    const click = (detail: number) => (button().onClick as (e: { detail: number }) => void)({ detail });
+    click(1);
+    expect(viewport.scrollTo).toHaveBeenCalledWith({ top: 800, behavior });
+    viewport.scrollTop = 300;
+    (region.onScroll as () => void)();
+    click(1);
+    viewport.scrollTop = 600;
+    (region.onScroll as () => void)();
+    click(2);
+    const preventDefault = vi.fn();
+    (button().onKeyDown as (e: unknown) => void)({ key: "Enter", repeat: true, preventDefault });
+    expect(preventDefault).toHaveBeenCalledOnce();
+    expect(onAccept).not.toHaveBeenCalled();
+    click(1);
+    expect(onAccept).toHaveBeenCalledOnce();
+  });
+});
 
 describe("Switch", () => {
   const html = (checked: boolean) => renderToStaticMarkup(<Switch checked={checked} label="Email me" onChange={() => {}} />);
@@ -78,7 +118,7 @@ describe("SwatchPicker", () => {
     const html = renderToStaticMarkup(<SwatchPicker label="Badge colours" value="light" options={[...options]} colors={colors} onChange={() => {}} />);
     expect(html).toContain('role="radiogroup" aria-label="Badge colours"');
     expect(html).toMatch(/aria-checked="false" aria-label="Dark" title="Dark" class="[^"]*ring-transparent[^>]*><span[^>]*background-color:#1c1c1e/);
-    expect(html).toMatch(/aria-checked="true" aria-label="Light" title="Light" class="[^"]*ring-iris"><span class="[^"]*ring-1"[^>]*background-color:#ffffff/);
+    expect(html).toMatch(/aria-checked="true" aria-label="Light" title="Light" class="[^"]*ring-selected-edge"><span class="[^"]*ring-1"[^>]*background-color:#ffffff/);
   });
 
   it("reports the colour that was clicked", () => {

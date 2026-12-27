@@ -174,6 +174,12 @@ describe("which issues a pull request closes", () => {
 });
 
 describe("roadmap availability", () => {
+  it("shows the fallback in dev when the anonymous GitHub quota runs out", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 403 })));
+    expect(await loadRoadmap()).toBeNull();
+  });
+
   it("keeps the build fallback when GitHub is unavailable", async () => {
     vi.stubEnv("NEXT_PHASE", "phase-production-build");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 503 })));

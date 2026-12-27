@@ -41,4 +41,4 @@
 - [Governance](GOVERNANCE.md): who decides what
 - [Getting help](../.github/SUPPORT.md), the [security policy](../.github/SECURITY.md) and the
   [Code of Conduct](../.github/CODE_OF_CONDUCT.md)
-- [License](../LICENSE) and [name and logo](../TRADEMARKS.md)
+- [License](../LICENSE) and [name and logo](TRADEMARKS.md)

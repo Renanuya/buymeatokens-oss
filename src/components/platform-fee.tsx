@@ -1,0 +1,11 @@
+import type { ReactNode } from "react";
+
+/** Keep the fee and the destination together when space allows. */
+export function PlatformFee({ children }: { children: ReactNode }) {
+  return (
+    <p className="text-balance text-center text-sm leading-5 text-muted">
+      <span className="whitespace-nowrap font-medium text-ink">0% platform fee.</span>{" "}
+      <span className="inline-block max-w-full">{children}</span>
+    </p>
+  );
+}
