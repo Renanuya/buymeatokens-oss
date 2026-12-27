@@ -18,7 +18,7 @@ export function mayAddAfterSave(asked: string | null, savedProjectUrl: string | 
   return settled.landed && !settled.unsaved && sameRepo(asked, githubRepo(savedProjectUrl));
 }
 
-const ANSWER_KEYS = ["readme", "repo", "sha", "pr", "place"];
+const ANSWER_KEYS = ["readme", "repo", "sha", "pr", "place", "until", "sig"];
 
 /** The page's address without the answer GitHub's round trip left in it, or null when there is none. */
 export function withoutReadmeAnswer(href: string): string | null {

@@ -13,6 +13,12 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   Missing details are left out rather than failing the message, and if Discord refuses a card the old plain message is
   sent instead ([#142](https://github.com/Renanuya/buymeatokens-oss/issues/142)).
 
+### Removed
+
+- **Applications for early access:** the form, its review actions and email, and the `GATED_SIGNUPS` setting. Anyone can sign in
+  with GitHub and create a page, as before. Applications already sent stay in the database
+  ([#433](https://github.com/Renanuya/buymeatokens-oss/pull/433)).
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

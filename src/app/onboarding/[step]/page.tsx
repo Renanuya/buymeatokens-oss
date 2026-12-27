@@ -3,8 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { StripeGuide } from "@/app/dashboard/stripe/stripe-guide";
 import { LegalMarkdown, legalPageParts } from "@/components/legal-document";
-import { hasAccess } from "@/lib/access";
-import { getApplicationForUser } from "@/lib/applications";
 import { appUrl } from "@/lib/config";
 import { mostStarredRepoName } from "@/lib/github";
 import { getLegalDocument } from "@/lib/legal/documents";
@@ -36,10 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: found ? `Set up your page · ${found.label}` : "Set up your page", robots: { index: false, follow: false } };
 }
 
-/** What goes in a step's form the first time: saved values, else the application, else GitHub. */
+/** What goes in a step's form the first time: saved values, else GitHub. */
 async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string): Promise<ReactNode> {
-  const application = step === "project" ? await getApplicationForUser(user.id).catch(() => null) : null;
-
   switch (step) {
     case "name": {
       const repoName = !user.username && user.login && user.authId.startsWith("github:") ? await mostStarredRepoName(user.login) : null;
@@ -62,8 +58,8 @@ async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string)
       const result = await projectReposFor(user);
       return (
         <ProjectStep
-          defaultUrl={user.projectUrl ?? application?.projectUrl ?? ""}
-          defaultName={user.projectName ?? application?.projectName ?? ""}
+          defaultUrl={user.projectUrl ?? ""}
+          defaultName={user.projectName ?? ""}
           repos={result.repos}
           searchEnabled={canSearchProjectRepos(user)}
           reposError={result.error ?? null}
@@ -94,7 +90,6 @@ export default async function SetupStepPage({ params }: Props) {
   }
   if (!isSetupSlug(step)) notFound();
   const user = await requireUser();
-  if (!hasAccess(user)) redirect("/apply");
   if (!user.username && step !== "name") redirect(stepPath("name"));
   if (!canOpenStep(user, step)) redirect(resumePath(user));
 

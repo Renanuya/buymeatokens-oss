@@ -12,7 +12,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("the admin area", () => {
   it("has its own header, tabs and a way back to the dashboard", async () => {
-    vi.stubEnv("ADMIN_GITHUB_LOGINS", "owner");
+    vi.stubEnv("ADMIN_GITHUB_IDS", "1");
     mocks.getCurrentUser.mockResolvedValue({ login: "owner", authId: "github:1" });
     for (const [pathname, current] of [["/admin", "/admin"], ["/admin/emails", "/admin/emails"], ["/admin/readme", "/admin/readme"]]) {
       mocks.pathname = pathname;
@@ -25,7 +25,7 @@ describe("the admin area", () => {
   });
 
   it("is a 404 for everyone else", async () => {
-    vi.stubEnv("ADMIN_GITHUB_LOGINS", "owner");
+    vi.stubEnv("ADMIN_GITHUB_IDS", "1");
     for (const viewer of [null, { login: "other", authId: "github:2" }, { login: "owner", authId: "dev:owner" }]) {
       mocks.getCurrentUser.mockResolvedValue(viewer);
       await expect(AdminLayout({ children: "content" })).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");

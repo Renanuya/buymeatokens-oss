@@ -1,4 +1,6 @@
+import { pruneCheckoutLimits } from "@/lib/checkout-limit";
 import { safeEqual } from "@/lib/crypto";
+import { pruneUnpaidDonations } from "@/lib/donations";
 import { pruneVisitorMarks } from "@/lib/page-visits";
 import { syncAll } from "@/lib/reconcile";
 import { recheckUsdcPayments } from "@/lib/usdc-payments";
@@ -13,7 +15,8 @@ export const maxDuration = 60;
  * The existing daily Vercel Cron calls this with "Authorization: Bearer <CRON_SECRET>".
  * Creator onboarding emails use their own minute worker at /api/cron/emails.
  * It also deletes the page analytics' visitor marks from earlier days, in case no visit did that today, and operator
- * alert groups not seen for 30 days, webhook deliveries finished more than 30 days ago, and the held names of accounts deleted more than 30 days ago.
+ * alert groups not seen for 30 days, webhook deliveries finished more than 30 days ago, and the held names of accounts deleted more than 30 days ago,
+ * the checkout counts of past hours, and checkouts nobody paid in 35 days.
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -26,10 +29,13 @@ export async function GET(req: Request) {
   await pruneOpsEvents().catch((error) => reportError("[cron] prune alerts", error));
   await pruneWebhookDeliveries().catch((error) => reportError("[cron] prune webhooks", error));
   await pruneReleasedUsernames().catch((error) => reportError("[cron] prune released names", error));
+  await pruneCheckoutLimits().catch((error) => reportError("[cron] prune checkout limits", error));
   // A Stripe outage must not use up the whole function; what's left is picked up on the next run or dashboard visit.
   const stripe = await syncAll(AbortSignal.timeout(30_000));
   // After Stripe, so slow RPCs can't starve the Stripe reconciliation, and with what is left of the function's time.
   const budgetMs = Math.max(0, Math.min(20_000, 50_000 - (Date.now() - started)));
   const usdc = await recheckUsdcPayments(Date.now(), 200, budgetMs).catch((error) => reportError("[cron] usdc recheck", error));
+  // Last, so a large clean-up can't hold up confirming payments.
+  await pruneUnpaidDonations().catch((error) => reportError("[cron] prune unpaid checkouts", error));
   return Response.json({ ...stripe, usdc });
 }

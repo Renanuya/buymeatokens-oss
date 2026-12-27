@@ -9,7 +9,7 @@ import { SolidGlyph } from "@/components/glyph";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { HomeHero } from "@/components/home-hero";
-import { listRecentCreators } from "@/lib/applications";
+import { listRecentCreators } from "@/lib/recent-creators";
 import { accessCopy } from "@/lib/access-copy";
 import { renderBadge } from "@/lib/badge";
 import { categoryOf, getBundledPublishedPosts } from "@/lib/blog";

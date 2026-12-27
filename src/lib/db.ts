@@ -143,8 +143,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS donations_tx_hash ON donations(tx_hash);
 -- PayPal: creators add their PayPal email; tx_hash holds PayPal's txn_id for method 'paypal'.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS paypal_email TEXT;
 
--- Early access: only approved users can claim a page. access_status is NULL (never applied),
--- 'pending', 'approved' or 'rejected'. Everyone who already has a page keeps access.
+-- From when a page needed an approved application. Nothing reads access_status or writes new applications any more;
+-- the rows stay until their account is deleted (src/lib/account-deletion.ts).
 ALTER TABLE users ADD COLUMN IF NOT EXISTS access_status TEXT;
 UPDATE users SET access_status = 'approved' WHERE username IS NOT NULL AND access_status IS NULL;
 
@@ -550,6 +550,16 @@ ALTER TABLE paypal_refunds ENABLE ROW LEVEL SECURITY;
 -- Re-checking expired Stripe checkouts: when one was last asked about, and when Stripe itself said it expired.
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_checked_at BIGINT;
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_closed_at BIGINT;
+
+-- Checkouts started per client address and clock hour (src/lib/checkout-limit.ts). key is a keyed hash of the hour and
+-- the address, never the address itself. The daily cron deletes the rows of past hours.
+CREATE TABLE IF NOT EXISTS checkout_limits (
+  key TEXT PRIMARY KEY,
+  hour BIGINT NOT NULL,
+  count INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS checkout_limits_hour ON checkout_limits(hour);
+ALTER TABLE checkout_limits ENABLE ROW LEVEL SECURITY;
 `;
 
 export type Row = Record<string, unknown>;
