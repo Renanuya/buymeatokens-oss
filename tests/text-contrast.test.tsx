@@ -22,14 +22,14 @@ const props = { username: "demo", displayName: "Demo", avatarUrl: null, cardEnab
 
 describe("selected bundle tile subtitle", () => {
   const form = renderToStaticMarkup(<SupportForm {...props} />);
-  // The selected tile is bg-lilac-soft; read the subtitle's color class from what is really rendered.
+  // The selected tile is bg-selected-bg; read the subtitle's color class from what is really rendered.
   const colorOf = (html: string, pattern: RegExp) => html.match(pattern)?.[1] ?? "missing";
 
   it.each([
     ["SupportForm", colorOf(form, /class="mt-1 text-sm font-medium text-([a-z-]+)"/)],
   ])("%s subtitle reads at 4.5:1 on the selected tile", (_, color) => {
-    for (const scheme of SCHEMES) expect(contrast(token(color, scheme), token("lilac-soft", scheme)), scheme).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token(color, "dark"), darkCardBackground("support-card-tile-selected"))).toBeGreaterThanOrEqual(4.5);
+    for (const scheme of SCHEMES) expect(contrast(token(color, scheme), token("selected-bg", scheme)), scheme).toBeGreaterThanOrEqual(4.5);
+    expect(color).toBe("selected-text");
   });
 
   it("keeps unselected subtitles muted and readable", () => {

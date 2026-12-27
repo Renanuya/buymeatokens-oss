@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { Message } from "@/components/form-message";
-import { Glyph, PaymentMark, SolidGlyph } from "@/components/glyph";
-import { ArrowUpRight } from "@/components/icons";
+import { PaymentMark, SolidGlyph } from "@/components/glyph";
+import { PlatformFee } from "@/components/platform-fee";
 import { SupporterPaymentNotice } from "@/components/payment-notices";
 import { SubmitButton } from "@/components/submit-button";
 import { METHOD_CHOICE, METHOD_OFF, METHOD_SELECTED, bundleTile } from "@/components/support-controls";
@@ -86,7 +86,7 @@ export function SupportForm({
     reportVisit(username, "start");
   };
   const payClass = "support-card-pay btn-iris group mt-5 w-full py-4 text-lead";
-  const arrow = <ArrowUpRight className="size-3.5 transition-transform duration-300 group-enabled:group-hover:-translate-y-0.5 group-enabled:group-hover:translate-x-0.5" />;
+  const arrow = <SolidGlyph name="arrow-up-right" className="size-4 shrink-0 transition-transform duration-300 group-enabled:group-hover:-translate-y-0.5 group-enabled:group-hover:translate-x-0.5" />;
 
   return (
     <div className="support-card-surface card-inset rounded-[18px] border border-line bg-surface shadow-[0_30px_70px_-40px_rgba(28,28,30,0.45)]">
@@ -96,7 +96,7 @@ export function SupportForm({
           <p className="text-balance font-display text-xl font-semibold leading-tight tracking-[-0.035em] [overflow-wrap:anywhere]">
             Buy {firstName} some AI tokens
           </p>
-          <p className="mt-0.5 text-xs text-muted">1M AI tokens = {formatUsd(TOKEN_PRICE_CENTS)}</p>
+          <p className="mt-0.5 text-sm text-muted">1M AI tokens = {formatUsd(TOKEN_PRICE_CENTS)}</p>
         </div>
       </div>
 
@@ -116,14 +116,14 @@ export function SupportForm({
               className={bundleTile("regular", active)}
             >
               <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{n}M</span>
-              <span className={`mt-1 text-sm font-medium ${active ? "text-iris-ink" : "text-muted"}`}>
+              <span className={`mt-1 text-sm font-medium ${active ? "text-selected-text" : "text-muted"}`}>
                 {formatUsd(supportCents(n))}
               </span>
             </button>
           );
         })}
         <label
-          className={`${bundleTile("regular", Boolean(custom), amountError)} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}
+          className={`${bundleTile("regular", Boolean(custom), amountError)} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dashed has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}
         >
           <span className="flex max-w-full items-baseline justify-center font-display text-lg font-semibold leading-none tracking-[-0.04em] max-[360px]:text-base">
             {/* The same text, unseen, makes the field exactly as wide as what is typed. */}
@@ -146,7 +146,7 @@ export function SupportForm({
             {custom && "M"}
           </span>
           {custom && !amountError && (
-            <span className="mt-1 text-sm font-medium text-iris-ink">{formatUsd(amountCents)}</span>
+            <span className="mt-1 text-sm font-medium text-selected-text">{formatUsd(amountCents)}</span>
           )}
         </label>
       </div>
@@ -190,7 +190,7 @@ export function SupportForm({
             {message.length}/{SUPPORT_MESSAGE_MAX}
           </span>
         </div>
-        <p id={audienceId} className="text-[13px] leading-relaxed text-muted">
+        <p id={audienceId} className="text-sm leading-relaxed text-muted">
           Your name and message are public on this page. {firstName} can also share them on stream and in community
           notifications, and your name in a README. Leave the name empty to appear as “Someone”.{" "}
           {/* A new tab, so a half-written message isn't lost. */}
@@ -210,7 +210,7 @@ export function SupportForm({
           {shown.map((m) => (
             <label
               key={m}
-              className={`relative ${METHOD_CHOICE} transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus ${
+              className={`relative ${METHOD_CHOICE} transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dashed has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
                 m === "usdc" && usdcPaused
                   ? METHOD_OFF
                   : method === m
@@ -231,14 +231,14 @@ export function SupportForm({
                 onChange={() => setPicked(m)}
                 className="sr-only"
               />
-              {m === "card" ? <Glyph name="card" className="size-4" /> : <PaymentMark method={m} className="size-3.5" />}
+              {m === "card" ? <SolidGlyph name="card" className="size-4 shrink-0" /> : <PaymentMark method={m} className="size-4 shrink-0" />}
               {LABELS[m]}
             </label>
           ))}
         </div>
       )}
       {usdcPaused && (
-        <p id={pausedId} className="mt-2.5 flex items-start gap-2 text-[13px] leading-5 text-muted">
+        <p id={pausedId} className="mt-2.5 flex items-start gap-2 text-sm leading-5 text-muted">
           <SolidGlyph name="info" className="mt-0.5 size-4 shrink-0" />
           <span>{USDC_PAUSED_REASON}</span>
         </p>
@@ -260,7 +260,7 @@ export function SupportForm({
           </button>
           {/* The note under the payment methods already says it. */}
           {disabledReason !== USDC_PAUSED_REASON && (
-            <p className="mt-3 text-center text-[13px] font-medium text-ink/70">{disabledReason}</p>
+            <p className="mt-3 text-center text-sm font-medium text-ink/70">{disabledReason}</p>
           )}
         </>
       ) : method === "usdc" && usdcAddress ? (
@@ -298,14 +298,7 @@ export function SupportForm({
 function SecureNote({ children }: { children: ReactNode }) {
   return (
     <>
-      <p className="mt-3 text-balance text-center text-[13px] leading-relaxed text-muted">
-        {/* Two whole parts: the second moves to the next line when it doesn't fit, and neither breaks before that. */}
-        <span className="whitespace-nowrap font-semibold text-ink">
-          <Glyph name="lock" strokeWidth={2} className="mr-1 inline size-3.5 -translate-y-px align-middle" />
-          0% platform fee.
-        </span>{" "}
-        <span className="inline-block">{children}</span>
-      </p>
+      <div className="mt-3"><PlatformFee>{children}</PlatformFee></div>
       <SupporterPaymentNotice className="mt-2" />
     </>
   );

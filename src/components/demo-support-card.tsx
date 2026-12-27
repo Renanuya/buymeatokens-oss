@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { SolidGlyph, PaymentMark } from "./glyph";
+import { SolidGlyph, PaymentMark, Spinner } from "./glyph";
+import { PlatformFee } from "./platform-fee";
 import { TokenCoin } from "./icons";
 import { METHOD_CHOICE, METHOD_OFF, METHOD_SELECTED, bundleTile } from "./support-controls";
 import { Button } from "./ui/button";
@@ -21,15 +22,12 @@ const [FIRST, SECOND, THIRD] = SUPPORT_BUNDLES;
 export const AUTOPLAY_UNITS = THIRD;
 /** The README badge total, in millions of AI tokens, after a demo support of `units`. */
 export const badgeTotalAfter = (total: number, units: number) => total + units;
-// Token tiles that hop out of the button after a "payment" and fly into the README badge:
-// sideways spread of the hop, tilt, start delay.
-const FLY = [
-  { jx: -64, rot: -18, delay: 0 },
-  { jx: -26, rot: 12, delay: 90 },
-  { jx: 8, rot: -8, delay: 180 },
-  { jx: 44, rot: 16, delay: 50 },
-  { jx: 78, rot: -12, delay: 240 },
-];
+// The first coin lands as the badge starts counting. All times are in ms.
+const FLIGHT_MS = 760;
+const STAGGER_MS = 85;
+const SPREAD = [-1, 0, 1];
+const CONFIRM_MS = 3000;
+const FADE_MS = 180;
 
 /** Where an element's center sits inside the card, in the card's own (unrotated) coordinates. */
 function centerIn(card: HTMLElement, el: HTMLElement, xBias = 0.5): Point {
@@ -52,12 +50,10 @@ function Cursor({ at, visible, pressed }: { at: Point; visible: boolean; pressed
       style={{ transform: `translate(${at.x}px, ${at.y}px)`, opacity: visible ? 1 : 0 }}
     >
       {pressed && <span className="absolute -left-3 -top-3 size-6 animate-ping rounded-full bg-focus/40" />}
-      <svg
-        viewBox="0 0 24 24"
-        className={`size-6 drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] transition-transform duration-150 ${pressed ? "scale-90" : ""}`}
-      >
-        <path d="M4 2.5 19.5 12l-6.6 1.6 3.9 6.9-2.6 1.5-3.9-6.9L5.4 19.6Z" fill="#1c1c1e" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
-      </svg>
+      <SolidGlyph
+        name="cursor"
+        className={`size-6 overflow-visible text-ink stroke-surface stroke-[40] [paint-order:stroke] drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] transition-transform duration-150 ${pressed ? "scale-90" : ""}`}
+      />
     </div>
   );
 }
@@ -66,21 +62,24 @@ function Cursor({ at, visible, pressed }: { at: Point; visible: boolean; pressed
 function useCountUp(target: number) {
   const [shown, setShown] = useState(target);
   const from = useRef(target);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  useLayoutEffect(() => {
+    if (target <= from.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setShown(target);
       from.current = target;
       return;
     }
     const start = from.current;
-    if (start === target) return;
-    const t0 = performance.now();
+    const t0 = performance.now() + FLIGHT_MS;
     let frame = 0;
     const tick = (now: number) => {
-      const p = Math.min(1, (now - t0) / 900);
-      setShown(Math.round(start + (target - start) * (1 - (1 - p) ** 3)));
+      if (now < t0) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      const p = Math.min(1, (now - t0) / 600);
+      from.current = Math.round(start + (target - start) * (1 - (1 - p) ** 3));
+      setShown(from.current);
       if (p < 1) frame = requestAnimationFrame(tick);
-      else from.current = target;
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
@@ -114,10 +113,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
     pressed: false,
   });
   const [count, setCount] = useState(DEMO_BADGE_START);
-  const [burst, setBurst] = useState(0);
-  const [flying, setFlying] = useState(false);
-  const [flight, setFlight] = useState<Point>({ x: -120, y: 130 });
-  const [pop, setPop] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const originRef = useRef<HTMLSpanElement>(null);
   const badgeRef = useRef<HTMLSpanElement>(null);
   const [inView, setInView] = useState(false);
@@ -150,32 +146,69 @@ export function DemoSupportCard({ badge = "", className = "" }: {
     return () => io.disconnect();
   }, []);
 
-  // Aim the tokens once "funded" is on the button: on phones that text takes two lines and moves the badge down.
-  useLayoutEffect(() => {
-    if (!burst) return;
-    const from = originRef.current?.getBoundingClientRect();
-    // The badge ends with its count.
-    const to = badgeRef.current?.querySelector("svg > g:last-of-type")?.getBoundingClientRect();
-    if (from && to) setFlight({ x: to.left + to.width / 2 - from.left, y: to.top + to.height / 2 - from.top });
-  }, [burst]);
+  const resetScript = useCallback(() => {
+    setPreset(FIRST);
+    setCustom("");
+    setMethod("paypal");
+    setName("");
+    setMessage("");
+    setTyping(null);
+    setStatus("idle");
+    setCount(DEMO_BADGE_START);
+    setResetting(false);
+  }, []);
 
-  // Payment lands: tokens fly from the button into the badge, which then counts up and pops.
+  // The script clears its timers when the cursor leaves. Keep the confirmation
+  // independent so manual payments and reduced motion get the same timeout.
+  useEffect(() => {
+    if (status !== "done") return;
+    const fade = manual ? undefined : window.setTimeout(() => setResetting(true), CONFIRM_MS - FADE_MS);
+    const timer = window.setTimeout(() => {
+      if (manual) setStatus("idle");
+      else resetScript();
+    }, CONFIRM_MS);
+    return () => {
+      window.clearTimeout(fade);
+      window.clearTimeout(timer);
+    };
+  }, [manual, resetScript, status]);
+
+  // Travel down the card margin before turning in toward the badge. The
+  // confirmation and fee stay legible even on the narrowest phone.
+  useLayoutEffect(() => {
+    const origin = originRef.current;
+    const badge = badgeRef.current;
+    if (!origin || !badge || count === DEMO_BADGE_START || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const from = origin.getBoundingClientRect();
+    const to = (badge.querySelector("svg > g:last-of-type") ?? badge).getBoundingClientRect();
+    const dx = to.left + to.width / 2 - from.left;
+    const dy = to.top + to.height / 2 - from.top;
+    const animations = Array.from(origin.children, (coin, i) => {
+      const frames = Array.from({ length: 31 }, (_, step) => {
+        const t = step / 30;
+        const arc = 4 * t * (1 - t);
+        const x = dx * t ** 5 + (24 + SPREAD[i] * 7) * arc;
+        const y = dy * (1 - (1 - t) ** 2);
+        return {
+          transform: `translate(${x}px, ${y}px) scale(${0.35 + 0.65 * arc}) rotate(${SPREAD[i] * arc * 18}deg)`,
+          opacity: Math.min(1, t * 6, (1 - t) * 5),
+        };
+      });
+      return coin.animate(frames, { duration: FLIGHT_MS, delay: i * STAGGER_MS, easing: "ease-in-out", fill: "both" });
+    });
+    animations.push(badge.animate(
+      [{ transform: "scale(1)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }],
+      { delay: FLIGHT_MS, duration: 420, easing: "ease-in-out" },
+    ));
+    return () => animations.forEach((animation) => animation.cancel());
+  }, [count]);
+
   const pay = useCallback((amount: number, timers: number[]) => {
     setStatus("processing");
-    timers.push(
-      window.setTimeout(() => {
-        setStatus("done");
-        setCount((c) => badgeTotalAfter(c, amount));
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          setBurst((b) => b + 1);
-          setFlying(true);
-          // The last coin leaves 240ms late and flies for 950ms.
-          timers.push(window.setTimeout(() => setFlying(false), 1300));
-          setPop(true);
-        }
-      }, 900),
-      window.setTimeout(() => setPop(false), 2250),
-    );
+    timers.push(window.setTimeout(() => {
+      setStatus("done");
+      setCount((c) => badgeTotalAfter(c, amount));
+    }, 900));
   }, []);
 
   useEffect(() => {
@@ -201,14 +234,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
 
     const loop = (t0: number) => {
       at(t0, () => {
-        setPreset(FIRST);
-        setCustom("");
-        setMethod("paypal");
-        setName("");
-        setMessage("");
-        setTyping(null);
-        setStatus("idle");
-        setCount(DEMO_BADGE_START);
+        resetScript();
         setCursor({ at: { x: card.offsetWidth - 30, y: card.offsetHeight + 10 }, visible: false, pressed: false });
       });
       at(t0 + 500, () => moveTo(target(`[data-units="${SECOND}"]`, 0.62)));
@@ -242,19 +268,20 @@ export function DemoSupportCard({ badge = "", className = "" }: {
         setStatus("pressing");
       });
       at(noted + 1350, () => pay(AUTOPLAY_UNITS, timers));
+      at(noted + 1500, () => setCursor((c) => ({ ...c, visible: false })));
       at(noted + 4150, () => {
-        setCursor((c) => ({ ...c, visible: false }));
         setPlayedKey(playKey);
       });
     };
     loop(300);
     return () => timers.forEach(clearTimeout);
-  }, [inView, manual, pay, playKey, playedKey]);
+  }, [inView, manual, pay, playKey, playedKey, resetScript]);
 
   const takeOver = () => {
     loadBadge();
     if (!manual) {
       setManual(true);
+      setResetting(false);
       setTyping(null);
       setCursor((c) => ({ ...c, visible: false }));
       setStatus("idle");
@@ -268,7 +295,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
   const amount = units === null ? "" : `$${units * PRICE} `;
 
   return (
-    <div className={`w-full max-w-[380px] ${className}`}>
+    <div data-resetting={resetting || undefined} className={`support-demo w-full max-w-[380px] ${className}`}>
       {/* The card and page.tsx's panel grow their insets together by 1px per 1px of screen, from 360px to 384px. */}
       <div
         ref={cardRef}
@@ -285,14 +312,14 @@ export function DemoSupportCard({ badge = "", className = "" }: {
             className="size-9 rounded-lg bg-lilac object-cover"
           />
           <div className="min-w-0">
-            <p className="text-balance font-display text-[17px] font-semibold leading-tight tracking-[-0.03em]">
+            <p className="text-balance font-display text-lg font-semibold leading-tight tracking-[-0.03em]">
               Buy renanuya some AI tokens
             </p>
             <p className="mt-0.5 text-sm text-muted">1M AI tokens = ${PRICE}</p>
           </div>
         </div>
 
-        <div role="group" aria-label="How many AI tokens" className="mt-4 grid grid-cols-4 gap-1.5">
+        <div role="group" aria-label="How many AI tokens" className="mt-4 grid grid-cols-4 gap-2 big-text:grid-cols-2">
           {SUPPORT_BUNDLES.map((n) => {
             const active = !custom && preset === n;
             return (
@@ -311,12 +338,12 @@ export function DemoSupportCard({ badge = "", className = "" }: {
                 className={bundleTile("compact", active)}
               >
                 <span className="font-display text-base font-semibold leading-none tracking-[-0.04em] text-ink">{n}M</span>
-                <span className={`mt-1 text-[14px] font-medium leading-none ${active ? "text-iris-ink" : "text-muted"}`}>${n * PRICE}</span>
+                <span className={`mt-1 text-sm font-medium leading-none ${active ? "text-selected-text" : "text-muted"}`}>${n * PRICE}</span>
               </button>
             );
           })}
           {/* Typed inside its tile, like the real form, so the card keeps its height. */}
-          <label className={`${bundleTile("compact", Boolean(custom), units === null)} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
+          <label className={`${bundleTile("compact", Boolean(custom), units === null)} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dashed has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
             <span className="flex max-w-full items-baseline justify-center font-display text-base font-semibold leading-none tracking-heading">
               <input
                 inputMode="numeric"
@@ -335,7 +362,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
               />
               {custom && "M"}
             </span>
-            {custom && units !== null && <span className="mt-1 text-sm font-medium leading-none text-iris-ink">${units * PRICE}</span>}
+            {custom && units !== null && <span className="mt-1 text-sm font-medium leading-none text-selected-text">${units * PRICE}</span>}
           </label>
         </div>
 
@@ -345,8 +372,8 @@ export function DemoSupportCard({ badge = "", className = "" }: {
             aria-label="Your name"
             placeholder="Your name"
             value={name}
-            onChange={(e) => setName(e.target.value)}
-            className={`support-card-field field w-full ${typing === "name" ? "border-focus ring-4 ring-focus/15" : ""}`}
+            onChange={(e) => { setName(e.target.value); if (done) setStatus("idle"); }}
+            className={`support-card-field field field-fixed w-full ${typing === "name" ? "border-focus ring-4 ring-focus/15" : ""}`}
             maxLength={SUPPORTER_NAME_MAX}
           />
           <input
@@ -354,46 +381,33 @@ export function DemoSupportCard({ badge = "", className = "" }: {
             aria-label="Message"
             placeholder="Say something nice"
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            className={`support-card-field field w-full ${typing === "message" ? "border-focus ring-4 ring-focus/15" : ""}`}
+            onChange={(e) => { setMessage(e.target.value); if (done) setStatus("idle"); }}
+            className={`support-card-field field field-fixed w-full ${typing === "message" ? "border-focus ring-4 ring-focus/15" : ""}`}
             maxLength={SUPPORT_MESSAGE_MAX}
           />
         </div>
 
-        <div role="group" aria-label="Demo payment method" className="support-card-methods mt-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1">
+        <div role="group" aria-label="Demo payment method" className="support-card-methods mt-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1 big-text:grid-cols-1! big-text:rounded-3xl">
           {(["paypal", "usdc"] as const).map((option) => (
             <button key={option} type="button" aria-pressed={method === option} disabled={busy || (USDC_PAUSED && option === "usdc")} title={USDC_PAUSED && option === "usdc" ? USDC_PAUSED_REASON : undefined} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`${METHOD_CHOICE} ${USDC_PAUSED && option === "usdc" ? METHOD_OFF : method === option ? METHOD_SELECTED : "text-muted enabled:hover:text-ink"}`}>
-              <PaymentMark method={option} className="size-3.5" />
+              <PaymentMark method={option} className="size-4 shrink-0" />
               {option === "paypal" ? "PayPal" : "USDC"}
             </button>
           ))}
         </div>
 
         <div className="relative mt-3">
-          <span ref={originRef} aria-hidden className="absolute left-1/2 top-1/2" />
-          {burst > 0 && flying && (
-            <div key={burst} aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 z-10">
-              {FLY.map((f, i) => (
-                <span
-                  key={i}
-                  className="absolute -ml-4 -mt-4 animate-token-fly opacity-0"
-                  style={
-                    {
-                      "--jx": `${f.jx}px`,
-                      "--rot": `${f.rot}deg`,
-                      "--dx": `${flight.x + (i - 2) * 4}px`,
-                      "--dy": `${flight.y}px`,
-                      animationDelay: `${f.delay}ms`,
-                    } as CSSProperties
-                  }
-                >
-                  <TokenCoin className="size-8 drop-shadow-[0_6px_8px_rgba(91,108,242,0.35)] dark-theme:drop-shadow-[0_6px_8px_rgba(0,0,0,0.5)]" />
-                </span>
-              ))}
-            </div>
-          )}
+          <span ref={originRef} aria-hidden className="pointer-events-none absolute bottom-3 right-1 z-10">
+            {SPREAD.map((side) => (
+              <span key={side} className="absolute left-0 top-0 -ml-3 -mt-3 opacity-0">
+                <TokenCoin className="size-6" />
+              </span>
+            ))}
+          </span>
           <Button
             look={done ? "primary" : "brand"}
+            size="xl"
+            aria-busy={busy}
             type="button"
             data-demo-pay
             title="This is a demo"
@@ -406,30 +420,30 @@ export function DemoSupportCard({ badge = "", className = "" }: {
                 pay(units, manualTimers.current);
               }
             }}
-            className={`support-card-pay w-full text-lead max-xs:px-3 ${status === "pressing" ? "scale-[0.97]" : ""} ${busy ? "disabled:opacity-100" : ""}`}
+            className={`support-card-pay w-full text-balance px-3 py-1 text-lead leading-5 ${status === "pressing" ? "scale-[0.97]" : ""} ${busy ? "disabled:opacity-100" : ""}`}
           >
-            {done ? (
-              <>
-                <SolidGlyph name="check" className="size-4 shrink-0" />
-                {units}M AI tokens funded for renanuya
-              </>
-            ) : busy ? (
-              <>
-                <span className="size-3.5 animate-spin rounded-full border-2 border-current/40 border-t-current" />
-                Paying…
-              </>
-            ) : (
-              <>
-                {method === "paypal" ? `Pay ${amount}with PayPal` : `Support with ${amount}USDC`} <SolidGlyph name="arrow-up-right" className="size-3.5 shrink-0" />
-              </>
-            )}
+            <span key={done ? "done" : busy ? "busy" : "ready"} className="demo-pay-label inline-flex items-center justify-center gap-2">
+              {done ? (
+                <>
+                  <SolidGlyph name="check" className="size-4 shrink-0" />
+                  {units}M AI tokens funded for renanuya
+                </>
+              ) : busy ? (
+                <>
+                  <Spinner />
+                  Paying…
+                </>
+              ) : (
+                <>
+                  {method === "paypal" ? `Pay ${amount}with PayPal` : `Support with ${amount}USDC`} <SolidGlyph name="arrow-up-right" className="size-4 shrink-0" />
+                </>
+              )}
+            </span>
           </Button>
         </div>
-        <p className="mt-2.5 text-center text-[14px] leading-snug text-muted">
-          <SolidGlyph name="lock" className="mr-1 inline size-3.5 -translate-y-px align-middle text-ink" />
-          <span className="font-semibold text-ink">0% platform fee.</span> {method === "paypal" ? "Straight to renanuya’s PayPal." : "Straight to renanuya’s wallet."}
-        </p>
-        <p className="mt-2 text-center text-sm text-muted">Interactive demo · No payment is made.</p>
+        <div className="mt-3">
+          <PlatformFee>{method === "paypal" ? "Straight to renanuya’s PayPal." : "Straight to renanuya’s wallet."}</PlatformFee>
+        </div>
         <span role="status" className="sr-only">{done ? `${units}M AI tokens added in the demo.` : ""}</span>
         <Cursor at={cursor.at} visible={cursor.visible && !manual} pressed={cursor.pressed} />
       </div>
@@ -437,9 +451,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
       {/* The README badge on the creator's repo, ticking up with every payment. `relative` keeps it above the card's shadow. */}
       <span
         ref={badgeRef}
-        className={`relative mt-4 block w-fit max-w-full transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] [&>svg]:block [&>svg]:h-auto [&>svg]:max-w-full ${
-          pop ? "scale-[1.06]" : ""
-        }`}
+        className="demo-badge relative mt-4 block w-fit max-w-full [&>svg]:block [&>svg]:h-auto [&>svg]:max-w-full"
         dangerouslySetInnerHTML={{ __html: draw ? draw(...demoBadge(shownCount)) : badge }}
       />
     </div>

@@ -7,12 +7,12 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { draftWithAiAction, type DraftResult } from "@/app/draft-actions";
 import { Avatar } from "@/components/avatar";
-import { Glyph, SolidGlyph, Spinner, type GlyphName } from "@/components/glyph";
+import { SolidGlyph, Spinner, type SolidGlyphName } from "@/components/glyph";
 import { MESSAGE_ACTION, Message } from "@/components/form-message";
 import { CheckDot } from "@/components/icons";
 import { SocialIcon } from "@/components/social-icons";
 import { TokenUseIconPicker, TokenUseMark, tokenUseIconLabel } from "@/components/token-use-icon";
-import { Field, InputGroup } from "@/components/ui/field";
+import { Field, Input, InputGroup } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 import type { DraftField } from "@/lib/ai-draft";
 import { formatTokens, formatUsd } from "@/lib/format";
@@ -45,7 +45,7 @@ import { SOCIAL_NETWORKS, normalizeSocial, socialInputValue, type SocialKey, typ
 const tile = (active: boolean) =>
   `support-card-tile ${active ? "support-card-tile-selected" : ""} grid h-12 min-w-0 place-items-center rounded-xl border text-[15px] font-semibold tabular-nums transition duration-200 ${
     active
-      ? "border-focus bg-lilac-soft text-ink ring-4 ring-focus/10"
+      ? "choice-selected text-ink"
       : "border-field-edge bg-surface text-ink/65 hover:border-field-hover-edge hover:text-ink"
   }`;
 
@@ -146,9 +146,8 @@ function AiDraftButton({ ai, onStart }: { ai: AiDraft; onStart?: () => void }) {
       {ai.status === "reading" ? (
         <Spinner className="size-3.5" />
       ) : (
-        <Glyph
+        <SolidGlyph
           name="sparkles"
-          strokeWidth={2}
           className={`size-3.5 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110 ${ai.status === "writing" ? "animate-pulse" : ""}`}
         />
       )}
@@ -286,7 +285,7 @@ export function ProjectFields({
     <div className="space-y-5">
       {searchEnabled && <div>
         <label htmlFor="repo-search" className="label">Search your repos</label>
-        <input id="repo-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }} maxLength={80} autoComplete="off" placeholder="Search by repository name" className="field" aria-describedby="repo-search-status" />
+        <Input id="repo-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }} maxLength={80} autoComplete="off" placeholder="Search by repository name" className="field-fixed" aria-describedby="repo-search-status" />
         <div id="repo-search-status" aria-live="polite" className={result.error || loading || !shown.length ? "mt-2" : "sr-only"}>
           {result.error && !loading ? (
             <Message>
@@ -319,7 +318,7 @@ export function ProjectFields({
                 <label
                   key={r.url}
                   className={`relative flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
-                    active ? "border-focus bg-lilac-soft ring-4 ring-focus/10" : "border-field-edge bg-surface hover:border-field-hover-edge"
+                    active ? "choice-selected" : "border-field-edge bg-surface hover:border-field-hover-edge"
                   }`}
                 >
                   {/* Native radios: one Tab stop, arrows move and pick. `form` points at no form, so the group is
@@ -398,7 +397,7 @@ export function ProjectFields({
                   setNameTouched(true);
                   update({ url, name: offer });
                 }}
-                className="-my-0.5 inline-flex h-6 min-w-0 items-center rounded-full border border-line bg-paper px-2 text-[13px] font-medium text-ink transition hover:border-focus hover:bg-lilac-soft"
+                className="-my-0.5 inline-flex h-6 min-w-0 items-center rounded-full border border-line bg-paper px-2 text-[13px] font-medium text-ink transition hover:border-selected-edge hover:bg-lilac-soft"
               >
                 <span className="truncate">{offer}</span>
               </button>
@@ -527,7 +526,7 @@ export function DescriptionField({
                   onClick={() => format(tool)}
                   className="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-tile-active hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
                 >
-                  <Glyph name={tool.icon} strokeWidth={2} className="size-4" />
+                  <SolidGlyph name={tool.icon} className="size-4" />
                 </button>
               </span>
             ))}
@@ -585,7 +584,7 @@ export function DescriptionField({
 
 type MarkdownTool = {
   name: string;
-  icon: GlyphName;
+  icon: SolidGlyphName;
   before: string;
   after: string;
   sample: string;
@@ -913,7 +912,7 @@ export function TokenUseField({
           <button
             type="button"
             onClick={() => insertAfter(rows.length - 1, [""])}
-            className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-iris/30 dark-theme:border-focus/45 text-sm font-semibold text-ink/70 transition hover:border-focus hover:bg-lilac-soft/50 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-iris/30 dark-theme:border-focus/45 text-sm font-semibold text-ink/70 transition hover:border-selected-edge hover:bg-lilac-soft/50 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <SolidGlyph name="plus" className="size-3 text-accent-text" />
             Add a line
@@ -939,12 +938,12 @@ export function TokenUseField({
                 onClick={() => addIdea(idea)}
                 className={`inline-flex items-center gap-1.5 rounded-full border py-1.5 pl-2 pr-3 text-xs font-medium transition duration-200 ${
                   added
-                    ? "cursor-default border-focus bg-lilac-soft text-ink"
+                    ? "cursor-default choice-selected text-ink"
                     : "border-button-edge bg-surface text-ink/70 hover:border-button-hover-edge hover:text-ink disabled:cursor-default disabled:opacity-45 disabled:hover:border-button-edge disabled:hover:text-ink/70"
                 }`}
               >
                 <span className={`grid size-4 place-items-center rounded-full ${added ? "bg-primary text-on-primary" : "bg-tile text-ink"}`}>
-                  <Glyph name={added ? "check" : "plus"} strokeWidth={3} className="size-2.5" />
+                  <SolidGlyph name={added ? "check" : "plus"} className="size-2.5" />
                 </span>
                 {idea}
               </button>
@@ -1044,11 +1043,11 @@ export function GoalField({
             return (
               <button key={preset} type="button" aria-pressed={active} onClick={() => choose("preset", String(preset))} className={bundleTile("regular", active)}>
                 <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{formatTokens(preset)}</span>
-                <span className={`mt-1 text-sm font-medium ${active ? "text-iris-ink" : "text-muted"}`}>{formatUsd(supportCents(preset))}</span>
+                <span className={`mt-1 text-sm font-medium ${active ? "text-selected-text" : "text-muted"}`}>{formatUsd(supportCents(preset))}</span>
               </button>
             );
           })}
-          <label className={`${bundleTile("regular", isCustom, Boolean(problem))} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
+          <label className={`${bundleTile("regular", isCustom, Boolean(problem))} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dashed has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
             <span className="flex items-baseline justify-center font-display text-lg font-semibold leading-none tracking-[-0.04em] max-[360px]:text-base">
               {/* As wide and as tall as its own text, which stands unseen behind the field. */}
               <span className="relative">
@@ -1078,7 +1077,7 @@ export function GoalField({
               </span>
               {isCustom && text && "M"}
             </span>
-            {isCustom && units && <span className="mt-1 text-sm font-medium text-iris-ink">{formatUsd(supportCents(units))}</span>}
+            {isCustom && units && <span className="mt-1 text-sm font-medium text-selected-text">{formatUsd(supportCents(units))}</span>}
           </label>
         </div>
         {error ? (

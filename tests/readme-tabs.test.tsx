@@ -22,15 +22,25 @@ describe("README tabs", () => {
 
   it("only points tabs at panels that exist", () => {
     const controls = tags("tab").map((t) => attr(t, "aria-controls")).filter(Boolean) as string[];
-    expect(controls).toHaveLength(1);
+    expect(controls).toHaveLength(3);
     for (const id of controls) expect(html).toContain(`id="${id}"`);
+  });
+
+  it("shares one grid cell and keeps inactive panels out of keyboard navigation", () => {
+    const panels = tags("tabpanel");
+    expect(panels).toHaveLength(3);
+    for (const panel of panels) expect(panel).toContain("col-start-1 row-start-1");
+    expect(panels.filter((p) => attr(p, "aria-hidden") === "false")).toHaveLength(1);
+    for (const panel of panels.slice(1)) {
+      expect(panel).toContain("invisible");
+      expect(panel).toContain('inert=""');
+      expect(panel).toContain('aria-hidden="true"');
+    }
   });
 
   it("names every panel after its tab", () => {
     const panels = tags("tabpanel");
-    expect(panels).toHaveLength(1);
-    const tabIds = tags("tab").map((t) => attr(t, "id"));
-    expect(tabIds).toContain(attr(panels[0], "aria-labelledby"));
+    expect(panels.map((p) => attr(p, "aria-labelledby"))).toEqual(tags("tab").map((t) => attr(t, "id")));
     expect(tags("tablist")[0]).toContain('aria-label="Ways to get found"');
   });
 });

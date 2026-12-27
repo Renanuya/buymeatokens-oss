@@ -23,8 +23,13 @@ describe("the badge, wall and website builders", () => {
     expect(badge).not.toContain(README_ACCESS_NOTE);
   });
 
-  // Without a container around it, the shape picker would stay in three columns on wide screens too.
-  it.each([["badge", badge], ["wall", wall], ["website", website]])("lets the %s options follow the card, not the window", (_, html) => {
+  it("keeps all five badge styles in a labelled selector, with an explicit copy action", () => {
+    expect(badge).toMatch(/<label[^>]*>Style<\/label>/);
+    expect(badge.match(/<option /g)).toHaveLength(5);
+    expect(badge).toContain("Supporters</option>");
+    expect(badge).toContain(">Copy Markdown</button>");
+  });
+  it.each([["wall", wall], ["website", website]])("lets the %s options follow the card, not the window", (_, html) => {
     expect(html).toMatch(/class="@container [^"]*"><div role="radiogroup" aria-label="[^"]*" class="grid w-full grid-cols-3 [^"]*@sm:flex/);
   });
 

@@ -95,7 +95,7 @@ describe("SubmitButton while its form works", () => {
     try {
       const markup = html(<SubmitButton pendingText="Saving…">Save</SubmitButton>);
       expect(markup).toMatch(/^<button type="submit" disabled="" aria-busy="true"/);
-      expect(markup).toMatch(/><span class="inline-flex[^"]*"><span aria-hidden="true" class="[^"]*animate-spin[^"]*"><\/span>Saving…<\/span><\/button>$/);
+      expect(markup).toMatch(/><span class="inline-flex[^"]*"><svg[^>]*aria-hidden="true"[^>]*motion-safe:animate-spin[^>]*>.*<\/svg>Saving…<\/span><\/button>$/);
     } finally {
       form.pending = false;
     }
@@ -140,12 +140,28 @@ describe("TextButton", () => {
 describe("Chip and TabLinks", () => {
   it("renders a chip as a button or a link, and marks the picked one", () => {
     expect(html(<Chip type="button">nova</Chip>)).toMatch(/^<button class="[^"]*border-button-edge[^"]*" type="button">nova<\/button>$/);
-    expect(html(<Chip href="#costs" picked>Costs</Chip>)).toMatch(/^<a class="[^"]*border-focus bg-lilac-soft" href="#costs">/);
+    expect(html(<Chip href="#costs" picked>Costs</Chip>)).toMatch(/^<a class="[^"]*choice-selected" href="#costs">/);
   });
 
   it("marks only the open tab as the current page", () => {
     const markup = html(<TabLinks label="Period" items={[{ href: "/a", label: "A", current: false }, { href: "/b", label: "B", current: true }]} />);
+    expect(markup).toContain("flex-wrap");
+    expect(markup).not.toContain("overflow-x-auto");
+    expect(markup.match(/bg-action text-on-action/g)).toHaveLength(1);
     expect(markup.match(/aria-current="page"/g)).toHaveLength(1);
     expect(markup).toMatch(/<a aria-current="page"[^>]*href="\/b"|<a[^>]*href="\/b"[^>]*aria-current="page"/);
+  });
+
+  it("keeps the section navigation as named links with one current destination", () => {
+    const links = html(<TabLinks label="Status" variant="section" scroll={false} items={[
+      { href: "/roadmap", label: "Planned", current: true },
+      { href: "/roadmap/shipped", label: "Shipped", current: false },
+    ]} />);
+    expect(links).toContain('<nav aria-label="Status"');
+    expect(links.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(links).toMatch(/<a [^>]*aria-current="page"[^>]*>Planned<\/a>/);
+    expect(links).toContain('href="/roadmap/shipped"');
+    expect(links).not.toMatch(/role="tab|scroll=|bg-action/);
+    expect(html(<Chip href="https://example.org/" scroll={false}>Outside</Chip>)).not.toContain("scroll=");
   });
 });

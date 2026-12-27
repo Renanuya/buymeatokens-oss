@@ -1,22 +1,22 @@
 /* Resolve colors against the local scheme so embedded previews can choose their own appearance. */
 @theme {
-  /* Surfaces and text. The light theme's page is a warm gray and its cards are a step lighter; nothing
+  /* Surfaces and text. The light theme's page is a neutral gray and its cards are a step lighter; nothing
      large comes near white, which glares. The dark theme is black and calm: a card is a step lighter than the page and has
      barely a line around it, text is white or gray, and colour is kept for data and for what is on. */
-  --color-paper: light-dark(#e8e6e2, #090909);
-  --color-surface: light-dark(#f4f3f0, #111111);
-  --color-raised: light-dark(#faf9f7, #141414);
+  --color-paper: light-dark(#e6e6e8, #090909);
+  --color-surface: light-dark(#f3f3f5, #111111);
+  --color-raised: light-dark(#f9f9fb, #141414);
   --color-raised-edge: light-dark(rgb(0 0 0 / 6%), #212121);
   /* Inside a card: a quiet box (an icon, a message, a track), and the piece on it that is picked or under the pointer. */
-  --color-tile: light-dark(#e8e6e2, #1c1c1c);
-  --color-tile-active: light-dark(#faf9f7, #2c2c2c);
+  --color-tile: light-dark(#e6e6e8, #1c1c1c);
+  --color-tile-active: light-dark(#f9f9fb, #2c2c2c);
   /* The box around tabs. Darker than the page in the light theme, where a tile has the page's own colour. */
-  --color-track: light-dark(#d9d7d2, #1c1c1c);
+  --color-track: light-dark(#d7d7da, #1c1c1c);
   --color-night: light-dark(#242427, #111111);
   --color-coal: light-dark(#1d1e21, #111111);
   --color-code: light-dark(#1d1e21, #141414);
   /* Hairlines between things. The edge of something people use is a field-edge or a button-edge, which stand out more. */
-  --color-line: light-dark(#d3d1cc, #1f1f1f);
+  --color-line: light-dark(#d1d1d5, #1f1f1f);
   --color-ink: light-dark(#1c1c1e, #ffffff);
   --color-muted: light-dark(#5a5a5f, #919191);
   --color-placeholder: light-dark(#606065, #8a8a8a);
@@ -39,19 +39,22 @@
   /* Small text on cards that are dark in both themes, where the dark theme's fuel is too dim to read. */
   --color-fuel-text: #aeb8fa;
   /* Around overlapping pictures: the hero's own colour, so they look cut out. */
-  --color-hero-avatar-ring: light-dark(#e8e6e2, #090909);
+  --color-hero-avatar-ring: light-dark(#e6e6e8, #090909);
   --color-coin-rim: light-dark(#5b6cf2, #5e5e5e);
   --color-coin-face: light-dark(#dfe3fd, #eee);
   --color-hero-goal-track: light-dark(var(--color-lilac-soft), #2c2c2c);
-  --color-hero-goal-fill: var(--color-focus);
+  --color-hero-goal-fill: var(--color-iris);
 
   /* Controls */
-  --color-field-edge: light-dark(#84827e, #636363);
+  --color-field-edge: light-dark(#828286, #636363);
   --color-field-hover-edge: light-dark(#77777b, #8a8a8a);
-  --color-button-edge: light-dark(#b3b1ac, #333333);
+  --color-button-edge: light-dark(#b1b1b5, #333333);
   --color-button-hover-edge: light-dark(#838388, #6a6a6a);
-  --color-active-tab-edge: transparent;
-  --color-focus: light-dark(#5b6cf2, #ffffff);
+  /* Persistent selection uses the brand palette. The dark fill mixes 10% iris into tile. */
+  --color-selected-bg: light-dark(#e9ebfc, #222431);
+  --color-selected-edge: light-dark(#4858cf, #aeb8fa);
+  --color-selected-text: light-dark(#4150cf, #cdd2fb);
+  --color-focus: light-dark(#5465ee, #cdd2fb);
   /* A shade under the brand iris in the light theme, where its label is white. */
   --color-primary: #5465ee;
   --color-primary-hover: #4858cf;
@@ -127,6 +130,7 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
   --color-surface: #fff;
   --color-tile: #f5f5f7;
   --color-tile-active: #fff;
+  --color-track: #d7d7da;
   --color-line: #e3e3e8;
   --color-ink: #1c1c1e;
   --color-muted: #5a5a5f;
@@ -135,13 +139,13 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
   --color-selection: #cdd2fb;
   --color-action: #1c1c1e;
   --color-on-action: #fff;
-  --color-button-edge: #b3b1ac;
+  --color-button-edge: #b1b1b5;
   --color-button-hover-edge: #838388;
 }
 /* The white button on a dark card is the site's own, so it takes the site's surface. */
 .preview-light.btn-on-dark {
-  --color-paper: #e8e6e2;
-  --color-surface: #f4f3f0;
+  --color-paper: #e6e6e8;
+  --color-surface: #f3f3f5;
 }
 
 /* The dark theme, whether it was picked with the button or follows the computer's own setting. */
@@ -182,13 +186,6 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
     background-color: #272727;
   }
 }
-.support-card-tile-selected {
-  @variant dark-theme {
-    border-color: #ffffff;
-    background-color: #2a2a2a;
-    box-shadow: none;
-  }
-}
 .support-card-field {
   @variant dark-theme {
     border-color: #666666;
@@ -205,13 +202,6 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
 .support-card-methods {
   @variant dark-theme {
     background-color: #1f1f1f;
-  }
-}
-.support-card-method-selected {
-  @variant dark-theme {
-    background-color: #343434;
-    box-shadow: none;
-    color: var(--color-ink);
   }
 }
 .support-card-pay {

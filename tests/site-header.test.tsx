@@ -31,9 +31,9 @@ describe("the site menu", () => {
   it("leaves out what the bar already shows beside it", () => {
     const { signedOut, signedIn } = links("/");
     // The widths at which the button and "Log in" appear in the bar (site-header.tsx).
-    expect(link(signedOut, "/apply")).toContain("min-[400px]:hidden");
+    expect(link(signedOut, "/apply")).toContain("min-[25rem]:hidden");
     expect(link(signedOut, "/login")).toContain("md:hidden");
-    expect(link(signedIn, "/dashboard")).toContain("min-[400px]:hidden");
+    expect(link(signedIn, "/dashboard")).toContain("min-[25rem]:hidden");
     expect(link(signedOut, "/roadmap")).not.toMatch(/[:\]]hidden/);
   });
 });

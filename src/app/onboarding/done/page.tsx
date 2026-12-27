@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import type { CSSProperties } from "react";
-import { Glyph, SolidGlyph } from "@/components/glyph";
-import { TokenTile } from "@/components/icons";
+import { SolidGlyph } from "@/components/glyph";
 import { BadgeBuilder } from "@/components/badge-builder";
 import { LinkField } from "@/components/copy-field";
 import { ShareButtons } from "@/components/share-buttons";
@@ -13,19 +11,9 @@ import { readmeBadgeNotice } from "@/lib/readme-badge";
 import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { hasLivePaymentMethod, hasPaymentMethod } from "@/lib/users";
-import { StepBody } from "../step-head";
+import { StepBody, StepHead } from "../step-head";
 
 export const metadata: Metadata = { title: "Your page is ready", robots: { index: false, follow: false } };
-
-// Token tiles that hop out of the check mark, like the landing page demo after a payment. They fly to the sides: the
-// card ends 60px above the middle of the mark on phones, and cuts off what goes higher.
-const BURST = [
-  { jx: "-116px", jy: "-26px", rot: "-16deg", delay: 250 },
-  { jx: "-72px", jy: "-44px", rot: "10deg", delay: 330 },
-  { jx: "8px", jy: "-46px", rot: "-6deg", delay: 290 },
-  { jx: "78px", jy: "-42px", rot: "14deg", delay: 370 },
-  { jx: "120px", jy: "-22px", rot: "-12deg", delay: 310 },
-];
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -53,7 +41,7 @@ export default async function SetupDonePage({ searchParams }: Props) {
               : "Connect a payment method to start receiving support."}
           </p>
         </div>
-        <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:grid sm:grid-cols-2">
           <Button look="secondary" href={`/${user.username}`}>
             Preview page
           </Button>
@@ -71,32 +59,10 @@ export default async function SetupDonePage({ searchParams }: Props) {
 
   return (
     <StepBody>
-      <div className="flex flex-col items-center text-center">
-        <div className="relative">
-          {BURST.map((b, i) => (
-            <span
-              key={i}
-              aria-hidden
-              className="setup-burst pointer-events-none absolute left-1/2 top-1/2 -ml-3.5 -mt-3"
-              style={{ "--jx": b.jx, "--jy": b.jy, "--rot": b.rot, animationDelay: `${b.delay}ms` } as CSSProperties}
-            >
-              <TokenTile className="h-6 w-7 shadow-[0_8px_20px_-8px_rgba(91,108,242,0.7)]" />
-            </span>
-          ))}
-          <span className="setup-pop relative grid size-16 place-items-center rounded-full bg-primary text-on-primary shadow-[0_18px_40px_-16px_rgba(91,108,242,0.9)]">
-            <Glyph name="check" draw strokeWidth={2.6} className="size-7" />
-          </span>
-        </div>
-        <h1 className="mt-6 font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[32px]">
-          Your page is <span className="text-accent-text">live.</span>
-        </h1>
-        <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-[15px]">
-          Share your link and add a badge to your README.
-        </p>
-      </div>
+      <StepHead icon="check" title="Your page is live." intro="Share your link or add a badge to your README." />
 
       <div className="mt-8">
-        <p className="label">Your link</p>
+        <h2 className="mb-2 text-base font-semibold">Your link</h2>
         <LinkField href={pageUrl}>
           <span className="text-muted">{host}/</span>
           <span className="font-semibold text-ink">{user.username}</span>
@@ -104,8 +70,8 @@ export default async function SetupDonePage({ searchParams }: Props) {
         <ShareButtons url={pageUrl} className="mt-2.5" />
       </div>
 
-      <div id="readme-badge" className="mt-6 scroll-mt-24">
-        <p className="label">README badge</p>
+      <div id="readme-badge" className="mt-6 scroll-mt-24 border-t border-line pt-6">
+        <h2 className="mb-4 text-base font-semibold">README badge</h2>
         <BadgeBuilder
           username={user.username!}
           base={base}
@@ -116,13 +82,13 @@ export default async function SetupDonePage({ searchParams }: Props) {
         />
       </div>
 
-      <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:grid sm:grid-cols-2">
         <Button look="secondary" href="/dashboard/settings">
           Customize page
         </Button>
         <Button look="primary" href={`/${user.username}`} className="group">
           Open page
-          <Glyph name="arrow-up-right" strokeWidth={2} className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          <SolidGlyph name="arrow-up-right" className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </Button>
       </div>
     </StepBody>

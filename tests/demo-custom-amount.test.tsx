@@ -54,6 +54,15 @@ describe("the homepage demo's pay button", () => {
     expect(render("").pay).toMatch(/class="btn-iris [^"]*support-card-pay /);
   });
 
+  it("keeps the same button size and icon slot while paying and confirming", () => {
+    for (const status of ["idle", "processing", "done"]) {
+      const { pay } = render("", status);
+      expect(pay).toContain("btn-xl");
+      expect(pay).toContain("size-4 shrink-0");
+      expect(pay).toContain(`aria-busy="${status === "processing"}"`);
+    }
+  });
+
   it("keeps the tick whole when the thank-you takes two lines", () => {
     const { pay, words } = render("", "done");
     expect(words).toBe("5M AI tokens funded for renanuya");

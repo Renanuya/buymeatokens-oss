@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { README_ACCESS_NOTE, ReadmeAddButton, ReadmeBadgeMessage } from "@/components/readme-quick-add";
 import { ReadmePreview, type ReadmeMode } from "@/components/readme-preview";
 import { useReadmeCheck } from "@/components/use-readme-check";
-import { Segmented } from "@/components/ui/segmented";
+import { Select } from "@/components/ui/select";
 import { SwatchPicker } from "@/components/ui/swatch-picker";
 import { BADGE_BACKGROUNDS, badgeMarkdown, badgeQuery, type BadgeStyle, type BadgeTheme } from "@/lib/badge-options";
 import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
@@ -55,6 +55,8 @@ export function BadgeBuilder({
   /** `flex flex-col` lets the preview area grow to fill a taller card. */
   className?: string;
 }) {
+  const selectId = useId();
+  const [failed, setFailed] = useState<string | null>(null);
   const [style, setStyle] = useState<BadgeStyle>("button");
   const [theme, setTheme] = useState<BadgeTheme>("dark");
   const [readme, setReadme] = useState<ReadmeMode>("light");
@@ -66,9 +68,21 @@ export function BadgeBuilder({
 
   return (
     <div className={className}>
-      <div className="@container flex flex-wrap items-center justify-between gap-3">
-        <Segmented label="Badge shape" value={style} options={STYLES} onChange={setStyle} />
-        <SwatchPicker label="Badge colours" value={theme} options={THEMES} colors={BADGE_BACKGROUNDS} onChange={setTheme} />
+      <div className="@container">
+        <div className="grid items-end gap-4 @md:grid-cols-[minmax(0,1fr)_auto]">
+          <div>
+            <label className="label" htmlFor={selectId}>Style</label>
+            <Select id={selectId} value={style} onChange={(event) => setStyle(event.target.value as BadgeStyle)}>
+              {STYLES.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+            </Select>
+          </div>
+          <div>
+            <p className="label">Colour <span className="ml-1 font-normal text-muted">{THEMES.find((item) => item.key === theme)?.label}</span></p>
+            <div className="flex min-h-11 items-center">
+              <SwatchPicker label="Badge colours" value={theme} options={THEMES} colors={BADGE_BACKGROUNDS} onChange={setTheme} />
+            </div>
+          </div>
+        </div>
       </div>
 
       <ReadmePreview
@@ -78,22 +92,23 @@ export function BadgeBuilder({
         copyLabel="Copy Markdown"
         badgeStyle={style === "flat" || style === "pill" ? "compact" : "button"}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={src} src={src} alt="Your badge" className="rise-in h-auto max-w-full" />
+        {failed === src ? (
+          <p role="status" className="text-center text-sm text-muted">Badge preview unavailable.</p>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="Your badge" onError={() => setFailed(src)} onLoad={() => setFailed(null)} className="h-auto max-w-full" />
+        )}
       </ReadmePreview>
-      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p className="min-w-0 flex-1 basis-60 text-xs leading-relaxed text-muted">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <p className="min-w-0 flex-1 basis-64 text-sm leading-5 text-muted [overflow-wrap:anywhere]">
           {style === "goal" && !hasGoal ? (
             "No token goal yet, so this badge shows the button. Set a goal on your Overview and it shows your progress."
           ) : repo && back ? (
-            <>
-              Add it to the README in <span className="font-semibold text-ink">{repo}</span> or copy the Markdown. The count
-              updates by itself.
-            </>
+            <span className="font-medium text-ink">{repo}</span>
           ) : (
             "Copy the Markdown into your README. The count updates by itself."
           )}
-          {repo && back && <span className="block">{README_ACCESS_NOTE}</span>}
+          {repo && back && <span className="mt-1 block">{README_ACCESS_NOTE}</span>}
         </p>
         {/* GitHub asks for access, then the badge you picked here goes into the README (or a pull request). */}
         {repo && back && <ReadmeAddButton style={style} theme={theme} back={back} repo={repo} />}

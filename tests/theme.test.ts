@@ -118,7 +118,7 @@ describe("the dark theme", () => {
   it.each(["support-card-surface", "bg-night .support-card-surface"])("shows the fields and the picked amount on .%s", (card) => {
     const under = inDark(card, "background-color");
     expect(contrast(inDark("support-card-field", "border-color"), under)).toBeGreaterThanOrEqual(3);
-    expect(contrast(inDark("support-card-tile-selected", "border-color"), under)).toBeGreaterThanOrEqual(3);
+    expect(contrast(token("selected-edge", "dark"), under)).toBeGreaterThanOrEqual(3);
     expect(contrast(inDark("support-card-tile:not(.support-card-tile-selected)", "background-color"), under)).toBeGreaterThan(1.05);
     expect(contrast(token("muted", "dark"), under)).toBeGreaterThanOrEqual(4.5);
   });
@@ -161,6 +161,9 @@ describe("both themes", () => {
     ["accent-text", ["paper", "surface", "raised", "tile", "lilac-soft"]],
     ["iris-ink", ["paper", "surface", "lilac-soft"]],
     ["link-hover", ["paper", "surface"]],
+    ["selected-text", ["selected-bg"]],
+    ["ink", ["selected-bg"]],
+    ["muted", ["selected-bg"]],
     ["on-primary", ["primary", "primary-hover"]],
     ["on-action", ["action", "action-hover"]],
     ["on-action-muted", ["action", "action-hover"]],
@@ -175,7 +178,8 @@ describe("both themes", () => {
     ["switch-on", ["surface"]],
     ["switch-off", ["surface"]],
     ["night-control-edge", ["night", "coal"]],
-    ["focus", ["paper", "surface"]],
+    ["selected-edge", ["paper", "surface", "raised", "track", "selected-bg"]],
+    ["focus", ["paper", "surface", "raised", "track"]],
   ];
   // A design choice: 3:1 outlines made the calm pages look like a wireframe. A button is known by its text; a
   // field has only its edge, so that one keeps to 3:1.
@@ -254,7 +258,7 @@ describe("payment card in the dark theme", () => {
   it("leaves the hover color and the demo's typing border to show", () => {
     const css = readFileSync("src/app/theme.css", "utf8");
     // These rules are unlayered, so anything they set beats the utilities on the element.
-    // An unselected method keeps its utilities, so hover:text-ink works; only the selected one is styled here.
+    // An unselected method keeps its utilities, so hover:text-ink works; the selected one uses shared selection tokens.
     expect(css).not.toMatch(/\n\.support-card-method \{/);
     expect(css).toMatch(/\.support-card-field\.border-focus \{\s+@variant dark-theme \{\s+border-color: var\(--color-focus\);/);
   });
