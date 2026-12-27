@@ -1,13 +1,6 @@
 import { resumePath } from "./setup";
 import type { User } from "./users";
 
-// Who can claim a page. Signups are open by default: anyone who signs in with GitHub goes straight to
-// onboarding. Set GATED_SIGNUPS=true to bring back the early access gate (apply at /apply; approving needs a screen, there is none now).
-
-export function signupsGated(): boolean {
-  return process.env.GATED_SIGNUPS === "true";
-}
-
 /**
  * GitHub logins allowed into /admin, from ADMIN_GITHUB_LOGINS (comma separated, case-insensitive). Only accounts that
  * signed in with GitHub count, so a development login that picks the same name never does. A renamed GitHub login
@@ -22,14 +15,9 @@ export function isAdmin(user: Pick<User, "login" | "authId"> | null): boolean {
   return admins.includes(user.login.toLowerCase());
 }
 
-export function hasAccess(user: Pick<User, "accessStatus" | "login" | "authId" | "username">): boolean {
-  return !signupsGated() || Boolean(user.username) || user.accessStatus === "approved" || isAdmin(user);
-}
-
-/** Where a signed-in user belongs: their dashboard, the next setup step, or the application. */
+/** Where a signed-in user belongs: their dashboard, or the next setup step. */
 export function homePathFor(
-  user: Pick<User, "accessStatus" | "login" | "authId" | "username" | "setupProgress" | "setupDoneAt">,
+  user: Pick<User, "username" | "setupProgress" | "setupDoneAt">,
 ): string {
-  if (user.username) return resumePath(user);
-  return hasAccess(user) ? "/onboarding" : "/apply";
+  return user.username ? resumePath(user) : "/onboarding";
 }

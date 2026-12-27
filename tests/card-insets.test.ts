@@ -26,10 +26,9 @@ describe("shared card insets", () => {
     ]);
   });
 
-  it("uses one form surface for the application and setup, and one inset across the payment accordion", () => {
+  it("uses one form surface for setup, and one inset across the payment accordion", () => {
     expect(rule("form-card")).toContain("rounded-dialog");
     uses([
-      ["src/app/apply/apply-form.tsx", '"form-card form-inset space-y-6"'],
       ["src/app/onboarding/setup-card.tsx", '"form-card relative'],
       ["src/app/onboarding/step-head.tsx", '"stagger form-inset form-inset-step"'],
       ["src/app/onboarding/step-forms.tsx", '"flex w-full items-center gap-3.5 px-4 py-3.5 text-left outline-none"'],

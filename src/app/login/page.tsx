@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { homePathFor, signupsGated } from "@/lib/access";
+import { homePathFor } from "@/lib/access";
 import { AppHeader } from "@/components/app-header";
 import { Message } from "@/components/form-message";
 import { GithubSignInButton } from "@/components/github-sign-in-button";
@@ -68,18 +67,8 @@ export default async function LoginPage({
                 back.
               </h1>
               <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/75">
-                Sign in to your page, payments and README badge.{" "}
-                {signupsGated() ? (
-                  <>
-                    New here?{" "}
-                    <Link href="/apply" className="font-semibold text-ink underline decoration-line underline-offset-4">
-                      Apply for early access
-                    </Link>
-                    .
-                  </>
-                ) : (
-                  "New here? Just continue with GitHub, you'll pick your page name next."
-                )}
+                Sign in to your page, payments and README badge. New here? Just continue with GitHub, you&apos;ll
+                pick your page name next.
               </p>
             </>
           )}

@@ -7,7 +7,6 @@ import { parseSocials, type Socials } from "./socials";
 import { USDC_PAUSED } from "./usdc-status";
 
 export type StripeMode = "test" | "live";
-export type AccessStatus = "pending" | "approved" | "rejected";
 
 export type User = {
   id: string;
@@ -22,7 +21,6 @@ export type User = {
   stripeMode: StripeMode | null;
   usdcAddress: string | null;
   paypalEmail: string | null;
-  accessStatus: AccessStatus | null;
   lifetimeFreeGrantedAt: number | null;
   projectUrl: string | null;
   projectName: string | null;
@@ -79,7 +77,6 @@ function mapUser(r: Row): User {
     stripeMode: mode === "test" || mode === "live" ? mode : null,
     usdcAddress: str(r.usdc_address),
     paypalEmail: str(r.paypal_email),
-    accessStatus: ((s) => (s === "pending" || s === "approved" || s === "rejected" ? s : null))(str(r.access_status)),
     lifetimeFreeGrantedAt: num(r.lifetime_free_granted_at),
     projectUrl: str(r.project_url),
     projectName: str(r.project_name),
