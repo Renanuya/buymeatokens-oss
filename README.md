@@ -1,12 +1,12 @@
 <div align="center">
 
 <p>
-<picture>
+<a href="https://buymeatokens.com"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/cover-mobile-dark.webp">
   <source media="(max-width: 600px)" srcset=".github/assets/readme/cover-mobile-light.webp">
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/cover-dark.webp">
-  <img src=".github/assets/readme/cover-light.webp" width="1280" alt="buymeatokens. You ship the code. They cover the AI tokens. Support pages and README badges for developers who build with AI.">
-</picture>
+  <img src=".github/assets/readme/cover-light.webp" width="1040" alt="buymeatokens. You ship the code. They cover the AI tokens. A support page and README badge for developers who build with AI. Every payment goes straight to you.">
+</picture></a>
 </p>
 
 [![CI](https://github.com/Renanuya/buymeatokens-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/Renanuya/buymeatokens-oss/actions/workflows/ci.yml)
@@ -27,7 +27,7 @@ provider fees still apply.
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/steps-mobile-dark.webp">
   <source media="(max-width: 600px)" srcset=".github/assets/readme/steps-mobile-light.webp">
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/steps-dark.webp">
-  <img src=".github/assets/readme/steps-light.webp" width="1280" alt="Three steps: 1. Claim your page at buymeatokens.com/yourname with GitHub. 2. Connect your Stripe or PayPal account. 3. Share your badge in your README.">
+  <img src=".github/assets/readme/steps-light.webp" width="1040" alt="Three steps. 1. Claim your page: continue with GitHub and pick your link. 2. Get paid directly: connect PayPal or Stripe. 3. Share your badge: copy one line of Markdown.">
 </picture>
 </p>
 
@@ -38,11 +38,11 @@ provider fees still apply.
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/features-mobile-dark.webp">
   <source media="(max-width: 600px)" srcset=".github/assets/readme/features-mobile-light.webp">
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/features-dark.webp">
-  <img src=".github/assets/readme/features-light.webp" width="1280" alt="README badges in five styles and seven themes, one-time or monthly funding goals, stream alerts for OBS and Streamlabs, and signed webhooks. All numbers are demo data.">
+  <img src=".github/assets/readme/features-light.webp" width="1040" alt="What you get, shown with demo data: a support card, README badges in five styles and seven colours, a monthly token goal, stream alerts for OBS and Streamlabs, and supporter messages you can like and reply to.">
 </picture>
 </p>
 
-There is also a supporter wall for your README and a website button that sets no cookies. Read more about
+There is also a supporter wall for your README, a website button that sets no cookies, and signed webhooks. Read more about
 [every feature](docs/features.md), [stream alerts](docs/stream-alerts.md) and [webhooks](docs/webhooks.md).
 USDC on Base is built in but inactive for now.
 
