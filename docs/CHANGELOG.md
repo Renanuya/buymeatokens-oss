@@ -13,6 +13,12 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   count next to each, and sorted by date or badge copies. Paging keeps the search and stays at the list. Emails aren't
   searched, so none ends up in an address or a request log ([#163](https://github.com/Renanuya/buymeatokens-oss/issues/163)).
 
+### Removed
+
+- **Applications for early access:** the form, its review actions and email, and the `GATED_SIGNUPS` setting. Anyone can sign in
+  with GitHub and create a page, as before. Applications already sent stay in the database
+  ([#433](https://github.com/Renanuya/buymeatokens-oss/pull/433)).
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

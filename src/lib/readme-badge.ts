@@ -292,6 +292,7 @@ export type ReadmeBadgeNotice = { tone: "success" | "error"; text: string; link?
 /**
  * What the page says after an attempt, from the query it came back with. Links are built here, never passed in. An
  * answer about another repository than the page's (`query.repo`) says nothing: the project was changed since.
+ * Pages call readmeAnswerNotice (readme-answer.ts), which checks first that the answer is one of ours.
  */
 export function readmeBadgeNotice(
   query: { readme?: string | string[]; sha?: string | string[]; pr?: string | string[]; place?: string | string[]; repo?: string | string[] },

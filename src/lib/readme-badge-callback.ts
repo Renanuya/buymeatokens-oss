@@ -6,6 +6,7 @@ import { appUrl } from "./config";
 import { safeEqual } from "./crypto";
 import { reportError } from "./ops";
 import { githubRepo } from "./profile";
+import { signReadmeAnswer } from "./readme-answer";
 import {
   README_RETURN_PATHS,
   README_STATE_COOKIE,
@@ -37,10 +38,13 @@ function readSaved(raw: string | undefined): Saved | null {
 export async function finishReadmeBadge(req: NextRequest): Promise<NextResponse> {
   const saved = readSaved(req.cookies.get(README_STATE_COOKIE)?.value);
   const back = saved && (README_RETURN_PATHS as readonly string[]).includes(saved.back) ? saved.back : "/dashboard";
+  const user = await getCurrentUser();
   const done = (query: Record<string, string>) => {
     // Which repository the answer is about, so it is never shown for another one.
     const about = typeof saved?.repo === "string" ? { repo: saved.repo } : null;
-    const res = NextResponse.redirect(`${appUrl()}${readmeReturnPath(back, { ...query, ...about })}`);
+    const answer = { ...query, ...about };
+    // Without a session there is nobody to sign it for, and the page asks them to log in anyway.
+    const res = NextResponse.redirect(`${appUrl()}${readmeReturnPath(back, user ? signReadmeAnswer(user.id, answer) : answer)}`);
     res.cookies.delete(README_STATE_COOKIE);
     return res;
   };
@@ -50,7 +54,6 @@ export async function finishReadmeBadge(req: NextRequest): Promise<NextResponse>
   const state = req.nextUrl.searchParams.get("state");
   if (!saved || !code || !state || !safeEqual(state, saved.state)) return done({ readme: "github" });
 
-  const user = await getCurrentUser();
   if (!user?.username || user.id !== saved.user) return done({ readme: "github" });
   const repo = githubRepo(user.projectUrl);
   if (!repo) return done({ readme: "no_project" });

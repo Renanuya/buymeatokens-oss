@@ -1,4 +1,4 @@
-// Public GitHub data: application review, repo cards and AI drafts. Best effort: any failure returns null.
+// Public GitHub data: repo cards and AI drafts. Best effort: any failure returns null.
 import { PROJECT_REPOS_ERROR, type RepoSearchResult } from "./repo-search";
 
 const HEADERS = { Accept: "application/vnd.github+json", "User-Agent": "buymeatokens" };
@@ -46,28 +46,6 @@ export function repoFromUrl(url: string): string | null {
   return m && !m.slice(1).some((part) => /^\.+$/.test(part)) ? `${m[1]}/${m[2]}` : null;
 }
 
-export async function repoStars(repo: string): Promise<number | null> {
-  const data = await gh<{ stargazers_count?: number }>(`/repos/${repo}`);
-  return typeof data?.stargazers_count === "number" ? data.stargazers_count : null;
-}
-
-export async function followers(login: string): Promise<number | null> {
-  return (await githubAccount(login)).followers;
-}
-
-/** Whether a GitHub account exists (null when GitHub couldn't be asked, e.g. rate limits) and its follower count. */
-export async function githubAccount(login: string): Promise<{ exists: boolean | null; followers: number | null }> {
-  const res = await ghFetch(`/users/${encodeURIComponent(login)}`);
-  if (res?.status === 404) return { exists: false, followers: null };
-  if (!res?.ok) return { exists: null, followers: null };
-  try {
-    const data = (await res.json()) as { followers?: number };
-    return { exists: true, followers: typeof data.followers === "number" ? data.followers : null };
-  } catch {
-    return { exists: true, followers: null };
-  }
-}
-
 export type RepoSuggestion = { name: string; url: string; stars: number; description: string };
 
 /** Three public repositories, the account's own forks included, ranked across the account, optionally searched by name. */
@@ -103,7 +81,7 @@ export async function mostStarredRepoName(login: string): Promise<string | null>
   return typeof name === "string" ? name : null;
 }
 
-/** The user's most-starred public repos (their forks included), for quick picking in the application form and setup. */
+/** The user's most-starred public repos (their forks included), for quick picking in setup and settings. */
 export async function topRepos(login: string): Promise<RepoSuggestion[]> {
   const data = await gh<
     { name: string; html_url: string; stargazers_count: number; description: string | null }[]

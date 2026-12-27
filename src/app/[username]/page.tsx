@@ -23,6 +23,7 @@ type Props = {
 const ERRORS: Record<string, string> = {
   checkout: "We couldn't open checkout. Please try again in a moment.",
   setup: "This creator hasn't finished setting up payments yet.",
+  busy: "A lot of payments were started from your connection. Please try again in an hour.",
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
