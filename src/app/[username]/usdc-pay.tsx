@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CopyButton } from "@/components/copy-button";
 import { Message } from "@/components/form-message";
 import { ArrowUpRight } from "@/components/icons";
+import { PlatformFee } from "@/components/platform-fee";
 import { SupporterPaymentNotice, UsdcNetworkWarning } from "@/components/payment-notices";
 import { legalCopy } from "@/lib/legal/copy";
 import { BASE, MICRO_PER_CENT, txUrl } from "@/lib/usdc";
@@ -228,9 +229,7 @@ export function UsdcPay({
       </div>
 
       <div>
-        <p className="text-center text-[13px] text-muted">
-          <span className="font-semibold text-ink">0% platform fee.</span> USDC goes straight to {firstName}&apos;s wallet.
-        </p>
+        <PlatformFee>USDC goes straight to {firstName}&apos;s wallet.</PlatformFee>
         <SupporterPaymentNotice className="mt-2" />
       </div>
     </div>

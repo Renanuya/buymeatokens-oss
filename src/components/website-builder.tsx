@@ -69,7 +69,7 @@ export function WebsiteBuilder({ username, pageUrl, base }: { username: string; 
       >
         {kind === "image" ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={snippet} src={`/api/badge/${username}${badgeQuery("button", theme)}`} alt="Your button" className="rise-in h-9 w-auto" />
+          <img key={snippet} src={`/api/badge/${username}${badgeQuery("button", theme)}`} alt="Your button" className="h-auto max-h-9 max-w-full" />
         ) : (
           <iframe
             key={snippet}
@@ -81,7 +81,7 @@ export function WebsiteBuilder({ username, pageUrl, base }: { username: string; 
           />
         )}
       </ReadmePreview>
-      <p className="mt-2.5 text-xs text-muted">{CAPTIONS[kind]}</p>
+      <p className="mt-3 text-sm leading-5 text-muted">{CAPTIONS[kind]}</p>
     </div>
   );
 }

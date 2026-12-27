@@ -76,7 +76,7 @@ export function CopyButton({ value, label = "Copy", badgeStyle, ...props }: Copy
   return (
     <span className="inline-flex shrink-0">
       <button {...props} {...trigger}
-        className="btn-line shrink-0 px-4 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        className="btn-line min-h-10 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
         {copied ? "Copied" : label}
       </button>
       {feedback}

@@ -81,4 +81,4 @@ The code is free software under the [GNU Affero General Public License v3.0](LIC
 and self-host it. If you run a modified version as a network service, you have to publish your changes under the
 same license.
 
-The buymeatokens name and logo are not covered by the license. See [TRADEMARKS.md](TRADEMARKS.md).
+The buymeatokens name and logo are not covered by the license. See [TRADEMARKS.md](docs/TRADEMARKS.md).

@@ -51,7 +51,20 @@ afterAll(async () => {
 });
 
 describe("recent creators preview", () => {
+  it.each([
+    ["development", "true", 1],
+    ["development", "false", 0],
+    ["production", "true", 0],
+  ] as const)("previews local accounts in %s with DEV_LOGIN=%s: %i", async (mode, enabled, expected) => {
+    vi.stubEnv("NODE_ENV", mode);
+    vi.stubEnv("DEV_LOGIN", enabled);
+    const demo = await upsertAuthUser({ authId: "dev:demo", login: "demo", email: null, name: "demo", avatarUrl: null });
+    await claimUsername(demo.id, "demo", "demo", CONSENT);
+    expect(await listRecentCreators()).toHaveLength(expected);
+  });
+
   it("returns only the four newest registered creators, newest first", async () => {
+    vi.stubEnv("DEV_LOGIN", "false");
     for (let index = 0; index < 6; index++) {
       const user = await account(`maker-${index}`);
       await query("UPDATE users SET created_at = ? WHERE id = ?", [NOW + index, user.id]);

@@ -1,3 +1,4 @@
+import { devLoginEnabled } from "./config";
 import { newId } from "./crypto";
 import { isUniqueViolation, num, query, str, type Row } from "./db";
 import type { AccessStatus, User } from "./users";
@@ -277,11 +278,12 @@ export type CreatorSummary = {
 
 export type RecentCreator = Pick<CreatorSummary, "username" | "displayName" | "avatarUrl">;
 
-/** The four newest registered creators with a page; development accounts are never promoted. */
+/** The four newest registered creators with a page; preview local creators only with development login enabled. */
 export async function listRecentCreators(): Promise<RecentCreator[]> {
+  const realAccount = devLoginEnabled() ? "" : " AND auth_id NOT LIKE 'dev:%'";
   const rs = await query(
     `SELECT username, display_name, avatar_url FROM users
-     WHERE username IS NOT NULL AND auth_id NOT LIKE 'dev:%'
+     WHERE username IS NOT NULL${realAccount}
      ORDER BY created_at DESC, id DESC
      LIMIT 4`,
   );

@@ -22,6 +22,7 @@ have hand-written versions; moving them over is a good first contribution (see [
 | One of a few short options | `Segmented` | `ui/segmented` | |
 | A dropdown | `Select` | `ui/select` | a `<select className="field">` |
 | Tabs or a filter that are links | `TabLinks` | `ui/tab-links` | a row of `rounded-full` links |
+| Status or period links above a public list | `TabLinks variant="section" scroll={false}` | `ui/tab-links` | |
 | A small suggestion to click | `Chip` | `ui/chip` | `rounded-full border px-3 py-1.5 text-xs` |
 | One of a few colours | `SwatchPicker` | `ui/swatch-picker` | |
 | Copy to clipboard | `CopyButton`, or `CopyIconButton` for the icon | `ui/copy-button` | `navigator.clipboard` |
@@ -31,6 +32,7 @@ have hand-written versions; moving them over is a good first contribution (see [
 | An icon on a lilac tile | `IconTile` | `ui/icon-tile` | |
 | A list with nothing in it | `EmptyState` | `empty-state` | |
 | A page's heading | `PageTitle` | `page-title` | |
+| Roadmap, Directory or Leaderboard | `BrowsePage` with a short title and description, then the controls and results | `page-title` | |
 | An error, or "Saved" | `Message`, `FormMessage` | `form-message` | red text or a red box |
 
 Each file has a short comment on when to use what. These choices are always written out:
@@ -114,6 +116,19 @@ The site's own steps are in [`src/app/globals.css`](../src/app/globals.css):
 These set the size only, so keep any `leading-*` that is there. A few titles are bigger or smaller on purpose; `ALLOWED` in
 `scripts/check-ui.mjs` lists them. No step in this table? Leave the old value; don't round it. Labels are at least 14px; hints are 12px (`text-xs`), counters and small buttons 11 to 13px. New icons are filled
 (`SolidGlyph`), and nothing is in all caps.
+
+## Icons
+
+Use `SolidGlyph` from `src/components/glyph.tsx` for [Font Awesome Free](https://fontawesome.com/license/free)
+Solid and Brands icons. It inherits the text color, defaults to 16px and hides the drawing from screen readers.
+Give the surrounding control a visible name or use a labeled `IconButton`. Keep existing icon keys stable because
+creators can save them with their profile.
+
+To add a drawing, update the list in `scripts/build-font-awesome.mjs`. In a temporary folder, run
+`npm pack @fortawesome/fontawesome-free@7.3.1 --ignore-scripts` and unpack the archive. From the repository root,
+run `node scripts/build-font-awesome.mjs /path/to/package/svgs` and map the exported drawing in `glyph.tsx`.
+Check the full shape at 16px in both themes. The local subset retains the original paths and
+[CC BY 4.0 attribution](../public/font-awesome.txt).
 
 ## The check
 

@@ -26,8 +26,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const title = post.title;
   const fontSize = title.length > 70 ? 62 : title.length > 48 ? 72 : 84;
   const [bold, semibold] = await Promise.all([
-    readFile(join(process.cwd(), "assets/fonts/inter-tight-latin-700-normal.woff")),
-    readFile(join(process.cwd(), "assets/fonts/inter-tight-latin-600-normal.woff")),
+    readFile(join(process.cwd(), "src/assets/fonts/inter-tight-latin-700-normal.woff")),
+    readFile(join(process.cwd(), "src/assets/fonts/inter-tight-latin-600-normal.woff")),
   ]);
 
   return new ImageResponse(

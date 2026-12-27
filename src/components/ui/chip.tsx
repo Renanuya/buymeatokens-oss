@@ -9,7 +9,7 @@ type ChipProps = { picked?: boolean } & (AnchorProps | (Omit<ComponentProps<"but
  */
 export function Chip({ picked = false, className, ...props }: ChipProps) {
   const classes = `inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border px-3 py-1 text-left text-xs font-medium text-ink transition [overflow-wrap:anywhere] ${
-    picked ? "border-focus bg-lilac-soft" : "border-button-edge bg-surface hover:border-focus hover:bg-lilac-soft disabled:pointer-events-none disabled:opacity-40"
+    picked ? "choice-selected" : "border-button-edge bg-surface hover:border-selected-edge hover:bg-lilac-soft disabled:pointer-events-none disabled:opacity-40"
   }${className ? ` ${className}` : ""}`;
   return props.href === undefined ? <button className={classes} {...props} /> : <Anchor className={classes} {...props} />;
 }
