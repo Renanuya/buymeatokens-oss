@@ -1,6 +1,6 @@
 # Name and logo
 
-The source code is licensed under the [AGPL-3.0](LICENSE). The **buymeatokens** name, the logo and the
+The source code is licensed under the [AGPL-3.0](../LICENSE). The **buymeatokens** name, the logo and the
 `buymeatokens.com` domain are not, because they identify the hosted service run by the maintainers.
 
 **You're welcome to:**
