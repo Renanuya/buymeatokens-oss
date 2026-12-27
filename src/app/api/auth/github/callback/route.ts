@@ -1,6 +1,5 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { homePathFor } from "@/lib/access";
-import { claimGuestApplication } from "@/lib/applications";
 import { appUrl } from "@/lib/config";
 import { safeEqual } from "@/lib/crypto";
 import { finishDiscordVerification, isDiscordState } from "@/lib/discord-roles";
@@ -86,14 +85,7 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    // If they applied as a guest, the application (and any approval) now belongs to this account.
-    const claimed = await claimGuestApplication(user).catch(async (error) => {
-      await reportError("[claim application]", error);
-      return null;
-    });
-    const home = homePathFor(claimed === "approved" ? { ...user, accessStatus: "approved" } : user);
-
-    const res = NextResponse.redirect(`${appUrl()}${home}`);
+    const res = NextResponse.redirect(`${appUrl()}${homePathFor(user)}`);
     const cookie = sessionCookie(user.id);
     res.cookies.set(cookie.name, cookie.value, cookie.options);
     res.cookies.delete(STATE_COOKIE);

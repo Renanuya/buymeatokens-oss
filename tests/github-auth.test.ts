@@ -1,11 +1,10 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ upsertAuthUser: vi.fn(), claimGuestApplication: vi.fn(), enrollCreatorEmails: vi.fn(), sendCreatorWelcome: vi.fn(), after: vi.fn() }));
+const mocks = vi.hoisted(() => ({ upsertAuthUser: vi.fn(), enrollCreatorEmails: vi.fn(), sendCreatorWelcome: vi.fn(), after: vi.fn() }));
 vi.mock("next/server", async (original) => ({ ...await original<typeof import("next/server")>(), after: mocks.after }));
 vi.mock("../src/lib/creator-emails", () => ({ enrollCreatorEmails: mocks.enrollCreatorEmails, sendCreatorWelcome: mocks.sendCreatorWelcome }));
 vi.mock("../src/lib/users", () => ({ upsertAuthUser: mocks.upsertAuthUser }));
-vi.mock("../src/lib/applications", () => ({ claimGuestApplication: mocks.claimGuestApplication }));
 vi.mock("../src/lib/access", () => ({ homePathFor: () => "/dashboard" }));
 vi.mock("../src/lib/session", () => ({
   sessionCookie: () => ({ name: "bmt_session", value: "test-session", options: { httpOnly: true } }),
@@ -26,7 +25,6 @@ describe("GitHub email collection", () => {
     vi.stubEnv("GITHUB_CLIENT_ID", "test-client");
     vi.stubEnv("GITHUB_CLIENT_SECRET", "test-secret");
     mocks.upsertAuthUser.mockReset().mockResolvedValue({ id: "user-1" });
-    mocks.claimGuestApplication.mockReset().mockResolvedValue(null);
     mocks.enrollCreatorEmails.mockReset().mockResolvedValue(undefined);
     mocks.sendCreatorWelcome.mockReset().mockResolvedValue("sent");
     mocks.after.mockReset();

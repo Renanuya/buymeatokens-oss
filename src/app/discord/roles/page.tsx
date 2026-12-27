@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { AppHeader } from "@/components/app-header";
 import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import { GitHubIcon, TokenTile } from "@/components/icons";
 import { LegalFooter } from "@/components/legal-footer";
 import { SocialIcon } from "@/components/social-icons";
+import { Button } from "@/components/ui/button";
 import { DISCORD_URL, SOURCE_URL } from "@/lib/config";
-import { DISCORD_ROLE_CHANNEL_URL, type RoleResult } from "@/lib/discord-roles";
+import { DISCORD_ROLE_CHANNEL_URL, ticketAccount, type RoleResult } from "@/lib/discord-roles";
 import { first } from "@/lib/format";
 
 type Action = { label: string; href: string; mark?: "discord" | "github" };
@@ -15,10 +16,12 @@ type Outcome = {
   icon: SolidGlyphName | "discord" | "granted";
   tone?: "error";
   title: string;
-  body: string;
+  body: ReactNode;
   primary: Action;
   secondary?: Action;
 };
+/** Before GitHub: whose roles these are, and the one button that goes on. */
+type Confirm = Omit<Outcome, "primary" | "secondary"> & { ticket: string };
 
 const BACK: Action = { label: "Back to Discord", href: DISCORD_ROLE_CHANNEL_URL, mark: "discord" };
 const CREATE_PAGE: Action = { label: "Create your page", href: "/api/auth/github", mark: "github" };
@@ -89,12 +92,29 @@ const OUTCOMES: Record<RoleResult | "start", Outcome> = {
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-function outcomeOf(result: string | undefined): Outcome {
+function outcomeOf(query: Record<string, string | string[] | undefined>): Outcome | Confirm {
+  const ticket = first(query.ticket);
+  if (ticket) {
+    const account = ticketAccount(ticket);
+    if ("result" in account) return OUTCOMES[account.result];
+    return {
+      icon: "discord",
+      title: "Is this your Discord account?",
+      body: (
+        <>
+          The roles will be added to <bdi className="font-semibold text-ink [overflow-wrap:anywhere]">{account.name}</bdi> on Discord.
+          Continue only if that is your own account. If it isn’t, close this page.
+        </>
+      ),
+      ticket,
+    };
+  }
+  const result = first(query.result);
   return result && result !== "start" && Object.hasOwn(OUTCOMES, result) ? OUTCOMES[result as RoleResult] : OUTCOMES.start;
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  return { title: outcomeOf(first((await searchParams).result)).title, robots: { index: false, follow: false } };
+  return { title: outcomeOf(await searchParams).title, robots: { index: false, follow: false } };
 }
 
 // Token tiles that hop out of the check mark, like the end of setup.
@@ -150,9 +170,12 @@ function ActionLink({ action, primary }: { action: Action; primary?: boolean }) 
   );
 }
 
-/** Where verification from the Discord role message lands: one centered card with the outcome and the way back. */
+/**
+ * Verification from the Discord role message, before and after GitHub: one centered card that asks whether the Discord
+ * account is theirs, then one with the outcome and the way back.
+ */
 export default async function DiscordRolesPage({ searchParams }: Props) {
-  const outcome = outcomeOf(first((await searchParams).result));
+  const outcome = outcomeOf(await searchParams);
   return (
     <div className="flex min-h-dvh flex-col">
       <AppHeader />
@@ -171,8 +194,20 @@ export default async function DiscordRolesPage({ searchParams }: Props) {
             </h1>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted text-pretty sm:text-[15px]">{outcome.body}</p>
             <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:justify-center">
-              <ActionLink action={outcome.primary} primary />
-              {outcome.secondary && <ActionLink action={outcome.secondary} />}
+              {"ticket" in outcome ? (
+                <form action="/api/discord/verify" method="post" className="w-full sm:w-auto">
+                  <input type="hidden" name="ticket" value={outcome.ticket} />
+                  <Button look="primary" type="submit" className="w-full sm:w-auto">
+                    <GitHubIcon className="size-4.5 shrink-0" />
+                    Continue with GitHub
+                  </Button>
+                </form>
+              ) : (
+                <>
+                  <ActionLink action={outcome.primary} primary />
+                  {outcome.secondary && <ActionLink action={outcome.secondary} />}
+                </>
+              )}
             </div>
           </div>
         </section>

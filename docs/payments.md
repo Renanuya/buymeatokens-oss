@@ -3,6 +3,14 @@
 There are three ways to support a creator. All of them pay the creator directly; buymeatokens never holds the money.
 Provider and network fees still apply.
 
+## Starting a checkout
+
+- One client address can start 30 Stripe and PayPal checkouts per clock hour, over all pages (`src/lib/checkout-limit.ts`).
+  Only a keyed hash of the hour and address is stored, and the daily job deletes past hours. There is no limit per
+  creator, because anyone could use it up and keep the creator's supporters from paying.
+- The daily job deletes checkouts nobody paid in 35 days. If someone still pays such an old PayPal link, the payment
+  can't be matched to a support, and the operator gets the "completed payment for no known support" alert.
+
 ## Stripe
 
 - The creator creates a **restricted key** (`rk_live_…` / `rk_test_…`) with only **Checkout Sessions: Write**.
@@ -14,6 +22,7 @@ Provider and network fees still apply.
 - A checkout still pending after 48 hours is marked `expired` by age. Until Stripe itself says it expired, the daily job
   asks about it again (at most once a day, for 30 days), and so does the thank-you page, so a payment made while
   confirmation was interrupted is still counted, dated at its checkout.
+- Pending checkouts are asked about least recently checked first, so ones that stay unpaid can't hold back the others.
 - **Refunds and disputes on card payments aren't recorded.** The restricted key can't read them; the payment keeps
   counting.
 - Test-mode payments show on the creator's page, dashboard, badge and wall while a test key is all they have (they are

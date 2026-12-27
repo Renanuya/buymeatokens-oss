@@ -98,7 +98,7 @@ describe("calls to action", () => {
 
 describe("creator page header link", () => {
   const viewer = (fields: Partial<User>) =>
-    ({ id: "me", authId: "github:1", login: "me", username: "me", accessStatus: null, setupProgress: 8, setupDoneAt: 1, ...fields }) as User;
+    ({ id: "me", authId: "github:1", login: "me", username: "me", setupProgress: 8, setupDoneAt: 1, ...fields }) as User;
   // Our own rendered markup, reduced to its visible words.
   const text = (html: string) => html.split(/<[^>]*>/).join("").split(/\s+/).filter(Boolean).join(" ");
   const render = (v: User | null) => renderToStaticMarkup(<CreatorPageCta viewer={v} creatorId="owner" />);

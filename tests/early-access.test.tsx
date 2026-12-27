@@ -23,7 +23,7 @@ import { accessCopy } from "../src/lib/access-copy";
 import { planState } from "../src/lib/billing";
 import { BillingBanner } from "../src/components/billing-banner";
 import { claimUsername, getUserById, upsertAuthUser } from "../src/lib/users";
-import { listRecentCreators } from "../src/lib/applications";
+import { listRecentCreators } from "../src/lib/recent-creators";
 import { TERMS_VERSION } from "../src/lib/legal/config";
 
 const CONSENT = { version: TERMS_VERSION, acceptedAt: 1 };
@@ -89,11 +89,9 @@ describe("lifetime free eligibility", () => {
     expect(earlyAccessOpen()).toBe(false);
   });
 
-  it("grants only on successful page creation, not login or approval, and never takes it back", async () => {
+  it("grants only on successful page creation, not login, and never takes it back", async () => {
     const user = await account();
     expect(user.lifetimeFreeGrantedAt).toBeNull();
-    await query("UPDATE users SET access_status = 'approved' WHERE id = ?", [user.id]);
-    expect((await getUserById(user.id))?.lifetimeFreeGrantedAt).toBeNull();
     expect(await claimUsername(user.id, "maker", "Maker", CONSENT)).toBe(true);
     expect((await getUserById(user.id))?.lifetimeFreeGrantedAt).toBe(NOW);
     vi.stubEnv("EARLY_ACCESS_OPEN", "false");

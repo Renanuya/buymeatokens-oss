@@ -160,7 +160,6 @@ describe("development sample login", () => {
   beforeEach(() => {
     vi.stubEnv("NODE_ENV", "development");
     vi.stubEnv("DEV_LOGIN", "true");
-    vi.stubEnv("GATED_SIGNUPS", "false");
     vi.stubEnv("APP_URL", appUrl);
     vi.stubEnv("POSTGRES_URL", "postgres://u:p@localhost/demo");
     vi.stubEnv("PROD_POSTGRES_URL", undefined);

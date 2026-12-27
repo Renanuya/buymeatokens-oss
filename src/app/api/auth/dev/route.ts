@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { homePathFor } from "@/lib/access";
-import { claimGuestApplication } from "@/lib/applications";
 import { appUrl, devLoginEnabled } from "@/lib/config";
 import {
   DEMO_DASHBOARD_LOGIN,
@@ -54,6 +53,5 @@ export async function POST(req: NextRequest) {
     avatarUrl: null,
   });
 
-  const claimed = await claimGuestApplication(user);
-  return signIn(claimed === "approved" ? { ...user, accessStatus: "approved" } : user);
+  return signIn(user);
 }

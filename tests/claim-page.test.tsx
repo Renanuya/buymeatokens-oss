@@ -10,7 +10,6 @@ import { mostStarredRepoName } from "../src/lib/github";
 
 beforeEach(() => {
   mocks.user = { authId: "github:42", login: "OctoMaker", username: null, displayName: "Maker", setupProgress: 0, setupDoneAt: null } as User;
-  vi.stubEnv("GATED_SIGNUPS", "false");
 });
 afterEach(() => {
   vi.unstubAllGlobals();
