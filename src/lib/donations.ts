@@ -372,17 +372,20 @@ export async function earningsHistory(creatorId: string, mode: StripeMode, now =
   return { days, months };
 }
 
-/** Pending donations with a Stripe session, oldest first. `creatorId = null` means all creators. */
+/**
+ * Pending donations with a Stripe session, least recently asked about first, then oldest first, so ones that stay
+ * unpaid can't hold back the others. `creatorId = null` means all creators.
+ */
 export async function listPending(creatorId: string | null, since: number, limit: number): Promise<Donation[]> {
   const rs = creatorId
     ? await query(
         `SELECT * FROM donations WHERE creator_id = ? AND status = 'pending' AND stripe_session_id IS NOT NULL
-         AND created_at >= ? ORDER BY created_at ASC LIMIT ?`,
+         AND created_at >= ? ORDER BY stripe_checked_at ASC NULLS FIRST, created_at ASC LIMIT ?`,
         [creatorId, since, limit],
       )
     : await query(
         `SELECT * FROM donations WHERE status = 'pending' AND stripe_session_id IS NOT NULL
-         AND created_at >= ? ORDER BY created_at ASC LIMIT ?`,
+         AND created_at >= ? ORDER BY stripe_checked_at ASC NULLS FIRST, created_at ASC LIMIT ?`,
         [since, limit],
       );
   return rs.rows.map(mapDonation);
@@ -391,6 +394,21 @@ export async function listPending(creatorId: string | null, since: number, limit
 /** Stripe Checkout sessions expire after 24h, so anything older than the window is abandoned. */
 export async function expireStale(before: number) {
   await query("UPDATE donations SET status = 'expired' WHERE status = 'pending' AND created_at < ?", [before]);
+}
+
+/** Longer than the 30 days in which a checkout that expired unconfirmed is still asked about (src/lib/reconcile.ts). */
+const UNPAID_RETENTION_MS = 35 * DAY_MS;
+
+/**
+ * Deletes checkouts nobody paid, with the name and message typed for them. A row with a tx_hash was paid once and then
+ * refunded: it stays, so its transaction can't count again. Run by the daily cron.
+ */
+export async function pruneUnpaidDonations(now = Date.now()): Promise<number> {
+  const rs = await query(
+    "DELETE FROM donations WHERE status IN ('pending', 'expired', 'failed') AND tx_hash IS NULL AND paid_at IS NULL AND created_at < ?",
+    [now - UNPAID_RETENTION_MS],
+  );
+  return rs.rowsAffected;
 }
 
 /**

@@ -15,6 +15,12 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   out the reversed payments. *Recent support* says how much of a payment was refunded
   ([#253](https://github.com/Renanuya/buymeatokens-oss/issues/253)).
 
+### Removed
+
+- **Applications for early access:** the form, its review actions and email, and the `GATED_SIGNUPS` setting. Anyone can sign in
+  with GitHub and create a page, as before. Applications already sent stay in the database
+  ([#433](https://github.com/Renanuya/buymeatokens-oss/pull/433)).
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

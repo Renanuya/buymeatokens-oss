@@ -34,7 +34,7 @@ beforeEach(async () => {
   now = NOW;
   vi.spyOn(Date, "now").mockImplementation(() => now);
   vi.stubEnv("GITHUB_TOKEN", "");
-  vi.stubEnv("ADMIN_GITHUB_LOGINS", "owner");
+  vi.stubEnv("ADMIN_GITHUB_IDS", "1");
   mocks.getCurrentUser.mockReset().mockResolvedValue(admin);
   mocks.requireCreator.mockReset().mockResolvedValue(admin);
 });
@@ -213,7 +213,7 @@ describe("persistent adoption tracking", () => {
 describe("admin and cron entry points", () => {
   it("enforces admin access on the page, action and CSV route before any requests", async () => {
     const fetchMock = provider();
-    for (const viewer of [null, { ...admin, login: "other" }, { ...admin, authId: "dev:owner" }]) {
+    for (const viewer of [null, { ...admin, authId: "github:2" }, { ...admin, authId: "dev:owner" }]) {
       mocks.getCurrentUser.mockResolvedValue(viewer);
       await expect(ReadmeAdminPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("404");
       await expect(scanReadmesAction({}, form(URL))).rejects.toThrow("404");

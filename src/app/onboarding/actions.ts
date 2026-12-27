@@ -3,7 +3,6 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/form-message";
-import { hasAccess } from "@/lib/access";
 import { assertConsent, CONSENT_FIELDS, consentFromForm, PRIVACY_CONSENT_FIELD } from "@/lib/consent";
 import { normalizeProjectUrl, resolveProjectName } from "@/lib/profile";
 import { canOpenStep, isSetupSlug, nextPath, resumePath, stepIndex, stepPath, type SetupSlug } from "@/lib/setup";
@@ -53,7 +52,6 @@ export async function checkUsernameAction(input: string): Promise<{ available: b
  */
 export async function claimUsernameAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const user = await requireUser();
-  if (!hasAccess(user)) redirect("/apply");
   const displayName = displayNameFrom(formData);
   if (!displayName) return { error: "Please enter the name supporters will see." };
 

@@ -25,7 +25,7 @@ export async function syncDonation(
 ): Promise<Donation["status"]> {
   if ((donation.status !== "pending" && donation.status !== "expired") || !donation.stripeSessionId) return donation.status;
   // Before anything can fail, so one that keeps failing waits its turn instead of blocking the others.
-  if (donation.status === "expired") await markStripeChecked(donation.id);
+  await markStripeChecked(donation.id);
   // A different key/mode can't see this session; it will expire on its own.
   if (!creator.stripeKeyEnc || creator.stripeMode !== donation.stripeMode) return donation.status;
 

@@ -140,7 +140,7 @@ body {
   .dialog-card {
     @apply rounded-dialog border border-line bg-surface;
   }
-  /* The application and setup form shell. A setup step adds room on top for the card's progress line. */
+  /* The setup form's shell. A setup step adds room on top for the card's progress line. */
   .form-card {
     @apply rounded-dialog border border-line bg-surface shadow-dialog;
   }
