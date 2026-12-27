@@ -7,7 +7,7 @@ import { ShareButtons } from "@/components/share-buttons";
 import { Button } from "@/components/ui/button";
 import { appUrl } from "@/lib/config";
 import { githubRepo } from "@/lib/profile";
-import { readmeBadgeNotice } from "@/lib/readme-badge";
+import { readmeAnswerNotice } from "@/lib/readme-answer";
 import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { hasLivePaymentMethod, hasPaymentMethod } from "@/lib/users";
@@ -55,7 +55,7 @@ export default async function SetupDonePage({ searchParams }: Props) {
 
   const repo = githubRepo(user.projectUrl);
   // Back from "Add to README": how it went.
-  const notice = readmeBadgeNotice(await searchParams, repo);
+  const notice = readmeAnswerNotice(await searchParams, user.id, repo);
 
   return (
     <StepBody>
