@@ -6,7 +6,12 @@ A support page and README badge for developers who build with AI. Payments go st
 <a href="https://buymeatokens.com"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/creator-page-dark.webp"><img src=".github/assets/readme/creator-page-light.webp" width="100%" alt="A creator's page with their supporters, monthly goal and support card"></picture></a>
 </p>
 
-<a href="https://buymeatokens.com">Create your page</a> · <a href="docs/README.md">Docs</a> · <a href="https://buymeatokens.com/roadmap">Roadmap</a> · <a href="https://discord.gg/CbaChQphmW">Discord</a>
+<p>
+<a href="https://buymeatokens.com"><picture><source media="(max-width: 480px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/button-create-phone-dark.webp"><source media="(max-width: 480px)" srcset=".github/assets/readme/button-create-phone-light.webp"><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-create-dark.webp"><img src=".github/assets/readme/button-create-light.webp" height="36" alt="Create your page"></picture></a>
+<a href="docs/README.md"><picture><source media="(max-width: 480px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/button-docs-phone-dark.webp"><source media="(max-width: 480px)" srcset=".github/assets/readme/button-docs-phone-light.webp"><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-docs-dark.webp"><img src=".github/assets/readme/button-docs-light.webp" height="36" alt="Docs"></picture></a>
+<a href="https://buymeatokens.com/roadmap"><picture><source media="(max-width: 480px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/button-roadmap-phone-dark.webp"><source media="(max-width: 480px)" srcset=".github/assets/readme/button-roadmap-phone-light.webp"><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-roadmap-dark.webp"><img src=".github/assets/readme/button-roadmap-light.webp" height="36" alt="Roadmap"></picture></a>
+<a href="https://discord.gg/CbaChQphmW"><picture><source media="(max-width: 480px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/button-discord-phone-dark.webp"><source media="(max-width: 480px)" srcset=".github/assets/readme/button-discord-phone-light.webp"><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-discord-dark.webp"><img src=".github/assets/readme/button-discord-light.webp" height="36" alt="Discord"></picture></a>
+</p>
 
 ## Add it to your README
 
