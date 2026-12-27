@@ -1,14 +1,11 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg">
-  <img src=".github/assets/logo.svg" width="72" height="72" alt="buymeatokens logo">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/cover-mobile-dark.webp">
+  <source media="(max-width: 600px)" srcset=".github/assets/readme/cover-mobile-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/cover-dark.webp">
+  <img src=".github/assets/readme/cover-light.webp" width="1280" alt="buymeatokens. You ship the code. They cover the AI tokens. Support pages and README badges for developers who build with AI.">
 </picture>
-
-# buymeatokens
-
-**Let people help pay for the AI tools behind your project.**<br>
-Open-source support pages and README badges for developers, with 0% commission.
 
 [![CI](https://github.com/Renanuya/buymeatokens-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/Renanuya/buymeatokens-oss/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/Renanuya/buymeatokens-oss?color=1c1c1e)](https://github.com/Renanuya/buymeatokens-oss/releases/latest)
@@ -16,32 +13,33 @@ Open-source support pages and README badges for developers, with 0% commission.
 
 [Website](https://buymeatokens.com) · [Docs](docs/README.md) · [Roadmap](https://buymeatokens.com/roadmap) · [Discord](https://discord.gg/CbaChQphmW)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/creator-page-dark.png">
-  <img src=".github/assets/creator-page.png" width="720" alt="A creator page with demo data: the project, a token goal, recent supporters and a card for giving support">
-</picture>
-
 </div>
+
+An open-source support page for your project. People pick an amount, counted in AI tokens at 1M for $1, and the money
+goes straight to your own Stripe or PayPal account. buymeatokens never holds it and takes 0% commission. Payment
+provider fees still apply.
 
 ## How it works
 
-1. **Claim your page.** Sign in with GitHub and pick `buymeatokens.com/<username>`.
-2. **Connect your account.** Use your own Stripe or PayPal.
-3. **Share it.** Link to the page or put a badge in your README. Supporters pick an amount, counted in AI tokens:
-   1M for $1.
-
-You receive money, not credits at an AI provider. Payments go straight to you: buymeatokens never holds them and
-takes no commission. Payment provider fees still apply.
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/steps-mobile-dark.webp">
+  <source media="(max-width: 600px)" srcset=".github/assets/readme/steps-mobile-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/steps-dark.webp">
+  <img src=".github/assets/readme/steps-light.webp" width="1280" alt="Three steps: 1. Claim your page at buymeatokens.com/yourname with GitHub. 2. Connect your Stripe or PayPal account. 3. Share your badge in your README.">
+</picture>
 
 ## What you get
 
-- **Creator page** with your project, a funding goal and messages from supporters
-- **README badges** in five styles and seven themes, plus a supporter wall
-- **Website button** that needs one script tag and sets no cookies
-- **Stream alerts** for [OBS and Streamlabs](docs/stream-alerts.md)
-- **Signed webhooks** for [your own integrations](docs/webhooks.md)
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/features-mobile-dark.webp">
+  <source media="(max-width: 600px)" srcset=".github/assets/readme/features-mobile-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/features-dark.webp">
+  <img src=".github/assets/readme/features-light.webp" width="1280" alt="README badges in five styles and seven themes, one-time or monthly funding goals, stream alerts for OBS and Streamlabs, and signed webhooks. All numbers are demo data.">
+</picture>
 
-USDC on Base is built in but inactive for now. [See everything it does](docs/features.md).
+There is also a supporter wall for your README and a website button that sets no cookies. Read more about
+[every feature](docs/features.md), [stream alerts](docs/stream-alerts.md) and [webhooks](docs/webhooks.md).
+USDC on Base is built in but inactive for now.
 
 ## Add a badge
 
