@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight } from "@/components/icons";
 import { aiDraftEnabled } from "@/lib/ai-draft";
 import { appUrl } from "@/lib/config";
 import { loadCreatorPage } from "@/lib/creator-page-data";
@@ -43,15 +42,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       <div className="space-y-10">
         <section id="page-editor" aria-label="Your page" className="scroll-mt-6">
           <h1 className="sr-only">Your page</h1>
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-3 text-[13px] text-muted">
-            <p className="min-w-0 truncate font-semibold text-ink">
-              {host}/{user.username}
-            </p>
-            <Link href={`/${user.username}`} target="_blank" className="link-arrow text-[13px]">
-              Open your page <ArrowUpRight className="size-3" />
-            </Link>
-          </div>
-          <PageEditor saved={page} repos={repos} aiDrafts={aiDraftEnabled()} readme={readme} />
+          <PageEditor saved={page} repos={repos} aiDrafts={aiDraftEnabled()} readme={readme} address={`${host}/${user.username}`} href={`/${user.username}`} />
         </section>
         {/* What isn't on the page: under it, so the page comes first, and out of sight while the page is previewed. */}
         <HiddenWhilePreviewing className="space-y-10">

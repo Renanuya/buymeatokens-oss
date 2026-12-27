@@ -4,16 +4,31 @@
 // The setup asks only for what a page needs before it can take support: its name, the project and a way to get paid,
 // with payments last so the setup ends on the step that makes the page live. The description, token use, goal and links
 // are added later in Settings; there is no price to set (src/lib/pricing.ts).
+// Between the project and payments, the creator can let their own AI agent write the page's text from that project
+// (src/lib/agent-fill.ts). That step is about the chosen project, so it is passed over while there is none.
 
 export const SETUP_STEPS = [
   { slug: "name", label: "Name" },
   { slug: "project", label: "Project" },
+  { slug: "agent", label: "AI agent" },
   { slug: "payments", label: "Payments" },
 ] as const;
 
 export type SetupSlug = (typeof SETUP_STEPS)[number]["slug"];
 
-type SetupState = { username: string | null; setupProgress: number; setupDoneAt: number | null };
+/** `projectUrl` may be left out where only a finished setup matters; without it the agent step counts as passed over. */
+type SetupState = { username: string | null; setupProgress: number; setupDoneAt: number | null; projectUrl?: string | null };
+
+/** Whether a step has nothing to offer this creator: the agent step without a project. */
+export function passesOver(slug: SetupSlug, user: { projectUrl?: string | null }): boolean {
+  return slug === "agent" && !user.projectUrl;
+}
+
+/** How many steps are finished once `slug` is: one more when the step after it is passed over. */
+export function finishedAfter(slug: SetupSlug, user: { projectUrl?: string | null }): number {
+  const next = SETUP_STEPS[stepIndex(slug) + 1];
+  return stepIndex(slug) + (next && passesOver(next.slug, user) ? 2 : 1);
+}
 
 const SETTINGS = "/dashboard/settings";
 
@@ -40,13 +55,14 @@ export function stepPath(slug: SetupSlug | "done"): string {
 }
 
 /** Where "Continue" goes from a step. */
-export function nextPath(slug: SetupSlug): string {
-  const next = SETUP_STEPS[stepIndex(slug) + 1];
+export function nextPath(slug: SetupSlug, user: { projectUrl?: string | null } = {}): string {
+  const next = SETUP_STEPS[finishedAfter(slug, user)];
   return next ? stepPath(next.slug) : stepPath("done");
 }
 
-export function previousSlug(slug: SetupSlug): SetupSlug | null {
-  return SETUP_STEPS[stepIndex(slug) - 1]?.slug ?? null;
+export function previousSlug(slug: SetupSlug, user: { projectUrl?: string | null } = {}): SetupSlug | null {
+  const previous = SETUP_STEPS[stepIndex(slug) - 1]?.slug ?? null;
+  return previous && passesOver(previous, user) ? previousSlug(previous, user) : previous;
 }
 
 /**
@@ -56,12 +72,14 @@ export function previousSlug(slug: SetupSlug): SetupSlug | null {
 export function setupProgress(user: SetupState): number {
   if (!user.username) return 0;
   if (user.setupDoneAt !== null) return SETUP_STEPS.length;
-  return Math.min(SETUP_STEPS.length - 1, Math.max(1, user.setupProgress));
+  const finished = Math.min(SETUP_STEPS.length - 1, Math.max(1, user.setupProgress));
+  // A step that is passed over never holds the creator up.
+  return passesOver(SETUP_STEPS[finished].slug, user) ? finished + 1 : finished;
 }
 
 /** A step can be opened once every step before it is finished (or skipped). */
 export function canOpenStep(user: SetupState, slug: SetupSlug): boolean {
-  return stepIndex(slug) <= setupProgress(user);
+  return !passesOver(slug, user) && stepIndex(slug) <= setupProgress(user);
 }
 
 /** The first unfinished step, or the dashboard once setup is done. */

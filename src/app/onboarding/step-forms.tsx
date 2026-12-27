@@ -7,6 +7,7 @@ import { keepInPlace } from "@/app/dashboard/stripe/keep-in-place";
 import { EmailAddress, PaypalEmailForm } from "@/app/dashboard/stripe/paypal-form";
 import { StripeKeyForm } from "@/app/dashboard/stripe/stripe-key-form";
 import { UsdcAddressForm } from "@/app/dashboard/stripe/usdc-form";
+import { AgentFillFields, useAgentFill } from "@/components/agent-fill";
 import { ConsentFields, type ConsentDocuments } from "@/components/consent-fields";
 import { FormMessage, type ActionState } from "@/components/form-message";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
@@ -17,11 +18,12 @@ import { CheckDot } from "@/components/icons";
 import { ProjectFields } from "@/components/profile-fields";
 import { Chip } from "@/components/ui/chip";
 import { Status } from "@/components/ui/status";
+import type { KnownProject, PageDetails } from "@/lib/agent-fill";
 import type { RepoSuggestion } from "@/lib/github";
 import type { SetupSlug } from "@/lib/setup";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import paymentStyles from "@/components/payment-feedback.module.css";
-import { advanceStepAction, checkUsernameAction, claimUsernameAction, saveProjectAction } from "./actions";
+import { advanceStepAction, checkUsernameAction, claimUsernameAction, fillFromAgentAction, saveProjectAction } from "./actions";
 
 /** Shared by every step: where the step sits in the flow, and whether the creator is editing a finished setup. */
 export type StepNav = { back: string | null; finished: boolean };
@@ -272,7 +274,31 @@ export function ProjectStep({
   );
 }
 
-// ---------- 3. Payments ----------
+// ---------- 3. AI agent ----------
+
+/**
+ * The page's text from the creator's own AI agent, for the project chosen in the step before: copy the prompt, paste
+ * the answer, keep what should go on the page. "Skip" leaves the page as it is; everything here can be written by
+ * hand later on the Page tab.
+ */
+export function AgentStep({ project, current, nav }: { project: KnownProject; current: PageDetails; nav: StepNav }) {
+  const fill = useAgentFill(project, current);
+  const [state, action, onInput] = useStepAction(async () => {
+    const form = fill.form();
+    return form ? fillFromAgentAction(form) : { error: "Paste your agent's answer first, or skip this step." };
+  });
+  return (
+    <form action={action} onInput={onInput} className="stagger mt-8">
+      <div>
+        <AgentFillFields fill={fill} />
+        <FormMessage state={state} className="mt-2" />
+      </div>
+      <StepFooter step="agent" nav={nav} submitLabel="Add and continue" skipLabel="Skip" disabled={fill.picked.length === 0} />
+    </form>
+  );
+}
+
+// ---------- 4. Payments ----------
 
 type Method = "paypal" | "usdc" | "stripe";
 
