@@ -11,6 +11,8 @@ import { enrollCreatorEmails, sendCreatorWelcome } from "@/lib/creator-emails";
 import { reportError } from "@/lib/ops";
 
 const STATE_COOKIE = "bmt_oauth_state";
+/** GitHub not answering must end on the login page's error, not hold the person until the function is cut off. */
+const GITHUB_TIMEOUT_MS = 10_000;
 
 type GitHubUser = { id?: number; login?: string; name?: string | null; avatar_url?: string };
 type GitHubEmail = { email: string; primary: boolean; verified: boolean };
@@ -42,6 +44,7 @@ export async function GET(req: NextRequest) {
         redirect_uri: `${appUrl()}/api/auth/github/callback`,
       }),
       cache: "no-store",
+      signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
     });
     const { access_token: accessToken } = (await tokenRes.json()) as { access_token?: string };
     if (!accessToken) return fail();
@@ -51,7 +54,12 @@ export async function GET(req: NextRequest) {
       Accept: "application/vnd.github+json",
       "User-Agent": "buymeatokens",
     };
-    const gh = (await (await fetch("https://api.github.com/user", { headers, cache: "no-store" })).json()) as GitHubUser;
+    const userRes = await fetch("https://api.github.com/user", {
+      headers,
+      cache: "no-store",
+      signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
+    });
+    const gh = (await userRes.json()) as GitHubUser;
     if (!gh.id) return fail();
 
     // Always prefer the verified primary address over the optional public profile email.
@@ -78,10 +86,10 @@ export async function GET(req: NextRequest) {
     });
 
     if (user.newlyCreated) {
-      // Persist the two-email flow first; the minute worker recovers a missed immediate send.
-      await enrollCreatorEmails(user.id).catch(() => console.error("[creator-email] Could not enroll new registration."));
+      // Persist the two-email flow first; the minute worker recovers a missed immediate send, but not a missed enrollment.
+      await enrollCreatorEmails(user.id).catch((error) => reportError("[creator-email] enroll", user.id, error));
       after(async () => {
-        await sendCreatorWelcome(user.id).catch(() => console.error("[creator-email] Could not process welcome."));
+        await sendCreatorWelcome(user.id).catch((error) => reportError("[creator-email] welcome", user.id, error));
       });
     }
 
