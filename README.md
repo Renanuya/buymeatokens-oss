@@ -1,9 +1,11 @@
+<p>
 <a href="https://buymeatokens.com"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/cover-mobile-dark.webp">
   <source media="(max-width: 600px)" srcset=".github/assets/readme/cover-mobile-light.webp">
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/cover-dark.webp">
   <img src=".github/assets/readme/cover-light.webp" width="1040" alt="buymeatokens: You ship the code. They cover the AI tokens. Next to it, the card supporters use to pick an amount and pay.">
 </picture></a>
+</p>
 
 # buymeatokens
 
