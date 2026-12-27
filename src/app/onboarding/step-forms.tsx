@@ -7,7 +7,7 @@ import { keepInPlace } from "@/app/dashboard/stripe/keep-in-place";
 import { EmailAddress, PaypalEmailForm } from "@/app/dashboard/stripe/paypal-form";
 import { StripeKeyForm } from "@/app/dashboard/stripe/stripe-key-form";
 import { UsdcAddressForm } from "@/app/dashboard/stripe/usdc-form";
-import { AgentFill } from "@/components/agent-fill";
+import { AgentFillFields, useAgentFill } from "@/components/agent-fill";
 import { ConsentFields, type ConsentDocuments } from "@/components/consent-fields";
 import { FormMessage, type ActionState } from "@/components/form-message";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
@@ -18,7 +18,7 @@ import { CheckDot } from "@/components/icons";
 import { ProjectFields } from "@/components/profile-fields";
 import { Chip } from "@/components/ui/chip";
 import { Status } from "@/components/ui/status";
-import type { PageDetails } from "@/lib/agent-fill";
+import type { KnownProject, PageDetails } from "@/lib/agent-fill";
 import type { RepoSuggestion } from "@/lib/github";
 import type { SetupSlug } from "@/lib/setup";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
@@ -256,7 +256,6 @@ export function ProjectStep({
   repos,
   searchEnabled = false,
   reposError = null,
-  current,
   nav,
 }: {
   defaultUrl: string;
@@ -264,31 +263,42 @@ export function ProjectStep({
   repos: RepoSuggestion[];
   searchEnabled?: boolean;
   reposError?: string | null;
-  /** What the page holds so far, for "Fill with AI agent". */
-  current: PageDetails;
   nav: StepNav;
 }) {
   const [state, action, onInput] = useStepAction(saveProjectAction);
-  // The project in the fields right now: the agent's prompt names it, picked or typed, before it's saved.
-  const [project, setProject] = useState({ url: defaultUrl, name: defaultName });
   return (
     <form action={action} onInput={onInput} className="stagger mt-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p className="min-w-0 text-sm text-muted">Or let the AI agent you code with fill in your page.</p>
-        <AgentFill
-          project={project.url.trim() ? project : null}
-          current={current}
-          apply={fillFromAgentAction}
-          applyLabel={nav.finished ? "Add to my page" : "Add and continue"}
-        />
-      </div>
-      <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} onValueChange={setProject} searchEnabled={searchEnabled} reposError={reposError} error={state.error ?? null} />
+      <ProjectFields defaultUrl={defaultUrl} defaultName={defaultName} repos={repos} searchEnabled={searchEnabled} reposError={reposError} error={state.error ?? null} />
       <StepFooter step="project" nav={nav} submitLabel="Continue" skipLabel="Skip" />
     </form>
   );
 }
 
-// ---------- 3. Payments ----------
+// ---------- 3. AI agent ----------
+
+/**
+ * The page's text from the creator's own AI agent, for the project chosen in the step before: copy the prompt, paste
+ * the answer, keep what should go on the page. "Skip" leaves the page as it is; everything here can be written by
+ * hand later on the Page tab.
+ */
+export function AgentStep({ project, current, nav }: { project: KnownProject; current: PageDetails; nav: StepNav }) {
+  const fill = useAgentFill(project, current);
+  const [state, action, onInput] = useStepAction(async () => {
+    const form = fill.form();
+    return form ? fillFromAgentAction(form) : { error: "Paste your agent's answer first, or skip this step." };
+  });
+  return (
+    <form action={action} onInput={onInput} className="stagger mt-8">
+      <div>
+        <AgentFillFields fill={fill} />
+        <FormMessage state={state} className="mt-2" />
+      </div>
+      <StepFooter step="agent" nav={nav} submitLabel="Add and continue" skipLabel="Skip" disabled={fill.picked.length === 0} />
+    </form>
+  );
+}
+
+// ---------- 4. Payments ----------
 
 type Method = "paypal" | "usdc" | "stripe";
 

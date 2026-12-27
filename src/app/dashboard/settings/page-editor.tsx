@@ -1296,17 +1296,20 @@ export function PageEditor({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-3 text-note text-muted">
         <p className="min-w-0 truncate font-semibold text-ink">{address}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {/* Saves at once, so it waits until what's typed on the page is saved or discarded. */}
-          <AgentFill
-            project={saved.projectUrl ? { url: saved.projectUrl, name: saved.projectName } : null}
-            current={{ projectUrl: saved.projectUrl, projectName: saved.projectName, bio: saved.bio, tokenUse: saved.tokenUse, socials: saved.socials }}
-            apply={(form) => updateProfileAction({}, form)}
-            blocked={changed || busy ? "Save or discard your changes first" : null}
-            onApplied={() => {
-              startOver();
-              setDone(true);
-            }}
-          />
+          {/* About the saved project, so it shows once there is one. It saves at once, so it waits until what's typed on the
+              page is saved or discarded. */}
+          {saved.projectUrl && (
+            <AgentFill
+              project={{ url: saved.projectUrl, name: saved.projectName }}
+              current={{ bio: saved.bio, tokenUse: saved.tokenUse, socials: saved.socials }}
+              apply={(form) => updateProfileAction({}, form)}
+              blocked={changed || busy ? "Save or discard your changes first" : null}
+              onApplied={() => {
+                startOver();
+                setDone(true);
+              }}
+            />
+          )}
           <Link href={href} target="_blank" className="link-arrow text-note">
             Open your page <ArrowUpRight className="size-3" />
           </Link>

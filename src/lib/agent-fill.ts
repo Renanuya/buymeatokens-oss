@@ -1,10 +1,10 @@
-// "Fill with your AI agent": the creator copies a prompt into the AI agent they already work with (Claude Code,
-// Cursor, Codex, a chat assistant), the agent answers with one JSON object, and the creator pastes that answer back.
+// "Fill with AI agent": the creator copies a prompt into the AI agent they already work with (Claude Code, Cursor,
+// Codex, a chat assistant), the agent answers with one JSON object, and the creator pastes that answer back.
 // This file writes the prompt and reads the answer. Pure: no network, no database, nothing is sent to any model by us.
 //
-// Which project the answer is about is never guessed. When the page already has a project, the prompt names it. When
-// it doesn't, the prompt has the agent use the repository it is opened in, or ask the creator, and the answer says
-// which repository it described, so the creator sees it before anything is saved.
+// Which project the answer is about is never guessed and never asked: the feature is only offered once the page has a
+// project, and the prompt names it. The answer says which repository it described, so an answer about another one is
+// flagged before anything is saved. The project itself is never changed from an answer.
 //
 // The answer is text from outside: every value goes through the same checks as a typed one (src/lib/profile.ts,
 // src/lib/socials.ts), and a value that fails is left out with a note instead of failing the whole answer.
@@ -21,19 +21,16 @@ import {
   hasProjectNameText,
   joinTokenUse,
   normalizeProjectUrl,
-  resolveProjectName,
   tokenUseEntries,
   tokenUseLineProblem,
 } from "./profile";
 import { SOCIAL_NETWORKS, isSocialKey, normalizeSocial, socialDetail, socialInputValue, type SocialKey, type Socials } from "./socials";
 
-/** The project a prompt is written for: the one saved for the page, or the one in the form right now. */
+/** The project a prompt is written for: the one saved for the page. */
 export type KnownProject = { url: string; name: string | null };
 
 /** What the page holds now, to tell what an answer would change. */
 export type PageDetails = {
-  projectUrl: string | null;
-  projectName: string | null;
   bio: string;
   tokenUse: string;
   socials: Socials;
@@ -41,7 +38,8 @@ export type PageDetails = {
 
 /** What an answer holds, checked and ready to save. A key is missing when the answer had nothing usable for it. */
 export type AgentFill = {
-  project?: { url: string; name: string | null };
+  /** The repository the answer says it described, as "owner/repo". Only compared with the prompt's; never saved. */
+  repo?: string;
   bio?: string;
   /** Lines with their icons, as the page saves them. */
   tokenUse?: string;
@@ -52,44 +50,38 @@ export type AgentFill = {
 
 const ABOUT_TARGET_LENGTH = 600;
 
-/** The prompt's project, when its link is one the page could save. */
-function knownProject(project: KnownProject | null): { url: string; name: string } | null {
-  const link = project ? normalizeProjectUrl(project.url) : null;
-  if (!link || !("url" in link) || !link.url) return null;
-  const name = project?.name && hasProjectNameText(project.name) ? oneLine(project.name, PROJECT_NAME_MAX_LENGTH) : "";
-  return { url: link.url, name };
+/** The project as the prompt names it: its link as the page saves it, and its name on one line. */
+function named(project: KnownProject): { url: string; name: string } {
+  const link = normalizeProjectUrl(project.url);
+  const url = "url" in link && link.url ? link.url : oneLine(project.url, 300);
+  return { url, name: project.name && hasProjectNameText(project.name) ? oneLine(project.name, PROJECT_NAME_MAX_LENGTH) : "" };
 }
 
-/** The repository a prompt for `project` names, as "owner/repo", or null when the agent is left to say which it is. */
-export function promptRepo(project: KnownProject | null): string | null {
-  return githubRepo(knownProject(project)?.url ?? null);
+/** The repository a prompt for `project` names, as "owner/repo", or null when its link isn't a GitHub repository. */
+export function promptRepo(project: KnownProject): string | null {
+  return githubRepo(named(project).url);
 }
 
 /** The text the creator gives their agent. */
-export function agentPrompt(project: KnownProject | null): string {
-  const known = knownProject(project);
-  const which = known
-    ? `The project is ${known.name ? `${known.name}: ` : ""}${known.url}
-If you have that repository open, read it there; otherwise open the link. If the repository you have open is a different project, do not describe it: stop and tell me.`
-    : `The project is the repository you have open right now. Get its GitHub link with \`git remote get-url origin\`.
-If you have no repository open and I have not told you which project I mean, ask me for its GitHub link before you answer. Never guess which project it is.`;
-
+export function agentPrompt(project: KnownProject): string {
+  const known = named(project);
   return `I am setting up my page on buymeatokens, where supporters buy AI tokens to fund work on an open-source project. Write the details of my page from my project, so I can paste your answer into the site.
 
-${which}
+The project is ${known.name ? `${known.name}: ` : ""}${known.url}
+If you have that repository open, read it there; otherwise open the link. If the repository you have open is a different project, do not describe it: stop and tell me.
 
 Read the README and whatever else you need (package metadata, docs, recent commits, open tasks). Then reply with one JSON object in a code block and nothing else:
 
 \`\`\`json
 {
-  "project": { "url": "https://github.com/owner/repo", "name": "Project name" },
+  "project": "${known.url}",
   "about": "",
   "tokenUse": [{ "text": "", "icon": "code" }],
   "links": { "website": "", "github": "", "x": "", "bluesky": "", "linkedin": "", "youtube": "", "discord": "" }
 }
 \`\`\`
 
-- project: the GitHub repository you described and the name people know it by (at most ${PROJECT_NAME_MAX_LENGTH} characters).
+- project: the link of the repository you described, as above.
 - about: 2 to 4 short sentences, at most ${ABOUT_TARGET_LENGTH} characters. Say what the project is, what it does and who it is for, with one concrete detail that sets it apart. Third person, starting with the project's name. Plain prose: no headings, lists or links.
 - tokenUse: 3 to ${TOKEN_USE_MAX_ITEMS} lines, each at most ${TOKEN_USE_ITEM_MAX_LENGTH} characters, saying what AI tokens will pay for in this project, such as "Reviewing pull requests" or "Writing tests for the parser". Base them on work this project really needs. "icon" is one of: ${TOKEN_USE_ICONS.map((icon) => icon.name).join(", ")}.
 - links: only the ones you find in the project (README, package metadata, funding file). "github" is the maintainer's profile, not the repository. Leave the others as "".
@@ -132,18 +124,10 @@ function clip(text: string, max: number): string {
 
 const text = (value: unknown): string => (typeof value === "string" ? value.replace(/\r\n?/g, "\n").trim() : "");
 
-function readProject(value: unknown, notes: string[]): AgentFill["project"] {
-  const url = isRecord(value) ? text(value.url) : text(value);
-  if (!url) return undefined;
-  const link = normalizeProjectUrl(url);
-  if ("error" in link || !link.url) {
-    notes.push("The project link wasn't a GitHub repository, so it was left out.");
-    return undefined;
-  }
-  const named = resolveProjectName(isRecord(value) ? oneLine(text(value.name), PROJECT_NAME_MAX_LENGTH) : "", link.url);
-  // A name the site won't show falls back to the repository's own.
-  const name = "error" in named ? resolveProjectName("", link.url) : named;
-  return { url: link.url, name: "name" in name ? name.name : null };
+/** The repository an answer names, given as a link or as { url }. */
+function readRepo(value: unknown): string | undefined {
+  const link = normalizeProjectUrl(isRecord(value) ? text(value.url) : text(value));
+  return ("url" in link && githubRepo(link.url)) || undefined;
 }
 
 function readTokenUse(value: unknown, notes: string[]): string | undefined {
@@ -186,8 +170,7 @@ export function readAgentAnswer(pasted: string): { fill: AgentFill; notes: strin
   }
   const notes: string[] = [];
   const fill: AgentFill = {};
-  const project = readProject(answer.project, notes);
-  if (project) fill.project = project;
+  const repo = readRepo(answer.project);
   const about = text(answer.about).replace(/\n{3,}/g, "\n\n");
   if (about.length > BIO_MAX_LENGTH) notes.push(`The about text was longer than ${BIO_MAX_LENGTH.toLocaleString("en-US")} characters, so it was shortened.`);
   if (about) fill.bio = clip(about, BIO_MAX_LENGTH);
@@ -196,18 +179,17 @@ export function readAgentAnswer(pasted: string): { fill: AgentFill; notes: strin
   const socials = readLinks(answer.links, notes);
   if (socials) fill.socials = socials;
   if (Object.keys(fill).length === 0) return { error: "Your agent's answer had nothing to add to your page. Ask it to try again." };
+  if (repo) fill.repo = repo;
   return { fill, notes };
 }
 
 // ---------- What it changes ----------
 
-export const FILL_PARTS = ["project", "about", "token-use", "links"] as const;
+export const FILL_PARTS = ["about", "token-use", "links"] as const;
 export type FillPart = (typeof FILL_PARTS)[number];
 
 /** One part of the page an answer would change: what it is, what it would read, and whether something is there now. */
 export type FillChange = { part: FillPart; title: string; lines: string[]; replaces: boolean };
-
-const sameRepo = (a: string | null, b: string | null) => (a ?? "").toLowerCase() === (b ?? "").toLowerCase();
 
 /** The links an answer adds or changes; the page's other links stay as they are. */
 function changedLinks(fill: AgentFill, current: PageDetails): SocialKey[] {
@@ -217,14 +199,6 @@ function changedLinks(fill: AgentFill, current: PageDetails): SocialKey[] {
 /** The parts of the page an answer would change, in the page's order. Parts that already read the same are left out. */
 export function fillChanges(fill: AgentFill, current: PageDetails): FillChange[] {
   const changes: FillChange[] = [];
-  if (fill.project && (!sameRepo(fill.project.url, current.projectUrl) || (fill.project.name ?? "") !== (current.projectName ?? ""))) {
-    changes.push({
-      part: "project",
-      title: "Project",
-      lines: [[fill.project.name, displayUrl(fill.project.url)].filter(Boolean).join(" · ")],
-      replaces: Boolean(current.projectUrl) && !sameRepo(fill.project.url, current.projectUrl),
-    });
-  }
   if (fill.bio && fill.bio !== current.bio.trim()) {
     changes.push({ part: "about", title: "About", lines: [fill.bio], replaces: Boolean(current.bio.trim()) });
   }
@@ -251,14 +225,10 @@ export function fillChanges(fill: AgentFill, current: PageDetails): FillChange[]
   return changes;
 }
 
-/**
- * The repository an answer described when it isn't the one the prompt named, as "owner/repo"; null when they match,
- * or when the prompt named none.
- */
-export function otherRepo(fill: AgentFill, asked: KnownProject | null): string | null {
+/** The repository an answer described when it isn't the one the prompt named, as "owner/repo"; otherwise null. */
+export function otherRepo(fill: AgentFill, asked: KnownProject): string | null {
   const wanted = promptRepo(asked);
-  const got = githubRepo(fill.project?.url ?? null);
-  return wanted && got && wanted.toLowerCase() !== got.toLowerCase() ? got : null;
+  return wanted && fill.repo && wanted.toLowerCase() !== fill.repo.toLowerCase() ? fill.repo : null;
 }
 
 /**
@@ -267,10 +237,6 @@ export function otherRepo(fill: AgentFill, asked: KnownProject | null): string |
  */
 export function fillForm(fill: AgentFill, parts: readonly FillPart[], current: PageDetails): FormData {
   const form = new FormData();
-  if (parts.includes("project") && fill.project) {
-    form.set("projectUrl", fill.project.url);
-    form.set("projectName", fill.project.name ?? "");
-  }
   if (parts.includes("about") && fill.bio) form.set("bio", fill.bio);
   if (parts.includes("token-use") && fill.tokenUse) form.set("tokenUse", fill.tokenUse);
   if (parts.includes("links") && fill.socials) {

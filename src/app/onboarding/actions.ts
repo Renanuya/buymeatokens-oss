@@ -6,7 +6,7 @@ import type { ActionState } from "@/components/form-message";
 import { assertConsent, CONSENT_FIELDS, consentFromForm, PRIVACY_CONSENT_FIELD } from "@/lib/consent";
 import { normalizeProjectUrl, resolveProjectName } from "@/lib/profile";
 import { parseProfileForm } from "@/lib/profile-form";
-import { canOpenStep, isSetupSlug, nextPath, resumePath, stepIndex, stepPath, type SetupSlug } from "@/lib/setup";
+import { canOpenStep, finishedAfter, isSetupSlug, nextPath, resumePath, stepPath, type SetupSlug } from "@/lib/setup";
 import { requireCreator, requireUser } from "@/lib/session";
 import { advanceSetup, claimUsername, getUserByUsername, setDisplayName, setProject, updateProfile, usernameHeld, type Creator } from "@/lib/users";
 import { normalizeUsername, validateUsername } from "@/lib/validation";
@@ -25,11 +25,14 @@ async function creatorAt(slug: SetupSlug): Promise<Creator> {
   return user;
 }
 
-/** Saves progress and moves on: to the next step, or back to the summary when editing a finished setup. */
-async function finishStep(user: Creator, slug: SetupSlug): Promise<never> {
-  await advanceSetup(user.id, stepIndex(slug) + 1);
+/**
+ * Saves progress and moves on: to the next step, or back to the summary when editing a finished setup. `projectUrl` is
+ * the project as this step leaves it; without one the agent step is passed over.
+ */
+async function finishStep(user: Creator, slug: SetupSlug, projectUrl: string | null = user.projectUrl): Promise<never> {
+  await advanceSetup(user.id, finishedAfter(slug, { projectUrl }));
   refreshPages(user.username);
-  redirect(user.setupDoneAt !== null ? stepPath("done") : nextPath(slug));
+  redirect(user.setupDoneAt !== null ? stepPath("done") : nextPath(slug, { projectUrl }));
 }
 
 function displayNameFrom(formData: FormData) {
@@ -77,10 +80,10 @@ export async function claimUsernameAction(_prev: ActionState, formData: FormData
 
   revalidatePath("/");
   refreshPages(username);
-  redirect(nextPath("name"));
+  redirect(nextPath("name", user));
 }
 
-const SKIPPABLE = new Set<SetupSlug>(["project", "payments"]);
+const SKIPPABLE = new Set<SetupSlug>(["project", "agent", "payments"]);
 
 /** "Skip", and "Finish" or "Skip for now" on the payments step (the payment forms save themselves). */
 export async function advanceStepAction(formData: FormData): Promise<void> {
@@ -98,18 +101,21 @@ export async function saveProjectAction(_prev: ActionState, formData: FormData):
   const project = resolveProjectName(String(formData.get("projectName") ?? ""), link.url);
   if ("error" in project) return { error: project.error };
   await setProject(user.id, link.url, project.name);
-  return finishStep(user, "project");
+  return finishStep(user, "project", link.url);
 }
 
 /**
- * The project step filled from the creator's own AI agent (src/components/agent-fill.tsx): saves the parts of the
- * answer they kept, read and checked like any page details, and moves on like "Continue".
+ * The agent step (src/components/agent-fill.tsx): saves the parts of the agent's answer the creator kept, read and
+ * checked like any page details, and moves on to payments. The project was chosen in the step before and isn't changed
+ * here.
  */
 export async function fillFromAgentAction(formData: FormData): Promise<ActionState> {
-  const user = await creatorAt("project");
+  const user = await creatorAt("agent");
+  formData.delete("projectUrl");
+  formData.delete("projectName");
   const parsed = parseProfileForm(formData);
   if ("error" in parsed) return { error: parsed.error };
   if (Object.keys(parsed.update).length === 0) return { error: "There was nothing to save." };
   await updateProfile(user.id, parsed.update);
-  return finishStep(user, "project");
+  return finishStep(user, "agent");
 }

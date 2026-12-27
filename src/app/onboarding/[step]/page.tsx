@@ -6,6 +6,7 @@ import { LegalMarkdown, legalPageParts } from "@/components/legal-document";
 import { appUrl } from "@/lib/config";
 import { mostStarredRepoName } from "@/lib/github";
 import { getLegalDocument } from "@/lib/legal/documents";
+import { githubRepo } from "@/lib/profile";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { canSearchProjectRepos, projectReposFor } from "@/lib/project-repos";
 import { MOVED_STEPS, SETUP_STEPS, canOpenStep, isSetupSlug, previousSlug, resumePath, stepPath, type SetupSlug } from "@/lib/setup";
@@ -14,7 +15,7 @@ import type { SolidGlyphName } from "@/components/glyph";
 import type { User } from "@/lib/users";
 import { suggestUsername } from "@/lib/validation";
 import { StepBody, StepHead } from "../step-head";
-import { NameStep, PaymentsStep, ProjectStep, type StepNav } from "../step-forms";
+import { AgentStep, NameStep, PaymentsStep, ProjectStep, type StepNav } from "../step-forms";
 
 type Props = { params: Promise<{ step: string }> };
 
@@ -22,6 +23,7 @@ type Props = { params: Promise<{ step: string }> };
 const COPY: Record<SetupSlug, { icon: SolidGlyphName; title: string; intro: string }> = {
   name: { icon: "at-sign", title: "Claim your page", intro: "Pick your link and the name people see." },
   project: { icon: "folder", title: "Choose the project people will support", intro: "The repo your supporters are funding." },
+  agent: { icon: "sparkles", title: "Let your AI agent write your page", intro: "" },
   payments: { icon: "wallet", title: "Choose how you get paid", intro: "Money goes straight to you. We take 0%." },
 };
 
@@ -63,11 +65,19 @@ async function stepForm(step: SetupSlug, user: User, nav: StepNav, host: string)
           repos={result.repos}
           searchEnabled={canSearchProjectRepos(user)}
           reposError={result.error ?? null}
-          current={{ projectUrl: user.projectUrl, projectName: user.projectName, bio: user.bio, tokenUse: user.tokenUse, socials: user.socials }}
           nav={nav}
         />
       );
     }
+    case "agent":
+      return (
+        <AgentStep
+          // The step only opens with a project (see passesOver in src/lib/setup.ts).
+          project={{ url: user.projectUrl ?? "", name: user.projectName }}
+          current={{ bio: user.bio, tokenUse: user.tokenUse, socials: user.socials }}
+          nav={nav}
+        />
+      );
     case "payments":
       return (
         <PaymentsStep
@@ -94,12 +104,17 @@ export default async function SetupStepPage({ params }: Props) {
   if (!user.username && step !== "name") redirect(stepPath("name"));
   if (!canOpenStep(user, step)) redirect(resumePath(user));
 
-  const previous = previousSlug(step);
+  const previous = previousSlug(step, user);
   const nav: StepNav = {
     back: previous && user.username ? stepPath(previous) : null,
     finished: user.setupDoneAt !== null,
   };
-  const copy = { ...COPY[step], ...(step === "name" && user.username ? CLAIMED : {}) };
+  const copy = {
+    ...COPY[step],
+    ...(step === "name" && user.username ? CLAIMED : {}),
+    // The agent step says which project its prompt is about.
+    ...(step === "agent" ? { intro: `It reads ${githubRepo(user.projectUrl) ?? user.projectName ?? "your project"}. You paste its answer here.` } : {}),
+  };
   const form = await stepForm(step, user, nav, new URL(appUrl()).host);
 
   return (

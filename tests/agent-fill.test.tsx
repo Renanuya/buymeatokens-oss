@@ -30,6 +30,7 @@ vi.mock("../src/lib/session", async () => {
 import { fillFromAgentAction } from "../src/app/onboarding/actions";
 import { updateProfileAction } from "../src/app/dashboard/actions";
 import { AgentFill } from "../src/components/agent-fill";
+import { AgentStep } from "../src/app/onboarding/step-forms";
 import {
   agentPrompt,
   fillChanges,
@@ -46,7 +47,8 @@ import { BIO_MAX_LENGTH, TOKEN_USE_ICONS, tokenUseEntries } from "../src/lib/pro
 import { parseProfileForm } from "../src/lib/profile-form";
 import { getUserById } from "../src/lib/users";
 
-const EMPTY: PageDetails = { projectUrl: null, projectName: null, bio: "", tokenUse: "", socials: {} };
+const EMPTY: PageDetails = { bio: "", tokenUse: "", socials: {} };
+const PROJECT = { url: "https://github.com/maker/tiny-llm", name: "tiny-llm" };
 
 const ANSWER = {
   project: { url: "https://github.com/maker/tiny-llm.git", name: "tiny-llm" },
@@ -67,26 +69,19 @@ const fillOf = (pasted: string): Fill => {
 describe("the prompt for the creator's agent", () => {
   it("names the page's project, so no agent has to work out which one is meant", () => {
     const prompt = agentPrompt({ url: "github.com/maker/tiny-llm", name: "Tiny LLM" });
-    expect(prompt).toContain("The project is Tiny LLM: https://github.com/maker/tiny-llm");
-    expect(prompt).toContain("If the repository you have open is a different project, do not describe it");
-    expect(prompt).not.toContain("git remote");
+    expect(prompt).toContain("The project is Tiny LLM: https://github.com/maker/tiny-llm\n");
+    expect(prompt).toContain("If the repository you have open is a different project, do not describe it: stop and tell me.");
+    // Nothing is left for the agent to find out or guess.
+    expect(prompt).not.toMatch(/git remote|ask me|right now/);
     expect(promptRepo({ url: "github.com/maker/tiny-llm", name: null })).toBe("maker/tiny-llm");
-  });
-
-  it("without a project, has the agent use the repository it is in, or ask, and never guess", () => {
-    for (const project of [null, { url: "", name: null }, { url: "not a link", name: "x" }]) {
-      const prompt = agentPrompt(project);
-      expect(prompt).toContain("The project is the repository you have open right now");
-      expect(prompt).toContain("git remote get-url origin");
-      expect(prompt).toContain("ask me for its GitHub link before you answer. Never guess");
-      expect(promptRepo(project)).toBeNull();
-    }
+    expect(agentPrompt({ url: "https://github.com/maker/tiny-llm", name: null })).toContain("The project is https://github.com/maker/tiny-llm\n");
   });
 
   it("asks for the answer in the shape the site reads, within the page's limits", () => {
-    const prompt = agentPrompt(null);
-    const example = /```json\n([\s\S]*?)```/.exec(prompt)![1];
-    expect(Object.keys(JSON.parse(example))).toEqual(["project", "about", "tokenUse", "links"]);
+    const prompt = agentPrompt(PROJECT);
+    const example = JSON.parse(/```json\n([\s\S]*?)```/.exec(prompt)![1]);
+    expect(Object.keys(example)).toEqual(["project", "about", "tokenUse", "links"]);
+    expect(example.project).toBe(PROJECT.url);
     for (const icon of TOKEN_USE_ICONS) expect(prompt).toContain(icon.name);
     expect(prompt).toContain("each at most 100 characters");
     expect(prompt).toContain("Never invent");
@@ -103,7 +98,7 @@ describe("reading the agent's answer", () => {
     const read = readAgentAnswer(reply(ANSWER));
     expect(read).toEqual({
       fill: {
-        project: { url: "https://github.com/maker/tiny-llm", name: "tiny-llm" },
+        repo: "maker/tiny-llm",
         bio: ANSWER.about,
         tokenUse: "Reviewing pull requests\u001fcheck\nWriting tests for the tokenizer\u001fcode\nKeeping the docs current",
         socials: { website: "https://tiny-llm.dev/", github: "https://github.com/maker" },
@@ -115,14 +110,18 @@ describe("reading the agent's answer", () => {
   it("reads the object on its own, without a fence, and with other blocks before it", () => {
     expect(fillOf(JSON.stringify(ANSWER)).bio).toBe(ANSWER.about);
     expect(fillOf(`Sure: ${JSON.stringify(ANSWER)} Done.`).bio).toBe(ANSWER.about);
-    expect(fillOf(`\`\`\`sh\ngit remote get-url origin\n\`\`\`\n${reply(ANSWER)}`).project?.url).toBe("https://github.com/maker/tiny-llm");
+    expect(fillOf(`\`\`\`sh\ngit remote get-url origin\n\`\`\`\n${reply(ANSWER)}`).repo).toBe("maker/tiny-llm");
+    // The project as the prompt's example gives it: just the link.
+    expect(fillOf(JSON.stringify({ ...ANSWER, project: "https://github.com/maker/tiny-llm" })).repo).toBe("maker/tiny-llm");
   });
 
   it("says so when there is no answer in what was pasted", () => {
-    for (const pasted of ["I couldn't find a repository. Which project do you mean?", "{ not json }", "[1, 2]", '{"hello": "world"}']) {
+    for (const pasted of ["The repository I have open is not Next.js, so I stopped.", "{ not json }", "[1, 2]", '{"hello": "world"}']) {
       expect(readAgentAnswer(pasted)).toEqual({ error: expect.stringContaining("doesn't look like your agent's answer") });
     }
-    expect(readAgentAnswer('{"about": "", "tokenUse": [], "links": {}}')).toEqual({ error: expect.stringContaining("nothing to add") });
+    for (const pasted of ['{"about": "", "tokenUse": [], "links": {}}', '{"project": "https://github.com/maker/tool"}']) {
+      expect(readAgentAnswer(pasted)).toEqual({ error: expect.stringContaining("nothing to add") });
+    }
   });
 
   it("leaves out what the page can't take and says why, keeping the rest", () => {
@@ -137,7 +136,6 @@ describe("reading the agent's answer", () => {
     expect(read).toEqual({
       fill: { bio: "Tool does things.", tokenUse: "Fixing bugs\nDocs", socials: { x: "https://x.com/maker" } },
       notes: [
-        "The project link wasn't a GitHub repository, so it was left out.",
         "One token line was longer than 100 characters and left out.",
         "The X link didn't look right, so it was left out.",
         "The Website link didn't look right, so it was left out.",
@@ -154,34 +152,26 @@ describe("reading the agent's answer", () => {
     expect(read.notes).toHaveLength(2);
   });
 
-  it("drops a project name the site won't show and falls back to the repository's own", () => {
-    expect(fillOf(JSON.stringify({ project: { url: "github.com/maker/tool", name: "fuuuuuck" } })).project).toEqual({
-      url: "https://github.com/maker/tool",
-      name: "tool",
-    });
-    expect(fillOf(JSON.stringify({ project: "github.com/maker/tool" })).project?.name).toBe("tool");
-  });
-
-  it("never lets a value through that the page's own save would refuse", () => {
+  it("never lets a value through that the page's own save would refuse, and never sends a project", () => {
     const hostile = {
-      project: { url: "https://user:pass@github.com/maker/tool", name: "x".repeat(500) },
+      project: { url: "https://github.com/someone/else", name: "x".repeat(500) },
       about: "<script>alert(1)</script>".repeat(100),
       tokenUse: [{ text: "a\u001fb\nc", icon: "code" }],
       links: { website: "https://exa mple.com", discord: "https://evil.example/invite" },
     };
     const read = readAgentAnswer(JSON.stringify(hostile));
     if ("error" in read) throw new Error(read.error);
-    const parsed = parseProfileForm(fillForm(read.fill, ["project", "about", "token-use", "links"], EMPTY));
-    expect(parsed).toEqual({ update: { bio: read.fill.bio, tokenUse: "a b c\u001fcode" } });
+    const form = fillForm(read.fill, ["about", "token-use", "links"], EMPTY);
+    expect([...form.keys()]).toEqual(["bio", "tokenUse"]);
+    expect(parseProfileForm(form)).toEqual({ update: { bio: read.fill.bio, tokenUse: "a b c\u001fcode" } });
   });
 });
 
 describe("what an answer changes", () => {
   const fill = fillOf(reply(ANSWER));
 
-  it("lists every part for an empty page, in the page's order", () => {
+  it("lists every part for an empty page, in the page's order, and never the project", () => {
     expect(fillChanges(fill, EMPTY)).toEqual([
-      { part: "project", title: "Project", lines: ["tiny-llm · github.com/maker/tiny-llm"], replaces: false },
       { part: "about", title: "About", lines: [ANSWER.about], replaces: false },
       { part: "token-use", title: "Where the tokens go", lines: ["Reviewing pull requests", "Writing tests for the tokenizer", "Keeping the docs current"], replaces: false },
       { part: "links", title: "Links", lines: ["GitHub: @maker", "Website: tiny-llm.dev"], replaces: false },
@@ -190,8 +180,6 @@ describe("what an answer changes", () => {
 
   it("leaves out what the page already says, and marks what would be replaced", () => {
     const current: PageDetails = {
-      projectUrl: "https://github.com/Maker/Tiny-LLM",
-      projectName: "tiny-llm",
       bio: "An older text.",
       tokenUse: fill.tokenUse!,
       socials: { github: "https://github.com/maker", x: "https://x.com/maker" },
@@ -206,28 +194,23 @@ describe("what an answer changes", () => {
   it("tells when the answer is about another repository than the prompt named", () => {
     expect(otherRepo(fill, { url: "https://github.com/maker/other", name: null })).toBe("maker/tiny-llm");
     expect(otherRepo(fill, { url: "https://github.com/MAKER/tiny-llm", name: null })).toBeNull();
-    expect(otherRepo(fill, null)).toBeNull();
     expect(otherRepo({ bio: "x" }, { url: "https://github.com/maker/other", name: null })).toBeNull();
   });
 
   it("sends only the picked parts, and keeps the page's other links", () => {
     const current = { ...EMPTY, socials: { x: "https://x.com/maker", bluesky: "https://bsky.app/profile/maker.dev" } };
-    const about = parseProfileForm(fillForm(fill, ["about"], current));
-    expect(about).toEqual({ update: { bio: ANSWER.about } });
-    const links = parseProfileForm(fillForm(fill, ["links"], current));
-    expect(links).toEqual({
+    expect(parseProfileForm(fillForm(fill, ["about"], current))).toEqual({ update: { bio: ANSWER.about } });
+    expect(parseProfileForm(fillForm(fill, ["links"], current))).toEqual({
       update: {
         socials: { x: "https://x.com/maker", bluesky: "https://bsky.app/profile/maker.dev", github: "https://github.com/maker", website: "https://tiny-llm.dev/" },
       },
     });
-    const all = parseProfileForm(fillForm(fill, ["project", "about", "token-use", "links"], current));
-    expect(all).toMatchObject({ update: { projectUrl: "https://github.com/maker/tiny-llm", projectName: "tiny-llm", tokenUse: fill.tokenUse } });
   });
 });
 
-describe("the button", () => {
-  it("is a plain button until pressed, and says why when it can't be used", () => {
-    const props = { project: null, current: EMPTY, apply: async () => ({}) };
+describe("where it shows", () => {
+  it("on the Page tab, is a plain button until pressed, and says why when it can't be used", () => {
+    const props = { project: PROJECT, current: EMPTY, apply: async () => ({}) };
     const html = renderToStaticMarkup(<AgentFill {...props} />);
     expect(html).toMatch(/<button[^>]*type="button"[^>]*>.*Fill with AI agent<\/button>/);
     expect(html).not.toContain("<dialog");
@@ -235,11 +218,22 @@ describe("the button", () => {
     const blocked = renderToStaticMarkup(<AgentFill {...props} blocked="Save or discard your changes first" />);
     expect(blocked).toMatch(/<button[^>]*disabled=""[^>]*title="Save or discard your changes first"/);
   });
+
+  it("in the setup, is a step of its own with the prompt for the chosen project, and can be skipped", () => {
+    const html = renderToStaticMarkup(<AgentStep project={PROJECT} current={EMPTY} nav={{ back: "/onboarding/project", finished: false }} />);
+    expect(html).toContain("The project is tiny-llm: https://github.com/maker/tiny-llm");
+    expect(html).toContain("Copy prompt");
+    expect(html).toContain('name="step" value="agent"');
+    expect(html).toMatch(/<button[^>]*formNoValidate=""[^>]*>Skip<\/button>/i);
+    // Nothing to add until an answer is pasted.
+    expect(html).toMatch(/<button type="submit" disabled=""[^>]*>Add and continue/);
+  });
 });
 
 describe("saving an answer", () => {
   const fill = fillOf(reply(ANSWER));
-  const all = ["project", "about", "token-use", "links"] as const;
+  const all = ["about", "token-use", "links"] as const;
+  const atAgentStep = () => query("UPDATE users SET project_url = ?, project_name = 'tiny-llm', setup_progress = 2 WHERE id = 'maker'", [PROJECT.url]);
 
   beforeAll(async () => {
     mocks.db = new PGlite();
@@ -266,30 +260,39 @@ describe("saving an answer", () => {
     }
   };
 
-  it("in the setup, saves the whole answer and moves on to payments", async () => {
-    expect(await run(() => fillFromAgentAction(fillForm(fill, all, EMPTY)))).toEqual({ redirect: "/onboarding/payments" });
+  it("in the setup, saves the answer and moves on to payments, leaving the project as chosen", async () => {
+    await atAgentStep();
+    const form = fillForm(fill, all, EMPTY);
+    form.set("projectUrl", "https://github.com/someone/else");
+    expect(await run(() => fillFromAgentAction(form))).toEqual({ redirect: "/onboarding/payments" });
     expect(await getUserById("maker")).toMatchObject({
-      projectUrl: "https://github.com/maker/tiny-llm",
+      projectUrl: PROJECT.url,
       projectName: "tiny-llm",
       bio: ANSWER.about,
       tokenUse: fill.tokenUse,
       socials: { website: "https://tiny-llm.dev/", github: "https://github.com/maker" },
-      setupProgress: 2,
+      setupProgress: 3,
     });
   });
 
   it("in the setup, refuses a form with nothing in it or with a value the page can't take, and stays on the step", async () => {
+    await atAgentStep();
     expect(await run(() => fillFromAgentAction(new FormData()))).toEqual({ state: { error: "There was nothing to save." } });
     const bad = new FormData();
-    bad.set("projectUrl", "https://gitlab.com/maker/tool");
-    expect(await run(() => fillFromAgentAction(bad))).toEqual({ state: { error: expect.stringContaining("GitHub repository") } });
-    expect(await getUserById("maker")).toMatchObject({ projectUrl: null, bio: "", setupProgress: 1 });
+    bad.set("tokenUse", "x".repeat(101));
+    expect(await run(() => fillFromAgentAction(bad))).toEqual({ state: { error: "Keep each line to 100 characters or fewer." } });
+    expect(await getUserById("maker")).toMatchObject({ bio: "", tokenUse: "", setupProgress: 2 });
+  });
+
+  it("in the setup, isn't open to a creator without a project", async () => {
+    expect(await run(() => fillFromAgentAction(fillForm(fill, all, EMPTY)))).toEqual({ redirect: "/onboarding/project" });
+    expect(await getUserById("maker")).toMatchObject({ bio: "", setupProgress: 1 });
   });
 
   it("on the Page tab, saves the picked parts through the page's own save and leaves the rest", async () => {
     await updateProfileAction({}, fillForm({ bio: "Mine.", tokenUse: "Mine" }, ["about", "token-use"], EMPTY));
     const current: PageDetails = { ...EMPTY, bio: "Mine.", tokenUse: "Mine" };
     expect(await updateProfileAction({}, fillForm(fill, ["about", "links"], current))).toEqual({ message: "Saved. Your page is updated." });
-    expect(await getUserById("maker")).toMatchObject({ projectUrl: null, bio: ANSWER.about, tokenUse: "Mine", socials: fill.socials });
+    expect(await getUserById("maker")).toMatchObject({ projectUrl: null, bio: ANSWER.about, tokenUse: "Mine", socials: { website: "https://tiny-llm.dev/", github: "https://github.com/maker" } });
   });
 });

@@ -50,7 +50,7 @@ import { homePathFor } from "../src/lib/access";
 import { GoalProgress, SocialLinks } from "../src/components/creator-profile";
 import { goalReached, unitsSince } from "../src/lib/donations";
 import { normalizeProjectUrl, parseGoalUnits, parseThankYou, projectNameFromUrl } from "../src/lib/profile";
-import { SETUP_STEPS, canOpenStep, resumePath, setupProgress } from "../src/lib/setup";
+import { SETUP_STEPS, canOpenStep, previousSlug, resumePath, setupProgress } from "../src/lib/setup";
 import { CreatorPageBody } from "../src/components/creator-page";
 import { loadCreatorPage } from "../src/lib/creator-page-data";
 import { normalizeSocial, parseSocials, socialEntries, socialInputValue } from "../src/lib/socials";
@@ -201,7 +201,7 @@ describe("page detail parsing", () => {
 });
 
 describe("guided setup", () => {
-  it("walks a new creator through the three steps in order and finishes on payments", async () => {
+  it("walks a new creator through the steps in order and finishes on payments", async () => {
     await signup();
     expect(homePathFor(await user())).toBe("/onboarding");
     expect(resumePath(await user())).toBe("/onboarding/name");
@@ -219,15 +219,18 @@ describe("guided setup", () => {
     for (const step of ["name", "price", "tokens", "done"]) await run(() => advanceStepAction(form({ step })));
     expect((await user()).setupProgress).toBe(1);
 
+    // With a project chosen, the agent step comes before payments; it can be skipped.
     expect(await run(() => saveProjectAction({}, form({ projectUrl: "github.com/maker/tool", projectName: "" })))).toEqual({
-      redirect: "/onboarding/payments",
+      redirect: "/onboarding/agent",
     });
     expect(await user()).toMatchObject({ projectUrl: "https://github.com/maker/tool", projectName: "tool", setupDoneAt: null });
+    expect(canOpenStep(await user(), "payments")).toBe(false);
+    expect(await run(() => advanceStepAction(form({ step: "agent" })))).toEqual({ redirect: "/onboarding/payments" });
 
     expect(await run(() => advanceStepAction(form({ step: "payments" })))).toEqual({ redirect: "/onboarding/done" });
     const done = await user();
     expect(done.setupDoneAt).toBe(NOW);
-    expect(setupProgress(done)).toBe(3);
+    expect(setupProgress(done)).toBe(4);
     expect(homePathFor(done)).toBe("/dashboard");
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/maker");
   });
@@ -236,12 +239,17 @@ describe("guided setup", () => {
     await signup();
     await run(() => claimUsernameAction({}, form({ username: "maker", displayName: "Maker", ...AGREED })));
     expect(canOpenStep(await user(), "payments")).toBe(false);
+    // Without a project there is nothing for an agent to read, so that step is passed over, in both directions.
     expect(await run(() => advanceStepAction(form({ step: "project" })))).toEqual({ redirect: "/onboarding/payments" });
+    expect(canOpenStep(await user(), "agent")).toBe(false);
+    expect(await run(() => SetupStepPage({ params: Promise.resolve({ step: "agent" }) }))).toEqual({ redirect: "/onboarding/payments" });
+    expect(previousSlug("payments", await user())).toBe("project");
+    expect(previousSlug("payments", { projectUrl: "https://github.com/maker/tool" })).toBe("agent");
     // Back to step 1: the address is kept, only the display name changes, and progress doesn't drop.
     expect(await run(() => claimUsernameAction({}, form({ username: "other", displayName: "New Name", ...AGREED })))).toEqual({
       redirect: "/onboarding/project",
     });
-    expect(await user()).toMatchObject({ username: "maker", displayName: "New Name", setupProgress: 2 });
+    expect(await user()).toMatchObject({ username: "maker", displayName: "New Name", setupProgress: 3 });
     expect(resumePath(await user())).toBe("/onboarding/payments");
     expect(canOpenStep(await user(), "payments")).toBe(true);
 
@@ -392,7 +400,7 @@ describe("guided setup", () => {
 
   it("puts the main button first in the project form, so Enter checks and saves the step instead of skipping it", () => {
     const html = renderToStaticMarkup(
-      <ProjectStep defaultUrl="" defaultName="" repos={[]} current={{ projectUrl: null, projectName: null, bio: "", tokenUse: "", socials: {} }} nav={{ back: "/onboarding/name", finished: false }} />,
+      <ProjectStep defaultUrl="" defaultName="" repos={[]} nav={{ back: "/onboarding/name", finished: false }} />,
     );
     const submits = html.match(/<button[^>]*type="submit"[^>]*>/g) ?? [];
     // Enter presses the first submit button in the form: the form's own action, which checks the link first.
@@ -490,7 +498,7 @@ describe("existing creators and goals", () => {
   });
 
   it("puts creators who are partway through the old eight steps on the three-step scale, exactly once", async () => {
-    expect(SETUP_STEPS.map((s) => s.slug)).toEqual(["name", "project", "payments"]);
+    expect(SETUP_STEPS.map((s) => s.slug)).toEqual(["name", "project", "agent", "payments"]);
     const db = new PGlite();
     await db.exec(SCHEMA.split("-- The guided setup went from eight steps")[0]);
     // Old positions: 1 name, 2 payments, 3 price, 4 project, 5 description, 6 tokens, 7 goal, 8 socials.
@@ -548,7 +556,7 @@ describe("existing creators and goals", () => {
     await run(() => claimUsernameAction({}, form({ username: "maker", displayName: "Maker", ...AGREED })));
     // Written by the old code while a deployment was switching over, after the migration had already run.
     await query("UPDATE users SET setup_progress = 6 WHERE id = 'maker'");
-    expect(setupProgress(await user())).toBe(2);
+    expect(setupProgress(await user())).toBe(3);
     expect(resumePath(await user())).toBe("/onboarding/payments");
     expect(await run(() => SetupDonePage({ searchParams: Promise.resolve({}) }))).toEqual({ redirect: "/onboarding/payments" });
     // Going back to an earlier step doesn't finish the setup.
@@ -601,7 +609,7 @@ describe("existing creators and goals", () => {
 
     // Corrected: the same step goes through, with the link the creator had typed.
     expect(await run(() => saveProjectAction({}, form({ projectUrl: "github.com/maker/tool", projectName: "Tool" })))).toEqual({
-      redirect: "/onboarding/payments",
+      redirect: "/onboarding/agent",
     });
     expect(await user()).toMatchObject({ projectUrl: "https://github.com/maker/tool", projectName: "Tool" });
 
@@ -618,7 +626,7 @@ describe("existing creators and goals", () => {
     await signup();
     await run(() => claimUsernameAction({}, form({ username: "maker", displayName: "Maker", ...AGREED })));
     expect(await run(() => saveProjectAction({}, form({ projectUrl: "github.com/maker/fuck-tool", projectName: "" })))).toEqual({
-      redirect: "/onboarding/payments",
+      redirect: "/onboarding/agent",
     });
     expect(await user()).toMatchObject({ projectUrl: "https://github.com/maker/fuck-tool", projectName: null });
   });
