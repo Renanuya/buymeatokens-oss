@@ -39,16 +39,6 @@
   --shadow-dialog: 0 30px 60px -30px rgba(28, 28, 30, 0.55);
   /* Narrow phones: max-xs is anything under 360px. */
   --breakpoint-xs: 22.5rem;
-
-  /* Landing collage: cards drift up and down a little. */
-  @keyframes float {
-    from {
-      translate: 0 0;
-    }
-    to {
-      translate: 0 -10px;
-    }
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -802,7 +792,6 @@ html[data-auth="in"] .auth-in { display: contents; }
   @page { margin: 18mm 16mm; }
   html, html[data-theme], body { color-scheme: light; background: #fff; }
   main { padding: 0 !important; }
-  .legal-meta { color: #444; }
   .legal-prose { max-width: none; font-size: 11pt; line-height: 1.5; color: #000; }
   .legal-prose h1 { font-size: 22pt; }
   .legal-prose :is(h2, h3) { color: #000; break-after: avoid; }

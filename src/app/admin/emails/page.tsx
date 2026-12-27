@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CopyButton } from "@/components/copy-button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Card } from "@/components/ui/card";
 import { isAdmin } from "@/lib/access";
 import { emailConfigured, emailProvider, liveEmailEnabled, testEmailRecipient } from "@/lib/email";
