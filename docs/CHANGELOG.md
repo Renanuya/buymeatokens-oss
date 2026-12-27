@@ -6,10 +6,7 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ## [Unreleased]
 
-### Removed
-
-- Retired branded platform comparisons and their blog post, removed promotional comparison copy and links,
-  and updated search discovery materials to describe the product neutrally ([#171](https://github.com/Renanuya/buymeatokens-oss/issues/171)).
+## [0.2.0] - 2026-12-27
 
 ### Added
 
@@ -301,6 +298,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Removed
 
+- Retired branded platform comparisons and their blog post, removed promotional comparison copy and links,
+  and updated search discovery materials to describe the product neutrally ([#171](https://github.com/Renanuya/buymeatokens-oss/issues/171)).
 - Paddle subscriptions and everything that only existed for them: the webhook, the Billing page, the $5 threshold
   with its grace period and paused support button, and the `BILLING_ENABLED`, `BILLING_COUNT_TEST_MODE` and Paddle
   settings. Billing was never switched on, so no creator is affected. Lifetime free access and the planned pricing on
