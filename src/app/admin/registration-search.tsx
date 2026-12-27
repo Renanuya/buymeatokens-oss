@@ -1,4 +1,6 @@
-import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
+import { TextLink } from "@/components/ui/text-link";
 import {
   MISSING_STEPS,
   REGISTRATION_QUERY_MAX,
@@ -7,7 +9,6 @@ import {
   type RegistrationSort,
 } from "@/lib/creator-activity";
 
-const SELECT = "field h-11 py-0";
 const MISSING: Record<MissingStep, string> = {
   page: "No page yet",
   project: "No project",
@@ -43,23 +44,23 @@ export function RegistrationSearch({ filters, missing }: { filters: Registration
         title="Emails aren't searched. Use the name, GitHub login or page address."
         className="field h-11 py-0 sm:col-span-2 lg:col-span-1"
       />
-      <select name="missing" defaultValue={filters.missing} aria-label="Show" className={SELECT}>
+      <Select name="missing" defaultValue={filters.missing} aria-label="Show">
         <option value="">Everyone</option>
         {MISSING_STEPS.map((step) => (
           <option key={step} value={step}>
             {MISSING[step]} ({missing[step].toLocaleString("en-US")})
           </option>
         ))}
-      </select>
-      <select name="sort" defaultValue={filters.sort} aria-label="Sort by" className={SELECT}>
+      </Select>
+      <Select name="sort" defaultValue={filters.sort} aria-label="Sort by">
         {Object.entries(SORT).map(([value, label]) => (
           <option key={value} value={value}>{label}</option>
         ))}
-      </select>
+      </Select>
       <div className="flex items-center gap-4 sm:col-span-2 lg:col-span-1">
-        <button type="submit" className="btn-dark h-11 flex-1 py-0">Search</button>
+        <Button type="submit" look="primary" size="md" className="flex-1">Search</Button>
         {(filters.q || filters.missing || filters.sort !== "newest") && (
-          <Link href="/admin#registrations" className="link-arrow">Clear</Link>
+          <TextLink href="/admin#registrations" look="arrow">Clear</TextLink>
         )}
       </div>
     </form>
