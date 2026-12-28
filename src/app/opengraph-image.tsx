@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { CoinMark } from "@/components/coin-mark";
+import { PALETTE } from "@/lib/palette";
 
 // The link preview (Instagram, X, iMessage, Discord...). Without it, apps grab the first photo on the page,
 // which was a creator's avatar.
@@ -10,9 +11,7 @@ export const alt = "buymeatokens: You ship the code. They cover the AI tokens.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const INK = "#1c1c1e";
-const IRIS = "#5b6cf2";
-const MUTED = "#66666b";
+const { ink: INK, iris: IRIS, muted: MUTED, surface: SURFACE } = PALETTE.light;
 
 export default async function Image() {
   const [bold, semibold] = await Promise.all([
@@ -29,7 +28,7 @@ export default async function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#ffffff",
+          background: SURFACE,
           padding: "64px 72px",
           fontFamily: "Inter Tight",
           color: INK,

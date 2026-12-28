@@ -1,5 +1,6 @@
 import { INTER_TIGHT_600, INTER_TIGHT_700, type BadgeFont } from "./badge-font";
 import { INK, IRIS_INK, LILAC, LILAC_SOFT, WHITE, badgeIcon, baselineFor, esc, logo, n, run, wrap, type Run } from "./badge";
+import { PALETTE } from "./palette";
 import { TEST_MARK, type WallTheme } from "./badge-options";
 import { compactNumber, formatTokens, oneLine } from "./format";
 
@@ -20,7 +21,7 @@ export type { WallTheme };
 // character the embedded font doesn't have (CJK, emoji, …) is written as plain SVG text in the viewer's system font,
 // and shortened with an estimate of its width instead.
 
-const FUEL = "#aeb8fa";
+const FACES = [PALETTE.light.lilac, PALETTE.light.fuel, PALETTE.light["lilac-soft"]];
 const W = 480;
 const PAD = 20;
 const GAP = 16;
@@ -33,14 +34,14 @@ const FALLBACK_FONT = "'Inter Tight',Inter,-apple-system,BlinkMacSystemFont,'Seg
 
 const THEMES = {
   light: {
-    bg: WHITE, fg: INK, muted: "#6b6b70", edge: INK, edgeOpacity: 0.12, line: INK, lineOpacity: 0.08,
-    chip: LILAC_SOFT, chipInk: IRIS_INK, faces: [LILAC, FUEL, "#e3e6fd"], faceInk: INK,
+    bg: WHITE, fg: INK, muted: PALETTE.light.muted, edge: INK, edgeOpacity: 0.12, line: INK, lineOpacity: 0.08,
+    chip: LILAC_SOFT, chipInk: IRIS_INK, faces: FACES, faceInk: INK,
     more: LILAC_SOFT, moreInk: IRIS_INK, cta: INK, ctaInk: WHITE,
   },
   dark: {
-    bg: INK, fg: WHITE, muted: "#a1a1a6", edge: WHITE, edgeOpacity: 0.14, line: WHITE, lineOpacity: 0.1,
-    chip: LILAC, chipInk: INK, faces: [LILAC, FUEL, "#e3e6fd"], faceInk: INK,
-    more: "#34343a", moreInk: WHITE, cta: LILAC, ctaInk: INK,
+    bg: INK, fg: WHITE, muted: PALETTE.dark.muted, edge: WHITE, edgeOpacity: 0.14, line: WHITE, lineOpacity: 0.1,
+    chip: LILAC, chipInk: INK, faces: FACES, faceInk: INK,
+    more: PALETTE.dark["tile-active"], moreInk: WHITE, cta: LILAC, ctaInk: INK,
   },
 } as const satisfies Record<WallTheme, unknown>;
 

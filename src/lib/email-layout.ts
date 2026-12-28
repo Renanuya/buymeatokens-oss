@@ -4,6 +4,7 @@
 // which some mail tools drop.
 
 import { DISCORD_URL, SOURCE_URL, appUrl } from "./config";
+import { PALETTE } from "./palette";
 
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -16,14 +17,9 @@ const SANS = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica
 const DISPLAY = `'Inter Tight',${SANS}`;
 const MONO = "'JetBrains Mono',SFMono-Regular,Menlo,Consolas,'Courier New',monospace";
 
-const INK = "#1c1c1e";
-const BODY = "#404046";
-const MUTED = "#6b6b70";
-const LINE = "#e3e2dc";
-const PAPER = "#f6f6f1";
-/** Iris for small text: the site's own accent text colour, readable on white. */
-const IRIS_TEXT = "#4150cf";
-const WHITE = "#ffffff";
+// Every colour comes from the site's theme.
+const { ink: INK, muted: MUTED, line: LINE, paper: PAPER, surface: WHITE, "accent-text": ACCENT, action: ACTION, "on-action": ON_ACTION } = PALETTE.light;
+const DARK = PALETTE.dark;
 
 const TABLE = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
 
@@ -41,16 +37,16 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
 .cta-a{display:block!important;text-align:center!important}
 }
 ${DARK_MEDIA}{
-.bg-page{background-color:#1a1b1e!important}
-.bg-card{background-color:#242427!important;border-color:#36363c!important}
-.bg-panel{background-color:#1d1e21!important;border-color:#36363c!important}
-.b-line{border-color:#36363c!important}
-.t-ink{color:#f4f4ef!important}
-.t-body{color:#cacacf!important}
-.t-muted{color:#9d9da3!important}
-.t-accent{color:#aeb8fa!important}
-.cta-td{background-color:#cdd2fb!important}
-.cta-a{color:#1c1c1e!important;border-color:#cdd2fb!important}
+.bg-page{background-color:${DARK.paper}!important}
+.bg-card{background-color:${DARK.surface}!important;border-color:${DARK.line}!important}
+.bg-panel{background-color:${DARK.surface}!important;border-color:${DARK.line}!important}
+.bg-card .bg-panel{background-color:${DARK.tile}!important}
+.b-line{border-color:${DARK.line}!important}
+.t-ink{color:${DARK.ink}!important}
+.t-muted{color:${DARK.muted}!important}
+.t-accent{color:${DARK["accent-text"]}!important}
+.cta-td{background-color:${DARK.action}!important}
+.cta-a{color:${DARK["on-action"]}!important;border-color:${DARK.action}!important}
 }`;
 
 /** Vertical spacing that Outlook respects (it ignores margins on tables). */
@@ -69,7 +65,7 @@ const logo = (size: 24 | 30) => `<table ${TABLE}><tr>
 
 /** A panel of rows split by hairlines, for site alerts. Rows are trusted HTML. */
 export function listPanel(rows: string[]) {
-  const body = rows.map((row, i) => `<tr><td class="b-line" style="padding:14px 0;${i ? "border-top:1px solid #e6e5df;" : ""}">${row}</td></tr>`).join("");
+  const body = rows.map((row, i) => `<tr><td class="b-line" style="padding:14px 0;${i ? "border-top:1px solid ${LINE};" : ""}">${row}</td></tr>`).join("");
   return block(`<table ${TABLE} width="100%" class="bg-panel" bgcolor="${PAPER}" style="background-color:${PAPER};border-radius:14px">
 <tr><td style="padding:4px 20px"><table ${TABLE} width="100%">${body}</table></td></tr></table>`, 20, 30);
 }
@@ -100,7 +96,7 @@ const noOrphan = (text: string) => esc(text).replace(/ (\S+)$/, "&nbsp;$1");
 
 export function renderEmail(e: EmailLayout): string {
   const paragraph = (text: string, last: boolean) =>
-    `<p class="t-body" style="margin:0 0 ${last ? 0 : 14}px;font-family:${SANS};font-size:16px;line-height:26px;color:${BODY}">${esc(text)}</p>`;
+    `<p class="t-ink" style="margin:0 0 ${last ? 0 : 14}px;font-family:${SANS};font-size:16px;line-height:26px;color:${INK}">${esc(text)}</p>`;
   return `<!doctype html>
 <html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -120,13 +116,13 @@ export function renderEmail(e: EmailLayout): string {
 ${logo(30)}
 </td></tr>
 <tr><td class="card bg-card" bgcolor="${WHITE}" style="padding:40px 40px 34px;border:1px solid ${LINE};border-radius:20px;background-color:${WHITE};word-wrap:break-word">
-<p class="t-accent" style="margin:0 0 14px;font-family:${SANS};font-size:14px;line-height:20px;font-weight:600;color:${IRIS_TEXT}">${esc(e.eyebrow)}</p>
+<p class="t-accent" style="margin:0 0 14px;font-family:${SANS};font-size:14px;line-height:20px;font-weight:600;color:${ACCENT}">${esc(e.eyebrow)}</p>
 <h1 class="h1 t-ink" style="margin:0 0 22px;font-family:${DISPLAY};font-size:32px;line-height:37px;font-weight:700;letter-spacing:-.9px;color:${INK}">${noOrphan(e.heading)}</h1>
 <p class="t-ink" style="margin:0 0 10px;font-family:${SANS};font-size:16px;line-height:26px;color:${INK}">${esc(e.greeting)}</p>
 ${e.paragraphs.map((p, i) => paragraph(p, i === e.paragraphs.length - 1)).join("\n")}
 ${e.visual ?? block("", 0, 26)}
-<table ${TABLE} class="cta-table"><tr><td class="cta-td" align="center" bgcolor="${INK}" style="border-radius:999px;background-color:${INK};mso-padding-alt:15px 28px">
-<a class="cta-a" href="${esc(e.button.url)}" target="_blank" style="display:inline-block;padding:15px 28px;border:1px solid ${INK};border-radius:999px;font-family:${SANS};font-size:15px;line-height:20px;font-weight:600;color:${WHITE};text-decoration:none;mso-padding-alt:0;mso-border-alt:none">${esc(e.button.label)}&nbsp;&nbsp;&rarr;</a>
+<table ${TABLE} class="cta-table"><tr><td class="cta-td" align="center" bgcolor="${ACTION}" style="border-radius:999px;background-color:${ACTION};mso-padding-alt:15px 28px">
+<a class="cta-a" href="${esc(e.button.url)}" target="_blank" style="display:inline-block;padding:15px 28px;border:1px solid ${ACTION};border-radius:999px;font-family:${SANS};font-size:15px;line-height:20px;font-weight:600;color:${ON_ACTION};text-decoration:none;mso-padding-alt:0;mso-border-alt:none">${esc(e.button.label)}&nbsp;&nbsp;&rarr;</a>
 </td></tr></table>
 </td></tr>
 <tr><td class="t-muted" style="padding:22px 4px 0;font-family:${SANS};font-size:12px;line-height:19px;color:${MUTED}">
@@ -144,7 +140,7 @@ export const mailText = (text: string) =>
 
 /** The one button of an email to a creator. */
 export const mailButton = (label: string, url: string, wide = false) =>
-  block(`<table ${TABLE}${wide ? ' width="100%"' : ""}><tr><td class="cta-td" align="center" bgcolor="${INK}" style="border-radius:999px;background-color:${INK}"><a class="cta-a" href="${esc(url)}" target="_blank" style="display:block;padding:13px 26px;font-family:${SANS};font-size:15px;line-height:20px;font-weight:600;color:${WHITE};text-align:center;text-decoration:none">${esc(label)}</a></td></tr></table>`, 6, wide ? 0 : 24);
+  block(`<table ${TABLE}${wide ? ' width="100%"' : ""}><tr><td class="cta-td" align="center" bgcolor="${ACTION}" style="border-radius:999px;background-color:${ACTION}"><a class="cta-a" href="${esc(url)}" target="_blank" style="display:block;padding:13px 26px;font-family:${SANS};font-size:15px;line-height:20px;font-weight:600;color:${ON_ACTION};text-align:center;text-decoration:none">${esc(label)}</a></td></tr></table>`, 6, wide ? 0 : 24);
 
 export const mailSignature = `<p class="t-ink" style="margin:24px 0 0;font-family:${SANS};font-size:16px;line-height:24px;font-weight:600;color:${INK}">Renan</p>
 <p class="t-muted" style="margin:0;font-family:${SANS};font-size:14px;line-height:21px;color:${MUTED}">Founder, buymeatokens</p>`;

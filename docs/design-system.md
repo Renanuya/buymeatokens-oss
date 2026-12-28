@@ -98,6 +98,10 @@ Colours are named by role in [`src/app/theme.css`](../src/app/theme.css) and cha
 own: `text-ink`, `text-muted`, `bg-surface`, `bg-paper`, `border-line`, `text-accent-text`, `bg-primary`, `text-danger-text`.
 Never use a hex colour or Tailwind's palette (`emerald-500`, `zinc-300`): it stays the same in the dark theme.
 
+Emails, link previews and the supporter wall can't read CSS. They take the same colours from
+[`src/lib/palette.ts`](../src/lib/palette.ts); `tests/palette.test.ts` fails when a value there differs from `theme.css`,
+or when an email or a link preview uses a colour of its own. The logo is drawn in [`src/lib/coin.ts`](../src/lib/coin.ts).
+
 The site's own steps are in [`src/app/globals.css`](../src/app/globals.css):
 
 | Instead of | Write |
