@@ -349,24 +349,27 @@ export async function earningsHistory(creatorId: string, mode: StripeMode, now =
     Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - HISTORY_MONTHS + 1 + i, 1),
   );
 
+  // One row per UTC day with support, however many payments it had; the months are added up from the days.
   const rs = await query(
-    `SELECT COALESCE(paid_at, created_at) AS at, amount_cents, units FROM donations
-     WHERE creator_id = ? AND status = 'paid' AND stripe_mode = ? AND COALESCE(paid_at, created_at) >= ?`,
+    `SELECT COALESCE(paid_at, created_at) / ${DAY_MS} AS day, SUM(amount_cents) AS cents, SUM(units) AS units, COUNT(*) AS count
+     FROM donations
+     WHERE creator_id = ? AND status = 'paid' AND stripe_mode = ? AND COALESCE(paid_at, created_at) >= ?
+     GROUP BY 1`,
     [creatorId, mode, monthStarts[0]],
   );
 
   const days: Bucket[] = Array.from({ length: HISTORY_DAYS }, (_, i) => ({ start: (firstDay + i) * DAY_MS, cents: 0, units: 0, count: 0 }));
   const months: Bucket[] = monthStarts.map((start) => ({ start, cents: 0, units: 0, count: 0 }));
   for (const row of rs.rows) {
-    const at = num(row.at) ?? 0;
+    const day = num(row.day) ?? 0;
     const add = (b: Bucket | undefined) => {
       if (!b) return;
-      b.cents += num(row.amount_cents) ?? 0;
+      b.cents += num(row.cents) ?? 0;
       b.units += num(row.units) ?? 0;
-      b.count += 1;
+      b.count += num(row.count) ?? 0;
     };
-    add(days[Math.floor(at / DAY_MS) - firstDay]);
-    const date = new Date(at);
+    add(days[day - firstDay]);
+    const date = new Date(day * DAY_MS);
     add(months[(date.getUTCFullYear() - d.getUTCFullYear()) * 12 + date.getUTCMonth() - d.getUTCMonth() + HISTORY_MONTHS - 1]);
   }
   return { days, months };
