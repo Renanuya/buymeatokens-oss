@@ -30,6 +30,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **Emails look like the site.** All six use the site's colors, cards, rows and buttons in both themes. A support email
+  opens with the amount on the dashboard's dark card and shows messages as the dashboard does, and links to the setting that
+  turns it off. The texts are shorter, reminder subjects say what is missing, and each button opens the step it is about.
 - **Discord notifications are cards.** Support and the test message are posted as one Components V2 card: a title,
   numbered supporters with their message and payment time, a divider, a line of details and a *View page* button.
   Missing details are left out rather than failing the message, and if Discord refuses a card the old plain message is

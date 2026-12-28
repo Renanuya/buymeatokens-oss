@@ -1,21 +1,24 @@
 import { appUrl } from "./config";
 import { num, query, str } from "./db";
 import { deliverEmail, emailConfigured, liveEmailEnabled, testEmailRecipient } from "./email";
-import { chipPanel, readmePreview, renderEmail, stepList, type Step } from "./email-layout";
+import { methodList, readmePreview, renderEmail, stepList, type Method, type Step } from "./email-layout";
 import { oneLine, shortName } from "./format";
 import { USDC_PAUSED } from "./usdc-status";
 
 export const WELCOME_TEMPLATE = "creator-welcome-v2";
 export const REMINDER_TEMPLATE = "creator-followup-v2";
 /** Part of preview-test slot names, so each new design can be test-sent once more. Live slots never change with it. */
-const EMAIL_DESIGN = "letter-v2";
+const EMAIL_DESIGN = "site-v3";
 export const REMINDER_DELAY = 60 * 60 * 1000;
 const RETRY_DELAY = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
 
-const PAYMENT_OPTIONS = USDC_PAUSED ? ["PayPal", "Stripe"] : ["PayPal", "Stripe", "USDC on Base"];
+/** In the words of the Payments page. */
+export const PAYPAL: Method = { name: "PayPal", detail: "PayPal balance and cards" };
+export const STRIPE: Method = { name: "Stripe", detail: "Cards, Apple Pay and Google Pay" };
+const PAYMENT_OPTIONS: Method[] = [PAYPAL, STRIPE, ...(USDC_PAUSED ? [] : [{ name: "USDC on Base", detail: "Straight to your crypto wallet" }])];
 const PAYMENT_OPTIONS_TEXT = USDC_PAUSED ? "PayPal or Stripe" : "PayPal, Stripe or USDC on Base";
-const PAID_TO = USDC_PAUSED ? "Paid straight to your account." : "Paid straight to your account or wallet.";
+const PAID_TO = USDC_PAUSED ? "Supporters pay straight to your own account." : "Supporters pay straight to your own account or wallet.";
 
 export type CreatorEmailKind = "welcome" | "payment" | "badge";
 export type CreatorEmailResult = "sent" | "skipped" | "not_configured" | "failed" | "unknown" | "test_mode";
@@ -112,62 +115,63 @@ export function nextReminderKind(user: Pick<CreatorEmailRecipient, "hasPaymentMe
 
 /**
  * One message, one purpose, one button. No code blocks or external assets.
- * Each email carries one small visual for its step: the setup checklist, the payment options, or
- * the README badge as visitors will see it.
+ * Each email carries one small visual for its step: the setup steps, the payment options, or the README badge as
+ * visitors will see it. The button does the step the email is about.
  */
 export function creatorEmail(user: Pick<CreatorEmailRecipient, "name" | "username">, kind: CreatorEmailKind) {
   const name = shortName(oneLine(user.name)) || user.username || "there";
   const base = appUrl();
   const hasPage = Boolean(user.username);
-  const claimPage = { label: "Set up my page", url: `${base}/onboarding` };
-  const reminderFooter = "A one-time reminder about finishing your buymeatokens setup.";
+  const claimPage = { label: "Claim my page", url: `${base}/onboarding` };
+  const reminderFooter = "You get this once, because your buymeatokens setup isn't finished. We won't remind you again.";
   const steps: Step[] = [
-    { title: "Claim your page", detail: "Pick the name supporters will visit", state: hasPage ? "done" : "now" },
+    { title: "Claim your page", detail: "The name people visit", state: hasPage ? "done" : "now" },
     { title: "Connect payments", detail: PAYMENT_OPTIONS_TEXT, state: hasPage ? "now" : "next" },
     { title: "Add your README badge", detail: "Let visitors find your page", state: "next" },
   ];
   const content = {
     welcome: {
       subject: "Welcome to buymeatokens",
-      preheader: "Three short steps between you and your first supporter.",
-      eyebrow: "Welcome aboard",
-      heading: "Three steps to your first supporter.",
+      preheader: hasPage ? "Your page name is claimed. Next, connect a way to get paid."
+        : "Claim your page name, connect payments and add your badge.",
+      eyebrow: "Welcome",
+      heading: "Three steps to your first supporter",
+      progress: { done: hasPage ? 1 : 0, of: 3 },
       paragraphs: [
-        "Thanks for joining buymeatokens. It gives your community a simple way to fund the AI tokens you build with.",
-        hasPage ? "Your page is already claimed. Next, connect a payment method from your dashboard."
-          : "Start by claiming your page name. It only takes a moment.",
+        hasPage ? "Thanks for signing up. Your page name is claimed. Next, connect a payment method so people can support you."
+          : "Thanks for signing up. Start with your page name, then connect a payment method so people can support you.",
       ],
       visual: stepList(steps),
       textVisual: steps.map((s, i) => `${i + 1}. ${s.title}${s.state === "done" ? " (done)" : ""}`),
-      button: hasPage ? { label: "Open my dashboard", url: `${base}/dashboard` } : claimPage,
+      button: hasPage ? { label: "Connect payments", url: `${base}/dashboard/stripe` } : claimPage,
       footer: "You're receiving this because you just signed up with GitHub.",
     },
     payment: {
-      subject: "Connect a payment method to start receiving support",
-      preheader: hasPage ? "Your page is ready. One step left before anyone can support you."
-        : "Claim your page and connect a payment method to start receiving support.",
+      subject: hasPage ? "Your page can't take payments yet" : "Claim your page to start getting support",
+      preheader: hasPage ? `Connect ${PAYMENT_OPTIONS_TEXT} and people can support you.`
+        : "Pick a page name, then connect a way to get paid.",
       eyebrow: hasPage ? "Step 2 of 3" : "Step 1 of 3",
-      heading: "Ready for your first supporter?",
-      paragraphs: hasPage ? [
-        "Your page is ready, but supporters can't buy you tokens until a payment method is connected.",
-        "Use whichever option works for you. You can add more later.",
-      ] : [
-        "Your account is ready, but you haven't claimed your page yet, so supporters can't buy you tokens.",
-        "Pick a page name, then connect whichever payment option works for you.",
+      heading: hasPage ? "Connect a way to get paid" : "Claim your page",
+      progress: { done: hasPage ? 1 : 0, of: 3 },
+      paragraphs: [
+        hasPage ? "Your page is ready, but nobody can support you until a payment method is connected. Pick one now. You can add more later."
+          : "Your account is ready, but it doesn't have a page yet, so nobody can support you. Pick a page name, then connect one of these.",
+        `${PAID_TO} 0% platform fee.`,
       ],
-      visual: chipPanel("Ways to get paid", PAYMENT_OPTIONS, `${PAID_TO} 0% platform commission.`),
-      textVisual: [`Options: ${PAYMENT_OPTIONS_TEXT}. Paid straight to you, 0% platform commission.`],
-      button: hasPage ? { label: "Add a payment method", url: `${base}/dashboard/stripe` } : claimPage,
+      visual: methodList(PAYMENT_OPTIONS),
+      textVisual: PAYMENT_OPTIONS.map((m) => `- ${m.name}: ${m.detail}`),
+      button: hasPage ? { label: "Connect payments", url: `${base}/dashboard/stripe` } : claimPage,
       footer: reminderFooter,
     },
     badge: {
       subject: "Your README badge is ready to share",
-      preheader: "One line in your README and people can find your page.",
+      preheader: "Add one line to your README, and visitors can find your page.",
       eyebrow: "Step 3 of 3",
-      heading: "Let people find your page.",
+      heading: "Add your badge to a README",
+      progress: { done: 2, of: 3 },
       paragraphs: [
-        "Your payment method is connected, so your page can receive support. The last step is helping people find it.",
-        "Add your badge to a project README. Visitors can click it to land on your page and buy you tokens.",
+        "Payments are connected, so your page can receive support. Now people need to find it.",
+        "Put the badge in a project's README. Anyone who clicks it lands on your page.",
       ],
       visual: readmePreview(),
       textVisual: [],

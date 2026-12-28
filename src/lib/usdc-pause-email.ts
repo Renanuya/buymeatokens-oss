@@ -1,8 +1,8 @@
 import { appUrl } from "./config";
-import { deliverOnce, type CreatorEmailResult } from "./creator-emails";
+import { deliverOnce, PAYPAL, STRIPE, type CreatorEmailResult } from "./creator-emails";
 import { query, str } from "./db";
 import { emailConfigured, liveEmailEnabled } from "./email";
-import { chipPanel, renderEmail } from "./email-layout";
+import { methodList, renderEmail, type Method } from "./email-layout";
 import { oneLine, shortName } from "./format";
 import { USDC_PAUSED } from "./usdc-status";
 
@@ -17,22 +17,27 @@ export function usdcPausedEmail(creator: { name: string; username: string | null
   const name = shortName(oneLine(creator.name)) || creator.username || "there";
   const others = creator.otherMethods;
   const content = {
-    subject: "USDC payments are paused on buymeatokens",
+    subject: "USDC payments are paused on your page",
     preheader: others.length ? "Your other payment methods keep working." : "Your page can't take payments until you add another method.",
     eyebrow: "A change to your payments",
-    heading: "USDC payments are paused.",
+    heading: "USDC payments are paused",
     paragraphs: [
-      "We've made USDC inactive on every buymeatokens page because of legal uncertainty. We don't have a confirmed date for turning it back on. Your page still shows USDC, with a short note explaining why it can't be used.",
+      "We've turned USDC off on every buymeatokens page because of legal uncertainty. We don't have a confirmed date for turning it back on.",
       others.length
         ? `Supporters can still pay you with ${others.join(" and ")}, so there's nothing you need to do.`
-        : "USDC was the only way to pay you, so your page can't receive support right now. If PayPal or Stripe is available in your country, you can connect one from your dashboard.",
-      "USDC you already received went straight to your wallet and isn't affected. Your past support stays on your page. We've kept your wallet address, and you can remove it at any time.",
+        : "USDC was the only way to pay you, so your page can't receive support right now. If PayPal or Stripe is available in your country, you can connect one now.",
+      "USDC you already received went straight to your wallet and isn't affected, and your past support stays on your page. We've kept your wallet address. You can remove it at any time.",
     ],
     footer: "You're receiving this because you connected a USDC wallet to your buymeatokens page.",
   };
   const button = { label: "Open payment settings", url: `${appUrl()}/dashboard/stripe` };
-  const caption = others.length ? "USDC is inactive for now." : "USDC is inactive for now. PayPal and Stripe depend on your country.";
-  const visual = chipPanel(others.length ? "Still active on your page" : "Other ways to get paid", others.length ? others : ["PayPal", "Stripe"], caption);
+  const status = (method: Method): Method =>
+    ({ ...method, status: others.includes(method.name) ? { state: "on", label: "On" } : { state: "off", label: "Not connected" } });
+  const visual = methodList([
+    { name: "USDC on Base", detail: "Your page shows a note about it", status: { state: "warning", label: "Paused" } },
+    status(PAYPAL),
+    status(STRIPE),
+  ]);
   const text = [`Hi ${name},`, "", content.heading, "", ...content.paragraphs.flatMap((p) => [p, ""]),
     `${button.label}: ${button.url}`, "", "Stuck on anything? Just reply to this email.", "",
     "Renan", "Founder, buymeatokens", "", content.footer].join("\n");

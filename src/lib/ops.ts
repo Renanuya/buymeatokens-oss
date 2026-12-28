@@ -11,7 +11,7 @@ import { createHash } from "node:crypto";
 import { appUrl } from "./config";
 import { num, query } from "./db";
 import { deliverEmail, emailConfigured, testEmailRecipient } from "./email";
-import { listPanel, monoLine, renderEmail } from "./email-layout";
+import { listRows, problemRow, renderEmail } from "./email-layout";
 import { describeForLog, logError } from "./redact";
 
 const DETAIL_MAX = 400;
@@ -105,7 +105,7 @@ export function opsAlertEmail(events: DueEvent[], base = appUrl()) {
     ? `Site alert: ${events[0].tag}`
     : `Site alert: ${events.length} problems`;
   const when = (ms: number) => new Date(ms).toISOString().slice(0, 16).replace("T", " ") + " UTC";
-  const visual = listPanel(events.map((e) => monoLine(`${e.tag} · ${e.newCount}× · last ${when(e.lastAt)}`, e.detail)));
+  const visual = listRows(events.map((e) => problemRow({ title: e.tag, count: `${e.newCount}×`, last: `Last at ${when(e.lastAt)}`, detail: e.detail })));
   const paragraphs = [
     `${total === 1 ? "One problem was" : `${total.toLocaleString("en-US")} problems were`} recorded since the last alert, in ${events.length === 1 ? "one group" : `${events.length} groups`}.`,
     "A group that keeps happening is mailed again at most once an hour. The admin page lists the last seven days.",
@@ -114,7 +114,7 @@ export function opsAlertEmail(events: DueEvent[], base = appUrl()) {
     title: subject,
     preheader: events.map((e) => e.tag).join(", "),
     eyebrow: "Site alert",
-    heading: events.length === 1 ? "Something needs a look." : `${events.length} things need a look.`,
+    heading: events.length === 1 ? "Something needs a look" : `${events.length} things need a look`,
     greeting: "Hi,",
     paragraphs,
     visual,

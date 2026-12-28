@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 import { appUrl } from "./config";
 import { num, query, str } from "./db";
 import { deliverEmail, emailConfigured, liveEmailEnabled } from "./email";
-import { listPanel, renderEmail, supportRow } from "./email-layout";
+import { listRows, noteRow, renderEmail, supportRow } from "./email-layout";
 import { formatTokens, formatUsd, oneLine, shortName } from "./format";
 import { recordOpsEvent } from "./ops";
 
@@ -62,43 +62,55 @@ export function supportEmail(creator: { displayName: string; username: string },
   const subject = `${test ? "[Test] " : ""}${one ? `${who} bought you ${formatTokens(one.units)} tokens`
     : `${counted.length} supporters bought you ${formatTokens(total)} tokens`}`;
   const heading = one ? `You just got ${formatTokens(total)} tokens.` : `You got ${formatTokens(total)} tokens from ${counted.length} supporters.`;
-  const paragraphs = [
+  // The email's dark card already says this, so only the plain text spells it out.
+  const summary =
     one
       ? `${who} supported your page with ${formatUsd(one.amountCents)} via ${METHOD_LABEL[one.method] ?? one.method}.`
-      : `${counted.length} people supported your page, ${formatUsd(cents)} in all.`,
+      : `${counted.length} people supported your page, ${formatUsd(cents)} in all.`;
+  const paragraphs = [
     ...(test ? [one ? "This was a test-mode payment, so no real money moved." : "These were test-mode payments, so no real money moved."] : []),
     ...(!test && sim.length ? [`This batch also had ${sim.length} test-mode payment${sim.length === 1 ? "" : "s"} worth ${formatUsd(sim.reduce((sum, i) => sum + i.amountCents, 0))}. Test payments are not counted above and no real money moved.`] : []),
-    "A thank-you goes a long way: reply to or like a message from your dashboard and it shows on your page.",
+    "Say thanks with a like or a reply. It shows next to their support on your page.",
   ];
   const listed = [...live, ...sim].slice(0, LISTED);
   const rows = listed.map((i) => supportRow({
     name: cleanName(i.supporterName, 60) || "Someone",
-    meta: `${formatTokens(i.units)} tokens · ${METHOD_LABEL[i.method] ?? i.method}${i.test ? " · test" : ""}`,
+    meta: `${formatTokens(i.units)} AI tokens · ${METHOD_LABEL[i.method] ?? i.method}${i.test ? " · test" : ""}`,
     message: i.message.trim(),
     amount: `+${formatUsd(i.amountCents)}`,
   }));
   const more = items.length - listed.length;
   const url = `${base}/dashboard#recent-support`;
+  const footer = "You get this email when someone supports your buymeatokens page.";
+  const footerLink = { label: "Turn off these emails", url: `${base}/dashboard/account#emails` };
+  // One payment without a message has nothing to add to the dark card.
+  const visual = items.length === 1 && !items[0].message.trim() ? undefined
+    : listRows(more > 0 ? [...rows, noteRow(`and ${more} more on your dashboard`)] : rows);
   const html = renderEmail({
     title: subject,
     preheader: one?.message.trim() ? `“${cleanName(one.message, 90)}”` : `${formatUsd(cents)} in support for your page.`,
     eyebrow: test ? "Test payment" : "New support",
     heading,
+    total: {
+      amount: `+${formatTokens(total)} AI tokens`,
+      line: one ? `${formatUsd(one.amountCents)} from ${who}, paid ${one.method === "stripe" ? "by" : "with"} ${METHOD_LABEL[one.method] ?? one.method}` : `${formatUsd(cents)} from ${counted.length} supporters`,
+    },
     greeting: `Hi ${firstName},`,
     paragraphs,
-    visual: listPanel(more > 0 ? [...rows, `<p class="t-muted" style="margin:0;font-family:Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;line-height:19px;color:#6b6b70">and ${more} more on your dashboard</p>`] : rows),
+    visual,
     button: { label: "Say thanks", url },
-    footer: "You get this email when someone supports your buymeatokens page. You can turn it off under Account in your dashboard.",
+    footer,
+    footerLink,
     signature: false,
   });
-  const text = [`Hi ${firstName},`, "", heading, "", ...paragraphs.flatMap((p) => [p, ""]),
+  const text = [`Hi ${firstName},`, "", heading, "", ...[summary, ...paragraphs].flatMap((p) => [p, ""]),
     ...listed.flatMap((i) => [
       `+${formatUsd(i.amountCents)}  ${cleanName(i.supporterName, 60) || "Someone"} (${formatTokens(i.units)} tokens, ${METHOD_LABEL[i.method] ?? i.method}${i.test ? ", test" : ""})`,
       ...(i.message.trim() ? [`  "${i.message.trim()}"`] : []),
     ]),
     ...(more > 0 ? [`and ${more} more on your dashboard`] : []), "",
     `Say thanks: ${url}`, "",
-    "You get this email when someone supports your buymeatokens page. You can turn it off under Account in your dashboard."].join("\n");
+    footer, `${footerLink.label}: ${footerLink.url}`].join("\n");
   return { subject, html, text };
 }
 

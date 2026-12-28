@@ -148,9 +148,28 @@ secrets. Alerts go to `OPS_ALERT_TO`, or to `EMAIL_TEST_TO` when that's empty.
 
 ## Templates
 
-Each template has one heading, two short paragraphs, one small visual for its step and one button. The shared
-layout in `src/lib/email-layout.ts` uses tables and inline styles only: no images, web fonts, external assets or
-JavaScript, and exactly one link. It includes a dark theme for clients that support `prefers-color-scheme`.
+Six emails share one layout, `src/lib/email-layout.ts`: welcome, payment reminder, badge reminder, support, USDC pause
+and, for operators, site alerts. It repeats the site's own parts ([design-system.md](design-system.md)): the page gray, the
+card, the setup's progress line, the payment rows with a status dot, the dashboard's dark card and message bubble, and
+the black button (white in the dark theme). `EMAIL_COLORS` repeats `src/app/theme.css`; a test fails when they differ.
+
+Rules for a new or changed email:
+
+- **One email, one job, one button.** The button does the step the email is about and opens the screen for it.
+- **The subject says what happened or what is missing**, in about 50 characters, without the site's name (the sender
+  already says it; the welcome is the exception). The preheader adds something new instead of repeating it.
+- **The news comes first.** A payment starts with the amount. Leave out sentences that only introduce others.
+- **Say why the person got it**, in the footer. An email that can be turned off also links to that setting, the only
+  link beside the button. Nobody uses a "noreply" address: replies reach a mailbox someone reads.
+- **The plain text version says the same**, with every address written out.
+- **Tables and inline styles only:** no images, web fonts, external assets or JavaScript, so nothing is missing when a
+  client blocks images. Text is at least 16px in paragraphs and 12px anywhere. The dark theme works in clients that support
+  `prefers-color-scheme`; others show the light one or their own version of it.
+
+Sources: [Postmark on transactional email](https://postmarkapp.com/guides/transactional-email-best-practices) and
+[on receipts](https://postmarkapp.com/guides/receipt-and-invoice-email-best-practices),
+[Google's sender guidelines](https://support.google.com/mail/answer/14229414).
+
 Admins can preview every variant at *Admin → Preview emails* (desktop/mobile, light/dark, inbox line and plain text).
 
 ## Configuration

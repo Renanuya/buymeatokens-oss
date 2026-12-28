@@ -323,14 +323,17 @@ describe("support email content", () => {
     const { html } = supportEmail({ displayName: "Ada", username: "ada" }, [
       { ...item, supporterName: "maya.lindqvist@protonmail.com", message: "https://github.com/octocat/a-very-long-repository-name" },
     ]);
-    for (const text of ["maya.lindqvist@protonmail.com", "&ldquo;https://github.com/"]) {
+    for (const text of ["maya.lindqvist@protonmail.com", "https://github.com/"]) {
       expect(html).toMatch(new RegExp(`<p [^>]*word-break:break-word[^>]*>${text}`));
     }
   });
 
-  it("names the payment method and has one link", () => {
+  it("names the payment method, has one button and says where to turn these emails off", () => {
     const { html, text } = supportEmail({ displayName: "Ada", username: "ada" }, [{ ...item, supporterName: "Grace", message: "" }]);
     expect(text).toContain("via USDC on Base");
-    expect(html.match(/<a\s/g)).toHaveLength(1);
+    expect(html).toContain("$5 from Grace, paid with USDC on Base");
+    expect(html.match(/<a\s/g)).toHaveLength(2);
+    expect(html.match(/class="cta-a"/g)).toHaveLength(1);
+    for (const body of [html, text]) expect(body).toContain("/dashboard/account#emails");
   });
 });
