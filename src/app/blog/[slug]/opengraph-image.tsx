@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 import { CoinMark } from "@/components/coin-mark";
+import { PALETTE } from "@/lib/palette";
 import { categoryOf } from "@/lib/blog";
 import { cachedPost } from "@/lib/blog-cache";
 
@@ -15,11 +16,7 @@ export const contentType = "image/png";
 export const revalidate = 300;
 export const generateStaticParams = () => [];
 
-const INK = "#1c1c1e";
-const PAPER = "#f6f6f1";
-const LILAC = "#cdd2fb";
-const IRIS = "#5b6cf2";
-const MUTED = "#66666b";
+const { ink: INK, paper: PAPER, lilac: LILAC, iris: IRIS, muted: MUTED } = PALETTE.light;
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const post = await cachedPost((await params).slug);

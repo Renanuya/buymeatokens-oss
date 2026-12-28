@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { SPARK_PATH } from "@/lib/coin";
 import styles from "./flippable-token.module.css";
 
 const METALLIC_KEY = "bmt-token-metallic";
@@ -23,7 +24,7 @@ export function CoinBody({ unlocked = false }: { unlocked?: boolean }) {
       <span className={styles.front}>
         <span className={unlocked ? METALLIC_SURFACE : styles.surface}>
           <svg viewBox="18 16.5 28 28" className={styles.spark}>
-            <path d="M32 17.5C32.8 24.7 37.8 29.7 45 30.5C37.8 31.3 32.8 36.3 32 43.5C31.2 36.3 26.2 31.3 19 30.5C26.2 29.7 31.2 24.7 32 17.5Z" fill="currentColor" />
+            <path d={SPARK_PATH} fill="currentColor" />
           </svg>
         </span>
       </span>

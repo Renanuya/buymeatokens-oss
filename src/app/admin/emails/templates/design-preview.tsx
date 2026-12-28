@@ -59,7 +59,7 @@ export function EmailDesignPreview({ html, from, subject, preheader }: {
           <p className="truncate text-sm text-muted">{preheader}</p>
         </div>
       </div>
-      <div className={theme === "dark" ? "bg-[#1a1b1e]" : "bg-[#f5f5f7]"}>
+      <div className={theme === "dark" ? "preview-dark bg-paper" : "preview-light bg-surface"}>
         <iframe
           title={`${subject} (email preview)`}
           ref={preview}

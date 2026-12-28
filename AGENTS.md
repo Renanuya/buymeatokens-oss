@@ -35,6 +35,10 @@ POSTGRES_URL=postgres://x:y@127.0.0.1:9/none npm run build   # an unreachable UR
 - **Shared UI parts:** read [docs/design-system.md](docs/design-system.md) before writing anything people see. Buttons,
   fields, cards, dialogs and colours come from there, never from hand-written classes. `npm run check:ui` fails in CI
   when a file gains a hand-written style.
+- **Nothing custom:** colours, the logo and every other visual value come from the design system, also outside the
+  site's pages: emails, link previews, badges and the website button. Colours are the tokens in `src/app/theme.css`;
+  code that can't read CSS uses `src/lib/palette.ts`, which a test keeps equal to them. The logo is `src/lib/coin.ts`,
+  followed by `npm run logo`. Never write a new hex value by hand. If something is missing, add it to the design system.
 - **UI:** app screens (setup, dashboard) are calm and compact, in the site's palette (paper, ink, lilac, iris).
   Setup steps live in one centered white card: an icon tile, a short title and one muted line, then the fields.
   Controls in a row share one height. Don't add step lists, big side headlines, decorative previews, fake mockups or

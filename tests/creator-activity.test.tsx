@@ -334,11 +334,11 @@ describe("registration welcome and one conditional one-hour reminder", () => {
       // The welcome only asks for a reply; the reminders each have one button. The footer is the same in all of them.
       const [content, footer] = email.html.split("Founder, buymeatokens");
       expect(content.match(/href=/g) ?? []).toHaveLength(kind === "welcome" ? 0 : 1);
-      expect(content).not.toContain("&#10022;");
-      for (const text of ["&#10022;", "github.com/Renanuya/buymeatokens-oss", "discord.gg/", "/terms", "/privacy", "Made for builders."]) expect(footer).toContain(text);
+      expect(content).not.toContain("/images/logo.png");
+      for (const text of ["/images/logo.png", "github.com/Renanuya/buymeatokens-oss", "discord.gg/", "/terms", "/privacy", "Made for builders."]) expect(footer).toContain(text);
       expect(email.text.split(/\s+/).length).toBeLessThan(130);
       expect(email.html).not.toContain("<pre");
-      expect(email.html).not.toContain("<img");
+      expect(email.html.match(/<img[^>]*>/g)).toEqual([expect.stringContaining("/images/logo.png")]);
     }
     expect(creatorEmail({ name: "Maker", username: null }, "payment").text).toContain("/onboarding");
     expect(creatorEmail({ name: "Maker", username: "maker" }, "badge").text).toContain("/dashboard#readme-badge");

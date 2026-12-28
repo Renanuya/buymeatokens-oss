@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 import { CoinMark } from "@/components/coin-mark";
+import { PALETTE } from "@/lib/palette";
 import { appUrl } from "@/lib/config";
 import { cardLines, cardName, cardStats } from "@/lib/creator-card";
 import { getStats, goalReached } from "@/lib/donations";
@@ -17,12 +18,7 @@ export const alt = "A creator page on buymeatokens";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const INK = "#1c1c1e";
-const PAPER = "#f6f6f1";
-const LILAC = "#cdd2fb";
-const IRIS = "#5b6cf2";
-const MUTED = "#66666b";
-const LINE = "#e3e2dc";
+const { ink: INK, paper: PAPER, lilac: LILAC, iris: IRIS, muted: MUTED, line: LINE, surface: SURFACE } = PALETTE.light;
 
 /** The GitHub avatar as a data URL, or null (then the card shows initials). Only GitHub's avatar host is fetched. */
 async function avatarData(url: string | null): Promise<string | null> {
@@ -152,7 +148,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
           </div>
           <div style={{ display: "flex", alignItems: "center", height: 80, padding: "0 34px 0 14px", borderRadius: 40, background: INK, gap: 18 }}>
             <CoinMark size={52} />
-            <div style={{ display: "flex", fontSize: 32, fontWeight: 600, color: "#ffffff", letterSpacing: "-0.6px" }}>Buy me AI tokens</div>
+            <div style={{ display: "flex", fontSize: 32, fontWeight: 600, color: SURFACE, letterSpacing: "-0.6px" }}>Buy me AI tokens</div>
           </div>
         </div>
       </div>

@@ -74,17 +74,21 @@
   link.setAttribute("aria-label", "Buy me AI tokens on buymeatokens");
   link.title = "Buy me AI tokens";
 
-  // The logo: the token coin (src/lib/coin.ts).
-  var ns = "http://www.w3.org/2000/svg";
-  var coin = document.createElementNS(ns, "svg");
-  coin.setAttribute("viewBox", "3.75 4.5 56.5 56.5");
-  coin.setAttribute("aria-hidden", "true");
-  [
+  // The logo: the token coin.
+  // logo:start, written by `npm run logo` from src/lib/coin.ts
+  var coinBox = "3.75 4.5 56.5 56.5";
+  var coinShapes = [
     ["circle", { cx: 32, cy: 35, r: 26, fill: t[2] }],
     ["circle", { cx: 32, cy: 30.5, r: 26, fill: t[3] }],
     ["circle", { cx: 32, cy: 30.5, r: 20.5, fill: "#dfe3fd" }],
     ["path", { d: "M32 17.5C32.8 24.7 37.8 29.7 45 30.5C37.8 31.3 32.8 36.3 32 43.5C31.2 36.3 26.2 31.3 19 30.5C26.2 29.7 31.2 24.7 32 17.5Z", fill: "#1c1c1e" }],
-  ].forEach(function (shape) {
+  ];
+  // logo:end
+  var ns = "http://www.w3.org/2000/svg";
+  var coin = document.createElementNS(ns, "svg");
+  coin.setAttribute("viewBox", coinBox);
+  coin.setAttribute("aria-hidden", "true");
+  coinShapes.forEach(function (shape) {
     var el = document.createElementNS(ns, shape[0]);
     for (var name in shape[1]) el.setAttribute(name, shape[1][name]);
     coin.appendChild(el);

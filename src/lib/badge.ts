@@ -1,6 +1,6 @@
 import { INTER_TIGHT_600, INTER_TIGHT_700, type BadgeFont } from "./badge-font";
 import { BADGE_BACKGROUNDS, TEST_MARK, type BadgeStyle, type BadgeTheme } from "./badge-options";
-import { COIN_COLORS, FLAT_SPARK_TRANSFORM, SPARK_PATH } from "./coin";
+import { COIN_COLORS, flatCoin } from "./coin";
 import { formatTokens } from "./format";
 import * as fa from "./font-awesome";
 
@@ -70,10 +70,7 @@ export function baselineFor(font: BadgeFont, size: number, centerY: number) {
  */
 export function logo(x: number, y: number, size: number, bg: string) {
   const disc = bg === COIN_COLORS.ring ? WHITE : COIN_COLORS.ring;
-  return (
-    `<g transform="translate(${n(x)} ${n(y)}) scale(${size / 64})"><circle cx="32" cy="32" r="29.5" fill="${disc}" stroke="${COIN_COLORS.rim}" stroke-width="5"/>` +
-    `<path transform="${FLAT_SPARK_TRANSFORM}" d="${SPARK_PATH}" fill="${COIN_COLORS.spark}"/></g>`
-  );
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${size / 64})">${flatCoin(disc)}</g>`;
 }
 
 /** Standalone SVGs cannot reference the site's icon components. Use the same filled paths and rotation. */

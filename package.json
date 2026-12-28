@@ -9,6 +9,7 @@
     "check:typography": "node scripts/check-typography.mjs",
     "check:ui": "node scripts/check-ui.mjs",
     "lint": "oxlint",
+    "logo": "tsx scripts/build-logo.ts",
     "db:seed": "tsx scripts/seed.ts",
     "test": "vitest run",
     "test:postgres": "node -e \"process.env.TEST_POSTGRES_URL || (console.error('Set TEST_POSTGRES_URL, see docs/development.md'), process.exit(1))\" && vitest run tests/webhooks.test.ts tests/reconcile.test.ts tests/paypal-ipn.test.ts tests/usdc-payments.test.ts",
