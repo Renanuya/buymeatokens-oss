@@ -68,22 +68,25 @@ export async function addEndpoint(
   const id = newId();
   const secret = newSecret();
   const limit = { error: `You can have up to ${MAX_ENDPOINTS} endpoints. Delete one first.` };
-  try {
-    // The lowest free slot, and UNIQUE (creator_id, slot) with slot <= 3 holds the limit even for concurrent adds.
-    const rs = await query(
-      `INSERT INTO webhook_endpoints (id, creator_id, slot, url, secret_enc, created_at)
-       SELECT ?::text, ?::text, s.slot, ?::text, ?::text, ?::bigint
-       FROM (SELECT MIN(n) AS slot FROM generate_series(1, ${MAX_ENDPOINTS}) n
-             WHERE NOT EXISTS (SELECT 1 FROM webhook_endpoints WHERE creator_id = ? AND slot = n)) s
-       WHERE s.slot IS NOT NULL
-       RETURNING id`,
-      [id, creatorId, checked.url.toString(), encrypt(secret), deps.now ?? Date.now(), creatorId],
-    );
-    return rs.rows.length ? { id, secret } : limit;
-  } catch (error) {
-    if (isUniqueViolation(error)) return limit;
-    throw error;
+  // The lowest free slot, and UNIQUE (creator_id, slot) with slot <= 3 holds the limit even for concurrent adds. An add
+  // that loses its slot to another one looks again: each loss means a slot was filled, so it ends.
+  for (let attempt = 0; attempt <= MAX_ENDPOINTS; attempt++) {
+    try {
+      const rs = await query(
+        `INSERT INTO webhook_endpoints (id, creator_id, slot, url, secret_enc, created_at)
+         SELECT ?::text, ?::text, s.slot, ?::text, ?::text, ?::bigint
+         FROM (SELECT MIN(n) AS slot FROM generate_series(1, ${MAX_ENDPOINTS}) n
+               WHERE NOT EXISTS (SELECT 1 FROM webhook_endpoints WHERE creator_id = ? AND slot = n)) s
+         WHERE s.slot IS NOT NULL
+         RETURNING id`,
+        [id, creatorId, checked.url.toString(), encrypt(secret), deps.now ?? Date.now(), creatorId],
+      );
+      return rs.rows.length ? { id, secret } : limit;
+    } catch (error) {
+      if (!isUniqueViolation(error)) throw error;
+    }
   }
+  return limit;
 }
 
 /**
