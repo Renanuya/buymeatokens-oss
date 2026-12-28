@@ -7,19 +7,18 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
-import { TextButton } from "@/components/ui/text-link";
 import { REPORT_DETAILS_MAX, REPORT_EMAIL_MAX, REPORT_REASONS } from "@/lib/report-reasons";
 import { reportPageAction } from "./report-action";
 
-/** The quiet link at the end of a creator's page, and the dialog it opens. */
+/** The button in the header of a creator's page, and the dialog it opens. */
 export function ReportPage({ username, name }: { username: string; name: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <TextButton look="quiet" type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-2">
+      <Button look="secondary" size="sm" type="button" aria-haspopup="dialog" title="Report this page" onClick={() => setOpen(true)}>
         <SolidGlyph name="flag" className="size-3.5" />
-        Report this page
-      </TextButton>
+        <span>Report<span className="sr-only"> this page</span></span>
+      </Button>
       {open && <ReportDialog username={username} name={name} onClose={() => setOpen(false)} />}
     </>
   );

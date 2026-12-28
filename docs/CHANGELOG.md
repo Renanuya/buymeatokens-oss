@@ -8,7 +8,7 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
-- **Report a page.** Every creator page has a *Report this page* link at its end. A visitor picks a reason, can add
+- **Report a page.** Every creator page has a *Report* button beside the name. A visitor picks a reason, can add
   details and an email address, and needs no account. Admins read reports at `/admin/reports`, close them as resolved or
   dismissed with a note, and get an email alert when one comes in. The creator isn't told, and no number of reports
   changes a page by itself. What a reporter typed is deleted 90 days after the report is closed (part of
