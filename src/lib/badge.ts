@@ -1,6 +1,6 @@
 import { INTER_TIGHT_600, INTER_TIGHT_700, type BadgeFont } from "./badge-font";
 import { BADGE_BACKGROUNDS, TEST_MARK, type BadgeStyle, type BadgeTheme } from "./badge-options";
-import { COIN_BOX, COIN_COLORS, SPARK_PATH } from "./coin";
+import { COIN_COLORS, FLAT_SPARK_TRANSFORM, SPARK_PATH } from "./coin";
 import { formatTokens } from "./format";
 import * as fa from "./font-awesome";
 
@@ -65,17 +65,14 @@ export function baselineFor(font: BadgeFont, size: number, centerY: number) {
 }
 
 /**
- * The logo, `size` wide, with its top left corner at `x`, `y`. Where the badge has the colour of the coin's ring or
- * rim, that part takes another one, so the coin keeps its shape.
+ * The flat logo, `size` wide, with its top left corner at `x`, `y`. The disc is white where the badge has the disc's
+ * own colour, so the logo keeps its shape.
  */
 export function logo(x: number, y: number, size: number, bg: string) {
-  const rim = bg === COIN_COLORS.rim ? IRIS_INK : COIN_COLORS.rim;
-  const ring = bg === COIN_COLORS.ring ? WHITE : COIN_COLORS.ring;
-  const scale = size / COIN_BOX.size;
+  const disc = bg === COIN_COLORS.ring ? WHITE : COIN_COLORS.ring;
   return (
-    `<g transform="translate(${n(x - COIN_BOX.x * scale)} ${n(y - COIN_BOX.y * scale)}) scale(${scale})">` +
-    `<circle cx="32" cy="35" r="26" fill="${rim}"/><circle cx="32" cy="30.5" r="26" fill="${ring}"/>` +
-    `<circle cx="32" cy="30.5" r="20.5" fill="${COIN_COLORS.face}"/><path d="${SPARK_PATH}" fill="${COIN_COLORS.spark}"/></g>`
+    `<g transform="translate(${n(x)} ${n(y)}) scale(${size / 64})"><circle cx="32" cy="32" r="32" fill="${disc}"/>` +
+    `<path transform="${FLAT_SPARK_TRANSFORM}" d="${SPARK_PATH}" fill="${COIN_COLORS.spark}"/></g>`
   );
 }
 

@@ -30,7 +30,7 @@
   if (!inline && document.querySelector("[data-buymeatokens-floating]")) return;
 
   // [background, text, the coin's rim, the coin's ring, hairline]. The rim and ring differ where the button has their
-  // colour (the same rule as `logo` in src/lib/badge.ts).
+  // colour, so the coin keeps its shape.
   var THEMES = {
     dark: ["#1c1c1e", "#ffffff", "#5b6cf2", "#cdd2fb", "rgba(255,255,255,.14)"],
     light: ["#ffffff", "#1c1c1e", "#5b6cf2", "#cdd2fb", "rgba(28,28,30,.14)"],
