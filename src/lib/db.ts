@@ -593,6 +593,15 @@ CREATE TABLE IF NOT EXISTS admin_actions (
 );
 CREATE INDEX IF NOT EXISTS admin_actions_user ON admin_actions(user_id, created_at DESC);
 ALTER TABLE admin_actions ENABLE ROW LEVEL SECURITY;
+
+-- Sessions someone logged out of. The session itself is only a signed cookie, so this is what makes a copy of it stop
+-- working too. session_hash is a SHA-256; no account is stored. Rows can go once expires_at (Unix ms) has passed.
+CREATE TABLE IF NOT EXISTS ended_sessions (
+  session_hash TEXT PRIMARY KEY,
+  expires_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ended_sessions_expires ON ended_sessions(expires_at);
+ALTER TABLE ended_sessions ENABLE ROW LEVEL SECURITY;
 `;
 
 export type Row = Record<string, unknown>;
