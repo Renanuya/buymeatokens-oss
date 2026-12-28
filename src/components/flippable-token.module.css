@@ -135,6 +135,50 @@
   to { transform: rotateX(calc(var(--rest-angle) - 6deg)) rotateY(354deg); }
 }
 
+/* The landing intro (preloader.tsx): the same coin, tossed in the middle of the screen until the page has loaded. The
+   last toss comes down on the headline, so the size here must match .button. The toss moves with `translate`, which
+   `scale` does not multiply. */
+.introCoin {
+  position: relative;
+  display: block;
+  width: .86em;
+  height: .86em;
+  min-width: 44px;
+  min-height: 44px;
+}
+.introCoin .flight { scale: 1.5; animation: intro-toss 1.1s infinite both; }
+.introCoin .coin { animation: intro-spin 1.1s cubic-bezier(.3, .5, .5, 1) infinite both; }
+.introShadow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 130%;
+  height: 12%;
+  border-radius: 50%;
+  background: light-dark(#1c1c1e, #000);
+  filter: blur(6px);
+  opacity: .16;
+  animation: intro-shadow 1.1s infinite both;
+}
+/* The coin in the headline stays away until the intro's coin has landed on it. */
+:global(.bmt-coin-in-flight) .button { visibility: hidden; }
+
+@keyframes intro-toss {
+  0% { translate: 0 0; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  45% { translate: 0 max(-22svh, -2.4em); animation-timing-function: cubic-bezier(.6, 0, .85, .5); }
+  88% { translate: 0 0; animation-timing-function: ease-out; }
+  94% { translate: 0 -.08em; animation-timing-function: ease-in; }
+  100% { translate: 0 0; }
+}
+@keyframes intro-spin {
+  from { transform: rotateX(-6deg) rotateY(-6deg); }
+  88%, to { transform: rotateX(714deg) rotateY(-6deg); }
+}
+@keyframes intro-shadow {
+  0%, 88%, 100% { transform: scale(1.3); opacity: .16; }
+  45% { transform: scale(.7); opacity: .06; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .surface.metallic { animation: none; }
   .surface.metallic::after { display: none; }

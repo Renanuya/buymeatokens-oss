@@ -1,10 +1,11 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ upsertAuthUser: vi.fn(), enrollCreatorEmails: vi.fn(), sendCreatorWelcome: vi.fn(), after: vi.fn() }));
+const mocks = vi.hoisted(() => ({ upsertAuthUser: vi.fn(), enrollCreatorEmails: vi.fn(), sendCreatorWelcome: vi.fn(), after: vi.fn(), reportError: vi.fn() }));
 vi.mock("next/server", async (original) => ({ ...await original<typeof import("next/server")>(), after: mocks.after }));
 vi.mock("../src/lib/creator-emails", () => ({ enrollCreatorEmails: mocks.enrollCreatorEmails, sendCreatorWelcome: mocks.sendCreatorWelcome }));
 vi.mock("../src/lib/users", () => ({ upsertAuthUser: mocks.upsertAuthUser }));
+vi.mock("../src/lib/ops", () => ({ reportError: mocks.reportError }));
 vi.mock("../src/lib/access", () => ({ homePathFor: () => "/dashboard" }));
 vi.mock("../src/lib/session", () => ({
   sessionCookie: () => ({ name: "bmt_session", value: "test-session", options: { httpOnly: true } }),
@@ -28,6 +29,7 @@ describe("GitHub email collection", () => {
     mocks.enrollCreatorEmails.mockReset().mockResolvedValue(undefined);
     mocks.sendCreatorWelcome.mockReset().mockResolvedValue("sent");
     mocks.after.mockReset();
+    mocks.reportError.mockReset().mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -110,5 +112,35 @@ describe("GitHub email collection", () => {
     await finishLogin(callbackRequest());
     expect(mocks.enrollCreatorEmails).toHaveBeenCalledTimes(1);
     expect(mocks.after).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["/access_token", "/user"])("ends on the login error when GitHub doesn't answer %s in time", async (path) => {
+    const github = mockGithub(Response.json([]));
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
+      if (!url.endsWith(path)) return github(url);
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+      return Promise.reject(new DOMException("The operation timed out.", "TimeoutError"));
+    }));
+    const res = await finishLogin(callbackRequest());
+    expect(timeout).toHaveBeenCalledWith(10_000);
+    expect(res.headers.get("location")).toBe("https://example.com/login?error=oauth");
+    expect(res.cookies.get("bmt_session")).toBeUndefined();
+    expect(mocks.upsertAuthUser).not.toHaveBeenCalled();
+    expect(mocks.reportError).toHaveBeenCalledWith("[github oauth]", expect.objectContaining({ name: "TimeoutError" }));
+  });
+
+  it("logs a new creator in and reports it when the emails can't be set up", async () => {
+    mockGithub(Response.json([{ email: "maker@example.com", primary: true, verified: true }]));
+    mocks.upsertAuthUser.mockResolvedValueOnce({ id: "new-user", newlyCreated: true });
+    const enroll = new Error("database down");
+    const welcome = new Error("provider down");
+    mocks.enrollCreatorEmails.mockRejectedValueOnce(enroll);
+    mocks.sendCreatorWelcome.mockRejectedValueOnce(welcome);
+    const res = await finishLogin(callbackRequest());
+    expect(res.cookies.get("bmt_session")?.value).toBe("test-session");
+    expect(mocks.reportError).toHaveBeenCalledWith("[creator-email] enroll", "new-user", enroll);
+    await mocks.after.mock.calls[0][0]();
+    expect(mocks.reportError).toHaveBeenCalledWith("[creator-email] welcome", "new-user", welcome);
   });
 });

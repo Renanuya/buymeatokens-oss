@@ -2,7 +2,6 @@ import { Children, isValidElement, type ReactElement, type ReactNode } from "rea
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { trackBadgeCopy } from "../src/app/dashboard/badge-actions";
-import * as oldButton from "../src/components/copy-button";
 import { CopyFailure } from "../src/components/copy-failure";
 import * as oldField from "../src/components/copy-field";
 import { LegalReviewDialog } from "../src/components/legal-review-dialog";
@@ -196,17 +195,16 @@ describe.each([
 });
 
 describe("CopyIconButton", () => {
-  it("lets className replace the default look, and keeps `filled` off the page", () => {
+  it("lets className replace the default look", () => {
     expect(renderToStaticMarkup(<CopyIconButton value="x" />)).toContain("size-[42px] rounded-xl border");
-    const html = renderToStaticMarkup(<CopyIconButton value="x" filled className="size-10" />);
+    const html = renderToStaticMarkup(<CopyIconButton value="x" className="size-10" />);
     expect(html).toContain('size-10"');
-    expect(html).not.toMatch(/size-\[42px\]|filled=/);
+    expect(html).not.toMatch(/size-\[42px\]/);
   });
 });
 
 describe("old import paths", () => {
   it("still give the same components", () => {
-    expect(oldButton.CopyButton).toBe(CopyButton);
     expect(oldField.CopyButton).toBe(CopyIconButton);
     expect(oldPreview.Segmented).toBe(Segmented);
     expect(oldPreview.nextSegmentedIndex).toBe(nextSegmentedIndex);
