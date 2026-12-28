@@ -27,7 +27,7 @@ the repository screen and public project status below continue describing adopti
 
 ## Repository checks
 
-Admins open **Activity → Check README integrations** (`/admin/readme`). Paste one to 100 public GitHub
+Admins open **README scan** in the admin area (`/admin/readme`). Paste one to 100 public GitHub
 repository URLs, separated by whitespace or commas, then choose **Queue and check**. URLs are normalized
 and deduplicated. An empty input processes the next due batch; each row also has **Recheck**.
 Creators can check their saved GitHub project from **Dashboard → Get found → Check my README**.

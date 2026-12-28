@@ -120,7 +120,6 @@ export function opsAlertEmail(events: DueEvent[], base = appUrl()) {
     visual,
     button: { label: "Open the admin page", url: `${base}/admin#alerts` },
     footer: "Sent to the operator address in OPS_ALERT_TO (or EMAIL_TEST_TO).",
-    signature: false,
   });
   const text = ["Hi,", "", ...paragraphs.flatMap((p) => [p, ""]),
     ...events.flatMap((e) => [`${e.tag} (${e.newCount}x, last ${when(e.lastAt)})`, ...(e.detail ? [`  ${e.detail}`] : []), ""]),

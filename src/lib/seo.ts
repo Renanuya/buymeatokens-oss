@@ -170,7 +170,7 @@ export function jsonLdScript(data: JsonLd | JsonLd[]): string {
  */
 export function indexableSql(): string {
   const realAccount = devLoginEnabled() ? "" : " AND auth_id NOT LIKE 'dev:%'";
-  return `username IS NOT NULL${realAccount}
+  return `username IS NOT NULL AND hidden_at IS NULL${realAccount}
   AND (stripe_key_enc IS NOT NULL OR paypal_email IS NOT NULL OR usdc_address IS NOT NULL)`;
 }
 

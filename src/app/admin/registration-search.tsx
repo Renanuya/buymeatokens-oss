@@ -1,68 +1,61 @@
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
-import { TextLink } from "@/components/ui/text-link";
-import {
-  MISSING_STEPS,
-  REGISTRATION_QUERY_MAX,
-  type MissingStep,
-  type RegistrationFilters,
-  type RegistrationSort,
-} from "@/lib/creator-activity";
+import { REGISTRATION_QUERY_MAX, type MissingStep, type RegistrationFilters, type RegistrationSort } from "@/lib/creator-activity";
 
-const MISSING: Record<MissingStep, string> = {
+/** Short names for the views of the list. */
+export const MISSING: Record<MissingStep, string> = {
   page: "No page yet",
   project: "No project",
   payment: "No payment method",
-  readme: "README badge not found",
+  readme: "No README badge",
+  email: "Email failed",
+  webhook: "Webhook off",
+  hidden: "Hidden",
 };
-const SORT: Record<RegistrationSort, string> = { newest: "Newest first", oldest: "Oldest first", copies: "Most badge copies" };
+const SORT: Record<RegistrationSort, string> = {
+  newest: "Newest first", oldest: "Oldest first", received: "Most received", support: "Latest support", visitors: "Most visitors", copies: "Most badge copies",
+};
 
-/** The list with these filters, scrolled to the list itself: the totals and the alerts are above it. */
-export function registrationsHref(filters: RegistrationFilters, page = 1): string {
+/** The list with these filters. `open` is the creator shown beside it. */
+export function registrationsHref(filters: RegistrationFilters, page = 1, open?: string): string {
   const params = new URLSearchParams();
   if (filters.q) params.set("q", filters.q);
   if (filters.missing) params.set("missing", filters.missing);
   if (filters.sort !== "newest") params.set("sort", filters.sort);
   if (page > 1) params.set("page", String(page));
-  return `/admin${params.size ? `?${params}` : ""}#registrations`;
+  if (open) params.set("open", open);
+  return `/admin/creators${params.size ? `?${params}` : ""}`;
 }
 
-/** Search, filter and sort for the registrations. A plain GET form, like the project directory's. */
-export function RegistrationSearch({ filters, missing }: { filters: RegistrationFilters; missing: Record<MissingStep, number> }) {
+/** Search and sort for the creators. A plain GET form, like the project directory's; it stays in the current view. */
+export function RegistrationSearch({ filters, views }: { filters: RegistrationFilters; views: { value: string; label: string; count: number }[] }) {
   return (
     // Clear is a link within the page, which keeps the form as it is. A new key starts it again with the new values.
-    <form key={registrationsHref(filters)} action="/admin#registrations" role="search" className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
-      <input
-        type="search"
-        name="q"
-        defaultValue={filters.q}
-        maxLength={REGISTRATION_QUERY_MAX}
-        placeholder="Name, GitHub login or page address"
-        aria-label="Search registrations"
-        // An address with an email in it would sit in the browser history and in request logs.
-        pattern="@?[^@]*"
-        title="Emails aren't searched. Use the name, GitHub login or page address."
-        className="field h-11 py-0 sm:col-span-2 lg:col-span-1"
-      />
-      <Select name="missing" defaultValue={filters.missing} aria-label="Show">
-        <option value="">Everyone</option>
-        {MISSING_STEPS.map((step) => (
-          <option key={step} value={step}>
-            {MISSING[step]} ({missing[step].toLocaleString("en-US")})
-          </option>
-        ))}
+    <form key={registrationsHref(filters)} action="/admin/creators" role="search" className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto">
+      <div className="col-span-2 sm:w-64">
+        <Input
+          type="search"
+          name="q"
+          defaultValue={filters.q}
+          maxLength={REGISTRATION_QUERY_MAX}
+          placeholder="Name, login or page address"
+          aria-label="Search creators"
+          // An address with an email in it would sit in the browser history and in request logs.
+          pattern="@?[^@]*"
+          title="Emails aren't searched. Use the name, GitHub login or page address."
+        />
+      </div>
+      {/* Wide screens have tabs for the views and headings to sort by; the choices stay in the form, out of sight. */}
+      <Select name="missing" className="sm:hidden" defaultValue={filters.missing} aria-label="Show">
+        {views.map((view) => <option key={view.value} value={view.value}>{view.label} ({view.count.toLocaleString("en-US")})</option>)}
       </Select>
-      <Select name="sort" defaultValue={filters.sort} aria-label="Sort by">
+      <Select name="sort" className="md:hidden" defaultValue={filters.sort} aria-label="Sort by">
         {Object.entries(SORT).map(([value, label]) => (
           <option key={value} value={value}>{label}</option>
         ))}
       </Select>
-      <div className="flex items-center gap-4 sm:col-span-2 lg:col-span-1">
-        <Button type="submit" look="primary" size="md" className="flex-1">Search</Button>
-        {(filters.q || filters.missing || filters.sort !== "newest") && (
-          <TextLink href="/admin#registrations" look="arrow">Clear</TextLink>
-        )}
-      </div>
+      <Button type="submit" look="secondary" size="md" className="max-sm:col-span-2 md:hidden">Apply</Button>
     </form>
   );
 }

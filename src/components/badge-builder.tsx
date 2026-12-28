@@ -37,6 +37,7 @@ export function BadgeBuilder({
   username,
   base,
   hasGoal,
+  numbersHidden = false,
   repo = null,
   back,
   notice = null,
@@ -46,6 +47,8 @@ export function BadgeBuilder({
   base: string;
   /** Whether the creator has a token goal. Without one the goal badge shows the button, so the builder says so. */
   hasGoal: boolean;
+  /** Whether the creator hides their support numbers. Then no badge shows one, so the builder says so. */
+  numbersHidden?: boolean;
   /** The creator's GitHub project ("owner/name"): with `back`, the builder offers to add the badge to its README. */
   repo?: string | null;
   /** The page to come back to after GitHub. */
@@ -101,7 +104,9 @@ export function BadgeBuilder({
       </ReadmePreview>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <p className="min-w-0 flex-1 basis-64 text-sm leading-5 text-muted [overflow-wrap:anywhere]">
-          {style === "goal" && !hasGoal ? (
+          {numbersHidden ? (
+            "Your support numbers are hidden, so badges show no count. You can show them again on your Page tab."
+          ) : style === "goal" && !hasGoal ? (
             "No token goal yet, so this badge shows the button. Set a goal on your Overview and it shows your progress."
           ) : repo && back ? (
             <span className="font-medium text-ink">{repo}</span>
