@@ -26,12 +26,16 @@ vi.mock("../src/lib/session", () => ({
 import { SCHEMA, query } from "../src/lib/db";
 import { recordBadgeCopy, registrationFilters, registrationOverview } from "../src/lib/creator-activity";
 import { trackBadgeCopy } from "../src/app/dashboard/badge-actions";
-import AdminPage from "../src/app/admin/page";
+import OverviewPage from "../src/app/admin/page";
+import AlertsPage from "../src/app/admin/alerts/page";
+import AdminPage from "../src/app/admin/creators/page";
+import CreatorAdminPage from "../src/app/admin/creators/[id]/page";
 import { RegistrationSearch } from "../src/app/admin/registration-search";
 import { creatorEmail, enrollCreatorEmails, sendCreatorWelcome, sendCreatorReminder, sendCreatorEmailTest,
   processCreatorEmails, getCreatorEmailRecipient, backfillCandidates, backfillCreatorReminder,
   WELCOME_TEMPLATE, REMINDER_TEMPLATE, REMINDER_DELAY } from "../src/lib/creator-emails";
 import { upsertAuthUser } from "../src/lib/users";
+import { USDC_PAUSED } from "../src/lib/usdc-status";
 import { POST as emailCron } from "../src/app/api/cron/emails/route";
 
 const NOW = 1_800_000_000_000;
@@ -48,7 +52,7 @@ beforeAll(async () => {
   await mocks.db.exec(SCHEMA);
 });
 beforeEach(async () => {
-  await mocks.db.exec("TRUNCATE users CASCADE");
+  await mocks.db.exec("TRUNCATE users, ops_events CASCADE");
   vi.spyOn(Date, "now").mockReturnValue(NOW);
   vi.stubEnv("ADMIN_GITHUB_IDS", "1");
   mocks.getCurrentUser.mockReset().mockResolvedValue({ login: "owner", authId: "github:1" });
@@ -108,18 +112,78 @@ describe("badge adoption and registrations", () => {
     await account("maker");
     await recordBadgeCopy("maker", "compact");
     const html = renderToStaticMarkup(await AdminPage({ searchParams: Promise.resolve({}) }));
-    expect(html).toContain("Registrations");
-    expect(html).toContain("maker@example.com");
-    expect(html).toContain("Creators who copied");
+    expect(html).toContain("1 GitHub accounts, 1 with a page");
+    expect(html).toContain('href="/admin/creators/maker"');
+    // An email is only on the creator's own admin page.
+    expect(html).not.toContain("maker@example.com");
+    const open = () => CreatorAdminPage({ params: Promise.resolve({ id: "maker" }) });
+    expect(renderToStaticMarkup(await open())).toContain("maker@example.com");
     expect(html).not.toContain("Waiting for approval");
     expect(html).not.toContain("Approved");
     for (const viewer of [null, { login: "other-user", authId: "github:2" }, { login: "owner", authId: "dev:owner" }]) {
       mocks.getCurrentUser.mockResolvedValueOnce(viewer);
       await expect(AdminPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+      for (const page of [open, () => OverviewPage({ searchParams: Promise.resolve({}) }), () => AlertsPage({ searchParams: Promise.resolve({}) })]) {
+        mocks.getCurrentUser.mockResolvedValueOnce(viewer);
+        await expect(page()).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+      }
     }
     await mocks.db.exec("TRUNCATE users CASCADE");
     const empty = renderToStaticMarkup(await AdminPage({ searchParams: Promise.resolve({}) }));
     expect(empty).toContain("No GitHub registrations yet.");
+  });
+});
+
+describe("the admin page's lists", () => {
+  const alerts = (n: number) => query(
+    "INSERT INTO ops_events (key, tag, detail, first_at, last_at) SELECT 'k' || i, 'problem-' || i, '', ?::bigint, ?::bigint - i FROM generate_series(1, ?::int) i",
+    [NOW, NOW, n],
+  );
+
+  const alertsPage = async (params: Record<string, string> = {}) => renderToStaticMarkup(await AlertsPage({ searchParams: Promise.resolve(params) }));
+
+  it("counts the alerts on the start page and lists ten a page on their own", async () => {
+    await alerts(12);
+    const overview = renderToStaticMarkup(await OverviewPage({ searchParams: Promise.resolve({}) }));
+    // Alert emails link to this place on the page.
+    expect(overview).toMatch(/<section[^>]*id="alerts"/);
+    expect(overview).toMatch(/href="\/admin\/alerts"[^]*12 alerts/);
+    const html = await alertsPage();
+    expect(html).toContain("All (12)");
+    for (const n of [1, 10]) expect(html).toContain(`problem-${n}<`);
+    for (const n of [11, 12]) expect(html).not.toContain(`problem-${n}<`);
+    const next = await alertsPage({ page: "2" });
+    expect(next).toContain("problem-12<");
+    expect(await alertsPage({ page: "99" })).toBe(next);
+  });
+
+  it("says what an alert means, filters by area and keeps the message for the logs", async () => {
+    await query(
+      `INSERT INTO ops_events (key, tag, detail, count, first_at, last_at) VALUES
+       ('a', '[reconcile]', 'StripeError: <b>key</b> revoked', 3, ?, ?), ('b', '[server] GET /[username]', 'TypeError', 1, ?, ?)`,
+      [NOW, NOW, NOW, NOW - 1],
+    );
+    const html = await alertsPage();
+    expect(html).toContain("A Stripe payment couldn&#x27;t be checked");
+    expect(html).toContain("Error on /[username]");
+    expect(html).toContain("Payments (1)");
+    expect(html).toContain("Payments · 3 times");
+    expect(html).toContain("&lt;b&gt;key&lt;/b&gt; revoked");
+    const payments = await alertsPage({ area: "payments" });
+    expect(payments).not.toContain("Error on");
+    expect(await alertsPage({ area: "emails" })).toContain("Nothing went wrong here");
+    // What an address asks for that isn't there falls back to the whole list.
+    expect(await alertsPage({ area: "toString", open: "gone" })).toBe(html);
+    expect(await alertsPage({ open: "b" })).toMatch(/aria-label="Error on \/\[username\]"/);
+  });
+
+  it("says when a welcome email failed", async () => {
+    await account("maker");
+    const page = async () => renderToStaticMarkup(await CreatorAdminPage({ params: Promise.resolve({ id: "maker" }) }));
+    expect(await page()).not.toContain("Welcome email failed");
+    await query("INSERT INTO creator_email_deliveries (user_id, template, status, attempted_at) VALUES ('maker', ?, 'failed', ?)", [WELCOME_TEMPLATE, NOW]);
+    expect(await page()).toContain("Welcome email failed");
+    expect((await registrationOverview()).missing.email).toBe(1);
   });
 });
 
@@ -179,6 +243,13 @@ describe("finding a registration", () => {
     expect((await find({ missing: "page", q: "linus" })).ids).toEqual([]);
   });
 
+  it("counts a page with only a USDC address as missing a payment method while USDC is paused", async () => {
+    await query("UPDATE users SET usdc_address = '0x0000000000000000000000000000000000000001' WHERE id IN ('linus', 'maker_x')");
+    expect(await find({ missing: "payment" })).toEqual({ ids: USDC_PAUSED ? ["linus", "grace"] : ["grace"], total: USDC_PAUSED ? 2 : 1 });
+    // The email preview says the same about the same creator.
+    expect((await getCreatorEmailRecipient("linus"))?.hasPaymentMethod).toBe(!USDC_PAUSED);
+  });
+
   it("sorts, and ignores values it doesn't know", async () => {
     await recordBadgeCopy("grace", "button");
     expect((await find({})).ids).toEqual(["maker_x", "linus", "grace", "ada"]);
@@ -195,16 +266,17 @@ describe("finding a registration", () => {
     expect(last.registrations.map((u) => u.id)).toEqual(["bulk-1", "bulk-0"]);
 
     const html = await page({ q: "bulk", missing: "page", sort: "oldest", page: "2" });
-    expect(html).toContain('href="/admin?q=bulk&amp;missing=page&amp;sort=oldest#registrations"');
-    expect(html).toContain("27 of 31 · ");
+    expect(html).toContain('href="/admin/creators?q=bulk&amp;missing=page&amp;sort=oldest"');
+    expect(html).toContain("27 matching “bulk”");
     expect(html).toContain('value="bulk"');
-    expect(html).toMatch(/<option value="page" selected="">No page yet \(28\)<\/option>/);
-    expect(html).toContain('href="/admin#registrations"');
+    expect(html).toMatch(/aria-current="page"[^>]*>No page yet \(28\)</);
+    expect(html).toMatch(/<option value="page" selected="">No page yet \(28\)</);
+    // Clear drops the word and keeps the view.
+    expect(html).toContain('href="/admin/creators?missing=page&amp;sort=oldest"');
   });
 
-  it("starts the form again when the filters change, so Clear also resets the menus", async () => {
-    const { missing } = await registrationOverview();
-    const keyFor = (params: Params) => RegistrationSearch({ filters: registrationFilters(params), missing }).key;
+  it("starts the form again when the filters change, so Clear also resets the menus", () => {
+    const keyFor = (params: Params) => RegistrationSearch({ filters: registrationFilters(params), views: [] }).key;
     const cleared = keyFor({});
     const narrowed: Params[] = [{ q: "ada" }, { missing: "page" }, { sort: "oldest" }];
     for (const params of narrowed) expect(keyFor(params)).not.toBe(cleared);
@@ -259,12 +331,16 @@ describe("registration welcome and one conditional one-hour reminder", () => {
       const email = creatorEmail({ name: "<script>alert(1)</script>", username: "maker" }, kind);
       expect(email.html).not.toContain("<script>");
       expect(email.html).toContain("&lt;script&gt;");
-      expect(email.html.match(/href=/g)).toHaveLength(1);
+      // The welcome only asks for a reply; the reminders each have one button. The footer is the same in all of them.
+      const [content, footer] = email.html.split("Founder, buymeatokens");
+      expect(content.match(/href=/g) ?? []).toHaveLength(kind === "welcome" ? 0 : 1);
+      expect(content).not.toContain("&lt;/&gt;");
+      for (const text of ["&lt;/&gt;", "github.com/Renanuya/buymeatokens-oss", "discord.gg/", "/terms", "/privacy", "Made for builders."]) expect(footer).toContain(text);
       expect(email.text.split(/\s+/).length).toBeLessThan(130);
       expect(email.html).not.toContain("<pre");
       expect(email.html).not.toContain("<img");
     }
-    expect(creatorEmail({ name: "Maker", username: null }, "welcome").text).toContain("/onboarding");
+    expect(creatorEmail({ name: "Maker", username: null }, "payment").text).toContain("/onboarding");
     expect(creatorEmail({ name: "Maker", username: "maker" }, "badge").text).toContain("/dashboard#readme-badge");
   });
 
@@ -288,8 +364,8 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     const fetchMock = provider();
     expect((await Promise.all([sendCreatorWelcome("maker"), sendCreatorWelcome("maker")])).sort()).toEqual(["sent", "skipped"]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(payload(fetchMock).subject).toBe("Welcome to buymeatokens");
-    expect(payload(fetchMock).text).toContain("/onboarding");
+    expect(payload(fetchMock).subject).toBe("Thanks for signing up");
+    expect(payload(fetchMock).text).toContain("just reply to this");
     await enroll("copied"); await recordBadgeCopy("copied", "button");
     expect(await sendCreatorWelcome("copied")).toBe("sent");
   });
@@ -315,7 +391,7 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     expect(await sendCreatorReminder("maker")).toBe("skipped");
     vi.mocked(Date.now).mockReturnValue(NOW + REMINDER_DELAY);
     expect(await sendCreatorReminder("maker")).toBe("sent");
-    expect(payload(fetchMock, 1).subject).toContain("Connect a payment method");
+    expect(payload(fetchMock, 1).subject).toBe("Your page can't take payments yet");
     expect(payload(fetchMock, 1).text).toContain("/dashboard/stripe");
     expect((await getCreatorEmailRecipient("maker"))?.reminderKind).toBe("payment");
   });
@@ -325,7 +401,7 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     await query(`UPDATE users SET ${column} = ? WHERE id = ?`, ["connected", "maker"]);
     vi.mocked(Date.now).mockReturnValue(NOW + REMINDER_DELAY);
     expect(await sendCreatorReminder("maker")).toBe("sent");
-    expect(payload(fetchMock, 1).subject).toBe("Your README badge is ready to share");
+    expect(payload(fetchMock, 1).subject).toBe("Put your page in your README");
     expect((await getCreatorEmailRecipient("maker"))?.reminderKind).toBe("badge");
   });
 
@@ -418,7 +494,7 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     expect(await sendCreatorWelcome("maker")).toBe("sent");
     expect(fetchMock.mock.calls[0][0]).toBe("https://api.mailjet.com/v3.1/send");
     expect(fetchMock.mock.calls[0][1]?.headers).toMatchObject({ Authorization: `Basic ${Buffer.from("test-public:test-private").toString("base64")}` });
-    expect(payload(fetchMock).Messages[0]).toMatchObject({ From: { Email: "hello@buymeatokens.com", Name: "buymeatokens" }, To: [{ Email: "maker@example.com" }], ReplyTo: { Email: "founder@example.com" }, TrackOpens: "disabled", TrackClicks: "disabled" });
+    expect(payload(fetchMock).Messages[0]).toMatchObject({ From: { Email: "hello@buymeatokens.com", Name: "Renan from buymeatokens" }, To: [{ Email: "maker@example.com" }], ReplyTo: { Email: "founder@example.com" }, TrackOpens: "disabled", TrackClicks: "disabled" });
     expect((await query("SELECT provider_id FROM creator_email_deliveries")).rows[0].provider_id).toBe("mailjet-uuid");
     await enroll("error"); fetchMock.mockResolvedValueOnce(Response.json({ Messages: [{ Status: "error" }] }));
     expect(await sendCreatorWelcome("error")).toBe("failed");
@@ -468,9 +544,9 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     expect(await processCreatorEmails()).toEqual({ configured: true, sent: 0 });
     const sent = fetchMock.mock.calls.slice(1).map((_, i) => payload(fetchMock, i + 1));
     expect(sent.map((p) => `${p.to[0]} ${p.subject}`).sort()).toEqual([
-      "nopay@example.com Connect a payment method to start receiving support",
-      "payer@example.com Your README badge is ready to share",
-      "signup@example.com Connect a payment method to start receiving support",
+      "nopay@example.com Your page can't take payments yet",
+      "payer@example.com Put your page in your README",
+      "signup@example.com Your page can't take payments yet",
     ]);
     expect((await query("SELECT user_id FROM creator_email_deliveries WHERE template = ? ORDER BY user_id", [WELCOME_TEMPLATE])).rows)
       .toEqual([{ user_id: "signup" }]);

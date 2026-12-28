@@ -55,8 +55,12 @@ export type User = {
   projectLanguage: string | null;
   /** Whether the creator's project is listed on the public leaderboard (src/lib/leaderboard.ts). On for new pages. */
   leaderboardOptIn: boolean;
+  /** Whether the public sees neither the supporter count nor any token amount: page, preview, badge, wall. Off by default. */
+  hideNumbers: boolean;
   /** When the creator last changed their page address (Unix ms), or null (see changeUsername). */
   usernameChangedAt: number | null;
+  /** When an admin took the page offline (Unix ms), or null. See getPublicCreator in page-creator.ts. */
+  hiddenAt: number | null;
   createdAt: number;
 };
 
@@ -100,7 +104,9 @@ function mapUser(r: Row): User {
     projectCategory: str(r.project_category),
     projectLanguage: str(r.project_language),
     leaderboardOptIn: r.leaderboard_opt_in === true,
+    hideNumbers: r.hide_support_numbers === true,
     usernameChangedAt: num(r.username_changed_at),
+    hiddenAt: num(r.hidden_at),
     createdAt: num(r.created_at) ?? 0,
   };
 }
@@ -421,6 +427,10 @@ export async function setDiscordWebhook(id: string, encrypted: string | null, no
 
 export async function setLeaderboardOptIn(id: string, on: boolean) {
   await run("UPDATE users SET leaderboard_opt_in = (?::int = 1) WHERE id = ?", [on ? 1 : 0, id]);
+}
+
+export async function setHideNumbers(id: string, hide: boolean) {
+  await run("UPDATE users SET hide_support_numbers = (?::int = 1) WHERE id = ?", [hide ? 1 : 0, id]);
 }
 
 export async function setPaypalEmail(id: string, email: string | null) {

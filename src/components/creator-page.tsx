@@ -43,6 +43,8 @@ export type CreatorPageModel = {
   lifetimeFreeAt: number | null;
   contributor: boolean;
   stats: { units: number; supporters: number };
+  /** The creator hides the supporter count and every token amount, the goal's progress included. */
+  hideNumbers: boolean;
   repo: RepoStats | null;
   supporters: PageSupporter[];
   payments: { cardEnabled: boolean; paypalEnabled: boolean; usdcAddress: string | null; disabledReason: string | null };
@@ -87,12 +89,15 @@ export function CreatorPageBody({
   preview = false,
   edit,
   pinned = true,
+  action,
 }: {
   page: CreatorPageModel;
   owner?: boolean;
   preview?: boolean;
   edit?: PageEditSlot;
   pinned?: boolean;
+  /** A small control at the end of the header, such as the report button: level with the name, on phones under it. */
+  action?: ReactNode;
 }) {
   const firstName = shortName(page.name) || page.name;
   // Don't repeat the GitHub description when the creator used it as their bio.
@@ -116,9 +121,10 @@ export function CreatorPageBody({
 
   // Not in the editor or its preview, where following a link would drop unsaved changes.
   const moreSupporters = !edit && !preview && page.supporters.length < Math.min(page.stats.supporters, SUPPORTERS_MAX);
+  const totals = page.hideNumbers ? { units: 0, supporters: 0 } : page.stats;
   const column = (
     <>
-      {part("goal", page.goal ? <GoalProgress reached={page.goal.reached} goal={page.goal.units} period={page.goal.period} /> : null, 100)}
+      {part("goal", page.goal && (edit || !page.hideNumbers) ? <GoalProgress reached={page.goal.reached} goal={page.goal.units} period={page.goal.period} /> : null, 100)}
       {reveal(
         <SupportForm
           username={page.username}
@@ -142,21 +148,24 @@ export function CreatorPageBody({
     >
       <section className="min-w-0 lg:col-start-1 lg:row-start-1">
         {reveal(
-          <div className="flex items-center gap-4 sm:gap-6 lg:gap-4 xl:gap-6 big-text:flex-col big-text:items-start">
-            {edit ? edit("avatar", avatar) : avatar}
+          <div
+            className={`${action ? "grid grid-cols-[auto_minmax(0,1fr)] gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] big-text:flex" : "flex"} items-center gap-x-4 sm:gap-x-6 lg:gap-x-4 xl:gap-x-6 big-text:flex-col big-text:items-start big-text:gap-y-4`}
+          >
+            {action ? <div className="row-span-2 sm:row-span-1">{avatar}</div> : edit ? edit("avatar", avatar) : avatar}
             <div className={`min-w-0 ${fontSize ? "@container flex-1" : ""}`}>
               {edit ? edit("name", name) : name}
               {/* A new page shows no zeros; the supporters card below invites the first one. */}
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 empty:hidden">
-                {page.stats.units > 0 && <TokenCount units={page.stats.units} label="AI tokens received" />}
-                {page.stats.supporters > 0 && (
-                  <ProfileStat icon="users" value={page.stats.supporters} label={page.stats.supporters === 1 ? "supporter" : "supporters"} />
+                {totals.units > 0 && <TokenCount units={totals.units} label="AI tokens received" />}
+                {totals.supporters > 0 && (
+                  <ProfileStat icon="users" value={totals.supporters} label={totals.supporters === 1 ? "supporter" : "supporters"} />
                 )}
               </div>
               <div className="mt-2.5 empty:hidden">
                 <CreatorBadges lifetimeFreeAt={page.lifetimeFreeAt} contributor={page.contributor} />
               </div>
             </div>
+            {action && <div className="col-start-2 sm:col-start-3 sm:self-start">{action}</div>}
           </div>,
         )}
       </section>
@@ -202,7 +211,7 @@ export function CreatorPageBody({
         {reveal(
           <section id="supporters" className="scroll-mt-8">
             <h2 className="text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]">
-              Supporters{page.stats.supporters > 0 && <span className="text-muted"> {page.stats.supporters}</span>}
+              Supporters{totals.supporters > 0 && <span className="text-muted"> {totals.supporters}</span>}
             </h2>
             <div className="card-inset mt-4 rounded-[18px] border border-line bg-surface">
               {/* No reveal of its own on the page: it shows with the supporters card around it. */}
@@ -228,8 +237,8 @@ export function CreatorPageBody({
                     <SolidGlyph name="heart" className="size-5" />
                   </span>
                   <div>
-                    <p className="font-semibold">No supporters yet</p>
-                    <p className="mt-0.5 text-sm text-muted">Be the first to fuel {firstName}&apos;s work.</p>
+                    <p className="font-semibold">Support {firstName}&apos;s work</p>
+                    <p className="mt-0.5 text-sm text-muted">Help pay for the AI tokens behind it.</p>
                   </div>
                 </div>
               ) : (
@@ -238,7 +247,7 @@ export function CreatorPageBody({
                     <SupportItem
                       key={d.id}
                       name={d.name}
-                      units={d.units}
+                      units={page.hideNumbers ? null : d.units}
                       message={d.message}
                       at={d.at}
                       thread={{

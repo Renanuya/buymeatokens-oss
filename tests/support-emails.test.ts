@@ -95,9 +95,9 @@ describe("support emails", () => {
     expect(mocks.deliver).toHaveBeenCalledTimes(1);
     const mail = mocks.deliver.mock.calls[0][0];
     expect(mail.to).toBe("maker@example.com");
-    expect(mail.subject).toBe("Grace bought you 3M tokens");
-    expect(mail.text).toContain("Hi Ada,");
-    expect(mail.text).toContain("Grace supported your page with $15 via PayPal.");
+    expect(mail.subject).toBe("You received $15 from Grace");
+    expect(mail.text).toContain("You received $15 from Grace.");
+    expect(mail.text).toContain("$15  Grace (3M tokens, PayPal)");
     expect(mail.text).toContain('"Love the CLI!"');
     expect(mail.html).toContain("/dashboard#recent-support");
     expect(await notes()).toEqual([{ donation_id: id, status: "sent", attempt_count: 1 }]);
@@ -124,8 +124,7 @@ describe("support emails", () => {
 
     await processSupportEmails(at + MIN);
     expect(mocks.deliver).toHaveBeenCalledTimes(1);
-    expect(mocks.deliver.mock.calls[0][0].subject).toBe("2 supporters bought you 3M tokens");
-    expect(mocks.deliver.mock.calls[0][0].text).toContain("2 people supported your page, $15 in all.");
+    expect(mocks.deliver.mock.calls[0][0].subject).toBe("You received $15 from 2 supporters");
 
     // A third payment two minutes later waits for the window to pass, then goes out alone.
     await paid({ at: at + 2 * MIN, name: "Margaret" });
@@ -133,7 +132,7 @@ describe("support emails", () => {
     expect(mocks.deliver).toHaveBeenCalledTimes(1);
     await processSupportEmails(at + MIN + BATCH_MS + 1000);
     expect(mocks.deliver).toHaveBeenCalledTimes(2);
-    expect(mocks.deliver.mock.calls[1][0].subject).toBe("Margaret bought you 3M tokens");
+    expect(mocks.deliver.mock.calls[1][0].subject).toBe("You received $15 from Margaret");
   });
 
   it("lists five supporters by name and counts the rest", async () => {
@@ -142,7 +141,7 @@ describe("support emails", () => {
 
     await processSupportEmails(at + MIN);
     const mail = mocks.deliver.mock.calls[0][0];
-    expect(mail.subject).toBe("7 supporters bought you 21M tokens");
+    expect(mail.subject).toBe("You received $105 from 7 supporters");
     expect(mail.text).toContain("Fan 4");
     expect(mail.text).not.toContain("Fan 5");
     expect(mail.text).toContain("and 2 more on your dashboard");
@@ -235,9 +234,9 @@ describe("support emails", () => {
 
     await processSupportEmails(ledgerAt + 2 * MIN);
     const mail = mocks.deliver.mock.calls[0][0];
-    expect(mail.subject).toBe("[Test] Grace bought you 3M tokens");
+    expect(mail.subject).toBe("[Test] You received $15 from Grace");
     expect(mail.text).toContain("This was a test-mode payment, so no real money moved.");
-    expect(mail.text).toContain("via card");
+    expect(mail.text).toContain("(3M tokens, card, test)");
   });
 
   it("counts a mixed batch from its live payments and reports test payments separately", async () => {
@@ -248,10 +247,10 @@ describe("support emails", () => {
     await processSupportEmails(at + MIN);
     expect(mocks.deliver).toHaveBeenCalledTimes(1);
     const mail = mocks.deliver.mock.calls[0][0];
-    expect(mail.subject).toBe("Grace bought you 1M tokens");
-    expect(mail.text).toContain("Grace supported your page with $5 via card.");
+    expect(mail.subject).toBe("You received $5 from Grace");
+    expect(mail.text).toContain("$5  Grace (1M tokens, card)");
     expect(mail.text).toContain("This batch also had 1 test-mode payment worth $10. Test payments are not counted above and no real money moved.");
-    expect(mail.text).toContain("+$10  Tester (2M tokens, card, test)");
+    expect(mail.text).toContain("$10  Tester (2M tokens, card, test)");
     expect(mail.text).not.toContain("$15");
     expect(mail.text).not.toContain("3M tokens");
     expect((await notes()).map((n) => n.status)).toEqual(["sent", "sent"]);
@@ -264,8 +263,7 @@ describe("support emails", () => {
 
     await processSupportEmails(at + MIN);
     const mail = mocks.deliver.mock.calls[0][0];
-    expect(mail.subject).toBe("[Test] 2 supporters bought you 3M tokens");
-    expect(mail.text).toContain("2 people supported your page, $15 in all.");
+    expect(mail.subject).toBe("[Test] You received $15 from 2 supporters");
     expect(mail.text).toContain("These were test-mode payments, so no real money moved.");
     expect(mail.text).not.toContain("also had");
   });
@@ -290,47 +288,61 @@ describe("support email content", () => {
   const item = { id: "d", amountCents: 500, units: 1, method: "usdc", test: false, paidAt: 0 };
 
   it("escapes what supporters typed", () => {
-    const { html, subject } = supportEmail({ displayName: "Ada", username: "ada" }, [
+    const { html, subject } = supportEmail([
       { ...item, supporterName: '<img src=x onerror=alert(1)>', message: "<script>alert(1)</script> & thanks" },
     ]);
     expect(html).not.toContain("<script>");
     expect(html).not.toContain("<img src=x");
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt; &amp; thanks");
-    expect(subject).toBe("<img src=x onerror=alert(1)> bought you 1M tokens");
+    expect(subject).toBe("You received $5 from <img src=x onerror=alert(1)>");
   });
 
   it("keeps the subject to one short line", () => {
     expect(cleanName("Grace\r\nBcc: someone@example.com")).toBe("Grace Bcc: someone@example.com");
     expect(cleanName("x".repeat(80))).toHaveLength(40);
     expect(cleanName("   ")).toBe("");
-    const { subject } = supportEmail({ displayName: "", username: "ada" }, [{ ...item, supporterName: "", message: "" }]);
-    expect(subject).toBe("Someone bought you 1M tokens");
+    const { subject } = supportEmail([{ ...item, supporterName: "", message: "" }]);
+    expect(subject).toBe("You received $5 from Someone");
   });
 
   it("keeps test payments out of live totals in the HTML too, and lists live ones first", () => {
     const test = { ...item, test: true, amountCents: 900, units: 2 };
-    const { html, subject } = supportEmail({ displayName: "Ada", username: "ada" }, [
+    const { html, subject } = supportEmail([
       { ...test, supporterName: "Tester", message: "" },
       { ...item, amountCents: 200, units: 1, supporterName: "Grace", message: "" },
     ]);
-    expect(subject).toBe("Grace bought you 1M tokens");
+    expect(subject).toBe("You received $2 from Grace");
     expect(html).not.toContain("$11");
     expect(html.indexOf("Grace")).toBeLessThan(html.indexOf("Tester"));
     expect(html).toContain("test-mode payment worth $9");
   });
 
-  it("breaks a long link or name inside the panel instead of widening the email", () => {
-    const { html } = supportEmail({ displayName: "Ada", username: "ada" }, [
+  it("breaks a long link or name instead of widening the email", () => {
+    const { html } = supportEmail([
       { ...item, supporterName: "maya.lindqvist@protonmail.com", message: "https://github.com/octocat/a-very-long-repository-name" },
     ]);
-    for (const text of ["maya.lindqvist@protonmail.com", "&ldquo;https://github.com/"]) {
+    for (const text of ["from maya.lindqvist@protonmail.com", "&ldquo;https://github.com/"]) {
       expect(html).toMatch(new RegExp(`<p [^>]*word-break:break-word[^>]*>${text}`));
     }
   });
 
-  it("names the payment method and has one link", () => {
-    const { html, text } = supportEmail({ displayName: "Ada", username: "ada" }, [{ ...item, supporterName: "Grace", message: "" }]);
-    expect(text).toContain("via USDC on Base");
-    expect(html.match(/<a\s/g)).toHaveLength(1);
+  it("names the payment method, and links to the dashboard and to where these emails are turned off", () => {
+    const { html, text } = supportEmail([{ ...item, supporterName: "Grace", message: "" }], "https://site.test");
+    expect(text).toContain("$5  Grace (1M tokens, USDC on Base)");
+    expect(html).toContain("USDC on Base");
+    expect(html).not.toContain("&ldquo;");
+    expect(html).toContain('href="https://site.test/dashboard#recent-support"');
+    expect(html).toContain('href="https://site.test/dashboard/account#emails"');
+  });
+
+  it("lists every payment of a batch with its own amount and message", () => {
+    const { html } = supportEmail([
+      { ...item, supporterName: "Grace", message: "Love it" },
+      { ...item, id: "e", amountCents: 1500, units: 3, method: "paypal", supporterName: "Linus", message: "" },
+    ]);
+    expect(html).toContain(">$20<");
+    expect(html).toContain("from 2 supporters");
+    expect(html).toContain("1M tokens, USDC on Base: “Love it”");
+    expect(html).toContain("3M tokens, PayPal<");
   });
 });

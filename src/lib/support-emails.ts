@@ -14,8 +14,8 @@ import { createHash } from "node:crypto";
 import { appUrl } from "./config";
 import { num, query, str } from "./db";
 import { deliverEmail, emailConfigured, liveEmailEnabled } from "./email";
-import { listPanel, renderEmail, supportRow } from "./email-layout";
-import { formatTokens, formatUsd, oneLine, shortName } from "./format";
+import { amountReceived, detailRows, mailButton, mailText, renderMail } from "./email-layout";
+import { formatDate, formatTokens, formatUsd, oneLine } from "./format";
 import { recordOpsEvent } from "./ops";
 
 export const SUPPORT_LEDGER = "support-notifications-v1";
@@ -48,57 +48,62 @@ const METHOD_LABEL: Record<string, string> = { stripe: "card", paypal: "PayPal",
 /** A supporter name that is safe in a subject line: one line, no control characters, not too long. */
 export const cleanName = (name: string, max = 40) => oneLine(name, max);
 
-export function supportEmail(creator: { displayName: string; username: string }, items: SupportItem[], base = appUrl()) {
-  const firstName = shortName(creator.displayName) || creator.username;
+/** A notification from buymeatokens, not a note from Renan: the amount, who sent it, their message and the details. */
+export function supportEmail(items: SupportItem[], base = appUrl()) {
   // Live and test-mode payments are never added together: a mixed batch is counted from its live payments only.
   const sim = items.filter((i) => i.test);
   const live = items.filter((i) => !i.test);
   const test = live.length === 0;
   const counted = test ? sim : live;
-  const total = counted.reduce((sum, i) => sum + i.units, 0);
-  const cents = counted.reduce((sum, i) => sum + i.amountCents, 0);
-  const one = counted.length === 1 ? counted[0] : null;
-  const who = one ? cleanName(one.supporterName) || "Someone" : null;
-  const subject = `${test ? "[Test] " : ""}${one ? `${who} bought you ${formatTokens(one.units)} tokens`
-    : `${counted.length} supporters bought you ${formatTokens(total)} tokens`}`;
-  const heading = one ? `You just got ${formatTokens(total)} tokens.` : `You got ${formatTokens(total)} tokens from ${counted.length} supporters.`;
-  const paragraphs = [
-    one
-      ? `${who} supported your page with ${formatUsd(one.amountCents)} via ${METHOD_LABEL[one.method] ?? one.method}.`
-      : `${counted.length} people supported your page, ${formatUsd(cents)} in all.`,
-    ...(test ? [one ? "This was a test-mode payment, so no real money moved." : "These were test-mode payments, so no real money moved."] : []),
-    ...(!test && sim.length ? [`This batch also had ${sim.length} test-mode payment${sim.length === 1 ? "" : "s"} worth ${formatUsd(sim.reduce((sum, i) => sum + i.amountCents, 0))}. Test payments are not counted above and no real money moved.`] : []),
-    "A thank-you goes a long way: reply to or like a message from your dashboard and it shows on your page.",
+  const sum = (list: SupportItem[]) => formatUsd(list.reduce((cents, i) => cents + i.amountCents, 0));
+  const nameOf = (item: SupportItem, max?: number) => cleanName(item.supporterName, max) || "Someone";
+  const method = (item: SupportItem) => METHOD_LABEL[item.method] ?? item.method;
+  const amount = sum(counted);
+  const from = counted.length === 1 ? nameOf(counted[0]) : `${counted.length} supporters`;
+  const subject = `${test ? "[Test] " : ""}You received ${amount} from ${from}`;
+  const notes = [
+    ...(test ? [counted.length === 1 ? "This was a test-mode payment, so no real money moved." : "These were test-mode payments, so no real money moved."] : []),
+    ...(!test && sim.length ? [`This batch also had ${sim.length} test-mode payment${sim.length === 1 ? "" : "s"} worth ${sum(sim)}. Test payments are not counted above and no real money moved.`] : []),
   ];
+  const only = items.length === 1 ? items[0] : null;
   const listed = [...live, ...sim].slice(0, LISTED);
-  const rows = listed.map((i) => supportRow({
-    name: cleanName(i.supporterName, 60) || "Someone",
-    meta: `${formatTokens(i.units)} tokens · ${METHOD_LABEL[i.method] ?? i.method}${i.test ? " · test" : ""}`,
-    message: i.message.trim(),
-    amount: `+${formatUsd(i.amountCents)}`,
-  }));
   const more = items.length - listed.length;
+  const meta = (item: SupportItem) => `${formatTokens(item.units)} tokens, ${method(item)}${item.test ? ", test" : ""}`;
+  const rows = only ? [
+    { label: "Tokens", value: formatTokens(only.units) },
+    { label: "Paid with", value: method(only) },
+    { label: "Date", value: formatDate(only.paidAt) },
+  ] : listed.map((item) => ({
+    label: nameOf(item, 60),
+    note: item.message.trim() ? `${meta(item)}: “${item.message.trim()}”` : meta(item),
+    value: formatUsd(item.amountCents),
+    strong: true,
+  }));
   const url = `${base}/dashboard#recent-support`;
-  const html = renderEmail({
+  const reason = "You get this email when someone supports your page.";
+  const turnOffUrl = `${base}/dashboard/account#emails`;
+  const message = only?.message.trim();
+  const html = renderMail({
     title: subject,
-    preheader: one?.message.trim() ? `“${cleanName(one.message, 90)}”` : `${formatUsd(cents)} in support for your page.`,
-    eyebrow: test ? "Test payment" : "New support",
-    heading,
-    greeting: `Hi ${firstName},`,
-    paragraphs,
-    visual: listPanel(more > 0 ? [...rows, `<p class="t-muted" style="margin:0;font-family:Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;line-height:19px;color:#6b6b70">and ${more} more on your dashboard</p>`] : rows),
-    button: { label: "Say thanks", url },
-    footer: "You get this email when someone supports your buymeatokens page. You can turn it off under Account in your dashboard.",
-    signature: false,
+    preheader: message ? `“${cleanName(message, 90)}”` : `${formatTokens(counted.reduce((units, i) => units + i.units, 0))} tokens for your page.`,
+    body: [
+      amountReceived({ amount, from, message }),
+      detailRows(rows),
+      ...(more > 0 ? [mailText(`And ${more} more on your dashboard.`)] : []),
+      ...notes.map(mailText),
+      mailButton("View in dashboard", url, true),
+    ].join("\n"),
+    reason,
+    turnOffUrl,
   });
-  const text = [`Hi ${firstName},`, "", heading, "", ...paragraphs.flatMap((p) => [p, ""]),
+  const text = [`You received ${amount} from ${from}.`, "",
     ...listed.flatMap((i) => [
-      `+${formatUsd(i.amountCents)}  ${cleanName(i.supporterName, 60) || "Someone"} (${formatTokens(i.units)} tokens, ${METHOD_LABEL[i.method] ?? i.method}${i.test ? ", test" : ""})`,
+      `${formatUsd(i.amountCents)}  ${nameOf(i, 60)} (${meta(i)})`,
       ...(i.message.trim() ? [`  "${i.message.trim()}"`] : []),
     ]),
     ...(more > 0 ? [`and ${more} more on your dashboard`] : []), "",
-    `Say thanks: ${url}`, "",
-    "You get this email when someone supports your buymeatokens page. You can turn it off under Account in your dashboard."].join("\n");
+    ...notes.flatMap((note) => [note, ""]),
+    `View in dashboard: ${url}`, "", `${reason} Turn these emails off: ${turnOffUrl}`].join("\n");
   return { subject, html, text };
 }
 
@@ -148,7 +153,7 @@ export async function sendSupportEmail(creatorId: string, now = Date.now()): Pro
   );
 
   const [creatorRs, itemsRs] = await Promise.all([
-    query("SELECT display_name, username, email, support_emails FROM users WHERE id = ?", [creatorId]),
+    query("SELECT username, email, support_emails FROM users WHERE id = ?", [creatorId]),
     query(
       `SELECT id, supporter_name, message, amount_cents, units, method, stripe_mode, paid_at FROM donations
        WHERE id IN (${marks}) AND status = 'paid' ORDER BY paid_at ASC`,
@@ -172,7 +177,7 @@ export async function sendSupportEmail(creatorId: string, now = Date.now()): Pro
     test: str(r.stripe_mode) === "test",
     paidAt: num(r.paid_at) ?? 0,
   }));
-  const { subject, html, text } = supportEmail({ displayName: str(creator.display_name) ?? "", username }, items);
+  const { subject, html, text } = supportEmail(items);
   const key = `support-${createHash("sha256").update([...ids].sort().join(",")).digest("hex").slice(0, 40)}`;
   const outcome = await deliverEmail({ to: email, subject, html, text, idempotencyKey: key });
   const status = outcome.status === "accepted" ? "sent" : outcome.status === "unknown" ? "unknown" : "failed";

@@ -18,7 +18,7 @@ export function nextSegmentedIndex(current: number, key: string, count: number):
 }
 
 /**
- * A small segmented control in the site's style, for picking one of a few options. Three columns as wide as its
+ * A small segmented control in the site's style, for picking one of a few options. Three columns (two for two options) as wide as its
  * container, or one row of its own width when that container is at least 384px wide: put `@container` on the element
  * around it. The window's width says too little, since a card can be a narrow column on a laptop.
  */
@@ -36,7 +36,7 @@ export function Segmented<T extends string>({
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   return (
-    <div role="radiogroup" aria-label={label} className={`grid w-full grid-cols-3 gap-1 rounded-2xl @sm:flex @sm:flex-wrap @sm:w-auto @sm:gap-0 @sm:rounded-full ${TRACK}`}>
+    <div role="radiogroup" aria-label={label} className={`grid w-full ${options.length === 2 ? "grid-cols-2" : "grid-cols-3"} gap-1 rounded-2xl @sm:flex @sm:flex-wrap @sm:w-auto @sm:gap-0 @sm:rounded-full ${TRACK}`}>
       {options.map((o, i) => (
         <button
           key={o.key}
