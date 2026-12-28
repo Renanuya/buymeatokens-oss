@@ -44,7 +44,7 @@ const reasonLabel = (report: Report) => (isReportReason(report.reason) ? REPORT_
 const reasonText = (report: Report) => (isReportReason(report.reason) ? REPORT_REASONS[report.reason] : report.reason);
 
 /** A stranger typed the address: encoded, so that nothing after a "?" can add recipients or a text to the email. */
-const mailto = (email: string) => `mailto:${encodeURIComponent(email).replace("%40", "@")}`;
+const mailto = (email: string) => `mailto:${email.split("@").map(encodeURIComponent).join("@")}`;
 
 /** One report with everything needed to decide on it. */
 function ReportDetail({ report, hidden, listHref }: { report: Report; hidden: boolean; listHref: string }) {
