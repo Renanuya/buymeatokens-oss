@@ -105,7 +105,7 @@ describe("/terms and /privacy", () => {
     expect(unfilledPlaceholders(doc.markdown)).toEqual([]);
     expect(doc.markdown).toContain("then remove it within 30 days");
     expect(doc.markdown).toContain("Technical logs are kept for 90 days.");
-    expect(doc.markdown).toContain("Last updated: December 26, 2026.");
+    expect(doc.markdown).toContain("Last updated: December 28, 2026.");
     expect(doc.markdown).toContain(
       "Hosting, database and email providers process data for us under their own terms: Vercel (hosting and visit counts), Supabase (database) and Mailjet (email delivery).",
     );
@@ -208,7 +208,7 @@ describe("the layout of the legal pages", () => {
     const dialog = renderToStaticMarkup(<LegalMarkdown newTabLinks>{legalPageParts(getLegalDocument("privacy")).body}</LegalMarkdown>);
     for (const html of [pages[1].html, dialog]) {
       const cells = [...html.matchAll(/<td[^>]*data-label="([^"]+)"/g)].map((match) => match[1]);
-      expect(cells).toHaveLength(21);
+      expect(cells).toHaveLength(24);
       expect(cells.slice(0, 3)).toEqual(["Who", "Data", "Why"]);
       expect(html).toContain('<table role="table">');
     }

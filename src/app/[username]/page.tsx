@@ -13,6 +13,7 @@ import { pageMode } from "@/lib/page-mode";
 import { getCurrentUser } from "@/lib/session";
 import { pageCreator } from "@/lib/page-creator";
 import { clampInt } from "@/lib/validation";
+import { ReportPage } from "./report-page";
 import { VisitBeacon } from "./visit-beacon";
 
 type Props = {
@@ -91,7 +92,11 @@ export default async function CreatorPage({ params, searchParams }: Props) {
         )}
 
         {/* The creator sees like and reply buttons on supporters' messages. */}
-        <CreatorPageBody page={page} owner={viewer?.id === creator.id} />
+        <CreatorPageBody
+          page={page}
+          owner={viewer?.id === creator.id}
+          action={viewer?.id !== creator.id && <ReportPage username={creator.username} name={page.name} />}
+        />
         <VisitBeacon username={creator.username} skip={viewer?.id === creator.id} />
       </main>
 

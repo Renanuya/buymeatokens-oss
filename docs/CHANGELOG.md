@@ -8,6 +8,11 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **Report a page.** Every creator page has a *Report* button beside the name. A visitor picks a reason, can add
+  details and an email address, and needs no account. Admins read reports at `/admin/reports`, close them as resolved or
+  dismissed with a note, and get an email alert when one comes in. The creator isn't told, and no number of reports
+  changes a page by itself. What a reporter typed is deleted 90 days after the report is closed (part of
+  [#247](https://github.com/Renanuya/buymeatokens-oss/issues/247)).
 - **Fill with AI agent.** After the project is chosen, the guided setup has a new step before payments: it gives a
   prompt to copy into the AI agent you already code with (Claude Code, Cursor, Codex) and a box for its answer. The site
   reads the description, "where the tokens go" and links from the answer, shows each part as the page will show it
