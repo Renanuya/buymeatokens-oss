@@ -14,10 +14,10 @@ describe("the admin area", () => {
   it("has its own header, tabs and a way back to the dashboard", async () => {
     vi.stubEnv("ADMIN_GITHUB_IDS", "1");
     mocks.getCurrentUser.mockResolvedValue({ login: "owner", authId: "github:1" });
-    for (const [pathname, current] of [["/admin", "/admin"], ["/admin/emails", "/admin/emails"], ["/admin/readme", "/admin/readme"]]) {
+    for (const [pathname, current] of [["/admin", "/admin"], ["/admin/reports", "/admin/reports"], ["/admin/emails", "/admin/emails"], ["/admin/readme", "/admin/readme"]]) {
       mocks.pathname = pathname;
       const html = renderToStaticMarkup(await AdminLayout({ children: "content" }));
-      for (const href of ["/admin", "/admin#alerts", "/admin/emails", "/admin/readme", "/dashboard"]) expect(html).toContain(`href="${href}"`);
+      for (const href of ["/admin", "/admin#alerts", "/admin/reports", "/admin/emails", "/admin/readme", "/dashboard"]) expect(html).toContain(`href="${href}"`);
       // Once in the wide row and once in the narrow one.
       const marked = [...html.matchAll(/<a[^>]*aria-current="page"[^>]*>/g)].map(([tag]) => /href="([^"]+)"/.exec(tag)?.[1]);
       expect(marked).toEqual([current, current]);

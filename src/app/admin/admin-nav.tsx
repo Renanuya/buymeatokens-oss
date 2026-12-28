@@ -3,6 +3,7 @@ import { HeaderTabs } from "@/app/dashboard/dashboard-nav";
 const ITEMS = [
   { href: "/admin", label: "Registrations" },
   { href: "/admin#alerts", label: "Alerts" },
+  { href: "/admin/reports", label: "Reports" },
   { href: "/admin/emails", label: "Emails" },
   { href: "/admin/readme", label: "README scan" },
 ];
