@@ -8,7 +8,7 @@ import { Reveal, RevealLines } from "@/components/reveal";
 import { SolidGlyph } from "@/components/glyph";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { HomeHero } from "@/components/home-hero";
+import { HERO_TITLE_SIZE, HomeHero } from "@/components/home-hero";
 import { listRecentCreators } from "@/lib/recent-creators";
 import { accessCopy } from "@/lib/access-copy";
 import { renderBadge } from "@/lib/badge";
@@ -99,7 +99,7 @@ export default async function Home() {
   const jsonLd = [organizationJsonLd(), websiteJsonLd(), homepageJsonLd(), softwareJsonLd(), faqJsonLd(faqs)];
   return (
     <>
-      <Preloader />
+      <Preloader sizeClass={HERO_TITLE_SIZE} />
       <SiteHeader />
       <main>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />

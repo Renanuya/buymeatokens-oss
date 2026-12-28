@@ -131,11 +131,11 @@ function buttonBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], title
 
 /**
  * Shields-height badge for badge rows: [ </> buy me AI tokens | 12M tokens ]. It always shows a count, starting at
- * "0M tokens" before the first support.
+ * "0M tokens" before the first support. `hidden`: the creator hides the numbers, so words take the count's place.
  */
-function flatBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], test: boolean): string {
+function flatBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], test: boolean, hidden = false): string {
   const h = 20;
-  const shown = count ?? `${test ? TEST_MARK : ""}${formatTokens(0)} tokens`;
+  const shown = hidden ? "support my work" : count ?? `${test ? TEST_MARK : ""}${formatTokens(0)} tokens`;
   const label = run(INTER_TIGHT_600, "buy me AI tokens", 11, 0.005);
   const value = run(INTER_TIGHT_700, shown, 11, 0.005);
   const labelX = 4 + 12 + 5;
@@ -209,6 +209,12 @@ export function goalBadge(reached: number, goal: number, theme: BadgeTheme = "da
   const amounts = `${test ? TEST_MARK : ""}${formatTokens(reached)} / ${formatTokens(goal)}`;
   const percent = Math.floor((reached / goal) * 100);
   return buttonBadge(amounts, t, `Buy me AI tokens: ${percent}% of goal (${amounts} tokens)`);
+}
+
+/** The badge of a creator who hides the numbers: no count in any style. Goal and supporters badges show the button. */
+export function numberlessBadge(style: BadgeStyle, theme: BadgeTheme = "dark"): string {
+  if (style === "flat") return flatBadge(null, THEMES[theme], false, true);
+  return renderBadge(null, style === "pill" ? "pill" : "button", theme);
 }
 
 /** Button layout with a supporter count in the chip: [ </>  Buy me AI tokens  (12 supporters) ]. */

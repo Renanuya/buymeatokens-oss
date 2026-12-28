@@ -106,7 +106,7 @@ export function CreatorFacts({ data: { entry, user, extras } }: { data: CreatorD
       label: "Page",
       value: !user.username ? "None yet"
         : user.hiddenAt !== null ? `Offline since ${formatDate(user.hiddenAt)}`
-        : ["Online", user.listedAt !== null && "in the directory", user.leaderboardOptIn && "on the leaderboard"].filter(Boolean).join(", "),
+        : ["Online", user.listedAt !== null && "in the directory", user.leaderboardOptIn && !user.hideNumbers && "on the leaderboard"].filter(Boolean).join(", "),
     },
     { label: "Project", value: user.projectUrl ? <TextLink look="inline" href={user.projectUrl} target="_blank" rel="noreferrer">{user.projectName || user.projectUrl}</TextLink> : "None chosen" },
     { label: "Paid with", value: paymentMethods(user) },
