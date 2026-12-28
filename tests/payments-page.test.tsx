@@ -150,6 +150,15 @@ describe("what has to be said", () => {
   });
 });
 
+it("names the Stripe settings behind local payment methods, also where the instructions are folded", () => {
+  for (const stripe of [null, { mode: "live", last4: "9876" }] as const) {
+    const html = row(list({ initialOpen: "stripe", stripe }), "stripe").replace(/<details>[\s\S]*?<\/details>/g, "");
+    expect(text(html)).toContain("supporters in India can pay with UPI, and in China with Alipay or WeChat Pay");
+    expect(html).toContain('href="https://dashboard.stripe.com/settings/payment_methods"');
+    expect(html).toContain('href="https://dashboard.stripe.com/settings/adaptive-pricing"');
+  }
+});
+
 it("says what each form is doing while it works", () => {
   mocks.pending = true;
   const html = list({ paypalEmail: "maker@example.com", stripe: { mode: "live", last4: "9876" }, usdcAddress: WALLET });

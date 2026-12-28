@@ -6,6 +6,7 @@ import { useFormStatus } from "react-dom";
 import { keepInPlace } from "@/app/dashboard/stripe/keep-in-place";
 import { EmailAddress, PaypalEmailForm } from "@/app/dashboard/stripe/paypal-form";
 import { StripeKeyForm } from "@/app/dashboard/stripe/stripe-key-form";
+import { StripeLocalMethods } from "@/app/dashboard/stripe/stripe-local-methods";
 import { UsdcAddressForm } from "@/app/dashboard/stripe/usdc-form";
 import { AgentFillFields, useAgentFill } from "@/components/agent-fill";
 import { ConsentFields, type ConsentDocuments } from "@/components/consent-fields";
@@ -305,7 +306,7 @@ type Method = "paypal" | "usdc" | "stripe";
 const METHOD_INFO: Record<Method, { title: string; meta: string; time: string; color: string }> = {
   paypal: { title: "PayPal", meta: "PayPal balance and cards", time: "30 sec", color: "text-paypal-mark" },
   usdc: { title: "USDC on Base", meta: "Straight to your crypto wallet", time: "30 sec", color: "text-usdc-mark" },
-  stripe: { title: "Stripe", meta: "Cards, Apple Pay and Google Pay", time: "2 min", color: "text-stripe-mark" },
+  stripe: { title: "Stripe", meta: "Cards, Apple Pay, Google Pay and more", time: "2 min", color: "text-stripe-mark" },
 };
 
 export function PaymentsStep({
@@ -382,6 +383,7 @@ export function PaymentsStep({
     stripe: (
       <>
         {stripeGuide}
+        <StripeLocalMethods />
         <div className="h-px bg-line" />
         <StripeKeyForm key={opens.stripe} connected={Boolean(stripeMode)} submitLabel="Save" onSaved={() => closeAfterSave("stripe")} onActivity={cancelClose} />
       </>

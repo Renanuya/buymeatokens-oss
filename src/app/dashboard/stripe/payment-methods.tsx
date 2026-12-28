@@ -13,6 +13,7 @@ import { disconnectStripeAction, removePaypalEmailAction, removeUsdcAddressActio
 import { keepInPlace } from "./keep-in-place";
 import { EmailAddress, PaypalEmailForm } from "./paypal-form";
 import { StripeKeyForm } from "./stripe-key-form";
+import { StripeLocalMethods } from "./stripe-local-methods";
 import { UsdcAddressForm } from "./usdc-form";
 
 const METHODS = ["paypal", "stripe", "usdc"] as const;
@@ -30,7 +31,7 @@ function paypalLook(email: string | null): Look {
 }
 
 function stripeLook(stripe: StripeState): Look {
-  if (!stripe) return { dot: "off", state: "Off", detail: "Cards, Apple Pay and Google Pay" };
+  if (!stripe) return { dot: "off", state: "Off", detail: "Cards, Apple Pay, Google Pay and more" };
   if (stripe.mode === "unreadable") return { dot: "warning", state: "Needs a new key", detail: "We can't read your saved key" };
   const key = `Key ending in ${stripe.last4}`;
   return stripe.mode === "live" ? { dot: "on", state: "On", detail: key } : { dot: "warning", state: "Test mode", detail: `Test cards only. ${key}` };
@@ -185,6 +186,7 @@ function StripeSettings({ stripe, guide, onSaved, onActivity }: { stripe: Stripe
       ) : (
         guide
       )}
+      <StripeLocalMethods />
       <div>
         <StripeKeyForm connected={stripe !== null} onSaved={onSaved} onActivity={onActivity} />
         <p className="mt-1.5 text-xs leading-relaxed text-muted">Availability and payout times depend on Stripe and your country.</p>
