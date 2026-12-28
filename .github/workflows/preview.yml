@@ -59,12 +59,15 @@ jobs:
       - name: Add the demo data
         env:
           POSTGRES_URL: ${{ steps.neon.outputs.db_url }}
-          SEED: ${{ steps.neon.outputs.branch_id }}:${{ steps.neon.outputs.password }}
+          NEON_BRANCH: ${{ steps.neon.outputs.branch_id }}
           # The seed and the schema only touch a remote database that says it belongs to a test site.
           VERCEL_ENV: preview
           ALLOW_REMOTE_SCHEMA: "1"
         run: |
-          ENCRYPTION_KEY="$(printf 'encryption:%s' "$SEED" | openssl dgst -sha256 -binary | base64)"
+          # The password only leaves the URL in here, already masked: this repository's logs are public.
+          password="$(sed -E 's|^[^:]+://[^:]+:([^@]+)@.*$|\1|' <<< "$POSTGRES_URL")"
+          echo "::add-mask::$password"
+          ENCRYPTION_KEY="$(printf 'encryption:%s:%s' "$NEON_BRANCH" "$password" | openssl dgst -sha256 -binary | base64)"
           echo "::add-mask::$ENCRYPTION_KEY"
           export ENCRYPTION_KEY
           npm run db:seed

@@ -46,6 +46,10 @@ describe("the preview workflows", () => {
     expect(read("preview.yml")).not.toMatch(/VERCEL_TOKEN|^ *pull_request_target:/m);
   });
 
+  it("never hand the database password to a step on its own, which would print it in a public log", () => {
+    expect(read("preview.yml") + read("preview-deploy.yml")).not.toMatch(/outputs\.password/);
+  });
+
   it("derive the same keys, so what the seed encrypts can be read by the site", () => {
     const keys = (text: string) => text.split("\n").filter((line) => line.includes("openssl dgst")).map((line) => line.trim());
     const seeded = keys(read("preview.yml"));

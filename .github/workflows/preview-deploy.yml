@@ -81,10 +81,13 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
           POSTGRES_URL: ${{ steps.neon.outputs.db_url_pooled }}
-          SEED: ${{ steps.neon.outputs.branch_id }}:${{ steps.neon.outputs.password }}
+          NEON_BRANCH: ${{ steps.neon.outputs.branch_id }}
         run: |
-          ENCRYPTION_KEY="$(printf 'encryption:%s' "$SEED" | openssl dgst -sha256 -binary | base64)"
-          SESSION_SECRET="$(printf 'session:%s' "$SEED" | openssl dgst -sha256 -hex | sed 's/.* //')"
+          # The password only leaves the URL in here, already masked: this repository's logs are public.
+          password="$(sed -E 's|^[^:]+://[^:]+:([^@]+)@.*$|\1|' <<< "$POSTGRES_URL")"
+          echo "::add-mask::$password"
+          ENCRYPTION_KEY="$(printf 'encryption:%s:%s' "$NEON_BRANCH" "$password" | openssl dgst -sha256 -binary | base64)"
+          SESSION_SECRET="$(printf 'session:%s:%s' "$NEON_BRANCH" "$password" | openssl dgst -sha256 -hex | sed 's/.* //')"
           echo "::add-mask::$ENCRYPTION_KEY"
           echo "::add-mask::$SESSION_SECRET"
           rm -rf "$GITHUB_WORKSPACE/site/.git"
