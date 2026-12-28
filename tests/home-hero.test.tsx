@@ -47,4 +47,10 @@ describe("the coin's BMT side", () => {
     expect(bmtSide(false)).toContain("early-supporter-badge");
     expect(bmtSide(false)).toBe(bmtSide(true));
   });
+
+  it("can't be tossed again until the words beside it have become a hologram", () => {
+    const lock = readFileSync("src/components/flippable-token.tsx", "utf8").match(/HOLOGRAM_MS = (\d+)/)?.[1];
+    const fade = readFileSync("src/components/flippable-token.module.css", "utf8").match(/\.hologram \{ transition: color ([\d.]+)s/)?.[1];
+    expect(Number(lock)).toBe(Number(fade) * 1000);
+  });
 });

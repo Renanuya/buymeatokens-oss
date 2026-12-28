@@ -93,17 +93,17 @@
 .mark { font: 800 .24em var(--font-display); letter-spacing: 0; text-shadow: 0 1px 0 #ffffffa0; }
 
 /* "AI tokens." beside the coin turns into the same hologram once the BMT side is up. The coin's own colours are too
-   pale to read on the light page, so there they are deeper (at least 3:1 before the shine passes over them). */
-.hologram { transition: color .5s ease; }
+   pale to read on the light page, so there they are deeper (at least 3:1 before the shine passes over them).
+   They run in rainbow order: opposite colours side by side, such as teal and pink, mix to a grey stripe. */
+.hologram { transition: color .5s ease; } /* HOLOGRAM_MS in flippable-token.tsx */
 .headline:has(.button[data-face="bmt"]) .hologram {
   color: transparent;
   background-image:
-    linear-gradient(110deg, transparent 44%, light-dark(#ffffff70, #ffffffd9) 50%, transparent 56%),
-    repeating-linear-gradient(125deg, transparent 0 .03em, #ffffff2e .03em .045em, transparent .045em .08em),
+    linear-gradient(110deg, transparent 44%, light-dark(#ffffff59, #ffffffd9) 50%, transparent 56%),
     linear-gradient(115deg,
-      light-dark(#357dd6, #a9d8fb), light-dark(#c24fb4, #f0b8e2), light-dark(#7c62ee, #c9c0ff),
-      light-dark(#0f8d95, #a5e6d8), light-dark(#d0527c, #f8e0a4), light-dark(#357dd6, #a9d8fb));
-  background-size: 300% 100%, auto, 240% 100%;
+      light-dark(#0f8d95, #a5e6d8), light-dark(#357dd6, #a9d8fb), light-dark(#7c62ee, #c9c0ff),
+      light-dark(#c24fb4, #f0b8e2), light-dark(#d0527c, #f8e0a4));
+  background-size: 300% 100%, 240% 100%;
   background-clip: text;
   -webkit-background-clip: text;
   animation: hologram 9s ease-in-out infinite;
@@ -112,7 +112,8 @@
 .button[data-idle="hop"] .flight { animation: idle-hop .6s ease-in-out both; }
 .button[data-idle="spin"] .coin { animation: idle-spin 2.2s ease-in-out both; }
 
-.button[data-flipping="true"] { z-index: 2; cursor: progress; }
+.button[aria-disabled="true"] { cursor: progress; }
+.button[data-flipping="true"] { z-index: 2; }
 .button[data-flipping="true"] .flight {
   animation: toss var(--toss-duration) both;
 }
@@ -142,8 +143,8 @@
 }
 
 @keyframes hologram {
-  0%, 100% { background-position: 100% 50%, 0 0, 0% 50%; }
-  50% { background-position: 0% 50%, 0 0, 100% 50%; }
+  0%, 100% { background-position: 100% 50%, 0% 50%; }
+  50% { background-position: 0% 50%, 100% 50%; }
 }
 
 @keyframes idle-hop {
