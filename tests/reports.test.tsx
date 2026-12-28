@@ -191,6 +191,12 @@ describe("the admins' queue", () => {
     expect(await page()).not.toContain('value="hide"');
   });
 
+  it("writes only to the address the reporter left", async () => {
+    await send({ email: "me@example.com?bcc=other@example.org" });
+    mocks.user = ADMIN;
+    expect(await page()).toContain('href="mailto:me@example.com%3Fbcc%3Dother%40example.org"');
+  });
+
   it("filters by reason, within a status", async () => {
     await send({ details: "about a scam" });
     await send({ reason: "spam", details: "about spam" });

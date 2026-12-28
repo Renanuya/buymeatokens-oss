@@ -43,6 +43,9 @@ const REASONS = Object.keys(REPORT_LABELS) as ReportReason[];
 const reasonLabel = (report: Report) => (isReportReason(report.reason) ? REPORT_LABELS[report.reason] : report.reason);
 const reasonText = (report: Report) => (isReportReason(report.reason) ? REPORT_REASONS[report.reason] : report.reason);
 
+/** A stranger typed the address: encoded, so that nothing after a "?" can add recipients or a text to the email. */
+const mailto = (email: string) => `mailto:${encodeURIComponent(email).replace("%40", "@")}`;
+
 /** One report with everything needed to decide on it. */
 function ReportDetail({ report, hidden, listHref }: { report: Report; hidden: boolean; listHref: string }) {
   const { creator } = report;
@@ -59,7 +62,7 @@ function ReportDetail({ report, hidden, listHref }: { report: Report; hidden: bo
       </p>
       <p className="mt-3 text-sm text-muted">
         {report.reporterEmail
-          ? <>Reported by <TextLink look="inline" href={`mailto:${report.reporterEmail}`} className="break-all">{report.reporterEmail}</TextLink></>
+          ? <>Reported by <TextLink look="inline" href={mailto(report.reporterEmail)} className="break-all">{report.reporterEmail}</TextLink></>
           : "The reporter left no email address."}
       </p>
 
