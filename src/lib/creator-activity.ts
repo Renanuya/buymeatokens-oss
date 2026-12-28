@@ -1,6 +1,7 @@
 import { num, query, str } from "./db";
 import { first, oneLine } from "./format";
 import type { CreatorReadmeSummary } from "./readme-status";
+import { USDC_PAUSED } from "./usdc-status";
 
 /** What was copied from the dashboard: the button badge, a compact badge (pill or flat), or the supporter wall. */
 export type BadgeCopyKind = "button" | "compact" | "wall";
@@ -51,7 +52,8 @@ export async function creatorsWithoutConsent(version: string): Promise<number> {
 const MISSING = {
   page: "u.username IS NULL",
   project: "u.username IS NOT NULL AND NULLIF(u.project_url, '') IS NULL",
-  payment: "u.username IS NOT NULL AND u.stripe_key_enc IS NULL AND u.paypal_email IS NULL AND u.usdc_address IS NULL",
+  // The same rule as the setup reminder's (creator-emails.ts): while USDC is paused, an address alone takes no payments.
+  payment: `u.username IS NOT NULL AND NULLIF(u.stripe_key_enc, '') IS NULL AND NULLIF(u.paypal_email, '') IS NULL${USDC_PAUSED ? "" : " AND NULLIF(u.usdc_address, '') IS NULL"}`,
   // What the list calls "README: Not found": checked, and the badge isn't there. Unchecked and failed don't count.
   readme: "u.username IS NOT NULL AND r.status = 'not_integrated'",
 };

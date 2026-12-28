@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { FormMessage } from "@/components/form-message";
+import { Button } from "@/components/ui/button";
 import { scanReadmesAction } from "./actions";
 
 export function ReadmeScanForm({ repo }: { repo?: string }) {
@@ -17,9 +18,9 @@ export function ReadmeScanForm({ repo }: { repo?: string }) {
         </div>
       )}
       <div>
-        <button disabled={pending} className="btn-line h-11 px-4 py-0 text-sm disabled:opacity-50">
+        <Button look="secondary" size="md" type="submit" disabled={pending}>
           {pending ? "Checking…" : repo ? "Recheck" : "Queue and check"}
-        </button>
+        </Button>
         <FormMessage state={state} className="mt-2" />
       </div>
     </form>

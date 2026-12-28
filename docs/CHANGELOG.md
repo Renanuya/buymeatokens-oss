@@ -30,10 +30,19 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **Shorter lists in the admin area.** The three latest alerts show and the rest open with *Show more*, so the
+  registrations are no longer pushed down the page. The README scan lists 25 repositories a page and says how long ago
+  each was checked, with the exact time on hover. A registration says when its welcome email failed
+  ([#163](https://github.com/Renanuya/buymeatokens-oss/issues/163), [#373](https://github.com/Renanuya/buymeatokens-oss/issues/373)).
 - **Discord notifications are cards.** Support and the test message are posted as one Components V2 card: a title,
   numbered supporters with their message and payment time, a divider, a line of details and a *View page* button.
   Missing details are left out rather than failing the message, and if Discord refuses a card the old plain message is
   sent instead ([#142](https://github.com/Renanuya/buymeatokens-oss/issues/142)).
+
+### Fixed
+
+- **"No payment method" in the admin area** also lists creators whose only method is a USDC address, which takes no
+  payments while USDC is paused. The setup reminder already counted them that way.
 
 ### Removed
 

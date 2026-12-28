@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
+import { SolidGlyph } from "@/components/glyph";
+import { Button } from "@/components/ui/button";
 import { isAdmin } from "@/lib/access";
 import { creatorsWithoutConsent, registrationFilters, registrationOverview, type Registration } from "@/lib/creator-activity";
 import { first, formatDate, timeAgo } from "@/lib/format";
@@ -58,11 +60,33 @@ function RegistrationRow({ user }: { user: Registration }) {
         <CreatorReadmeStatus check={user.readmeCheck} setupDoneAt={user.setupDoneAt} />
         {user.email && (
           <Link href={`/admin/emails?user=${encodeURIComponent(user.id)}`} className="mt-2 inline-block text-xs font-semibold text-accent-text hover:underline">
-            {user.welcomeStatus === "sent" ? "Welcome sent · Preview emails" : user.welcomeStatus === "unknown" || user.welcomeStatus === "sending" ? "Check email status" : "Preview emails"}
+            {user.welcomeStatus === "sent" ? "Welcome sent · Preview emails" : user.welcomeStatus === "failed" ? "Welcome failed · Preview emails" : user.welcomeStatus === "unknown" || user.welcomeStatus === "sending" ? "Check email status" : "Preview emails"}
           </Link>
         )}
       </div>
     </li>
+  );
+}
+
+/** Alerts shown before "Show more", so a bad week doesn't push the registrations down the page. */
+const ALERTS_SHOWN = 3;
+
+function AlertRows({ events }: { events: OpsEvent[] }) {
+  return (
+    <ul>
+      {events.map((event) => (
+        <li key={event.key} className="grid grid-cols-1 gap-2 border-t border-line py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6">
+          <div className="min-w-0">
+            <p className="break-words font-semibold">{event.tag}</p>
+            {event.detail && <p className="mt-1 break-words font-mono text-xs leading-relaxed text-muted">{event.detail}</p>}
+          </div>
+          <div className="text-sm sm:text-right">
+            <p className="font-semibold">{event.count.toLocaleString("en-US")}&times;</p>
+            <p className="mt-1 text-xs text-muted">Last {timeAgo(event.lastAt)} · first {timeAgo(event.firstAt)}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -80,20 +104,19 @@ function Alerts({ events }: { events: OpsEvent[] | null }) {
       ) : events.length === 0 ? (
         <p className="border-y border-line py-6 text-sm text-muted">No server errors or payment problems in the last seven days.</p>
       ) : (
-        <ul className="border-b border-line">
-          {events.map((event) => (
-            <li key={event.key} className="grid grid-cols-1 gap-2 border-t border-line py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6">
-              <div className="min-w-0">
-                <p className="break-words font-semibold">{event.tag}</p>
-                {event.detail && <p className="mt-1 break-words font-mono text-xs leading-relaxed text-muted">{event.detail}</p>}
-              </div>
-              <div className="text-sm sm:text-right">
-                <p className="font-semibold">{event.count.toLocaleString("en-US")}&times;</p>
-                <p className="mt-1 text-xs text-muted">Last {timeAgo(event.lastAt)} · first {timeAgo(event.firstAt)}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="border-b border-line">
+          <AlertRows events={events.slice(0, ALERTS_SHOWN)} />
+          {events.length > ALERTS_SHOWN && (
+            <details className="group border-t border-line">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-muted transition hover:text-ink [&::-webkit-details-marker]:hidden">
+                <span className="group-open:hidden">Show {events.length - ALERTS_SHOWN} more</span>
+                <span className="hidden group-open:inline">Show fewer</span>
+                <SolidGlyph name="chevron-down" className="size-4 transition group-open:rotate-180" />
+              </summary>
+              <AlertRows events={events.slice(ALERTS_SHOWN)} />
+            </details>
+          )}
+        </div>
       )}
     </section>
   );
@@ -162,9 +185,9 @@ export default async function AdminPage({ searchParams }: {
           )}
           {pages > 1 && (
             <nav aria-label="Registration pages" className="mt-6 flex items-center justify-between gap-4 text-sm">
-              {page > 1 ? <Link href={registrationsHref(filters, page - 1)} className="btn-line px-4 py-2">Previous</Link> : <span />}
+              {page > 1 ? <Button look="secondary" size="sm" href={registrationsHref(filters, page - 1)}>Previous</Button> : <span />}
               <span className="text-muted">{page} / {pages}</span>
-              {page < pages ? <Link href={registrationsHref(filters, page + 1)} className="btn-line px-4 py-2">Next</Link> : <span />}
+              {page < pages ? <Button look="secondary" size="sm" href={registrationsHref(filters, page + 1)}>Next</Button> : <span />}
             </nav>
           )}
         </section>

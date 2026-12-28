@@ -32,6 +32,7 @@ import { creatorEmail, enrollCreatorEmails, sendCreatorWelcome, sendCreatorRemin
   processCreatorEmails, getCreatorEmailRecipient, backfillCandidates, backfillCreatorReminder,
   WELCOME_TEMPLATE, REMINDER_TEMPLATE, REMINDER_DELAY } from "../src/lib/creator-emails";
 import { upsertAuthUser } from "../src/lib/users";
+import { USDC_PAUSED } from "../src/lib/usdc-status";
 import { POST as emailCron } from "../src/app/api/cron/emails/route";
 
 const NOW = 1_800_000_000_000;
@@ -48,7 +49,7 @@ beforeAll(async () => {
   await mocks.db.exec(SCHEMA);
 });
 beforeEach(async () => {
-  await mocks.db.exec("TRUNCATE users CASCADE");
+  await mocks.db.exec("TRUNCATE users, ops_events CASCADE");
   vi.spyOn(Date, "now").mockReturnValue(NOW);
   vi.stubEnv("ADMIN_GITHUB_IDS", "1");
   mocks.getCurrentUser.mockReset().mockResolvedValue({ login: "owner", authId: "github:1" });
@@ -123,6 +124,36 @@ describe("badge adoption and registrations", () => {
   });
 });
 
+describe("the admin page's lists", () => {
+  const page = async () => renderToStaticMarkup(await AdminPage({ searchParams: Promise.resolve({}) }));
+  const alerts = (n: number) => query(
+    "INSERT INTO ops_events (key, tag, detail, first_at, last_at) SELECT 'k' || i, 'problem-' || i, '', ?::bigint, ?::bigint - i FROM generate_series(1, ?::int) i",
+    [NOW, NOW, n],
+  );
+
+  it("shows the three latest alerts and folds the rest", async () => {
+    await alerts(3);
+    expect(await page()).not.toContain("<details");
+    await query("DELETE FROM ops_events");
+    await alerts(5);
+    const html = await page();
+    expect(html).toContain("Show 2 more");
+    const [open, folded] = html.split("<details");
+    for (const n of [1, 2, 3]) expect(open).toContain(`problem-${n}<`);
+    for (const n of [4, 5]) {
+      expect(open).not.toContain(`problem-${n}<`);
+      expect(folded).toContain(`problem-${n}<`);
+    }
+  });
+
+  it("says when a welcome email failed", async () => {
+    await account("maker");
+    expect(await page()).not.toContain("Welcome failed");
+    await query("INSERT INTO creator_email_deliveries (user_id, template, status, attempted_at) VALUES ('maker', ?, 'failed', ?)", [WELCOME_TEMPLATE, NOW]);
+    expect(await page()).toContain("Welcome failed · Preview emails");
+  });
+});
+
 describe("finding a registration", () => {
   type Params = Record<string, string | string[]>;
   const find = async (params: Params) => {
@@ -177,6 +208,13 @@ describe("finding a registration", () => {
     // The search and the step narrow the list together.
     expect((await find({ missing: "payment", q: "linus" })).ids).toEqual(["linus"]);
     expect((await find({ missing: "page", q: "linus" })).ids).toEqual([]);
+  });
+
+  it("counts a page with only a USDC address as missing a payment method while USDC is paused", async () => {
+    await query("UPDATE users SET usdc_address = '0x0000000000000000000000000000000000000001' WHERE id IN ('linus', 'maker_x')");
+    expect(await find({ missing: "payment" })).toEqual({ ids: USDC_PAUSED ? ["linus", "grace"] : ["grace"], total: USDC_PAUSED ? 2 : 1 });
+    // The email preview says the same about the same creator.
+    expect((await getCreatorEmailRecipient("linus"))?.hasPaymentMethod).toBe(!USDC_PAUSED);
   });
 
   it("sorts, and ignores values it doesn't know", async () => {
