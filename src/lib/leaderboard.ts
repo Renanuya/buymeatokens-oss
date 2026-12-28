@@ -25,7 +25,7 @@ export type LeaderboardEntry = {
 };
 
 /**
- * Opted-in creators with a listed page (the sitemap's rule), in live mode, ranked by tokens of confirmed live support
+ * Opted-in creators with a listed page (the sitemap's rule) who don't hide their numbers, in live mode, ranked by tokens of confirmed live support
  * in the period. Ties go to whoever was supported first in the window, then username. Equal tokens share a rank
  * (1, 2, 2, 4). Short windows are range scans on the partial index donations_paid_at.
  *
@@ -41,7 +41,7 @@ export async function topCreators(period: Period, now = Date.now()): Promise<Lea
      FROM donations d
      JOIN (
        SELECT id, username, display_name, avatar_url FROM users
-       WHERE leaderboard_opt_in AND ${pageModeSql()} = 'live' AND ${indexableSql()}
+       WHERE leaderboard_opt_in AND NOT hide_support_numbers AND ${pageModeSql()} = 'live' AND ${indexableSql()}
      ) u ON u.id = d.creator_id
      WHERE d.status = 'paid' AND d.stripe_mode = 'live' AND d.method <> 'usdc' AND (?::bigint IS NULL OR d.paid_at >= ?::bigint)
      GROUP BY u.id, u.username, u.display_name, u.avatar_url
