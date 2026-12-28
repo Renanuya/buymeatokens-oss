@@ -24,6 +24,7 @@ export function ReadmeTools({
   pageUrl,
   base,
   hasGoal,
+  numbersHidden = false,
   repo = null,
   notice = null,
 }: {
@@ -31,6 +32,8 @@ export function ReadmeTools({
   pageUrl: string;
   base: string;
   hasGoal: boolean;
+  /** Whether the creator hides their support numbers. */
+  numbersHidden?: boolean;
   /** The creator's GitHub project, for "Add to README". */
   repo?: string | null;
   notice?: ReadmeBadgeNotice | null;
@@ -91,7 +94,7 @@ export function ReadmeTools({
             className={`col-start-1 row-start-1 flex min-w-0 flex-col ${tab === key ? "fade-in" : "invisible"}`}
           >
             {key === "badge" && (
-              <BadgeBuilder username={username} base={base} hasGoal={hasGoal} repo={repo} back="/dashboard" notice={notice} className="flex flex-1 flex-col" />
+              <BadgeBuilder username={username} base={base} hasGoal={hasGoal} numbersHidden={numbersHidden} repo={repo} back="/dashboard" notice={notice} className="flex flex-1 flex-col" />
             )}
             {key === "wall" && <WallBuilder username={username} pageUrl={pageUrl} base={base} />}
             {key === "website" && <WebsiteBuilder username={username} pageUrl={pageUrl} base={base} />}
