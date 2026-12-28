@@ -9,7 +9,7 @@
     "check:typography": "node scripts/check-typography.mjs",
     "check:ui": "node scripts/check-ui.mjs",
     "lint": "oxlint",
-    "db:seed": "npx --yes tsx scripts/seed.ts",
+    "db:seed": "tsx scripts/seed.ts",
     "test": "vitest run",
     "dev": "next dev",
     "build": "next build",
@@ -34,6 +34,7 @@
     "opentype.js": "^2.0.2",
     "oxlint": "^1.99.0",
     "tailwindcss": "^4.1.0",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
