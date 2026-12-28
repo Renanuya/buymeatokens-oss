@@ -5,9 +5,11 @@ import { ConsentGate } from "@/components/consent-gate";
 import { SignedInHint } from "@/components/signed-in";
 import { ArrowUpRight } from "@/components/icons";
 import { Logo } from "@/components/logo";
+import { Message } from "@/components/form-message";
 import { SiteFooter } from "@/components/site-footer";
 import { isAdmin } from "@/lib/access";
 import { needsConsent } from "@/lib/consent";
+import { contactEmail } from "@/lib/legal/config";
 import { requireCreator } from "@/lib/session";
 import { AccountMenu } from "./account-menu";
 import { DashboardNav } from "./dashboard-nav";
@@ -42,7 +44,15 @@ export default async function DashboardLayout({ children }: { children: ReactNod
         </div>
         <DashboardNav />
       </header>
-      <main className="wrap flex-1 py-8 md:py-10">{children}</main>
+      <main className="wrap flex-1 py-8 md:py-10">
+        {user.hiddenAt !== null && (
+          <Message role="status" className="mb-6">
+            We took your page offline, so visitors can&apos;t see it or support you there.
+            {contactEmail() ? ` To ask why or have it restored, write to ${contactEmail()}.` : ""} Your account and records are unchanged.
+          </Message>
+        )}
+        {children}
+      </main>
       <SiteFooter />
       <SignedInHint signedIn />
     </ConsentGate>

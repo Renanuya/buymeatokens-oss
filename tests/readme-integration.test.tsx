@@ -229,6 +229,8 @@ describe("admin and cron entry points", () => {
     expect((await scanReadmesAction({}, form(URL))).message).toContain("1 checked");
     const html = renderToStaticMarkup(await ReadmeAdminPage({ searchParams: Promise.resolve({ status: "integrated" }) }));
     expect(html).toContain("Last detected creators: maker");
+    // How long ago, with the exact time on hover.
+    expect(html).toMatch(new RegExp(`Checked <time[^>]*title="${new Date(NOW).toISOString()}">just now</time>`));
     expect(html).toContain("Initial outreach eligible");
     expect(html).toContain("Export filtered CSV");
     expect(html).toContain("Recheck");
@@ -254,7 +256,7 @@ describe("admin and cron entry points", () => {
     expect(csv.match(/creator_usernames/g)).toHaveLength(1);
     expect(csv).toContain("owner/repo-501");
     const html = renderToStaticMarkup(await ReadmeAdminPage({ searchParams: Promise.resolve({ page: "2", status: "outreach" }) }));
-    expect(html.match(/target="_blank"/g)).toHaveLength(50);
+    expect(html.match(/target="_blank"/g)).toHaveLength(25);
     expect(html).toContain("page=1");
     expect(html).toContain("page=3");
   });

@@ -7,7 +7,7 @@ import { cardLines, cardName, cardStats } from "@/lib/creator-card";
 import { getStats, goalReached } from "@/lib/donations";
 import { initials } from "@/lib/format";
 import { pageMode } from "@/lib/page-mode";
-import { getUserByUsername } from "@/lib/users";
+import { getPublicCreator } from "@/lib/page-creator";
 
 // A creator's own link preview (X, LinkedIn, Discord, Slack, iMessage...): their avatar, name and project, the goal or
 // the totals, and the button. The CDN keeps each card for an hour, so new support shows up without a render per crawl.
@@ -50,7 +50,7 @@ function Logo({ size: px, color }: { size: number; color: string }) {
 }
 
 export default async function Image({ params }: { params: Promise<{ username: string }> }) {
-  const creator = await getUserByUsername((await params).username);
+  const creator = await getPublicCreator((await params).username);
   if (!creator?.username) notFound();
 
   const mode = pageMode(creator);

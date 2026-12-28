@@ -2,7 +2,9 @@
 
 Production uses Supabase Postgres through its pooler. Local development uses the Postgres in `compose.yaml`, and
 tests use in-memory [PGlite](https://pglite.dev), the payment and webhook ones also a real Postgres in CI. The app connects with [`postgres`](https://github.com/porsager/postgres)
-and `prepare: false`, because the pooler runs in transaction mode.
+and `prepare: false`, because the pooler runs in transaction mode. `max_pipeline: 0` makes each connection wait for an
+answer before it sends the next statement: the pooler can otherwise leave every query on that connection, and then the
+whole pool, waiting ([supavisor#1239](https://github.com/supabase/supavisor/issues/1239)).
 
 ## How the schema is applied today
 
