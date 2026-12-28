@@ -47,8 +47,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
-- **Emails to creators are short notes from Renan.** The welcome, the payment and badge reminders and the USDC notice come
-  from "Renan from buymeatokens": plain text, at most one link, no logo, card or button.
+- **New emails to creators.** The welcome, the payment and badge reminders and the USDC notice are short notes from "Renan
+  from buymeatokens". The support email shows the amount first, then the message and the payment details. All of them end
+  with a footer: the logo, the site's links and why the creator got the email.
 - **Shorter lists in the admin area.** Alerts show ten a page. The README scan lists 25 repositories a page and says how long ago
   each was checked, with the exact time on hover. A creator's admin page says when their welcome email failed
   ([#163](https://github.com/Renanuya/buymeatokens-oss/issues/163), [#373](https://github.com/Renanuya/buymeatokens-oss/issues/373)).

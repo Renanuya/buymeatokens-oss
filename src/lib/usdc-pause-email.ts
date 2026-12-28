@@ -25,7 +25,7 @@ export function usdcPausedEmail(creator: { name: string; username: string | null
         "The USDC you already got is in your wallet and isn't affected.",
       ]),
     "If you have a question, just reply.",
-  ]);
+  ], "You got this email because you connected a USDC wallet to your buymeatokens page.");
 }
 
 /** Called every minute by the email worker. Mails up to `limit` creators who haven't been told yet, none after `deadline`. */

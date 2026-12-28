@@ -1,14 +1,14 @@
 import { appUrl } from "./config";
 import { num, query, str } from "./db";
 import { deliverEmail, emailConfigured, liveEmailEnabled, testEmailRecipient } from "./email";
-import { renderLetter, type LetterPart } from "./email-layout";
+import { mailButton, mailSignature, mailText, renderMail } from "./email-layout";
 import { oneLine, shortName } from "./format";
 import { USDC_PAUSED } from "./usdc-status";
 
 export const WELCOME_TEMPLATE = "creator-welcome-v2";
 export const REMINDER_TEMPLATE = "creator-followup-v2";
 /** Part of preview-test slot names, so each new design can be test-sent once more. Live slots never change with it. */
-const EMAIL_DESIGN = "letter-v5";
+const EMAIL_DESIGN = "note-v6";
 export const REMINDER_DELAY = 60 * 60 * 1000;
 const RETRY_DELAY = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
@@ -113,20 +113,27 @@ type CreatorEmail = { subject: string; preheader: string; text: string; html: st
 /** These notes come from a person; the address stays the one in EMAIL_FROM. */
 const PERSONAL_FROM = "Renan from buymeatokens";
 
-/** A short note from Renan. The inbox shows its own first lines. */
-export function noteFromRenan(subject: string, name: string, body: LetterPart[]): CreatorEmail {
-  const parts = [`Hi ${name},`, ...body, "Renan"];
+type NotePart = string | { label: string; url: string };
+
+/** A short note from Renan with the shared footer. `reason` says why the creator got it. The inbox shows its first lines. */
+export function noteFromRenan(subject: string, name: string, body: NotePart[], reason: string): CreatorEmail {
+  const parts = [`Hi ${name},`, ...body];
   return {
     subject,
     preheader: parts.filter((part) => typeof part === "string").slice(0, 2).join(" "),
-    text: parts.map((part) => (typeof part === "string" ? part : `${part.label}: ${part.url}`)).join("\n\n"),
-    html: renderLetter(subject, parts),
+    text: [...parts.map((part) => (typeof part === "string" ? part : `${part.label}: ${part.url}`)),
+      "Renan\nFounder, buymeatokens", reason].join("\n\n"),
+    html: renderMail({
+      title: subject,
+      body: parts.map((part) => (typeof part === "string" ? mailText(part) : mailButton(part.label, part.url))).join("\n") + mailSignature,
+      reason,
+    }),
     fromName: PERSONAL_FROM,
   };
 }
 
 /**
- * One message, one purpose, at most one link, in wording Renan approved: don't add to it. The welcome has no link on
+ * One message, one purpose, at most one button, in wording Renan approved: don't add to it. The welcome has no button on
  * purpose; the one thing it asks for is a reply.
  */
 export function creatorEmail(user: Pick<CreatorEmailRecipient, "name" | "username">, kind: CreatorEmailKind): CreatorEmail {
@@ -134,25 +141,26 @@ export function creatorEmail(user: Pick<CreatorEmailRecipient, "name" | "usernam
   const base = appUrl();
   const hasPage = Boolean(user.username);
   const claimPage = { label: "Set up my page", url: `${base}/onboarding` };
+  const reminder = "This is a one-time reminder about setting up your buymeatokens page.";
   switch (kind) {
     case "welcome":
       return noteFromRenan("Thanks for signing up", name, [
         "I'm Renan, I made buymeatokens. Thank you for signing up.",
         "It's still early, so if anything is confusing, missing or annoying, just reply to this. Even one sentence helps.",
-      ]);
+      ], "You got this email because you signed up to buymeatokens with GitHub.");
     case "payment":
       return noteFromRenan("Your page can't take payments yet", name, [
         hasPage ? `Your page is up, but there's no way to pay you on it yet. Connect ${PAYMENT_OPTIONS_TEXT} and it's ready:`
           : `Your page doesn't have a name yet, so nobody can pay you on it. Pick one, then connect ${PAYMENT_OPTIONS_TEXT}:`,
         hasPage ? { label: "Add a payment method", url: `${base}/dashboard/stripe` } : claimPage,
         "If you got stuck on this step, reply and tell me where.",
-      ]);
+      ], reminder);
     case "badge":
       return noteFromRenan("Put your page in your README", name, [
         "Your page can take payments now. The next thing is getting people to it, and your README is a good place to start. Here's the badge to paste in:",
         hasPage ? { label: "Get your badge", url: `${base}/dashboard#readme-badge` } : claimPage,
         "If it doesn't look right in your README, reply and tell me.",
-      ]);
+      ], reminder);
   }
 }
 
