@@ -237,8 +237,8 @@ export function CreatorPageBody({
                     <SolidGlyph name="heart" className="size-5" />
                   </span>
                   <div>
-                    <p className="font-semibold">No supporters yet</p>
-                    <p className="mt-0.5 text-sm text-muted">Be the first to fuel {firstName}&apos;s work.</p>
+                    <p className="font-semibold">Support {firstName}&apos;s work</p>
+                    <p className="mt-0.5 text-sm text-muted">Help pay for the AI tokens behind it.</p>
                   </div>
                 </div>
               ) : (
