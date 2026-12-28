@@ -1,0 +1,116 @@
+name: Preview site
+
+# Puts a pull request's code on its own Vercel address once its database is ready (preview.yml), and links it on the
+# pull request. See docs/maintainers/previews.md.
+#
+# Runs on `workflow_run`, so this file always comes from main: a pull request can't change what happens next to the
+# deploy token. Nothing from the pull request runs here. Its files are uploaded, and Vercel builds them in its Preview
+# environment, which holds no production values.
+on:
+  workflow_run:
+    workflows: [Preview database]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: preview-site-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy the preview
+    # A pull request from this repository only, never from a fork.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.pull_requests[0].number
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write # the comment with the link
+    # Only for its Vercel secrets. `deployment: false`: this isn't a production deployment and mustn't be listed as one.
+    environment:
+      name: production
+      deployment: false
+    env:
+      PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      # The run for a closed pull request ends up here too, and must not bring its database back.
+      - name: Make sure the pull request is open and this is its newest commit
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq 'select(.state == "open") | .head.sha')"
+          if [ "$head" = "$SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::#$PR is closed or has a newer commit; nothing to deploy."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.pr.outputs.current == 'true'
+        with:
+          ref: ${{ env.SHA }}
+          path: site
+          persist-credentials: false
+
+      # The branch exists by now; this only looks up its connection.
+      - name: Find the database
+        id: neon
+        if: steps.pr.outputs.current == 'true'
+        uses: neondatabase/create-branch-action@72ed4f69a12b6be9c16aebfad893f6a21e9aba8b # v6.4.0
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch_name: preview/pr-${{ env.PR }}
+
+      # npx runs outside the checkout, so an .npmrc in the pull request can't choose what gets installed.
+      # No email, Discord, GitHub or cron settings: without them those parts of the site stay off.
+      - name: Deploy
+        id: deploy
+        if: steps.pr.outputs.current == 'true'
+        working-directory: ${{ runner.temp }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          POSTGRES_URL: ${{ steps.neon.outputs.db_url_pooled }}
+          SEED: ${{ steps.neon.outputs.branch_id }}:${{ steps.neon.outputs.password }}
+        run: |
+          ENCRYPTION_KEY="$(printf 'encryption:%s' "$SEED" | openssl dgst -sha256 -binary | base64)"
+          SESSION_SECRET="$(printf 'session:%s' "$SEED" | openssl dgst -sha256 -hex | sed 's/.* //')"
+          echo "::add-mask::$ENCRYPTION_KEY"
+          echo "::add-mask::$SESSION_SECRET"
+          rm -rf "$GITHUB_WORKSPACE/site/.git"
+          url="$(npx --yes vercel@67.0.0 deploy --yes --cwd "$GITHUB_WORKSPACE/site" --token "$VERCEL_TOKEN" \
+            --build-env "POSTGRES_URL=$POSTGRES_URL" \
+            --env "POSTGRES_URL=$POSTGRES_URL" \
+            --env "ENCRYPTION_KEY=$ENCRYPTION_KEY" \
+            --env "SESSION_SECRET=$SESSION_SECRET" \
+            --env DEV_LOGIN=true \
+            --env EMAIL_LIVE_ENABLED=false \
+            --env PAYPAL_IPN_VERIFY_URL=https://ipnpb.sandbox.paypal.com/cgi-bin/webscr)"
+          echo "url=${url}" >> "$GITHUB_OUTPUT"
+
+      # One comment per pull request, updated on every push.
+      - name: Link it on the pull request
+        if: steps.pr.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          marker='<!-- preview-site -->'
+          body="$(printf '%s\n**Test site:** %s\n\nCommit %s, with its own database and made-up creators. Open *Log in* and pick *Open sample dashboard*. Only people on the Vercel team can open it.' "$marker" "$URL" "${SHA:0:7}")"
+          id="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" > /dev/null
+          fi

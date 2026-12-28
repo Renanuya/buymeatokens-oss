@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { noticeProject } from "@/app/notice-project";
 import type { ActionState } from "@/components/form-message";
-import { appUrl } from "@/lib/config";
+import { appUrl, isPreview } from "@/lib/config";
 import { assertConsent } from "@/lib/consent";
 import { encrypt } from "@/lib/crypto";
 import { setListing } from "@/lib/directory";
@@ -153,6 +153,7 @@ export async function saveStripeKeyAction(_prev: ActionState, formData: FormData
     }
     return { error: "Restricted keys start with rk_live_ or rk_test_." };
   }
+  if (mode === "live" && isPreview()) return { error: "This is a test site. Use a key that starts with rk_test_." };
 
   try {
     await verifyRestrictedKey(key, appUrl());

@@ -11,8 +11,18 @@ export const IDEAS_URL = `${SOURCE_URL}/discussions/categories/ideas`;
  */
 export const DISCORD_URL = "https://discord.gg/CbaChQphmW";
 
+/**
+ * A pull request's test site (docs/maintainers/previews.md). Vercel sets VERCEL_ENV itself, and it is "production" on
+ * the live site, so nothing behind this can be switched on there.
+ */
+export function isPreview(env: Record<string, string | undefined> = process.env): boolean {
+  return env.VERCEL_ENV === "preview";
+}
+
 export function appUrl(): string {
-  return (process.env.APP_URL || "http://localhost:3000").replace(/\/+$/, "");
+  // Every deployment of a test site has its own address, which only Vercel knows.
+  const preview = isPreview() && process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "";
+  return (process.env.APP_URL || preview || "http://localhost:3000").replace(/\/+$/, "");
 }
 
 export function isProduction(): boolean {
@@ -23,9 +33,9 @@ export function githubConfigured(): boolean {
   return Boolean(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
 }
 
-/** Password-less local login. Never available in production builds. */
+/** Password-less login, for local development and test sites. Never available on the live site. */
 export function devLoginEnabled(): boolean {
-  return !isProduction() && process.env.DEV_LOGIN === "true";
+  return (!isProduction() || isPreview()) && process.env.DEV_LOGIN === "true";
 }
 
 /** New pages earn lifetime free access until the operator explicitly closes early access. */

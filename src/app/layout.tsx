@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { HtmlFlags, InlineScript } from "@/components/inline-script";
+import { appUrl } from "@/lib/config";
 import { INTRO_SCRIPT } from "@/lib/intro";
 import { SIGNED_IN_SCRIPT } from "@/lib/signed-in-hint";
 import { countsSiteVisits, SITE_VISITS_SCRIPT, SITE_VISITS_SRC } from "@/lib/site-visits";
@@ -16,7 +17,7 @@ const verification: Metadata["verification"] = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
+  metadataBase: new URL(appUrl()),
   title: {
     // The search result title says what the product is; the brand line stays on link previews.
     default: "Buy Me a Tokens (buymeatokens) · Support Developers",

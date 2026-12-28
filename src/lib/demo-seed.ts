@@ -1,4 +1,4 @@
-import { devLoginEnabled } from "./config";
+import { devLoginEnabled, isPreview } from "./config";
 import { encrypt } from "./crypto";
 import { isLocalDatabaseHost, query, type Arg } from "./db";
 import { TERMS_VERSION } from "./legal/config";
@@ -132,16 +132,21 @@ function demoSupport(now: number): DemoSupport[] {
   ];
 }
 
+/** A test site's own Neon branch. Production isn't on Neon, so a production URL never passes, whatever the environment. */
+function isPreviewDatabase(hostname: string, env: Record<string, string | undefined>): boolean {
+  return isPreview(env) && hostname.endsWith(".neon.tech");
+}
+
 /**
- * The database URL the seed may write to: POSTGRES_URL, and only when it points at this machine or a container next
- * to it. A production URL in the environment is refused outright, even next to a local one.
+ * The database URL the seed may write to: POSTGRES_URL, and only when it points at this machine, a container next to
+ * it or a test site's database. A production URL in the environment is refused outright, even next to a local one.
  */
 export function seedDatabaseUrl(env: Record<string, string | undefined> = process.env): string {
   if (env.PROD_POSTGRES_URL) throw new Error("PROD_POSTGRES_URL is set. The seed only writes to a local database; unset it first.");
   const url = env.POSTGRES_URL;
   if (!url) throw new Error("POSTGRES_URL is not set. Point it at your local database (see docs/development.md).");
   const { hostname } = new URL(url);
-  if (!isLocalDatabaseHost(hostname)) {
+  if (!isLocalDatabaseHost(hostname) && !isPreviewDatabase(hostname, env)) {
     throw new Error(`Refusing to seed ${hostname}: it isn't a local database. Use the local Postgres from compose.yaml.`);
   }
   return url;
