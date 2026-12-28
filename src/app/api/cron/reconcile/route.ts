@@ -3,6 +3,7 @@ import { safeEqual } from "@/lib/crypto";
 import { pruneUnpaidDonations } from "@/lib/donations";
 import { pruneVisitorMarks } from "@/lib/page-visits";
 import { syncAll } from "@/lib/reconcile";
+import { pruneEndedSessions } from "@/lib/session";
 import { recheckUsdcPayments } from "@/lib/usdc-payments";
 import { pruneOpsEvents, reportError } from "@/lib/ops";
 import { pruneReportTexts } from "@/lib/reports";
@@ -31,6 +32,7 @@ export async function GET(req: Request) {
   await pruneWebhookDeliveries().catch((error) => reportError("[cron] prune webhooks", error));
   await pruneReleasedUsernames().catch((error) => reportError("[cron] prune released names", error));
   await pruneCheckoutLimits().catch((error) => reportError("[cron] prune checkout limits", error));
+  await pruneEndedSessions().catch((error) => reportError("[cron] prune ended sessions", error));
   await pruneReportTexts().catch((error) => reportError("[cron] prune report texts", error));
   // A Stripe outage must not use up the whole function; what's left is picked up on the next run or dashboard visit.
   const stripe = await syncAll(AbortSignal.timeout(30_000));
