@@ -1,7 +1,7 @@
 # Database
 
 Production uses Supabase Postgres through its pooler. Local development uses the Postgres in `compose.yaml`, and
-tests use in-memory [PGlite](https://pglite.dev). The app connects with [`postgres`](https://github.com/porsager/postgres)
+tests use in-memory [PGlite](https://pglite.dev), the payment and webhook ones also a real Postgres in CI. The app connects with [`postgres`](https://github.com/porsager/postgres)
 and `prepare: false`, because the pooler runs in transaction mode.
 
 ## How the schema is applied today

@@ -1,4 +1,3 @@
-import { PGlite } from "@electric-sql/pglite";
 import {
   afterAll,
   afterEach,
@@ -11,25 +10,16 @@ import {
 } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  db: null as unknown as PGlite,
+  db: null as unknown as TestDb,
   revalidatePath: vi.fn(),
 }));
 
-vi.mock("../src/lib/db", async (importOriginal) => {
-  const original = await importOriginal<typeof import("../src/lib/db")>();
-  return {
-    ...original,
-    query: async (sql: string, args: unknown[] = []) => {
-      let index = 0;
-      const result = await mocks.db.query(sql.replace(/\?/g, () => `$${++index}`), args);
-      return { rows: result.rows, rowsAffected: result.affectedRows ?? 0 };
-    },
-  };
-});
+vi.mock("../src/lib/db", async (original) => (await import("./support/test-db")).mockDb(await original()));
 
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 
 import { SCHEMA, query } from "../src/lib/db";
+import { openTestDb, type TestDb } from "./support/test-db";
 import { POST } from "../src/app/api/paypal/ipn/route";
 import { deleteAccount } from "../src/lib/account-deletion";
 import { getStats } from "../src/lib/donations";
@@ -97,7 +87,7 @@ async function postIpn(body: string): Promise<Response> {
 
 describe("POST /api/paypal/ipn", () => {
   beforeAll(async () => {
-    mocks.db = new PGlite();
+    mocks.db = await openTestDb();
     await mocks.db.exec(SCHEMA);
   });
 
@@ -382,7 +372,7 @@ describe("POST /api/paypal/ipn", () => {
 
 describe("PayPal refunds", () => {
   beforeAll(async () => {
-    mocks.db = new PGlite();
+    mocks.db = await openTestDb();
     await mocks.db.exec(SCHEMA);
   });
   afterAll(async () => {

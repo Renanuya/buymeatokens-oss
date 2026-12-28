@@ -11,6 +11,7 @@
     "lint": "oxlint",
     "db:seed": "npx --yes tsx scripts/seed.ts",
     "test": "vitest run",
+    "test:postgres": "node -e \"process.env.TEST_POSTGRES_URL || (console.error('Set TEST_POSTGRES_URL, see docs/development.md'), process.exit(1))\" && vitest run tests/webhooks.test.ts tests/reconcile.test.ts tests/paypal-ipn.test.ts tests/usdc-payments.test.ts",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
