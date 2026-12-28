@@ -47,6 +47,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **A page without support invites people** instead of telling every visitor "No supporters yet"
+  ([#507](https://github.com/Renanuya/buymeatokens-oss/issues/507)).
 - **The welcome email is a short note from Renan.** It comes from "Renan from buymeatokens", thanks the creator and asks for
   a reply if anything is confusing, missing or annoying. No link, logo, card or button.
 - **Shorter lists in the admin area.** Alerts show ten a page. The README scan lists 25 repositories a page and says how long ago

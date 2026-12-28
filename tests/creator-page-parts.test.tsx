@@ -106,7 +106,7 @@ describe("a page's totals", () => {
     const empty = text({ units: 0, supporters: 0 });
     expect(empty).not.toMatch(/AI tokens received|\| supporters?\||\|\s*0\s*\|/);
     expect(empty).toContain("|Supporters|");
-    expect(empty).toContain("Be the first to fuel Maker");
+    expect(empty).toMatch(/Support Maker(&#x27;|')s work/);
   });
 
   it("shows them from the first support on", () => {
