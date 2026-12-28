@@ -8,7 +8,7 @@ export type { WallTheme };
 // The README supporter wall: a card with the creator's recent supporters by name, the totals and a button.
 //
 //   ┌──────────────────────────────────────────────┐
-//   │ (</>)  Supported by 14 people     [ 42M tokens ]│
+//   │ (logo) Supported by 14 people     [ 42M tokens ]│
 //   │ (G) Grace Hopper          (L) Linus           │
 //   │ (A) Ada                   (M) Margaret        │
 //   │ (K) Ken                   (+9) more supporters │
@@ -34,12 +34,12 @@ const FALLBACK_FONT = "'Inter Tight',Inter,-apple-system,BlinkMacSystemFont,'Seg
 const THEMES = {
   light: {
     bg: WHITE, fg: INK, muted: "#6b6b70", edge: INK, edgeOpacity: 0.12, line: INK, lineOpacity: 0.08,
-    tile: LILAC, tileInk: INK, chip: LILAC_SOFT, chipInk: IRIS_INK, faces: [LILAC, FUEL, "#e3e6fd"], faceInk: INK,
+    chip: LILAC_SOFT, chipInk: IRIS_INK, faces: [LILAC, FUEL, "#e3e6fd"], faceInk: INK,
     more: LILAC_SOFT, moreInk: IRIS_INK, cta: INK, ctaInk: WHITE,
   },
   dark: {
     bg: INK, fg: WHITE, muted: "#a1a1a6", edge: WHITE, edgeOpacity: 0.14, line: WHITE, lineOpacity: 0.1,
-    tile: LILAC, tileInk: INK, chip: LILAC, chipInk: INK, faces: [LILAC, FUEL, "#e3e6fd"], faceInk: INK,
+    chip: LILAC, chipInk: INK, faces: [LILAC, FUEL, "#e3e6fd"], faceInk: INK,
     more: "#34343a", moreInk: WHITE, cta: LILAC, ctaInk: INK,
   },
 } as const satisfies Record<WallTheme, unknown>;
@@ -127,9 +127,8 @@ export function renderWall(data: WallData, theme: WallTheme = "light", page = "b
   const parts: string[] = [];
   const headY = PAD + 16;
 
-  // Header: the logo tile, the headline and the token total.
-  parts.push(`<circle cx="${PAD + 16}" cy="${headY}" r="16" fill="${t.tile}"/>`);
-  parts.push(logo(PAD + 8, headY - 8, 16, t.tileInk, 1.8));
+  // Header: the logo, the headline and the token total.
+  parts.push(logo(PAD, headY - 16, 32, t.bg));
   const headline = people === 0 ? "Be the first supporter" : `Supported by ${people.toLocaleString("en-US")} ${people === 1 ? "person" : "people"}`;
   const title = run(INTER_TIGHT_700, headline, 15.5, -0.01);
   parts.push(title.svg(PAD + 32 + 12, baselineFor(INTER_TIGHT_700, 15.5, headY), t.fg));

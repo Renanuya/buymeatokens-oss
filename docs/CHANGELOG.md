@@ -47,6 +47,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **The logo is the token coin.** The coin from the homepage headline replaces the `</>` mark on the site, the site icon,
+  README badges, the supporter wall, the website button and link previews. Badges already in a README change by themselves.
 - **A page without support invites people** instead of telling every visitor "No supporters yet"
   ([#507](https://github.com/Renanuya/buymeatokens-oss/issues/507)).
 - **The welcome email is a short note from Renan.** It comes from "Renan from buymeatokens", thanks the creator and asks for

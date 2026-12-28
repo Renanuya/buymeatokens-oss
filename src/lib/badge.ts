@@ -1,5 +1,6 @@
 import { INTER_TIGHT_600, INTER_TIGHT_700, type BadgeFont } from "./badge-font";
 import { BADGE_BACKGROUNDS, TEST_MARK, type BadgeStyle, type BadgeTheme } from "./badge-options";
+import { COIN_BOX, COIN_COLORS, SPARK_PATH } from "./coin";
 import { formatTokens } from "./format";
 import * as fa from "./font-awesome";
 
@@ -18,21 +19,18 @@ export const PAPER = BADGE_BACKGROUNDS.paper;
 export const SLATE = BADGE_BACKGROUNDS.slate;
 export const WHITE = BADGE_BACKGROUNDS.light;
 
-// The </> site logo on a 16×16 grid.
-const LOGO_PATH = "M5.5 4.75 2.25 8l3.25 3.25M10.5 4.75 13.75 8l-3.25 3.25M9 3.25 7 12.75";
-
 /**
- * Colour sets. `bg`/`fg` are the badge and its label; `tile`/`tileInk` the round logo tile; `chip`/`chipInk` the
+ * Colour sets. `bg`/`fg` are the badge and its label; `chip`/`chipInk` the
  * token count; `edge` a hairline that keeps the shape visible on backgrounds of the same colour.
  */
 export const THEMES = {
-  dark: { bg: INK, fg: WHITE, tile: LILAC, tileInk: INK, chip: LILAC, chipInk: INK, edge: WHITE, edgeOpacity: 0.14 },
-  light: { bg: WHITE, fg: INK, tile: LILAC, tileInk: INK, chip: LILAC_SOFT, chipInk: IRIS_INK, edge: INK, edgeOpacity: 0.14 },
-  iris: { bg: IRIS, fg: WHITE, tile: WHITE, tileInk: IRIS, chip: WHITE, chipInk: IRIS_INK, edge: WHITE, edgeOpacity: 0.2 },
-  lilac: { bg: LILAC, fg: INK, tile: INK, tileInk: WHITE, chip: INK, chipInk: WHITE, edge: INK, edgeOpacity: 0.1 },
-  paper: { bg: PAPER, fg: INK, tile: IRIS_INK, tileInk: WHITE, chip: WHITE, chipInk: IRIS_INK, edge: INK, edgeOpacity: 0.12 },
-  slate: { bg: SLATE, fg: WHITE, tile: WHITE, tileInk: INK, chip: WHITE, chipInk: INK, edge: WHITE, edgeOpacity: 0.16 },
-  mist: { bg: LILAC_SOFT, fg: INK, tile: IRIS_INK, tileInk: WHITE, chip: IRIS_INK, chipInk: WHITE, edge: IRIS, edgeOpacity: 0.2 },
+  dark: { bg: INK, fg: WHITE, chip: LILAC, chipInk: INK, edge: WHITE, edgeOpacity: 0.14 },
+  light: { bg: WHITE, fg: INK, chip: LILAC_SOFT, chipInk: IRIS_INK, edge: INK, edgeOpacity: 0.14 },
+  iris: { bg: IRIS, fg: WHITE, chip: WHITE, chipInk: IRIS_INK, edge: WHITE, edgeOpacity: 0.2 },
+  lilac: { bg: LILAC, fg: INK, chip: INK, chipInk: WHITE, edge: INK, edgeOpacity: 0.1 },
+  paper: { bg: PAPER, fg: INK, chip: WHITE, chipInk: IRIS_INK, edge: INK, edgeOpacity: 0.12 },
+  slate: { bg: SLATE, fg: WHITE, chip: WHITE, chipInk: INK, edge: WHITE, edgeOpacity: 0.16 },
+  mist: { bg: LILAC_SOFT, fg: INK, chip: IRIS_INK, chipInk: WHITE, edge: IRIS, edgeOpacity: 0.2 },
 } as const satisfies Record<BadgeTheme, unknown>;
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };
@@ -66,8 +64,19 @@ export function baselineFor(font: BadgeFont, size: number, centerY: number) {
   return centerY + (font.capHeight / font.unitsPerEm) * size * 0.5;
 }
 
-export function logo(x: number, y: number, size: number, color: string, strokeWidth: number) {
-  return `<path transform="translate(${n(x)} ${n(y)}) scale(${n(size / 16)})" d="${LOGO_PATH}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`;
+/**
+ * The logo, `size` wide, with its top left corner at `x`, `y`. Where the badge has the colour of the coin's ring or
+ * rim, that part takes another one, so the coin keeps its shape.
+ */
+export function logo(x: number, y: number, size: number, bg: string) {
+  const rim = bg === COIN_COLORS.rim ? IRIS_INK : COIN_COLORS.rim;
+  const ring = bg === COIN_COLORS.ring ? WHITE : COIN_COLORS.ring;
+  const scale = size / COIN_BOX.size;
+  return (
+    `<g transform="translate(${n(x - COIN_BOX.x * scale)} ${n(y - COIN_BOX.y * scale)}) scale(${scale})">` +
+    `<circle cx="32" cy="35" r="26" fill="${rim}"/><circle cx="32" cy="30.5" r="26" fill="${ring}"/>` +
+    `<circle cx="32" cy="30.5" r="20.5" fill="${COIN_COLORS.face}"/><path d="${SPARK_PATH}" fill="${COIN_COLORS.spark}"/></g>`
+  );
 }
 
 /** Standalone SVGs cannot reference the site's icon components. Use the same filled paths and rotation. */
@@ -91,7 +100,7 @@ function shape(width: number, height: number, radius: number, t: (typeof THEMES)
 }
 
 /**
- * Large pill button: [ </>  Buy me AI tokens  (12M tokens) ]  or  [ </>  Buy me AI tokens ↗ ] with no support yet.
+ * Large pill button: [ (logo)  Buy me AI tokens  (12M tokens) ]  or  [ (logo)  Buy me AI tokens ↗ ] with no support yet.
  */
 function buttonBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], titleText?: string): string {
   const h = 36;
@@ -122,15 +131,14 @@ function buttonBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], title
     h,
     title,
     shape(width, h, h / 2, t) +
-      `<circle cx="${pad + tile / 2}" cy="${h / 2}" r="${tile / 2}" fill="${t.tile}"/>` +
-      logo(pad + tile / 2 - 7, h / 2 - 7, 14, t.tileInk, 1.8) +
+      logo(pad, h / 2 - tile / 2, tile, t.bg) +
       label.svg(labelX, baselineFor(INTER_TIGHT_600, 14, h / 2), t.fg) +
       tail,
   );
 }
 
 /**
- * Shields-height badge for badge rows: [ </> buy me AI tokens | 12M tokens ]. It always shows a count, starting at
+ * Shields-height badge for badge rows: [ (logo) buy me AI tokens | 12M tokens ]. It always shows a count, starting at
  * "0M tokens" before the first support.
  */
 function flatBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], test: boolean): string {
@@ -158,14 +166,13 @@ function flatBadge(count: string | null, t: (typeof THEMES)[BadgeTheme], test: b
       `<g clip-path="url(#r)"><rect width="${n(split)}" height="${h}" fill="${t.bg}"/><rect x="${n(split)}" width="${n(width - split)}" height="${h}" fill="${t.chip}"/></g>` +
       edge(t.edge, t.edgeOpacity) +
       valueEdge +
-      `<rect x="4" y="4" width="12" height="12" rx="3.5" fill="${t.tile}"/>` +
-      logo(4.75, 4.75, 10.5, t.tileInk, 2) +
+      logo(3.5, 3, 14, t.bg) +
       label.svg(labelX, baselineFor(INTER_TIGHT_600, 11, h / 2), t.fg) +
       value.svg(split + 7, baselineFor(INTER_TIGHT_700, 11, h / 2), t.chipInk),
   );
 }
 
-/** Medium pill like the landing page's: [ (</>) Buy me AI tokens | 12M ]. */
+/** Medium pill like the landing page's: [ (logo) Buy me AI tokens | 12M ]. */
 function pillBadge(count: string | null, t: (typeof THEMES)[BadgeTheme]): string {
   const h = 28;
   const tile = 20;
@@ -182,8 +189,7 @@ function pillBadge(count: string | null, t: (typeof THEMES)[BadgeTheme]): string
     h,
     title,
     shape(width, h, h / 2, t) +
-      `<circle cx="${pad + tile / 2}" cy="${h / 2}" r="${tile / 2}" fill="${t.tile}"/>` +
-      logo(pad + tile / 2 - 6, h / 2 - 6, 12, t.tileInk, 1.9) +
+      logo(pad, h / 2 - tile / 2, tile, t.bg) +
       label.svg(labelX, baselineFor(INTER_TIGHT_600, 12.5, h / 2), t.fg) +
       (value
         ? `<rect x="${n(dividerX)}" y="8" width="1" height="12" fill="${t.fg}" fill-opacity=".25"/>` +
@@ -199,7 +205,7 @@ export function renderBadge(count: string | null, style: BadgeStyle = "button", 
 }
 
 /**
- * Goal progress in the button layout: [ </>  Buy me AI tokens  (12M / 50M) ]. `reached` and `goal` are millions of
+ * Goal progress in the button layout: [ (logo)  Buy me AI tokens  (12M / 50M) ]. `reached` and `goal` are millions of
  * tokens. The exact percentage is in the title. With no goal it falls back to the regular button badge, with the
  * token count.
  */
@@ -211,7 +217,7 @@ export function goalBadge(reached: number, goal: number, theme: BadgeTheme = "da
   return buttonBadge(amounts, t, `Buy me AI tokens: ${percent}% of goal (${amounts} tokens)`);
 }
 
-/** Button layout with a supporter count in the chip: [ </>  Buy me AI tokens  (12 supporters) ]. */
+/** Button layout with a supporter count in the chip: [ (logo)  Buy me AI tokens  (12 supporters) ]. */
 export function supportersBadge(supporters: number, theme: BadgeTheme = "dark", test = false): string {
   const t = THEMES[theme];
   return buttonBadge(`${test ? TEST_MARK : ""}${supporters} supporter${supporters === 1 ? "" : "s"}`, t);

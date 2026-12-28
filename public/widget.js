@@ -29,15 +29,16 @@
   var left = script.getAttribute("data-position") === "left";
   if (!inline && document.querySelector("[data-buymeatokens-floating]")) return;
 
-  // [background, text, round tile, mark on the tile, hairline]
+  // [background, text, the coin's rim, the coin's ring, hairline]. The rim and ring differ where the button has their
+  // colour (the same rule as `logo` in src/lib/badge.ts).
   var THEMES = {
-    dark: ["#1c1c1e", "#ffffff", "#cdd2fb", "#1c1c1e", "rgba(255,255,255,.14)"],
-    light: ["#ffffff", "#1c1c1e", "#cdd2fb", "#1c1c1e", "rgba(28,28,30,.14)"],
-    iris: ["#5b6cf2", "#ffffff", "#ffffff", "#5b6cf2", "rgba(255,255,255,.2)"],
-    lilac: ["#cdd2fb", "#1c1c1e", "#1c1c1e", "#ffffff", "rgba(28,28,30,.1)"],
-    paper: ["#f5f5f7", "#1c1c1e", "#4858cf", "#ffffff", "rgba(28,28,30,.12)"],
-    slate: ["#66666b", "#ffffff", "#ffffff", "#1c1c1e", "rgba(255,255,255,.16)"],
-    mist: ["#eef0fe", "#1c1c1e", "#4858cf", "#ffffff", "rgba(91,108,242,.2)"],
+    dark: ["#1c1c1e", "#ffffff", "#5b6cf2", "#cdd2fb", "rgba(255,255,255,.14)"],
+    light: ["#ffffff", "#1c1c1e", "#5b6cf2", "#cdd2fb", "rgba(28,28,30,.14)"],
+    iris: ["#5b6cf2", "#ffffff", "#4858cf", "#cdd2fb", "rgba(255,255,255,.2)"],
+    lilac: ["#cdd2fb", "#1c1c1e", "#5b6cf2", "#ffffff", "rgba(28,28,30,.1)"],
+    paper: ["#f5f5f7", "#1c1c1e", "#5b6cf2", "#cdd2fb", "rgba(28,28,30,.12)"],
+    slate: ["#66666b", "#ffffff", "#5b6cf2", "#cdd2fb", "rgba(255,255,255,.16)"],
+    mist: ["#eef0fe", "#1c1c1e", "#5b6cf2", "#cdd2fb", "rgba(91,108,242,.2)"],
   };
   var t = THEMES[script.getAttribute("data-theme")] || THEMES.dark;
 
@@ -54,14 +55,13 @@
     "transition:transform .18s ease,box-shadow .18s ease}" +
     "a:hover{transform:translateY(-1px)}" +
     "a:focus-visible{outline:2px solid #5b6cf2;outline-offset:3px}" +
-    "i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:" + t[2] + ";color:" + t[3] + ";flex:none}" +
-    "svg{width:18px;height:18px}" +
+    "svg{display:block;width:32px;height:32px;flex:none}" +
     (inline
       ? ""
       : ":host{position:fixed;z-index:2147483000;bottom:calc(20px + env(safe-area-inset-bottom,0px));" +
         (left ? "left" : "right") + ":20px}" +
         "a{height:52px;padding:0 22px 0 8px;box-shadow:inset 0 0 0 1px " + t[4] + ",0 10px 30px rgba(28,28,30,.22)}" +
-        "i{width:36px;height:36px}" +
+        "svg{width:36px;height:36px}" +
         // Phones: just the round mark, so the button doesn't cover the page. Narrow desktop windows keep the label.
         "@media (max-width:480px) and (hover:none) and (pointer:coarse){a{width:52px;padding:0;justify-content:center}span{display:none}}") +
     "@media (prefers-reduced-motion:reduce){a{transition:none}a:hover{transform:none}}";
@@ -74,25 +74,26 @@
   link.setAttribute("aria-label", "Buy me AI tokens on buymeatokens");
   link.title = "Buy me AI tokens";
 
-  var tile = document.createElement("i");
-  tile.setAttribute("aria-hidden", "true");
+  // The logo: the token coin (src/lib/coin.ts).
   var ns = "http://www.w3.org/2000/svg";
-  var svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 16 16");
-  svg.setAttribute("fill", "none");
-  var path = document.createElementNS(ns, "path");
-  path.setAttribute("d", "M5.5 4.75 2.25 8l3.25 3.25M10.5 4.75 13.75 8l-3.25 3.25M9 3.25 7 12.75");
-  path.setAttribute("stroke", "currentColor");
-  path.setAttribute("stroke-width", "1.8");
-  path.setAttribute("stroke-linecap", "round");
-  path.setAttribute("stroke-linejoin", "round");
-  svg.appendChild(path);
-  tile.appendChild(svg);
+  var coin = document.createElementNS(ns, "svg");
+  coin.setAttribute("viewBox", "3.75 4.5 56.5 56.5");
+  coin.setAttribute("aria-hidden", "true");
+  [
+    ["circle", { cx: 32, cy: 35, r: 26, fill: t[2] }],
+    ["circle", { cx: 32, cy: 30.5, r: 26, fill: t[3] }],
+    ["circle", { cx: 32, cy: 30.5, r: 20.5, fill: "#dfe3fd" }],
+    ["path", { d: "M32 17.5C32.8 24.7 37.8 29.7 45 30.5C37.8 31.3 32.8 36.3 32 43.5C31.2 36.3 26.2 31.3 19 30.5C26.2 29.7 31.2 24.7 32 17.5Z", fill: "#1c1c1e" }],
+  ].forEach(function (shape) {
+    var el = document.createElementNS(ns, shape[0]);
+    for (var name in shape[1]) el.setAttribute(name, shape[1][name]);
+    coin.appendChild(el);
+  });
 
   var label = document.createElement("span");
   label.textContent = "Buy me AI tokens";
 
-  link.appendChild(tile);
+  link.appendChild(coin);
   link.appendChild(label);
   root.appendChild(style);
   root.appendChild(link);
