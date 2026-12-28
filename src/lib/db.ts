@@ -579,6 +579,20 @@ CREATE TABLE IF NOT EXISTS checkout_limits (
 );
 CREATE INDEX IF NOT EXISTS checkout_limits_hour ON checkout_limits(hour);
 ALTER TABLE checkout_limits ENABLE ROW LEVEL SECURITY;
+
+-- Moderation from the admin area. hidden_at (Unix ms) takes a creator's page offline without touching their account;
+-- NULL = online. admin_actions records who did what to which account, and goes with that account when it is deleted.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS hidden_at BIGINT;
+CREATE TABLE IF NOT EXISTS admin_actions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  admin_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  action TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  created_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS admin_actions_user ON admin_actions(user_id, created_at DESC);
+ALTER TABLE admin_actions ENABLE ROW LEVEL SECURITY;
 `;
 
 export type Row = Record<string, unknown>;
