@@ -77,6 +77,7 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   now sends one statement at a time.
 - **"No payment method" in the admin area** also lists creators whose only method is a USDC address, which takes no
   payments while USDC is paused. The setup reminder already counted them that way.
+- **Logging out** now ends the session on the server as well as in the browser. Your other devices stay logged in.
 
 ### Removed
 
