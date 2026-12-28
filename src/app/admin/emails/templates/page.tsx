@@ -35,7 +35,8 @@ export default async function EmailTemplatesPage({ searchParams }: {
   const recipient = await getCreatorEmailRecipient(viewer.id);
   const email = recipient && creatorEmail(recipient, kind);
   const testTo = testEmailRecipient();
-  const from = process.env.EMAIL_FROM || "buymeatokens <hello@buymeatokens.com>";
+  const sender = process.env.EMAIL_FROM || "buymeatokens <hello@buymeatokens.com>";
+  const from = email?.fromName ? `${email.fromName} <${/<([^>]+)>$/.exec(sender)?.[1] ?? sender}>` : sender;
   return (
     <AdminPage title="Emails" line="What creators get, filled with your own name and setup.">
       <EmailTabs current="templates" />
