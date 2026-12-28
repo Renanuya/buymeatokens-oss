@@ -142,7 +142,8 @@ the delivery rows; it can't delete what was already posted in the channel.
 
 Occurrences are grouped by tag and error message, with ids and numbers taken out, so a thousand failures of one kind
 are one row with a count. The minute worker mails new groups at once, repeats a group that keeps happening at most
-once an hour, and sends at most one alert email every ten minutes. *Admin → Alerts* lists the last seven days. Rows
+once an hour, and sends at most one alert email every ten minutes. *Admin → Alerts* lists the last seven days in plain words
+(`src/lib/alert-text.ts`: a new tag needs a line there, and a test says so). Rows
 not seen for 30 days are deleted by the daily reconcile cron. Details are redacted like the logs: no stacks, no
 secrets. Alerts go to `OPS_ALERT_TO`, or to `EMAIL_TEST_TO` when that's empty.
 
@@ -170,7 +171,8 @@ Sources: [Postmark on transactional email](https://postmarkapp.com/guides/transa
 [on receipts](https://postmarkapp.com/guides/receipt-and-invoice-email-best-practices),
 [Google's sender guidelines](https://support.google.com/mail/answer/14229414).
 
-Admins can preview every variant at *Admin → Preview emails* (desktop/mobile, light/dark, inbox line and plain text).
+Admins can preview every variant at *Admin → Emails → Templates* (computer/phone, light/dark, inbox line and plain text)
+and see every email that was sent, refused or not confirmed at *Admin → Emails* (`src/lib/email-log.ts`).
 
 ## Configuration
 

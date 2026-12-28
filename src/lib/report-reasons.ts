@@ -11,6 +11,16 @@ export const REPORT_REASONS = {
 } as const;
 export type ReportReason = keyof typeof REPORT_REASONS;
 
+/** The same reasons as short labels, for the admins' list and its filter. */
+export const REPORT_LABELS: Record<ReportReason, string> = {
+  impersonation: "Impersonation",
+  scam: "Scam",
+  link: "Harmful link",
+  content: "Harmful content",
+  spam: "Spam",
+  other: "Other",
+};
+
 export const REPORT_DETAILS_MAX = 1000;
 export const REPORT_EMAIL_MAX = 254;
 

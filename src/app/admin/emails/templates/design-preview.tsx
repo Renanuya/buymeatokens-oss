@@ -3,22 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LogoMark } from "@/components/logo";
 import { Card } from "@/components/ui/card";
-import { DARK_MEDIA } from "@/lib/email-layout";
-
-function Toggle<T extends string>({ label, value, options, onChange }: {
-  label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (value: T) => void;
-}) {
-  return (
-    <div className="flex gap-1 rounded-full bg-tile p-1" role="group" aria-label={label}>
-      {options.map(([option, text]) => (
-        <button key={option} type="button" aria-pressed={value === option} onClick={() => onChange(option)}
-          className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${value === option ? "bg-action text-on-action inset-ring-1 inset-ring-action-edge" : "text-muted hover:text-ink"}`}>
-          {text}
-        </button>
-      ))}
-    </div>
-  );
-}
+import { Segmented } from "@/components/ui/segmented";
+import { DARK_MEDIA, EMAIL_COLORS } from "@/lib/email-layout";
 
 export function EmailDesignPreview({ html, from, subject, preheader }: {
   html: string; from: string; subject: string; preheader: string;
@@ -51,25 +37,29 @@ export function EmailDesignPreview({ html, from, subject, preheader }: {
 
   return (
     <Card as="section" inset="none" aria-label="Email design preview" className="overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <p className="text-sm font-semibold">Preview</p>
-        <div className="flex flex-wrap gap-2">
-          <Toggle label="Preview size" value={size} onChange={setSize} options={[["desktop", "Desktop"], ["mobile", "Mobile"]] as const} />
-          <Toggle label="Preview theme" value={theme} onChange={setTheme} options={[["light", "Light"], ["dark", "Dark"]] as const} />
+      <div className="@container border-b border-line px-5 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* On a phone the preview is a phone's anyway. */}
+          <div className="max-sm:hidden">
+            <Segmented label="Preview size" value={size} onChange={setSize} options={[{ key: "desktop", label: "Computer" }, { key: "mobile", label: "Phone" }]} />
+          </div>
+          <div className="max-sm:w-full">
+            <Segmented label="Preview theme" value={theme} onChange={setTheme} options={[{ key: "light", label: "Light" }, { key: "dark", label: "Dark" }]} />
+          </div>
         </div>
       </div>
-      <div className="flex gap-3 border-b border-line px-4 py-4" aria-label="Inbox preview">
+      <div className="flex gap-3 border-b border-line px-5 py-4 sm:px-6" aria-label="Inbox preview">
         <LogoMark className="mt-0.5 size-9" />
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-3">
             <p className="truncate text-sm font-semibold">{from}</p>
-            <p className="shrink-0 text-xs text-muted">now</p>
+            <p className="shrink-0 text-sm text-muted">now</p>
           </div>
           <p className="truncate text-sm font-medium">{subject}</p>
           <p className="truncate text-sm text-muted">{preheader}</p>
         </div>
       </div>
-      <div className={theme === "dark" ? "bg-[#1a1b1e]" : "bg-[#f5f5f7]"}>
+      <div style={{ backgroundColor: EMAIL_COLORS.paper[theme === "dark" ? 1 : 0] }}>
         <iframe
           title={`${subject} (email preview)`}
           ref={preview}

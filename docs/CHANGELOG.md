@@ -8,9 +8,21 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **An admin area to run the site from.** `/admin` opens on the numbers: support over 7 days, 30 days or 12
+  months against the period before, with payments, new accounts and visitors, then what needs a look, the top creators and
+  the latest payments. *Creators* is a sortable table with each one's status, payment methods, support per week and
+  visitors; a creator opens beside it, and picked creators can be exported, checked for the README badge or hidden
+  together. The CSV has no email addresses. *Payments* is a table of every creator's payments, filtered by creator,
+  status, method and test mode. *Alerts* says in plain words what went wrong, by area, with the technical message beside it.
+  *Emails* lists every email sent to creators with whether it arrived at the provider, and has the templates on their own tab.
+- **Hide a page.** An admin can take a creator's page offline with a reason and put it back at any time. A hidden page is
+  not found, takes no new payments, and leaves the directory, leaderboard, sitemap, badge and supporter wall. Its address
+  stays taken, a payment already under way is still recorded, and the creator sees a notice in their dashboard.
+- **Remove what a supporter wrote.** An admin can clear the name and message on a payment when the supporter asks, as the
+  Privacy Policy promises. The payment itself stays. Hiding, restoring and removing are all recorded with who and when.
 - **Report a page.** Every creator page has a *Report* button beside the name. A visitor picks a reason, can add
-  details and an email address, and needs no account. Admins read reports at `/admin/reports`, close them as resolved or
-  dismissed with a note, and get an email alert when one comes in. The creator isn't told, and no number of reports
+  details and an email address, and needs no account. Admins read reports at `/admin/reports`, filter them by reason, hide the page, resolve or
+  dismiss with a note, and get an email alert when one comes in. The creator isn't told, and no number of reports
   changes a page by itself. What a reporter typed is deleted 90 days after the report is closed (part of
   [#247](https://github.com/Renanuya/buymeatokens-oss/issues/247)).
 - **Fill with AI agent.** After the project is chosen, the guided setup has a new step before payments: it gives a
@@ -38,10 +50,18 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 - **Emails look like the site.** All six use the site's colors, cards, rows and buttons in both themes. A support email
   opens with the amount on the dashboard's dark card and shows messages as the dashboard does, and links to the setting that
   turns it off. The texts are shorter, reminder subjects say what is missing, and each button opens the step it is about.
+- **Shorter lists in the admin area.** Alerts show ten a page. The README scan lists 25 repositories a page and says how long ago
+  each was checked, with the exact time on hover. A creator's admin page says when their welcome email failed
+  ([#163](https://github.com/Renanuya/buymeatokens-oss/issues/163), [#373](https://github.com/Renanuya/buymeatokens-oss/issues/373)).
 - **Discord notifications are cards.** Support and the test message are posted as one Components V2 card: a title,
   numbered supporters with their message and payment time, a divider, a line of details and a *View page* button.
   Missing details are left out rather than failing the message, and if Discord refuses a card the old plain message is
   sent instead ([#142](https://github.com/Renanuya/buymeatokens-oss/issues/142)).
+
+### Fixed
+
+- **"No payment method" in the admin area** also lists creators whose only method is a USDC address, which takes no
+  payments while USDC is paused. The setup reminder already counted them that way.
 
 ### Removed
 

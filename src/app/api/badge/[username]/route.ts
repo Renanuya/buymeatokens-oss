@@ -3,7 +3,7 @@ import { parseBadgeStyle, parseBadgeTheme } from "@/lib/badge-options";
 import { getStats, goalReached } from "@/lib/donations";
 import { formatTokens } from "@/lib/format";
 import { pageMode } from "@/lib/page-mode";
-import { getUserByUsername } from "@/lib/users";
+import { getPublicCreator } from "@/lib/page-creator";
 
 /**
  * README badge. `?style=flat` gives a 20px shields-style badge that always shows the count ("0M tokens" before
@@ -16,7 +16,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ username
   const search = new URL(req.url).searchParams;
   const style = parseBadgeStyle(search.get("style"));
   const theme = parseBadgeTheme(search.get("theme"));
-  const creator = await getUserByUsername(username);
+  const creator = await getPublicCreator(username);
   const mode = creator ? pageMode(creator) : "live";
   const test = mode === "test";
   const stats = creator?.username ? await getStats(creator.id, mode) : null;
