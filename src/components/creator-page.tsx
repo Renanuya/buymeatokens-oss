@@ -87,12 +87,15 @@ export function CreatorPageBody({
   preview = false,
   edit,
   pinned = true,
+  action,
 }: {
   page: CreatorPageModel;
   owner?: boolean;
   preview?: boolean;
   edit?: PageEditSlot;
   pinned?: boolean;
+  /** A small control at the end of the header, such as the report button: level with the name, on phones under it. */
+  action?: ReactNode;
 }) {
   const firstName = shortName(page.name) || page.name;
   // Don't repeat the GitHub description when the creator used it as their bio.
@@ -142,8 +145,10 @@ export function CreatorPageBody({
     >
       <section className="min-w-0 lg:col-start-1 lg:row-start-1">
         {reveal(
-          <div className="flex items-center gap-4 sm:gap-6 lg:gap-4 xl:gap-6 big-text:flex-col big-text:items-start">
-            {edit ? edit("avatar", avatar) : avatar}
+          <div
+            className={`${action ? "grid grid-cols-[auto_minmax(0,1fr)] gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] big-text:flex" : "flex"} items-center gap-x-4 sm:gap-x-6 lg:gap-x-4 xl:gap-x-6 big-text:flex-col big-text:items-start big-text:gap-y-4`}
+          >
+            {action ? <div className="row-span-2 sm:row-span-1">{avatar}</div> : edit ? edit("avatar", avatar) : avatar}
             <div className={`min-w-0 ${fontSize ? "@container flex-1" : ""}`}>
               {edit ? edit("name", name) : name}
               {/* A new page shows no zeros; the supporters card below invites the first one. */}
@@ -157,6 +162,7 @@ export function CreatorPageBody({
                 <CreatorBadges lifetimeFreeAt={page.lifetimeFreeAt} contributor={page.contributor} />
               </div>
             </div>
+            {action && <div className="col-start-2 sm:col-start-3 sm:self-start">{action}</div>}
           </div>,
         )}
       </section>
