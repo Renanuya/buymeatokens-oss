@@ -670,9 +670,14 @@ function getSql(): Promise<postgres.Sql> {
     const ready = (async () => {
       const url = connectionUrl();
       // Supabase's pooler runs in transaction mode, which doesn't support prepared statements.
+      // It can also leave a connection waiting forever when a statement is sent before the previous one is answered
+      // (supabase/supavisor#1239). 0 turns that off, so extra statements wait here for a free connection. In this
+      // version of the driver 1 still sends two at a time.
       // A local PGlite socket shares a single session across clients.
       const single = process.env.NODE_ENV === "development" && process.env.DEV_DB_SINGLE_CONNECTION === "true" && isLocalDatabaseHost(new URL(url).hostname);
-      const sql = postgres(url, { prepare: false, max: single ? 1 : 5, idle_timeout: 20, connect_timeout: 10 });
+      // Kept in a variable because the driver's types leave max_pipeline out.
+      const options = { prepare: false, max_pipeline: 0, max: single ? 1 : 5, idle_timeout: 20, connect_timeout: 10 };
+      const sql = postgres(url, options);
       await applySchema(sql, url);
       return sql;
     })();
