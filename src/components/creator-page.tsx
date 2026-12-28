@@ -257,6 +257,7 @@ export function CreatorPageBody({
                         liked: d.likedAt !== null,
                         creator,
                         owner: owner && !preview,
+                        removable: Boolean(d.name || d.message),
                       }}
                     />
                   ))}

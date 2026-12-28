@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { needsConsent } from "@/lib/consent";
-import { REPLY_MAX_LENGTH, setLiked, setReply } from "@/lib/donations";
+import { REPLY_MAX_LENGTH, removeSupportMessage, setLiked, setReply } from "@/lib/donations";
 import { requireCreator } from "@/lib/session";
 
 export type ThreadResult = { ok: true } | { ok: false; error: string };
@@ -34,6 +34,14 @@ export async function likeSupportAction(donationId: string, liked: boolean): Pro
   if (needsConsent(user)) return { ok: false, error: CONSENT_FIRST };
   if (typeof donationId !== "string" || typeof liked !== "boolean") return { ok: false, error: GONE };
   if (!(await setLiked(user.id, donationId, liked))) return { ok: false, error: GONE };
+  refresh(user.username);
+  return { ok: true };
+}
+
+/** The creator removes a supporter's name and message. No Terms check: this only takes content down. */
+export async function removeSupportMessageAction(donationId: string): Promise<ThreadResult> {
+  const user = await requireCreator();
+  if (typeof donationId !== "string" || !(await removeSupportMessage(user.id, donationId))) return { ok: false, error: GONE };
   refresh(user.username);
   return { ok: true };
 }

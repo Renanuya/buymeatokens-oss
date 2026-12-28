@@ -40,7 +40,7 @@ We are in Turkey and use service providers in other countries, so data may leave
 
 ## 5. How long we keep it
 
-We keep account data until you delete your account, then remove it within [ACCOUNT_DELETE_DAYS] days, except what we must keep for security or by law. Technical logs are kept for [LOG_RETENTION_DAYS] days. A supporter's name and message stay on the creator's page until the creator's account is deleted or you ask us to remove them. The record of whose repository a creator added is deleted with that creator's account. What you write in a report and your email address are deleted about 90 days after we close the report.
+We keep account data until you delete your account, then remove it within [ACCOUNT_DELETE_DAYS] days, except what we must keep for security or by law. Technical logs are kept for [LOG_RETENTION_DAYS] days. A supporter's name and message stay on the creator's page until the creator removes them, the creator's account is deleted or you ask us to remove them. The record of whose repository a creator added is deleted with that creator's account. What you write in a report and your email address are deleted about 90 days after we close the report.
 
 ## 6. Your rights
 

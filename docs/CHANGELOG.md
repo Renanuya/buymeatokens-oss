@@ -8,6 +8,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **Remove a supporter's message.** Creators can take a name and message off their own page, for spam or abuse.
+  The payment stays and still counts.
 - **A notice when a project is someone else's.** A creator can still add a repository that isn't in their GitHub account,
   but both sides are told on their dashboard and by email: the creator, and the repository's owner if they have an account
   here ([#154](https://github.com/Renanuya/buymeatokens-oss/issues/154)).

@@ -43,8 +43,8 @@ import { TERMS_VERSION } from "../src/lib/legal/config";
 import { renderBadge } from "../src/lib/badge";
 import { BADGE_THEMES, badgeQuery, parseBadgeStyle, parseBadgeTheme } from "../src/lib/badge-options";
 import { isContributor } from "../src/lib/contributors";
-import { HISTORY_DAYS, HISTORY_MONTHS, earningsHistory, listRecentPaid } from "../src/lib/donations";
-import { likeSupportAction, replyToSupportAction } from "../src/app/dashboard/support-actions";
+import { HISTORY_DAYS, HISTORY_MONTHS, earningsHistory, getStats, listRecentPaid, supporterSummary } from "../src/lib/donations";
+import { likeSupportAction, removeSupportMessageAction, replyToSupportAction } from "../src/app/dashboard/support-actions";
 
 const NOW = Date.UTC(2026, 10, 25, 12, 0, 0); // 25 Nov 2026, noon UTC
 const DAY = 86_400_000;
@@ -125,6 +125,35 @@ describe("replies and likes", () => {
     const [other] = await listRecentPaid("other", "live", 5);
     expect(other.reply).toBeNull();
     expect(other.likedAt).toBeNull();
+  });
+
+  it("removes a supporter's name and message but keeps the payment", async () => {
+    await replyToSupportAction("d1", "Thanks");
+    await likeSupportAction("d1", true);
+    expect(await removeSupportMessageAction("d1")).toEqual({ ok: true });
+    const [d] = await listRecentPaid("maker", "live", 5);
+    expect(d).toMatchObject({ id: "d1", supporterName: "", message: "", units: 1, reply: null, likedAt: null });
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/maker");
+    // A second request has nothing left to do.
+    expect(await removeSupportMessageAction("d1")).toMatchObject({ ok: false });
+  });
+
+  it("only removes messages from the creator's own paid supports", async () => {
+    expect(await removeSupportMessageAction("d2")).toMatchObject({ ok: false });
+    expect(await removeSupportMessageAction("pending")).toMatchObject({ ok: false });
+    expect((await listRecentPaid("other", "live", 5))[0].message).toBe("Thanks!");
+  });
+
+  it("keeps payment totals and anonymous supporter counts on concurrent removal retries", async () => {
+    const before = await getStats("maker", "live");
+    const results = await Promise.all([removeSupportMessageAction("d1"), removeSupportMessageAction("d1")]);
+    expect(results.filter((result) => result.ok)).toHaveLength(1);
+    expect(results.filter((result) => !result.ok)).toHaveLength(1);
+    expect(await getStats("maker", "live")).toEqual(before);
+    expect(await supporterSummary("maker", "live", 5)).toEqual({ people: 1, units: 1, names: [] });
+    expect((await listRecentPaid("maker", "live", 5))[0]).toMatchObject({
+      status: "paid", units: 1, amountCents: 500, supporterName: "", message: "", reply: null, repliedAt: null, likedAt: null,
+    });
   });
 
   it("rejects replies that are too long", async () => {

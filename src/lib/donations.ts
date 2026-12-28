@@ -67,6 +67,20 @@ export async function setReply(creatorId: string, donationId: string, text: stri
   return rs.rowsAffected > 0;
 }
 
+/**
+ * Lets a creator take a supporter's name and message off their page, for spam or abuse.
+ * The payment stays and still counts. Their reply and like go too, since there's nothing left to answer.
+ * Returns false when the support isn't theirs, isn't paid or has nothing to remove.
+ */
+export async function removeSupportMessage(creatorId: string, donationId: string): Promise<boolean> {
+  const rs = await query(
+    `UPDATE donations SET supporter_name = '', message = '', reply = NULL, replied_at = NULL, liked_at = NULL
+     WHERE id = ? AND creator_id = ? AND status = 'paid' AND (supporter_name <> '' OR message <> '')`,
+    [donationId, creatorId],
+  );
+  return rs.rowsAffected > 0;
+}
+
 /** Likes or unlikes one of the creator's paid supports. Returns false when it isn't theirs or isn't paid. */
 export async function setLiked(creatorId: string, donationId: string, liked: boolean): Promise<boolean> {
   const rs = await query(

@@ -3,7 +3,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
-import { likeSupportAction, replyToSupportAction, type ThreadResult } from "@/app/dashboard/support-actions";
+import { likeSupportAction, removeSupportMessageAction, replyToSupportAction, type ThreadResult } from "@/app/dashboard/support-actions";
 import { Message } from "@/components/form-message";
 import { SolidGlyph, Spinner } from "@/components/glyph";
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,7 @@ export function SupportThread({
   liked: savedLiked,
   creator,
   owner,
+  removable = false,
 }: {
   donationId: string;
   supporterName: string;
@@ -41,12 +42,15 @@ export function SupportThread({
   liked: boolean;
   creator: ThreadCreator;
   owner: boolean;
+  /** Whether the supporter left a name or message that can still be taken down. */
+  removable?: boolean;
 }) {
   const [liked, setLiked] = useState(savedLiked);
   const [reply, setReply] = useState(savedReply);
   const [repliedAt, setRepliedAt] = useState(savedRepliedAt);
   const [editing, setEditing] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +93,20 @@ export function SupportThread({
     });
   };
 
+  const remove = () => {
+    setError(null);
+    startTransition(async () => {
+      const result = await removeSupportMessageAction(donationId).catch(lost);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      // The refreshed page brings the empty name and message.
+      setRemoving(false);
+      setEditing(false);
+    });
+  };
+
   const keepReply = () => {
     setError(null);
     flushSync(() => setAsking(false));
@@ -125,8 +143,33 @@ export function SupportThread({
                 Reply
               </button>
             )}
+            {removable && !removing && (
+              <Button look="ghost" size="xs" type="button" disabled={pending} onClick={() => setRemoving(true)}>
+                Remove message
+              </Button>
+            )}
           </div>
         ) : null}
+
+        {owner && removable && removing && (
+          <div
+            role="group"
+            aria-label="Remove this name and message?"
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && !pending) setRemoving(false);
+            }}
+            className="mt-2 flex flex-wrap items-center gap-2"
+          >
+            <span className="mr-1 text-sm text-ink">Remove the name and message for good? The payment still counts.</span>
+            <Button look="danger" size="xs" type="button" disabled={pending} onClick={remove}>
+              {pending && <Spinner className="size-3" />}
+              Remove
+            </Button>
+            <Button look="ghost" size="xs" type="button" autoFocus disabled={pending} onClick={() => setRemoving(false)}>
+              Keep
+            </Button>
+          </div>
+        )}
 
         {editing && (
           <form

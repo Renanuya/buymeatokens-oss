@@ -269,7 +269,7 @@ export function SupportItem({
   /** Smaller type, for the dashboard. */
   compact?: boolean;
   /** The creator's like and reply; `owner` adds the buttons to change them. */
-  thread?: { donationId: string; reply: string | null; repliedAt: number | null; liked: boolean; creator: ThreadCreator; owner: boolean };
+  thread?: { donationId: string; reply: string | null; repliedAt: number | null; liked: boolean; creator: ThreadCreator; owner: boolean; removable?: boolean };
 }) {
   return (
     <li className={`support-item flex items-start gap-3.5 ${compact ? "py-3.5" : "py-4"}`}>
