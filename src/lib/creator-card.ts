@@ -68,21 +68,22 @@ export type CardStats =
 
 export function cardStats(input: {
   units: number;
-  /** Null when the creator hides the count: then nothing says how many there are, or that there are none. */
-  supporters: number | null;
+  supporters: number;
   goal: { units: number; reached: number } | null;
   /** The numbers are test support; they are marked, as on the badge. */
   test?: boolean;
+  /** The creator hides the numbers: then nothing says how much support there is, or that there is none. */
+  hidden?: boolean;
 }): CardStats {
+  if (input.hidden) return { kind: "first", label: "Help pay for my AI tokens" };
   const mark = input.test ? TEST_MARK : "";
   if (input.goal && input.goal.units > 0) {
     const percent = Math.max(0, Math.min(100, Math.round((input.goal.reached / input.goal.units) * 100)));
     return { kind: "goal", label: `${mark}${formatTokens(input.goal.reached)} of ${formatTokens(input.goal.units)} tokens`, percent };
   }
   if (input.units > 0) {
-    if (input.supporters === null) return { kind: "totals", label: `${mark}${formatTokens(input.units)} tokens received` };
     const people = input.supporters === 1 ? "1 supporter" : `${input.supporters.toLocaleString("en-US")} supporters`;
     return { kind: "totals", label: `${mark}${formatTokens(input.units)} tokens from ${people}` };
   }
-  return { kind: "first", label: input.supporters === null ? "Help pay for my AI tokens" : "Be the first to buy me AI tokens" };
+  return { kind: "first", label: "Be the first to buy me AI tokens" };
 }

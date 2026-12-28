@@ -19,7 +19,7 @@ import {
   changeUsername,
   getUserByUsername,
   nextUsernameChangeAt,
-  setHideSupporterCount,
+  setHideNumbers,
   setPaypalEmail,
   setStripeKey,
   setUsdcAddress,
@@ -68,13 +68,13 @@ export async function setDirectoryAction(input: { listed: boolean; category: str
   return { ok };
 }
 
-/** Shows or hides the creator's supporter count to the public. Badges and link previews follow when their caches end. */
-export async function setSupporterCountAction(show: boolean): Promise<{ ok: boolean }> {
+/** Shows or hides the creator's supporter count and token amounts to the public. Badges and link previews follow when their caches end. */
+export async function setSupportNumbersAction(show: boolean): Promise<{ ok: boolean }> {
   const user = await requireCreator();
   if (typeof show !== "boolean") return { ok: false };
   // Showing it again publishes something, so it needs the current Terms; hiding it never does.
   if (show) assertConsent(user);
-  await setHideSupporterCount(user.id, !show);
+  await setHideNumbers(user.id, !show);
   refresh(user.username);
   return { ok: true };
 }

@@ -143,12 +143,10 @@ export async function Board({ period }: { period: Period }) {
                         <SolidGlyph name="token" className="hidden size-4 shrink-0 text-muted sm:block" />
                         {formatTokens(e.units)} tokens
                       </span>
-                      {e.supporters !== null && (
-                        <span className="flex items-center justify-end gap-2 text-sm text-muted big-text:justify-start">
-                          <SolidGlyph name="users" className="hidden size-4 shrink-0 sm:block" />
-                          {e.supporters === 1 ? "1 supporter" : `${e.supporters.toLocaleString("en-US")} supporters`}
-                        </span>
-                      )}
+                      <span className="flex items-center justify-end gap-2 text-sm text-muted big-text:justify-start">
+                        <SolidGlyph name="users" className="hidden size-4 shrink-0 sm:block" />
+                        {e.supporters === 1 ? "1 supporter" : `${e.supporters.toLocaleString("en-US")} supporters`}
+                      </span>
                     </span>
                   </span>
                 </Link>

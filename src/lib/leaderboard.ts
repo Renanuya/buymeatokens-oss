@@ -21,12 +21,11 @@ export type LeaderboardEntry = {
   displayName: string;
   avatarUrl: string | null;
   units: number;
-  /** Null when the creator hides the count. */
-  supporters: number | null;
+  supporters: number;
 };
 
 /**
- * Opted-in creators with a listed page (the sitemap's rule), in live mode, ranked by tokens of confirmed live support
+ * Opted-in creators with a listed page (the sitemap's rule) who don't hide their numbers, in live mode, ranked by tokens of confirmed live support
  * in the period. Ties go to whoever was supported first in the window, then username. Equal tokens share a rank
  * (1, 2, 2, 4). Short windows are range scans on the partial index donations_paid_at.
  *
@@ -38,14 +37,14 @@ export type LeaderboardEntry = {
 export async function topCreators(period: Period, now = Date.now()): Promise<LeaderboardEntry[]> {
   const window = WINDOW_MS[period];
   const rs = await query(
-    `SELECT u.username, u.display_name, u.avatar_url, u.hide_supporter_count, SUM(d.units) AS units, COUNT(*) AS supporters
+    `SELECT u.username, u.display_name, u.avatar_url, SUM(d.units) AS units, COUNT(*) AS supporters
      FROM donations d
      JOIN (
-       SELECT id, username, display_name, avatar_url, hide_supporter_count FROM users
-       WHERE leaderboard_opt_in AND ${pageModeSql()} = 'live' AND ${indexableSql()}
+       SELECT id, username, display_name, avatar_url FROM users
+       WHERE leaderboard_opt_in AND NOT hide_support_numbers AND ${pageModeSql()} = 'live' AND ${indexableSql()}
      ) u ON u.id = d.creator_id
      WHERE d.status = 'paid' AND d.stripe_mode = 'live' AND d.method <> 'usdc' AND (?::bigint IS NULL OR d.paid_at >= ?::bigint)
-     GROUP BY u.id, u.username, u.display_name, u.avatar_url, u.hide_supporter_count
+     GROUP BY u.id, u.username, u.display_name, u.avatar_url
      ORDER BY SUM(d.units) DESC, MIN(d.paid_at) ASC, u.username ASC
      LIMIT ${LEADERBOARD_SIZE}`,
     [window === null ? null : now - window, window === null ? null : now - window],
@@ -62,7 +61,7 @@ export async function topCreators(period: Period, now = Date.now()): Promise<Lea
       displayName: str(r.display_name) ?? "",
       avatarUrl: str(r.avatar_url),
       units,
-      supporters: r.hide_supporter_count === true ? null : (num(r.supporters) ?? 0),
+      supporters: num(r.supporters) ?? 0,
     };
   });
 }

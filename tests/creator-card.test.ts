@@ -75,10 +75,11 @@ describe("creator card text", () => {
     expect(cardStats({ units: 0, supporters: 0, goal: null })).toEqual({ kind: "first", label: "Be the first to buy me AI tokens" });
   });
 
-  it("says nothing about how many supporters there are when the creator hides it", () => {
-    expect(cardStats({ units: 12, supporters: null, goal: null })).toEqual({ kind: "totals", label: "12M tokens received" });
-    expect(cardStats({ units: 0, supporters: null, goal: null })).toEqual({ kind: "first", label: "Help pay for my AI tokens" });
-    expect(cardStats({ units: 12, supporters: null, goal: { units: 50, reached: 12 } }).label).toBe("12M of 50M tokens");
+  it("says nothing about how much support there is when the creator hides it", () => {
+    const hidden = { kind: "first", label: "Help pay for my AI tokens" };
+    expect(cardStats({ units: 12, supporters: 3, goal: null, hidden: true })).toEqual(hidden);
+    expect(cardStats({ units: 0, supporters: 0, goal: null, hidden: true })).toEqual(hidden);
+    expect(cardStats({ units: 12, supporters: 3, goal: { units: 50, reached: 12 }, hidden: true })).toEqual(hidden);
   });
 });
 

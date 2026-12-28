@@ -3,9 +3,10 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
+import { formatTokens } from "@/lib/format";
 import { DirectoryCard } from "./directory-card";
 import { HandleCard } from "./handle-card";
-import { SupporterCountCard } from "./supporter-count-card";
+import { SupportNumbersCard } from "./support-numbers-card";
 
 type Address = {
   host: string;
@@ -17,12 +18,12 @@ type Address = {
 };
 
 type DirectoryPick = { listed: boolean; category: string; language: string };
-/** `count` is the creator's own number: this row is where they see it while visitors don't. */
-type SupporterCount = { shown: boolean; count: number };
+/** The totals are the creator's own: this row shows them while visitors don't see any. */
+type SupportNumbers = { shown: boolean; supporters: number; units: number };
 type Directory = { initial: DirectoryPick; ready: boolean; categories: string[]; languages: string[] };
 
-// /dashboard/settings#address, #directory and #supporter-count open their row; the page's own parts are opened by the page editor.
-const ROW_IDS = ["address", "directory", "supporter-count"] as const;
+// /dashboard/settings#address, #directory and #support-numbers open their row; the page's own parts are opened by the page editor.
+const ROW_IDS = ["address", "directory", "support-numbers"] as const;
 type RowId = (typeof ROW_IDS)[number];
 const isRowId = (value: string): value is RowId => (ROW_IDS as readonly string[]).includes(value);
 
@@ -99,11 +100,11 @@ function Row({
   );
 }
 
-/** What isn't edited on the page itself: its address, the project directory and the supporter count, as lines of one card, each opening under itself. */
-export function PageSettings({ address, directory, supporterCount }: { address: Address; directory: Directory; supporterCount: SupporterCount }) {
+/** What isn't edited on the page itself: its address, the project directory and the support numbers, as lines of one card, each opening under itself. */
+export function PageSettings({ address, directory, supportNumbers }: { address: Address; directory: Directory; supportNumbers: SupportNumbers }) {
   const [open, setOpen] = useState<RowId | null>(null);
   const [listing, setListing] = useState(directory.initial);
-  const [countShown, setCountShown] = useState(supporterCount.shown);
+  const [numbersShown, setNumbersShown] = useState(supportNumbers.shown);
 
   useEffect(() => {
     const fromHash = () => {
@@ -136,14 +137,14 @@ export function PageSettings({ address, directory, supporterCount }: { address: 
         {() => <DirectoryCard {...directory} initial={listing} onChange={setListing} />}
       </Row>
       <Row
-        id="supporter-count"
+        id="support-numbers"
         icon="users"
-        title="Supporter count"
-        summary={`${countShown ? "Shown" : "Hidden from visitors"} · ${supporterCount.count.toLocaleString("en-US")} ${supporterCount.count === 1 ? "supporter" : "supporters"}`}
-        open={open === "supporter-count"}
-        onToggle={toggle("supporter-count")}
+        title="Support numbers"
+        summary={`${numbersShown ? "Shown" : "Hidden"} · ${supportNumbers.supporters.toLocaleString("en-US")} ${supportNumbers.supporters === 1 ? "supporter" : "supporters"}, ${formatTokens(supportNumbers.units)} tokens`}
+        open={open === "support-numbers"}
+        onToggle={toggle("support-numbers")}
       >
-        {() => <SupporterCountCard initial={countShown} onChange={setCountShown} />}
+        {() => <SupportNumbersCard initial={numbersShown} onChange={setNumbersShown} />}
       </Row>
     </div>
   );

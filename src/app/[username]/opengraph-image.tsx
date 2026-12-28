@@ -71,7 +71,8 @@ export default async function Image({ params }: { params: Promise<{ username: st
   const lines = cardLines({ projectName: creator.projectName, bio: creator.bio });
   const bottom = cardStats({
     units: stats.units,
-    supporters: creator.hideSupporterCount ? null : stats.supporters,
+    supporters: stats.supporters,
+    hidden: creator.hideNumbers,
     goal: hasGoal ? { units: creator.goalUnits!, reached } : null,
     test: mode === "test",
   });
