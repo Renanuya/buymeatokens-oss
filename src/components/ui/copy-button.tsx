@@ -93,13 +93,10 @@ export function CopyIconButton({
   value,
   label = "Copy",
   badgeStyle,
-  filled: _filled,
   className = "size-[42px] rounded-xl border border-button-edge bg-surface hover:border-button-hover-edge",
   ...props
 }: CopyOptions & {
   label?: string;
-  /** @deprecated Does nothing; accepted because the home page still passes it. */
-  filled?: boolean;
 } & Omit<ComponentProps<"button">, Owned | "title" | "aria-label">) {
   const { copied, failed, trigger, feedback } = useCopy({ value, badgeStyle, resetAfter: 1600 });
   const name = copied ? "Copied" : failed ? "Copy failed. Try again." : label;

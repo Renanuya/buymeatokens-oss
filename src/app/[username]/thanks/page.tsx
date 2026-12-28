@@ -9,7 +9,7 @@ import { first, formatTokens, formatUsd } from "@/lib/format";
 import { redirectOldHandle } from "@/lib/handle-redirect";
 import { syncDonation } from "@/lib/reconcile";
 import { reportError } from "@/lib/ops";
-import { pageCreator } from "@/lib/page-creator";
+import { getUserByUsername } from "@/lib/users";
 
 type Props = {
   params: Promise<{ username: string }>;
@@ -17,13 +17,14 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
-  const creator = await pageCreator((await params).username);
+  const creator = await getUserByUsername((await params).username);
   return { title: creator?.username ? "Thank you" : "Not found", robots: { index: false, follow: true } };
 }
 
 export default async function ThanksPage({ params, searchParams }: Props) {
   const requested = (await params).username;
-  const creator = await pageCreator(requested);
+  // Also for a page hidden while this supporter was paying: their payment still gets confirmed.
+  const creator = await getUserByUsername(requested);
   if (!creator?.username) notFound();
   const query = await searchParams;
   redirectOldHandle(requested, creator.username, "/thanks", query);

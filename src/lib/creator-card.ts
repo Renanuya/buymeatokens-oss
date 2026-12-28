@@ -72,7 +72,10 @@ export function cardStats(input: {
   goal: { units: number; reached: number } | null;
   /** The numbers are test support; they are marked, as on the badge. */
   test?: boolean;
+  /** The creator hides the numbers: then nothing says how much support there is, or that there is none. */
+  hidden?: boolean;
 }): CardStats {
+  if (input.hidden) return { kind: "first", label: "Help pay for my AI tokens" };
   const mark = input.test ? TEST_MARK : "";
   if (input.goal && input.goal.units > 0) {
     const percent = Math.max(0, Math.min(100, Math.round((input.goal.reached / input.goal.units) * 100)));

@@ -9,6 +9,26 @@ const RIM_SEGMENTS = Array.from({ length: 48 }, (_, index) => ({
   "--rim-light": `${52 + Math.cos(index * Math.PI / 24) * 20}%`,
 })) as CSSProperties[];
 
+/** The coin itself: its rim and both faces. Goes inside an element with `styles.coin`, which turns it. */
+export function CoinBody({ metallic = false }: { metallic?: boolean }) {
+  const surface = `${styles.surface} ${metallic ? `${styles.metallic} early-supporter-badge` : ""}`;
+  return (
+    <>
+      {RIM_SEGMENTS.map((segment, index) => <span key={index} className={styles.rimSegment} style={segment} />)}
+      <span className={styles.front}>
+        <span className={surface}>
+          <svg viewBox="18 16.5 28 28" className={styles.spark}>
+            <path d="M32 17.5C32.8 24.7 37.8 29.7 45 30.5C37.8 31.3 32.8 36.3 32 43.5C31.2 36.3 26.2 31.3 19 30.5C26.2 29.7 31.2 24.7 32 17.5Z" fill="currentColor" />
+          </svg>
+        </span>
+      </span>
+      <span className={styles.back}>
+        <span className={surface}><span className={styles.mark}>BMT</span></span>
+      </span>
+    </>
+  );
+}
+
 /** A little coin toss: once found, the rare metallic BMT token stays unlocked. */
 export function FlippableToken() {
   const busy = useRef(false);
@@ -88,7 +108,6 @@ export function FlippableToken() {
     "--toss-tilt": `${flip?.tilt ?? 0}deg`,
     "--toss-duration": `${flip?.duration ?? 1450}ms`,
   } as CSSProperties;
-  const surface = `${styles.surface} ${back ? `${styles.metallic} early-supporter-badge` : ""}`;
 
   return (
     <>
@@ -119,17 +138,7 @@ export function FlippableToken() {
               if (event.target === event.currentTarget && idle === "spin") setIdle(null);
             }}
           >
-            {RIM_SEGMENTS.map((segment, index) => <span key={index} className={styles.rimSegment} style={segment} />)}
-            <span className={styles.front}>
-              <span className={surface}>
-                <svg viewBox="18 16.5 28 28" className={styles.spark}>
-                  <path d="M32 17.5C32.8 24.7 37.8 29.7 45 30.5C37.8 31.3 32.8 36.3 32 43.5C31.2 36.3 26.2 31.3 19 30.5C26.2 29.7 31.2 24.7 32 17.5Z" fill="currentColor" />
-                </svg>
-              </span>
-            </span>
-            <span className={styles.back}>
-              <span className={surface}><span className={styles.mark}>BMT</span></span>
-            </span>
+            <CoinBody metallic={back} />
           </span>
         </span>
       </button>

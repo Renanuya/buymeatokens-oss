@@ -116,7 +116,7 @@ export const ALLOWED = [
   { file: "src/app/dashboard/settings/settings-list.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "a whole row that opens a section" },
   { file: "src/app/onboarding/step-forms.tsx", rules: ["raw-button"], value: "<button>", count: 2, reason: "the hidden button for Enter, and a row that opens" },
   { file: "src/components/consent-fields.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "the \"Read and accept\" rows" },
-  { file: "src/app/admin/emails/design-preview.tsx", rules: ["arbitrary-color"], reason: "the backgrounds email apps show, light and dark" },
+  { file: "src/app/admin/emails/templates/design-preview.tsx", rules: ["arbitrary-color"], reason: "the backgrounds email apps show, light and dark" },
   { file: "src/components/creator-profile.tsx", rules: ["arbitrary-color"], value: "bg-[#4858cf]", reason: "one of the avatar tiles' own colours" },
   { file: "src/app/page.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2.75rem,6vw,5.75rem)]", reason: "the closing headline is bigger on purpose" },
   { file: "src/app/page.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2.25rem,9vw,2.75rem)]", reason: "keeps the title on one line on a phone" },

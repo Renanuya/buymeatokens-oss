@@ -8,7 +8,7 @@ export async function listRecentCreators(): Promise<RecentCreator[]> {
   const realAccount = devLoginEnabled() ? "" : " AND auth_id NOT LIKE 'dev:%'";
   const rs = await query(
     `SELECT username, display_name, avatar_url FROM users
-     WHERE username IS NOT NULL${realAccount}
+     WHERE username IS NOT NULL AND hidden_at IS NULL${realAccount}
      ORDER BY created_at DESC, id DESC
      LIMIT 4`,
   );
