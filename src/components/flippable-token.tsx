@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./flippable-token.module.css";
 
 const METALLIC_KEY = "bmt-token-metallic";
@@ -9,21 +9,25 @@ const RIM_SEGMENTS = Array.from({ length: 48 }, (_, index) => ({
   "--rim-light": `${52 + Math.cos(index * Math.PI / 24) * 20}%`,
 })) as CSSProperties[];
 
-/** The coin itself: its rim and both faces. Goes inside an element with `styles.coin`, which turns it. */
-export function CoinBody({ metallic = false }: { metallic?: boolean }) {
-  const surface = `${styles.surface} ${metallic ? `${styles.metallic} early-supporter-badge` : ""}`;
+const METALLIC_SURFACE = `${styles.surface} ${styles.metallic} early-supporter-badge`;
+
+/**
+ * The coin itself: its rim and both faces. Goes inside an element with `styles.coin`, which turns it. The BMT side is
+ * always the metallic one, so it never changes colour when a toss lands on it; `unlocked` makes the spark side match.
+ */
+export function CoinBody({ unlocked = false }: { unlocked?: boolean }) {
   return (
     <>
       {RIM_SEGMENTS.map((segment, index) => <span key={index} className={styles.rimSegment} style={segment} />)}
       <span className={styles.front}>
-        <span className={surface}>
+        <span className={unlocked ? METALLIC_SURFACE : styles.surface}>
           <svg viewBox="18 16.5 28 28" className={styles.spark}>
             <path d="M32 17.5C32.8 24.7 37.8 29.7 45 30.5C37.8 31.3 32.8 36.3 32 43.5C31.2 36.3 26.2 31.3 19 30.5C26.2 29.7 31.2 24.7 32 17.5Z" fill="currentColor" />
           </svg>
         </span>
       </span>
       <span className={styles.back}>
-        <span className={surface}><span className={styles.mark}>BMT</span></span>
+        <span className={METALLIC_SURFACE}><span className={styles.mark}>BMT</span></span>
       </span>
     </>
   );
@@ -39,7 +43,8 @@ export function FlippableToken() {
   const [idle, setIdle] = useState<"hop" | "spin" | null>(null);
   const [announcement, setAnnouncement] = useState("");
 
-  useEffect(() => {
+  // Before paint, so a returning visitor never sees the other side first.
+  useLayoutEffect(() => {
     try {
       if (localStorage.getItem(METALLIC_KEY) === "1") setBack(true);
     } catch { /* The unlock still lasts for this visit if storage is unavailable. */ }
@@ -138,7 +143,7 @@ export function FlippableToken() {
               if (event.target === event.currentTarget && idle === "spin") setIdle(null);
             }}
           >
-            <CoinBody metallic={back} />
+            <CoinBody unlocked={back} />
           </span>
         </span>
       </button>
