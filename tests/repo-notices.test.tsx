@@ -70,8 +70,9 @@ beforeEach(async () => {
   vi.stubEnv("RESEND_API_KEY", "re_test");
   vi.spyOn(Date, "now").mockImplementation(() => now);
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
-    if (url.startsWith("https://api.github.com")) {
-      const answer = github[url.slice("https://api.github.com".length)] ?? { status: 403 };
+    const { host, pathname } = new URL(url);
+    if (host === "api.github.com") {
+      const answer = github[pathname] ?? { status: 403 };
       return new Response(answer.body ? JSON.stringify(answer.body) : null, { status: answer.status });
     }
     const mail = JSON.parse(String(init?.body));
