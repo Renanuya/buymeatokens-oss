@@ -15,7 +15,7 @@ import { AvailabilityLine, useAvailabilityCheck } from "@/components/use-availab
 import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { PaymentMark, SolidGlyph, Spinner } from "@/components/glyph";
 import { CheckDot } from "@/components/icons";
-import { ProjectFields } from "@/components/profile-fields";
+import { ProjectFields } from "@/components/profile-fields/project-fields";
 import { Chip } from "@/components/ui/chip";
 import { Status } from "@/components/ui/status";
 import type { KnownProject, PageDetails } from "@/lib/agent-fill";

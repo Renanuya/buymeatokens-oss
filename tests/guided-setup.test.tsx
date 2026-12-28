@@ -60,7 +60,7 @@ import SetupStepPage from "../src/app/onboarding/[step]/page";
 import SetupDonePage from "../src/app/onboarding/done/page";
 import { NameStep, PaymentsStep, ProjectStep } from "../src/app/onboarding/step-forms";
 import { FormMessage } from "../src/components/form-message";
-import { ProjectFields } from "../src/components/profile-fields";
+import { ProjectFields } from "../src/components/profile-fields/project-fields";
 import { PROJECT_REPOS_ERROR } from "../src/lib/repo-search";
 import { updateProfileAction } from "../src/app/dashboard/actions";
 

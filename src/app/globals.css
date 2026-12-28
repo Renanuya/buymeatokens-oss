@@ -640,7 +640,7 @@ html[data-auth="in"] .auth-in { display: contents; }
   }
 }
 
-/* "Write with AI" (src/components/profile-fields.tsx): a soft iris sheen passes over the field while the README is read. */
+/* "Write with AI" (src/components/profile-fields/ai-draft.tsx): a soft iris sheen passes over the field while the README is read. */
 @keyframes ai-sheen {
   from {
     background-position: 140% 0;
