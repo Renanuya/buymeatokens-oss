@@ -32,3 +32,10 @@ export function ViewTabs({ label, className = "", items }: { label: string; clas
     </div>
   );
 }
+
+/** A filter below the views, one press each, with how much every choice would show. It wraps on phones. */
+export function FilterTabs({ label, items }: { label: string; items: { href: string; label: string; count: number; current: boolean }[] }) {
+  return (
+    <TabLinks label={label} scroll={false} items={items.map(({ href, label: name, current, count }) => ({ href, current, label: `${name} (${count.toLocaleString("en-US")})` }))} />
+  );
+}

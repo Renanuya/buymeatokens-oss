@@ -1,118 +1,138 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CopyButton } from "@/components/copy-button";
+import { Avatar } from "@/components/avatar";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
+import { TextLink } from "@/components/ui/text-link";
 import { isAdmin } from "@/lib/access";
-import { emailConfigured, emailProvider, liveEmailEnabled, testEmailRecipient } from "@/lib/email";
-import { first, formatDate } from "@/lib/format";
-import { creatorEmail, getCreatorEmailRecipient, nextReminderKind, type CreatorEmailKind } from "@/lib/creator-emails";
+import { PAYMENT_QUERY_MAX } from "@/lib/admin-panel";
+import { emailConfigured, liveEmailEnabled } from "@/lib/email";
+import { EMAIL_KINDS, EMAIL_STATES, emailFilters, listEmails, type EmailFilters, type EmailState, type SentEmail } from "@/lib/email-log";
+import { first } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
-import { WelcomeSendForm } from "./send-form";
-import { AdminPage } from "../admin-page";
-import { EmailDesignPreview } from "./design-preview";
+import { AdminPage, FilterTabs } from "../admin-page";
+import { Pager } from "../pager";
+import { RowStatus } from "../row-status";
+import { Nothing } from "../section-card";
+import { When } from "../when";
+import { EmailTabs } from "./email-tabs";
 
 export const metadata: Metadata = { title: "Admin · Emails", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-const TEMPLATES = [
-  ["welcome", "Welcome", "At registration"],
-  ["payment", "Payment reminder", "After 1 hour"],
-  ["badge", "Badge reminder", "After 1 hour"],
-] as const;
+const STATE: Record<EmailState, string> = { all: "All", sent: "Sent", failed: "Failed", unsure: "Not confirmed" };
+const DOT: Record<SentEmail["state"], ComponentProps<typeof RowStatus>["state"]> = { sent: "on", failed: "warning", unsure: "off" };
 
-function Detail({ label, children }: { label: string; children: ReactNode }) {
+function emailsHref({ creator, state, kind }: EmailFilters, page = 1): string {
+  const params = new URLSearchParams();
+  if (creator) params.set("creator", creator);
+  if (state !== "all") params.set("state", state);
+  if (kind) params.set("kind", kind);
+  if (page > 1) params.set("page", String(page));
+  return `/admin/emails${params.size ? `?${params}` : ""}`;
+}
+
+function emailName({ kind, reminder, payments }: SentEmail): string {
+  if (kind === "reminder" && reminder) return reminder === "payment" ? "Payment reminder" : "Badge reminder";
+  if (kind === "support" && payments > 1) return `${EMAIL_KINDS.support} (${payments.toLocaleString("en-US")} payments)`;
+  return EMAIL_KINDS[kind];
+}
+
+function EmailTable({ emails }: { emails: SentEmail[] }) {
+  const cell = "px-3 py-3 first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6";
+  const focus = "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  const creatorHref = (email: SentEmail) => `/admin/creators/${encodeURIComponent(email.creator.id)}`;
+  const tries = (email: SentEmail) => (email.attempts > 1 ? `${email.attempts.toLocaleString("en-US")} tries` : null);
   return (
-    <div className="py-3">
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="mt-1 min-w-0 break-words text-sm">{children}</dd>
-    </div>
+    <>
+      <table className="hidden w-full text-left text-sm md:table">
+        <thead className="border-b border-line text-muted">
+          <tr>
+            <th scope="col" className={`font-medium ${cell}`}>Creator</th>
+            <th scope="col" className={`font-medium ${cell}`}>Email</th>
+            <th scope="col" className={`font-medium ${cell}`}>Status</th>
+            <th scope="col" className={`text-right font-medium ${cell}`}>When</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {emails.map((email) => (
+            <tr key={email.key} className="transition-colors hover:bg-tile">
+              <td className={cell}>
+                <Link href={creatorHref(email)} className={`flex w-fit items-center gap-3 font-semibold hover:underline ${focus}`}>
+                  <Avatar name={email.creator.name} url={email.creator.avatarUrl} className="size-8 text-xs" />
+                  <span className="wrap-anywhere">{email.creator.name}</span>
+                </Link>
+              </td>
+              <td className={cell}>{emailName(email)}</td>
+              <td className={cell}>
+                <RowStatus state={DOT[email.state]}>{STATE[email.state]}</RowStatus>
+                {tries(email) && <span className="ml-2 text-muted">{tries(email)}</span>}
+              </td>
+              <td className={`whitespace-nowrap text-right text-muted ${cell}`}><When at={email.at} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <ul className="divide-y divide-line text-sm md:hidden">
+        {emails.map((email) => (
+          <li key={email.key} className="flex items-start gap-3 px-5 py-3">
+            <Avatar name={email.creator.name} url={email.creator.avatarUrl} className="size-9 text-xs" />
+            <div className="min-w-0 flex-1">
+              <Link href={creatorHref(email)} className={`font-semibold wrap-anywhere ${focus}`}>{email.creator.name}</Link>
+              <p className="text-muted">{emailName(email)}</p>
+            </div>
+            <div className="grid shrink-0 justify-items-end gap-1">
+              <RowStatus state={DOT[email.state]}>{STATE[email.state]}</RowStatus>
+              <p className="text-muted"><When at={email.at} /></p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
-function StatusPill({ status }: { status: string | null }) {
-  const tone = status === "sent" ? "bg-success-surface text-success-strong border-success-border"
-    : status === "failed" ? "bg-danger-surface text-danger-strong border-danger-border"
-    : status === "unknown" || status === "sending" ? "bg-warning-surface text-warning-text border-warning-border"
-    : "bg-paper text-muted border-line";
-  return <span className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${tone}`}>{status ?? "Not sent"}</span>;
-}
-
-export default async function EmailPreview({ searchParams }: {
+export default async function EmailsPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const viewer = await getCurrentUser();
-  if (!isAdmin(viewer)) notFound();
+  if (!isAdmin(await getCurrentUser())) notFound();
   const params = await searchParams;
-  // The Emails tab names no creator: show the admin their own.
-  const recipient = await getCreatorEmailRecipient(first(params.user) ?? viewer!.id);
-  if (!recipient) notFound();
-  const selected = first(params.kind);
-  const kind: CreatorEmailKind = selected === "payment" || selected === "badge" ? selected : "welcome";
-  const email = creatorEmail(recipient, kind);
-  const configured = emailConfigured();
-  const live = liveEmailEnabled();
-  const testTo = testEmailRecipient();
-  const status = kind === "welcome" ? recipient.welcomeStatus : recipient.reminderStatus;
-  const reminder = nextReminderKind(recipient);
-  const from = process.env.EMAIL_FROM || "buymeatokens <hello@buymeatokens.com>";
-  const fromName = /^(.*?)\s*<[^>]+>$/.exec(from)?.[1]?.trim() || from;
+  const filters = emailFilters(params);
+  const { emails, counts, page, pages } = await listEmails(filters, Number(first(params.page) ?? 1));
+  const off = !emailConfigured() ? "Email sending isn't set up yet, so nothing goes out." : !liveEmailEnabled() ? "Emails to creators are switched off here. Only test sends go out." : null;
   return (
-    <AdminPage title="Emails" line="Creators get a welcome at registration and at most one reminder an hour later: a missing payment method comes first, else a badge they haven't copied.">
-        <nav className="grid grid-cols-1 gap-2 sm:grid-cols-3" aria-label="Email templates">
-          {TEMPLATES.map(([value, label, when], i) => (
-            <Link key={value} href={`/admin/emails?user=${encodeURIComponent(recipient.id)}&kind=${value}`} aria-current={kind === value ? "page" : undefined}
-              className={`rounded-2xl border px-4 py-3 transition ${kind === value ? "border-ink bg-action text-on-action" : "border-line bg-surface hover:border-ink/40"}`}>
-              <span className={`block text-sm font-medium ${kind === value ? "text-on-action-muted" : "text-muted"}`}>
-                {i === 0 ? "Email 1" : "Email 2"} · {when}
-              </span>
-              <span className="mt-1 block text-sm font-semibold">{label}</span>
-            </Link>
-          ))}
-        </nav>
-
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-          <div className="min-w-0 space-y-6">
-            <EmailDesignPreview html={email.html} from={fromName} subject={email.subject} preheader={email.preheader} />
-            <Card as="details" inset="none" className="p-5">
-              <summary className="cursor-pointer text-sm font-semibold">Plain text alternative</summary>
-              <pre className="mt-4 whitespace-pre-wrap break-words font-sans text-sm leading-7 [overflow-wrap:anywhere]">{email.text}</pre>
-              <div className="mt-4"><CopyButton value={email.text} label="Copy email text" /></div>
-            </Card>
-          </div>
-
-          <aside className="space-y-5 lg:sticky lg:top-8">
-            <section className="card p-5" aria-labelledby="delivery-heading">
-              <h2 id="delivery-heading" className="font-display text-base font-semibold">Delivery</h2>
-              <dl className="mt-2 divide-y divide-line">
-                <Detail label="Status"><StatusPill status={status} /></Detail>
-                <Detail label="To">{recipient.email}</Detail>
-                <Detail label="From">{from}</Detail>
-                {process.env.EMAIL_REPLY_TO && <Detail label="Reply to">{process.env.EMAIL_REPLY_TO}</Detail>}
-                <Detail label="Subject">{email.subject}</Detail>
-                <Detail label="Provider">{emailProvider() === "mailjet" ? "Mailjet" : "Resend"}</Detail>
-              </dl>
-            </section>
-            <section className="card p-5" aria-labelledby="creator-heading">
-              <h2 id="creator-heading" className="font-display text-base font-semibold">Creator</h2>
-              <dl className="mt-2 divide-y divide-line">
-                <Detail label="Payments">{recipient.hasPaymentMethod ? "Connected" : "Not connected"}</Detail>
-                <Detail label="Badge copied">{recipient.copied ? "Yes" : "No"}</Detail>
-                <Detail label="Automatic flow">{recipient.source === "backfill" && "Existing account, reminder only. "}{recipient.enrolled ? recipient.reminderCompletedAt !== null ? "Reminder finished" : `Reminder due ${formatDate(recipient.reminderDueAt!)}; current choice: ${reminder ?? "skip"}` : "Not enrolled (existing account)"}</Detail>
-              </dl>
-            </section>
-            <section className="card space-y-4 p-5" aria-labelledby="test-heading">
-              <h2 id="test-heading" className="font-display text-base font-semibold">Test send</h2>
-              {!configured && <p className="text-sm text-muted">Email setup is not complete. Sending will be available once the API credentials and sender domain are ready.</p>}
-              {(status === "unknown" || status === "sending") && <p className="text-sm text-muted">Check the delivery in the provider dashboard before taking any further action. Repeat sends are blocked.</p>}
-              {!live && <p className="text-sm leading-relaxed text-muted">Test mode is on. Automatic welcome emails and sending to other creators are disabled.</p>}
-              {testTo ? <WelcomeSendForm key={kind} userId={recipient.id} kind={kind} testTo={testTo} disabled={!configured} />
-                : <p className="text-sm text-muted">Set <code className="font-mono text-xs">EMAIL_TEST_TO</code> to send previews to your own inbox.</p>}
-              <p className="text-xs leading-relaxed text-muted">Preview tests go only to the configured test inbox. Automatic emails enroll new registrations only; existing accounts are never added to the flow by opening this page or sending a test.</p>
-            </section>
-          </aside>
-        </div>
+    <AdminPage
+      title="Emails"
+      line={off ?? "Every email the site sent to creators, newest first."}
+      actions={
+        <form key={emailsHref(filters)} action="/admin/emails" role="search" className="grid grid-cols-2 items-center gap-2 sm:flex">
+          <div className="col-span-2 sm:w-60"><Input type="search" name="creator" defaultValue={filters.creator} maxLength={PAYMENT_QUERY_MAX} placeholder="Page address or login" aria-label="Creator" /></div>
+          {filters.state !== "all" && <input type="hidden" name="state" value={filters.state} />}
+          <Select name="kind" defaultValue={filters.kind} aria-label="Email">
+            <option value="">Every email</option>
+            {Object.entries(EMAIL_KINDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </Select>
+          <Button type="submit" look="secondary" size="md">Filter</Button>
+          {(filters.creator || filters.kind) && <TextLink href={emailsHref({ ...filters, creator: "", kind: "" })} look="quiet">Clear</TextLink>}
+        </form>
+      }
+    >
+      <EmailTabs current="sent" />
+      <FilterTabs label="Status" items={EMAIL_STATES.map((state) => ({ href: emailsHref({ ...filters, state }), label: STATE[state], count: counts[state], current: state === filters.state }))} />
+      {filters.state === "failed" && counts.failed > 0 && (
+        <p className="max-w-prose text-sm text-muted">The email provider refused these. Each one is tried up to three times, five minutes apart.</p>
+      )}
+      {filters.state === "unsure" && counts.unsure > 0 && (
+        <p className="max-w-prose text-sm text-muted">The email provider didn&apos;t say whether these went out. They are never sent again, so nobody gets the same email twice.</p>
+      )}
+      <Card inset="none" className="overflow-hidden">
+        {emails.length ? <EmailTable emails={emails} /> : <Nothing>{filters.creator || filters.kind || filters.state !== "all" ? "No emails match." : "No emails have been sent yet."}</Nothing>}
+        <Pager label="Email pages" page={page} pages={pages} href={(n) => emailsHref(filters, n)} />
+      </Card>
     </AdminPage>
   );
 }

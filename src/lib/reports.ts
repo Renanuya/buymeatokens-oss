@@ -83,9 +83,26 @@ export async function openReport(id: string): Promise<{ userId: string; reason: 
   return row ? { userId: String(row.user_id), reason: String(row.reason) } : null;
 }
 
-/** One page of the reports with this status: open ones by when they were sent, closed ones by when they were closed. */
-export async function listReports(status: ReportStatus, requested = 1): Promise<{ reports: Report[]; total: number; page: number; pages: number }> {
-  const count = await query("SELECT COUNT(*)::int AS n FROM profile_reports WHERE status = ?", [status]);
+/** How many reports there are of each status and reason. A status or reason without any is 0, never missing. */
+export async function reportCounts(): Promise<Record<ReportStatus, Record<ReportReason, number> & { all: number }>> {
+  const rs = await query("SELECT status, reason, COUNT(*)::int AS n FROM profile_reports GROUP BY status, reason");
+  const reasons = Object.keys(REPORT_REASONS) as ReportReason[];
+  const of = (status: ReportStatus) => {
+    const rows = rs.rows.filter((r) => r.status === status).map((r) => ({ reason: String(r.reason), n: num(r.n) ?? 0 }));
+    const counts = Object.fromEntries(reasons.map((reason) => [reason, rows.find((r) => r.reason === reason)?.n ?? 0]));
+    return { ...(counts as Record<ReportReason, number>), all: rows.reduce((sum, r) => sum + r.n, 0) };
+  };
+  return { open: of("open"), resolved: of("resolved"), dismissed: of("dismissed") };
+}
+
+/**
+ * One page of the reports with this status, and with this reason when one is given: open ones by when they were sent,
+ * closed ones by when they were closed.
+ */
+export async function listReports(status: ReportStatus, requested = 1, reason: ReportReason | null = null): Promise<{ reports: Report[]; total: number; page: number; pages: number }> {
+  const where = `r.status = ?${reason ? " AND r.reason = ?" : ""}`;
+  const args = reason ? [status, reason] : [status];
+  const count = await query(`SELECT COUNT(*)::int AS n FROM profile_reports r WHERE ${where}`, args);
   const total = num(count.rows[0]?.n) ?? 0;
   const pages = Math.max(1, Math.ceil(total / REPORTS_PAGE_SIZE));
   const page = Math.min(pages, Math.max(1, Number.isSafeInteger(requested) ? requested : 1));
@@ -93,8 +110,8 @@ export async function listReports(status: ReportStatus, requested = 1): Promise<
     `SELECT r.*, u.username, u.display_name, u.login, u.avatar_url, a.login AS closed_by_login,
        (SELECT COUNT(*)::int FROM profile_reports o WHERE o.user_id = r.user_id AND o.status = 'open') AS open_about
      FROM profile_reports r JOIN users u ON u.id = r.user_id LEFT JOIN users a ON a.id = r.closed_by
-     WHERE r.status = ? ORDER BY COALESCE(r.closed_at, r.created_at) DESC, r.id LIMIT ? OFFSET ?`,
-    [status, REPORTS_PAGE_SIZE, (page - 1) * REPORTS_PAGE_SIZE],
+     WHERE ${where} ORDER BY COALESCE(r.closed_at, r.created_at) DESC, r.id LIMIT ? OFFSET ?`,
+    [...args, REPORTS_PAGE_SIZE, (page - 1) * REPORTS_PAGE_SIZE],
   );
   const reports = rs.rows.map((r): Report => ({
     id: String(r.id),

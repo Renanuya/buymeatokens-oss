@@ -123,7 +123,7 @@ describe("badge adoption and registrations", () => {
     for (const viewer of [null, { login: "other-user", authId: "github:2" }, { login: "owner", authId: "dev:owner" }]) {
       mocks.getCurrentUser.mockResolvedValueOnce(viewer);
       await expect(AdminPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
-      for (const page of [open, () => OverviewPage({ searchParams: Promise.resolve({}) }), AlertsPage]) {
+      for (const page of [open, () => OverviewPage({ searchParams: Promise.resolve({}) }), () => AlertsPage({ searchParams: Promise.resolve({}) })]) {
         mocks.getCurrentUser.mockResolvedValueOnce(viewer);
         await expect(page()).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
       }
@@ -140,20 +140,41 @@ describe("the admin page's lists", () => {
     [NOW, NOW, n],
   );
 
-  it("counts the alerts on the start page, lists ten on their own page and folds the rest", async () => {
+  const alertsPage = async (params: Record<string, string> = {}) => renderToStaticMarkup(await AlertsPage({ searchParams: Promise.resolve(params) }));
+
+  it("counts the alerts on the start page and lists ten a page on their own", async () => {
     await alerts(12);
     const overview = renderToStaticMarkup(await OverviewPage({ searchParams: Promise.resolve({}) }));
     // Alert emails link to this place on the page.
     expect(overview).toMatch(/<section[^>]*id="alerts"/);
     expect(overview).toMatch(/href="\/admin\/alerts"[^]*12 alerts/);
-    const html = renderToStaticMarkup(await AlertsPage());
-    expect(html).toContain("Show 2 more");
-    const [open, folded] = html.split("<details");
-    for (const n of [1, 10]) expect(open).toContain(`problem-${n}<`);
-    for (const n of [11, 12]) {
-      expect(open).not.toContain(`problem-${n}<`);
-      expect(folded).toContain(`problem-${n}<`);
-    }
+    const html = await alertsPage();
+    expect(html).toContain("All (12)");
+    for (const n of [1, 10]) expect(html).toContain(`problem-${n}<`);
+    for (const n of [11, 12]) expect(html).not.toContain(`problem-${n}<`);
+    const next = await alertsPage({ page: "2" });
+    expect(next).toContain("problem-12<");
+    expect(await alertsPage({ page: "99" })).toBe(next);
+  });
+
+  it("says what an alert means, filters by area and keeps the message for the logs", async () => {
+    await query(
+      `INSERT INTO ops_events (key, tag, detail, count, first_at, last_at) VALUES
+       ('a', '[reconcile]', 'StripeError: <b>key</b> revoked', 3, ?, ?), ('b', '[server] GET /[username]', 'TypeError', 1, ?, ?)`,
+      [NOW, NOW, NOW, NOW - 1],
+    );
+    const html = await alertsPage();
+    expect(html).toContain("A Stripe payment couldn&#x27;t be checked");
+    expect(html).toContain("Error on /[username]");
+    expect(html).toContain("Payments (1)");
+    expect(html).toContain("Payments · 3 times");
+    expect(html).toContain("&lt;b&gt;key&lt;/b&gt; revoked");
+    const payments = await alertsPage({ area: "payments" });
+    expect(payments).not.toContain("Error on");
+    expect(await alertsPage({ area: "emails" })).toContain("Nothing went wrong here");
+    // What an address asks for that isn't there falls back to the whole list.
+    expect(await alertsPage({ area: "toString", open: "gone" })).toBe(html);
+    expect(await alertsPage({ open: "b" })).toMatch(/aria-label="Error on \/\[username\]"/);
   });
 
   it("says when a welcome email failed", async () => {

@@ -13,14 +13,15 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   the latest payments. *Creators* is a sortable table with each one's status, payment methods, support per week and
   visitors; a creator opens beside it, and picked creators can be exported, checked for the README badge or hidden
   together. The CSV has no email addresses. *Payments* is a table of every creator's payments, filtered by creator,
-  status, method and test mode. *Alerts* has its own page.
+  status, method and test mode. *Alerts* says in plain words what went wrong, by area, with the technical message beside it.
+  *Emails* lists every email sent to creators with whether it arrived at the provider, and has the templates on their own tab.
 - **Hide a page.** An admin can take a creator's page offline with a reason and put it back at any time. A hidden page is
   not found, takes no new payments, and leaves the directory, leaderboard, sitemap, badge and supporter wall. Its address
   stays taken, a payment already under way is still recorded, and the creator sees a notice in their dashboard.
 - **Remove what a supporter wrote.** An admin can clear the name and message on a payment when the supporter asks, as the
   Privacy Policy promises. The payment itself stays. Hiding, restoring and removing are all recorded with who and when.
 - **Report a page.** Every creator page has a *Report* button beside the name. A visitor picks a reason, can add
-  details and an email address, and needs no account. Admins read reports at `/admin/reports`, hide the page, resolve or
+  details and an email address, and needs no account. Admins read reports at `/admin/reports`, filter them by reason, hide the page, resolve or
   dismiss with a note, and get an email alert when one comes in. The creator isn't told, and no number of reports
   changes a page by itself. What a reporter typed is deleted 90 days after the report is closed (part of
   [#247](https://github.com/Renanuya/buymeatokens-oss/issues/247)).
@@ -46,7 +47,7 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
-- **Shorter lists in the admin area.** The latest alerts show and the rest open with *Show more*. The README scan lists 25 repositories a page and says how long ago
+- **Shorter lists in the admin area.** Alerts show ten a page. The README scan lists 25 repositories a page and says how long ago
   each was checked, with the exact time on hover. A creator's admin page says when their welcome email failed
   ([#163](https://github.com/Renanuya/buymeatokens-oss/issues/163), [#373](https://github.com/Renanuya/buymeatokens-oss/issues/373)).
 - **Discord notifications are cards.** Support and the test message are posted as one Components V2 card: a title,

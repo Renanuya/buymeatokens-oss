@@ -191,6 +191,32 @@ describe("the admins' queue", () => {
     expect(await page()).not.toContain('value="hide"');
   });
 
+  it("filters by reason, within a status", async () => {
+    await send({ details: "about a scam" });
+    await send({ reason: "spam", details: "about spam" });
+    await send({ reason: "spam", details: "more spam" });
+    mocks.user = ADMIN;
+    const spam = await page({ reason: "spam" });
+    expect(spam).toContain("Open (2)");
+    for (const label of ["All (3)", "Scam (1)", "Spam (2)", "Impersonation (0)"]) expect(spam).toContain(label);
+    expect(spam).toContain("about spam");
+    expect(spam).not.toContain("about a scam");
+    // The status tabs and the rows keep the reason.
+    expect(spam).toContain('href="/admin/reports?status=resolved&amp;reason=spam"');
+    expect(spam).toMatch(/href="\/admin\/reports\?reason=spam&amp;open=/);
+    expect(await page({ reason: "link" })).toContain("No open reports with the reason");
+    for (const reason of ["toString", "nope", "a\u0000"]) expect(await page({ reason })).toBe(await page());
+    expect(await listReports("open", 9, "spam")).toMatchObject({ total: 2, page: 1, pages: 1 });
+  });
+
+  it("still counts and shows a reason it no longer knows", async () => {
+    await query("INSERT INTO profile_reports (id, user_id, reason, created_at) VALUES ('old', 'maker', 'retired', ?)", [NOW]);
+    mocks.user = ADMIN;
+    const html = await page();
+    expect(html).toContain("All (1)");
+    expect(html).toContain("retired");
+  });
+
   it("pages a long list and stays inside it", async () => {
     for (let i = 0; i <= REPORTS_PAGE_SIZE; i++) {
       await query("INSERT INTO profile_reports (id, user_id, reason, created_at) VALUES (?, 'maker', 'spam', ?)", [`r${i}`, NOW + i]);

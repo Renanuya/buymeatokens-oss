@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { SolidGlyph } from "@/components/glyph";
@@ -9,11 +8,12 @@ import { Pill } from "@/components/ui/status";
 import { TextLink } from "@/components/ui/text-link";
 import { isAdmin } from "@/lib/access";
 import { first, formatDate, timeAgo } from "@/lib/format";
-import { REPORT_REASONS, isReportReason } from "@/lib/report-reasons";
-import { REPORT_NOTE_MAX, REPORT_STATUSES, listReports, type Report, type ReportStatus } from "@/lib/reports";
+import { REPORT_LABELS, REPORT_REASONS, isReportReason, type ReportReason } from "@/lib/report-reasons";
+import { REPORT_NOTE_MAX, REPORT_STATUSES, listReports, reportCounts, type Report, type ReportStatus } from "@/lib/reports";
 import { getCurrentUser } from "@/lib/session";
 import { getUserById } from "@/lib/users";
-import { AdminPage, ViewTabs } from "../admin-page";
+import { AdminPage, FilterTabs, ViewTabs } from "../admin-page";
+import { BackToList, ListDetail, ListRow } from "../list-detail";
 import { Pager } from "../pager";
 import { Nothing } from "../section-card";
 import { CloseReportForm } from "./close-form";
@@ -28,23 +28,28 @@ const EMPTY: Record<ReportStatus, string> = {
   dismissed: "No reports have been dismissed yet.",
 };
 
-function reportsHref(status: ReportStatus, page = 1, open?: string): string {
+type View = { status: ReportStatus; reason: ReportReason | null };
+
+function reportsHref({ status, reason }: View, page = 1, open?: string): string {
   const params = new URLSearchParams();
   if (status !== "open") params.set("status", status);
+  if (reason) params.set("reason", reason);
   if (page > 1) params.set("page", String(page));
   if (open) params.set("open", open);
   return `/admin/reports${params.size ? `?${params}` : ""}`;
 }
 
+const REASONS = Object.keys(REPORT_LABELS) as ReportReason[];
+const reasonLabel = (report: Report) => (isReportReason(report.reason) ? REPORT_LABELS[report.reason] : report.reason);
 const reasonText = (report: Report) => (isReportReason(report.reason) ? REPORT_REASONS[report.reason] : report.reason);
 
 /** One report with everything needed to decide on it. */
-function ReportDetail({ report, hidden, listHref, className }: { report: Report; hidden: boolean; listHref: string; className: string }) {
+function ReportDetail({ report, hidden, listHref }: { report: Report; hidden: boolean; listHref: string }) {
   const { creator } = report;
   const others = report.openAboutCreator - (report.status === "open" ? 1 : 0);
   return (
-    <Card as="section" inset="standard" aria-label={`Report about ${creator.name}`} className={className}>
-      <TextLink look="quiet" href={listHref} className="mb-5 inline-flex items-center gap-2 xl:hidden"><SolidGlyph name="arrow-left" className="size-3" />All reports</TextLink>
+    <Card as="section" inset="standard" aria-label={`Report about ${creator.name}`}>
+      <BackToList href={listHref}>All reports</BackToList>
       <CardHead title={reasonText(report)}>
         <time className="text-sm text-muted" dateTime={new Date(report.createdAt).toISOString()}>{timeAgo(report.createdAt)}</time>
       </CardHead>
@@ -90,10 +95,14 @@ export default async function ReportsPage({ searchParams }: {
 }) {
   if (!isAdmin(await getCurrentUser())) notFound();
   const params = await searchParams;
-  const asked = first(params.status);
-  const status = REPORT_STATUSES.find((s) => s === asked) ?? "open";
-  const lists = await Promise.all(REPORT_STATUSES.map((s) => listReports(s, s === status ? Number(first(params.page) ?? 1) : 1)));
-  const { reports, page, pages } = lists[REPORT_STATUSES.indexOf(status)];
+  const askedStatus = first(params.status);
+  const askedReason = first(params.reason) ?? "";
+  const view: View = {
+    status: REPORT_STATUSES.find((s) => s === askedStatus) ?? "open",
+    reason: isReportReason(askedReason) ? askedReason : null,
+  };
+  const { status, reason } = view;
+  const [counts, { reports, page, pages }] = await Promise.all([reportCounts(), listReports(status, Number(first(params.page) ?? 1), reason)]);
   const asOpen = reports.find((report) => report.id === first(params.open));
   // Wide screens always have one open, so the next report is there after a decision. Phones start with the list.
   const shown = asOpen ?? reports[0];
@@ -102,42 +111,47 @@ export default async function ReportsPage({ searchParams }: {
     <AdminPage title="Reports" line="What visitors reported about creator pages. Nothing changes on a page until you decide.">
       <ViewTabs
         label="Report status"
-        items={REPORT_STATUSES.map((s, i) => ({ href: reportsHref(s), label: TABS[s], count: lists[i].total, current: s === status }))}
+        items={REPORT_STATUSES.map((s) => ({ href: reportsHref({ status: s, reason }), label: TABS[s], count: counts[s][reason ?? "all"], current: s === status }))}
+      />
+      <FilterTabs
+        label="Reason"
+        items={[
+          { href: reportsHref({ status, reason: null }), label: "All", count: counts[status].all, current: reason === null },
+          ...REASONS.map((r) => ({ href: reportsHref({ status, reason: r }), label: REPORT_LABELS[r], count: counts[status][r], current: r === reason })),
+        ]}
       />
       {shown ? (
-        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-12">
-          <Card inset="none" className={`overflow-hidden xl:col-span-5 ${asOpen ? "max-xl:hidden" : ""}`}>
-            <ul className="divide-y divide-line">
-              {reports.map((report) => (
-                <li key={report.id}>
-                  <Link
-                    href={reportsHref(status, page, report.id)}
-                    scroll={false}
-                    aria-current={report === shown ? "true" : undefined}
-                    className={`flex items-start gap-3 px-5 py-4 text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6 ${report === shown ? "xl:bg-selected-bg max-xl:hover:bg-tile" : "hover:bg-tile"}`}
-                  >
-                    <Avatar name={report.creator.name} url={report.creator.avatarUrl} className="size-10 text-sm" />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline justify-between gap-3">
-                        <span className="truncate font-semibold">{report.creator.name}</span>
-                        <span className="shrink-0 text-muted">{timeAgo(report.createdAt)}</span>
+        <ListDetail
+          opened={Boolean(asOpen)}
+          list={
+            <>
+              <ul className="divide-y divide-line">
+                {reports.map((report) => (
+                  <li key={report.id}>
+                    <ListRow href={reportsHref(view, page, report.id)} current={report === shown}>
+                      <Avatar name={report.creator.name} url={report.creator.avatarUrl} className="size-10 text-sm" />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-3">
+                          <span className="truncate font-semibold">{report.creator.name}</span>
+                          <span className="shrink-0 text-muted">{timeAgo(report.createdAt)}</span>
+                        </span>
+                        <span className="mt-0.5 flex flex-wrap items-center gap-2">
+                          {reasonLabel(report)}
+                          {report.openAboutCreator > 1 && <Pill tone="accent">{report.openAboutCreator.toLocaleString("en-US")} reports</Pill>}
+                        </span>
+                        {report.details && <span className="mt-0.5 line-clamp-1 text-muted wrap-anywhere">{report.details}</span>}
                       </span>
-                      <span className="mt-0.5 flex flex-wrap items-center gap-2">
-                        {reasonText(report)}
-                        {report.openAboutCreator > 1 && <Pill tone="accent">{report.openAboutCreator.toLocaleString("en-US")} reports</Pill>}
-                      </span>
-                      {report.details && <span className="mt-0.5 line-clamp-1 text-muted wrap-anywhere">{report.details}</span>}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Pager label="Report pages" page={page} pages={pages} href={(n) => reportsHref(status, n)} />
-          </Card>
-          <ReportDetail report={shown} hidden={Boolean(reported && reported.hiddenAt !== null)} listHref={reportsHref(status, page)} className={`xl:sticky xl:top-4 xl:col-span-7 ${asOpen ? "" : "max-xl:hidden"}`} />
-        </div>
+                    </ListRow>
+                  </li>
+                ))}
+              </ul>
+              <Pager label="Report pages" page={page} pages={pages} href={(n) => reportsHref(view, n)} />
+            </>
+          }
+          detail={<ReportDetail report={shown} hidden={Boolean(reported && reported.hiddenAt !== null)} listHref={reportsHref(view, page)} />}
+        />
       ) : (
-        <Card inset="none"><Nothing>{EMPTY[status]}</Nothing></Card>
+        <Card inset="none"><Nothing>{reason ? `No ${TABS[status].toLowerCase()} reports with the reason “${REPORT_LABELS[reason]}”.` : EMPTY[status]}</Nothing></Card>
       )}
     </AdminPage>
   );

@@ -116,7 +116,7 @@ export function CreatorFacts({ data: { entry, user, extras } }: { data: CreatorD
         <>
           <TextLink look="inline" href={`mailto:${user.email}`}>{user.email}</TextLink>
           {entry.emailFailed && <span className="block text-warning-text">{entry.welcomeStatus === "failed" ? "Welcome email failed" : "An automatic email failed"}</span>}
-          <div className="mt-1"><TextLink look="quiet" href={`/admin/emails?user=${encodeURIComponent(user.id)}`}>See our emails</TextLink></div>
+          <div className="mt-1"><TextLink look="quiet" href={`/admin/emails?creator=${encodeURIComponent(user.username ?? user.login ?? "")}`}>See our emails</TextLink></div>
         </>
       ) : "Not available yet",
     },

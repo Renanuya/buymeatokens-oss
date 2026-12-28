@@ -111,12 +111,16 @@ export const PAYMENT_QUERY_MAX = 60;
 export type PaymentFilters = { creator: string; state: PaymentFilter; method: HistoryMethod | ""; test: boolean };
 export const ALL_PAYMENTS: PaymentFilters = { creator: "", state: "confirmed", method: "", test: false };
 
-/** Query-string values to filters; anything unknown is dropped. "@ada" and "/ada" both mean the creator "ada". */
+/** What someone typed to find a creator: "@ada" and "/ada" both mean "ada". */
+export const creatorQuery = (value: string | string[] | undefined) =>
+  oneLine(first(value) ?? "", PAYMENT_QUERY_MAX).replace(/^[@/]+/, "").trim().toLowerCase();
+
+/** Query-string values to filters; anything unknown is dropped. */
 export function paymentFilters(params: Record<string, string | string[] | undefined>): PaymentFilters {
   const state = first(params.state) ?? "";
   const method = first(params.method) ?? "";
   return {
-    creator: oneLine(first(params.creator) ?? "", PAYMENT_QUERY_MAX).replace(/^[@/]+/, "").trim().toLowerCase(),
+    creator: creatorQuery(params.creator),
     state: Object.hasOwn(PAYMENT_STATES, state) ? (state as PaymentFilter) : "confirmed",
     method: METHODS.includes(method as HistoryMethod) ? (method as HistoryMethod) : "",
     test: first(params.mode) === "test",

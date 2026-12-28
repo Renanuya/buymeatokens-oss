@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import type { AdminPayment, PaymentFilters } from "@/lib/admin-panel";
-import { formatDate, formatUsd, timeAgo } from "@/lib/format";
+import { formatDate, formatUsd } from "@/lib/format";
 import { RowStatus } from "./row-status";
+import { When } from "./when";
 
 export const METHOD: Record<AdminPayment["method"], string> = { stripe: "Stripe", paypal: "PayPal", usdc: "USDC" };
 const STATE = {
@@ -22,11 +23,6 @@ export function paymentsHref(filters: PaymentFilters, page = 1): string {
   if (filters.test) params.set("mode", "test");
   if (page > 1) params.set("page", String(page));
   return `/admin/payments${params.size ? `?${params}` : ""}`;
-}
-
-function When({ at }: { at: number }) {
-  const iso = new Date(at).toISOString();
-  return <time dateTime={iso} title={`${iso.slice(0, 16).replace("T", " ")} UTC`}>{timeAgo(at)}</time>;
 }
 
 /** What still counts of a payment. A reversed one is struck through, and an unfinished one is only an amount asked for. */

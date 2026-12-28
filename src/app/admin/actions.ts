@@ -56,11 +56,10 @@ export async function sendCreatorEmailTestAction(_prev: ActionState, formData: F
   const kind = String(formData.get("kind") ?? "welcome");
   if (!["welcome", "payment", "badge"].includes(kind)) return { error: "Choose a valid email preview." };
   const result = await sendCreatorEmailTest(userId, kind as CreatorEmailKind);
-  revalidatePath("/admin");
   revalidatePath("/admin/emails");
-  if (result === "sent") return { message: "The provider accepted this preview for the configured test inbox only." };
+  if (result === "sent") return { message: "Sent. Check your test inbox." };
   if (result === "not_configured") return { error: "Complete email setup before sending. The email has not been sent." };
   if (result === "failed") return { error: "The email provider rejected the send. Check the sender domain and API credentials before retrying." };
   if (result === "unknown") return { error: "The delivery outcome is uncertain. Check the provider before any further send; automatic retries are blocked." };
-  return { message: "This test already has a send recorded, is waiting for retry, or is not eligible. Check the provider dashboard before sending again." };
+  return { message: "This design was already sent to the test inbox once." };
 }
