@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { SocialFields } from "../src/components/profile-fields";
+import { SocialFields } from "../src/components/profile-fields/social-fields";
 import { Checkbox, Field, Input, InputGroup, Textarea } from "../src/components/ui/field";
 
 vi.mock("../src/app/draft-actions", () => ({ draftWithAiAction: vi.fn() }));

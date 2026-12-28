@@ -39,6 +39,8 @@ const TEXTS: [prefix: string, text: AlertText][] = [
   ["[email] support email", { area: "emails", title: "A \"you got support\" email wasn't sent", help: "The creator still sees the payment in their dashboard.", link: { href: "/admin/emails?kind=support", label: "See support emails" } }],
   ["[email] USDC pause", { area: "emails", title: "A USDC pause notice wasn't sent", help: "The email provider refused it.", link: EMAILS }],
   ["[email]", { area: "emails", title: "A creator email wasn't sent", help: "The email provider refused a welcome or a reminder.", link: EMAILS }],
+  ["[creator-email] enroll", { area: "emails", title: "A new creator wasn't added to the welcome emails", help: "They get neither the welcome nor the reminder. Their account works normally.", link: EMAILS }],
+  ["[creator-email] welcome", { area: "emails", title: "A welcome email wasn't sent right away", help: RETRIED, link: EMAILS }],
   ["[cron] creator emails", { area: "emails", title: "Welcome and reminder emails stopped for a moment", help: RETRIED, link: EMAILS }],
   ["[cron] USDC pause emails", { area: "emails", title: "USDC pause notices stopped for a moment", help: RETRIED, link: EMAILS }],
   ["[cron] support emails", { area: "emails", title: "Support emails stopped for a moment", help: RETRIED, link: EMAILS }],

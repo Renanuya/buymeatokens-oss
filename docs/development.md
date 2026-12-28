@@ -175,6 +175,11 @@ Remove-Item Env:POSTGRES_URL
 
 - `npm test` runs Vitest against **PGlite**, an in-memory Postgres. It never reads `.env.local` or touches a real
   database. Tests are in `tests/`.
+- PGlite has one connection, so requests in a test never truly overlap. `npm run test:postgres` runs the payment and
+  webhook tests on a real Postgres, as CI does. With the database from `compose.yaml` running:
+  `TEST_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres npm run test:postgres`. Each file gets a new
+  database that is removed afterwards; your own data isn't touched. A new test file that mocks `src/lib/db` should use
+  `tests/support/test-db.ts`.
 - The build prerenders some pages that query the database. Pointing it at an unreachable URL, as above, keeps a
   local build from ever touching real data. CI does the same.
 

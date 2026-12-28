@@ -45,6 +45,7 @@ export async function loadCreatorPage(creator: User, supporters = SUPPORTERS_SHO
     lifetimeFreeAt: creator.lifetimeFreeGrantedAt,
     contributor,
     stats: { units: stats.units, supporters: stats.supporters },
+    hideNumbers: creator.hideNumbers,
     repo: repoInfo,
     supporters: recent.map((d) => ({
       id: d.id,

@@ -1,21 +1,11 @@
-import { PGlite } from "@electric-sql/pglite";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi, onTestFinished } from "vitest";
 
-const mocks = vi.hoisted(() => ({ db: null as unknown as PGlite }));
+const mocks = vi.hoisted(() => ({ db: null as unknown as TestDb }));
 
-vi.mock("../src/lib/db", async (importOriginal) => {
-  const original = await importOriginal<typeof import("../src/lib/db")>();
-  return {
-    ...original,
-    query: async (sql: string, args: unknown[] = []) => {
-      let index = 0;
-      const result = await mocks.db.query(sql.replace(/\?/g, () => `$${++index}`), args);
-      return { rows: result.rows, rowsAffected: result.affectedRows ?? 0 };
-    },
-  };
-});
+vi.mock("../src/lib/db", async (original) => (await import("./support/test-db")).mockDb(await original()));
 
 import { SCHEMA, query } from "../src/lib/db";
+import { openTestDb, type TestDb } from "./support/test-db";
 import {
   USDC_MAX_AGE_MS,
   VERIFY_LEASE_MS,
@@ -71,7 +61,7 @@ async function donations() {
 }
 
 beforeAll(async () => {
-  mocks.db = new PGlite();
+  mocks.db = await openTestDb();
 });
 afterAll(async () => {
   await mocks.db.close();
@@ -147,7 +137,16 @@ describe("USDC payment records", () => {
   it("two concurrent confirmations: one checks and records, the other backs off", async () => {
     const p = await openUsdcPayment(input(), NOW);
     chainOk();
-    const [a, b] = await Promise.all([attemptUsdcPayment(p, NOW), attemptUsdcPayment(p, NOW)]);
+    const answer = fetchMock.getMockImplementation()!;
+    // The chain answers only once one of the two is done, so the other one really does find the record taken.
+    let backedOff: Promise<unknown> = Promise.resolve();
+    fetchMock.mockImplementation(async (...args) => {
+      await backedOff;
+      return answer(...args);
+    });
+    const tries = [attemptUsdcPayment(p, NOW), attemptUsdcPayment(p, NOW)];
+    backedOff = Promise.race(tries);
+    const [a, b] = await Promise.all(tries);
     expect([a.state, b.state].sort()).toEqual(["busy", "confirmed"]);
     expect(await donations()).toHaveLength(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);

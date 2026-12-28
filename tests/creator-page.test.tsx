@@ -154,6 +154,23 @@ describe("earnings history", () => {
     expect(months.at(-5)).toMatchObject({ units: 2, count: 1 }); // July
     expect(months.reduce((sum, m) => sum + m.units, 0)).toBe(11); // nothing from 2024, pending or test mode
   });
+
+  it("splits at midnight UTC and at the turn of the month, and adds up payments on the same day", async () => {
+    await creator("maker", "maker");
+    const november = Date.UTC(2026, 10, 1);
+    await donation("lastMsOfOctober", "maker", november - 1, { units: 2 });
+    await donation("firstMsOfNovember", "maker", november, { units: 3 });
+    await donation("laterThatDay", "maker", november + DAY - 1, { units: 4 });
+    await donation("nextDay", "maker", november + DAY, { units: 5 });
+
+    const { days, months } = await earningsHistory("maker", "live", NOW);
+    const on = (start: number) => days.find((d) => d.start === start);
+    expect(on(november - DAY)).toEqual({ start: november - DAY, units: 2, cents: 1000, count: 1 });
+    expect(on(november)).toEqual({ start: november, units: 7, cents: 3500, count: 2 });
+    expect(on(november + DAY)).toEqual({ start: november + DAY, units: 5, cents: 2500, count: 1 });
+    expect(months.at(-1)).toEqual({ start: november, units: 12, cents: 6000, count: 3 });
+    expect(months.at(-2)).toMatchObject({ units: 2, cents: 1000, count: 1 });
+  });
 });
 
 describe("README badge options", () => {

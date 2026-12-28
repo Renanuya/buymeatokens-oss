@@ -54,6 +54,7 @@ const PAGE: CreatorPageModel = {
   lifetimeFreeAt: null,
   contributor: false,
   stats: { units: 0, supporters: 0 },
+  hideNumbers: false,
   repo: null,
   supporters: [],
   payments: { cardEnabled: true, paypalEnabled: false, usdcAddress: null, disabledReason: null },

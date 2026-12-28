@@ -33,7 +33,6 @@
   --color-iris: #5b6cf2;
   --color-iris-ink: light-dark(#4858cf, #ffffff);
   --color-accent-text: light-dark(#4150cf, #ffffff);
-  --color-accent-subdued: light-dark(rgb(91 108 242 / 45%), #6a6a6a);
   --color-fuel: light-dark(#aeb8fa, #5b6cf2);
   --color-on-fuel: light-dark(#1c1c1e, #050505);
   /* Small text on cards that are dark in both themes, where the dark theme's fuel is too dim to read. */
@@ -64,8 +63,6 @@
   --color-action-hover: light-dark(#000, #e4e4e4);
   --color-action-edge: transparent;
   --color-on-action-muted: light-dark(#a4a4a5, #595959);
-  --color-on-action-subtle: light-dark(rgb(255 255 255 / 55%), #bcbcbc);
-  --color-on-action-success: light-dark(var(--color-emerald-400), #9de7c0);
   --color-night-control-edge: light-dark(#808085, #777);
   --color-switch-on: #5b6cf2;
   --color-switch-on-thumb: #fff;
@@ -75,12 +72,9 @@
 
   /* Data and payment marks */
   --color-chart-fill: #5b6cf2;
-  --color-chart-current: #aeb8fa;
-  --color-chart-planned: light-dark(var(--color-line), #3a3a3a);
   --color-chart-label: light-dark(#9c9c9e, #919191);
   --color-goal-total: light-dark(rgb(255 255 255 / 40%), #919191);
   --color-secondary-icon: light-dark(rgb(28 28 30 / 30%), #aaa);
-  --color-progress-total: light-dark(rgb(28 28 30 / 25%), #aaa);
   --color-paypal-mark: light-dark(#003087, #9fc9ff);
   --color-usdc-mark: light-dark(#2775ca, #93c5fd);
   --color-stripe-mark: light-dark(#635bff, #bdb5ff);
@@ -93,7 +87,6 @@
   --color-danger-ring: light-dark(var(--color-red-100), #654147);
   --color-danger-text: light-dark(var(--color-red-700), #f8b7c5);
   --color-danger-strong: light-dark(var(--color-red-800), #ffd0d6);
-  --color-danger-deep: light-dark(var(--color-red-900), #ffe1e8);
   --color-danger-icon: light-dark(var(--color-red-700), #ffacb8);
   --color-danger-action: light-dark(var(--color-red-600), #a33c4d);
   --color-danger-action-hover: light-dark(var(--color-red-700), #b7485a);
@@ -105,7 +98,6 @@
   --color-dot-off: light-dark(#a9a8a8, #6f6f6f);
   --color-success-surface: light-dark(var(--color-emerald-50), #172821);
   --color-success-border: light-dark(var(--color-emerald-200), #517467);
-  --color-success-text: light-dark(var(--color-emerald-900), #baf0d6);
   --color-success-strong: light-dark(var(--color-emerald-800), #bce6d3);
   --color-success-icon: light-dark(var(--color-emerald-700), #8cdbb6);
   --color-warning-surface: light-dark(var(--color-amber-50), #251f16);
