@@ -38,11 +38,13 @@ const TEXTS: [prefix: string, text: AlertText][] = [
 
   ["[email] support email", { area: "emails", title: "A \"you got support\" email wasn't sent", help: "The creator still sees the payment in their dashboard.", link: { href: "/admin/emails?kind=support", label: "See support emails" } }],
   ["[email] USDC pause", { area: "emails", title: "A USDC pause notice wasn't sent", help: "The email provider refused it.", link: EMAILS }],
+  ["[email] repo notice", { area: "emails", title: "A notice about someone else's repository wasn't sent", help: "The email provider refused it. The person still sees the notice in their dashboard.", link: EMAILS }],
   ["[email]", { area: "emails", title: "A creator email wasn't sent", help: "The email provider refused a welcome or a reminder.", link: EMAILS }],
   ["[creator-email] enroll", { area: "emails", title: "A new creator wasn't added to the welcome emails", help: "They get neither the welcome nor the reminder. Their account works normally.", link: EMAILS }],
   ["[creator-email] welcome", { area: "emails", title: "A welcome email wasn't sent right away", help: RETRIED, link: EMAILS }],
   ["[cron] creator emails", { area: "emails", title: "Welcome and reminder emails stopped for a moment", help: RETRIED, link: EMAILS }],
   ["[cron] USDC pause emails", { area: "emails", title: "USDC pause notices stopped for a moment", help: RETRIED, link: EMAILS }],
+  ["[cron] repo notices", { area: "emails", title: "Notices about someone else's repository stopped for a moment", help: RETRIED, link: EMAILS }],
   ["[cron] support emails", { area: "emails", title: "Support emails stopped for a moment", help: RETRIED, link: EMAILS }],
   ["[cron] alert emails", { area: "emails", title: "Alert emails to you stopped for a moment", help: RETRIED }],
 
@@ -56,6 +58,7 @@ const TEXTS: [prefix: string, text: AlertText][] = [
   ["[webhooks]", { area: "webhooks", title: "A creator couldn't change a webhook", help: "Adding, testing or removing a webhook failed on our side." }],
   ["[cron] webhooks", { area: "webhooks", title: "Webhook deliveries stopped for a moment", help: RETRIED }],
 
+  ["[repo notice]", { area: "site", title: "A project's owner wasn't looked up", help: "The project was saved. If it belongs to someone else, they and the creator may not be told." }],
   ["[github oauth]", { area: "site", title: "Someone couldn't sign in with GitHub", help: "GitHub sign-in failed on the way back to the site. If it keeps happening, nobody can sign in." }],
   ["[logout]", { area: "site", title: "A logout wasn't saved", help: "That browser was logged out, but a copy of its login would still work until it expires." }],
   ["[readme badge]", { area: "site", title: "A badge couldn't be added to a README", help: "The creator was told that GitHub didn't accept the change." }],

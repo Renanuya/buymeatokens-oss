@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { noticeProject } from "@/app/notice-project";
 import type { ActionState } from "@/components/form-message";
 import { assertConsent, CONSENT_FIELDS, consentFromForm, PRIVACY_CONSENT_FIELD } from "@/lib/consent";
 import { normalizeProjectUrl, resolveProjectName } from "@/lib/profile";
@@ -101,6 +102,7 @@ export async function saveProjectAction(_prev: ActionState, formData: FormData):
   const project = resolveProjectName(String(formData.get("projectName") ?? ""), link.url);
   if ("error" in project) return { error: project.error };
   await setProject(user.id, link.url, project.name);
+  await noticeProject(user, link.url);
   return finishStep(user, "project", link.url);
 }
 

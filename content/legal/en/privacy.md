@@ -10,9 +10,10 @@ buymeatokens.com is operated by Ali Renan Uyanık, an individual based in Turkey
 
 | Who | Data | Why |
 | --- | --- | --- |
-| Creators | GitHub username, profile name, avatar and email from GitHub login | To sign you in, show your page and send you account emails: a welcome, at most one setup reminder, and an email when someone supports you (you can turn that one off under Account) |
+| Creators | GitHub username, profile name, avatar and email from GitHub login | To sign you in, show your page and send you account emails: a welcome, at most one setup reminder, an email when someone supports you (you can turn that one off under Account), and a note when a project on your page isn't in your GitHub account or someone adds your repository to theirs |
 | Creators | Page content you enter: project description, links, payment method details you choose to publish (for example a PayPal link or wallet address) | To display your page and let supporters pay you |
 | Creators | Payment provider connection data you give us, such as a restricted API key | To show and check your payment options |
+| Owners of a GitHub repository that a creator adds to their page | The repository's name and its owner's public GitHub username and account number | To tell the creator that the repository isn't in their account and, if the owner has an account here, to tell them too. We do not email owners who have no account |
 | Everyone | Technical data: IP address, browser, device, pages visited, error logs | To run, secure and fix the site |
 | Visitors to our own pages, such as the home page, blog, directory, login and setup | The page, the time, the site you came from, your approximate location (country, region, city), and your device type, operating system and browser. No cookies are used. Vercel, our hosting provider, counts these visits for us and tells visitors apart with a one-way code made from the request, which it discards after 24 hours. We cut everything after the page address, such as `?ref=` tags, and we do not send visits to creator pages, the dashboard or private links | To see which pages help people and where they get stuck |
 | Visitors to creator pages | A count of the visit, the domain of the site you came from or the link's `?ref=` tag, and whether you pressed a support button. No cookies are used and no IP address is stored: your IP address and browser only make a one-way code that changes every day and is deleted within 48 hours, so a visit counts once a day | To show the creator totals: how many people visited their page, where they came from and how many supported them |
@@ -39,7 +40,7 @@ We are in Turkey and use service providers in other countries, so data may leave
 
 ## 5. How long we keep it
 
-We keep account data until you delete your account, then remove it within [ACCOUNT_DELETE_DAYS] days, except what we must keep for security or by law. Technical logs are kept for [LOG_RETENTION_DAYS] days. A supporter's name and message stay on the creator's page until the creator's account is deleted or you ask us to remove them. What you write in a report and your email address are deleted about 90 days after we close the report.
+We keep account data until you delete your account, then remove it within [ACCOUNT_DELETE_DAYS] days, except what we must keep for security or by law. Technical logs are kept for [LOG_RETENTION_DAYS] days. A supporter's name and message stay on the creator's page until the creator's account is deleted or you ask us to remove them. The record of whose repository a creator added is deleted with that creator's account. What you write in a report and your email address are deleted about 90 days after we close the report.
 
 ## 6. Your rights
 

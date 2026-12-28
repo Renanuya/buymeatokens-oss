@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { noticeProject } from "@/app/notice-project";
 import type { ActionState } from "@/components/form-message";
 import { appUrl } from "@/lib/config";
 import { assertConsent } from "@/lib/consent";
@@ -13,6 +14,7 @@ import { BASE, isEvmAddress } from "@/lib/usdc";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { isEmail } from "@/lib/paypal";
 import { parseProfileForm } from "@/lib/profile-form";
+import { dismissRepoNotice } from "@/lib/repo-notices";
 import { disableAlerts, rotateAlertsToken } from "@/lib/stream-alerts";
 import { formatDate } from "@/lib/format";
 import {
@@ -54,8 +56,16 @@ export async function updateProfileAction(_prev: ActionState, formData: FormData
   if (Object.keys(update).length === 0) return { error: "There was nothing to save." };
 
   await updateProfile(user.id, update);
+  if (update.projectUrl !== undefined) await noticeProject(user, update.projectUrl);
   refresh(user.username);
   return { message: "Saved. Your page is updated." };
+}
+
+/** "Got it" on a notice about a project from someone else's GitHub account. */
+export async function dismissRepoNoticeAction(formData: FormData): Promise<void> {
+  const user = await requireCreator();
+  await dismissRepoNotice(user, String(formData.get("creatorId") ?? ""), String(formData.get("repo") ?? ""));
+  revalidatePath("/dashboard");
 }
 
 /** The directory switch and its two picks. Values outside the fixed lists are refused, nothing is saved. */
