@@ -192,9 +192,9 @@ describe("the admins' queue", () => {
   });
 
   it("writes only to the address the reporter left", async () => {
-    await send({ email: "me@example.com?bcc=other@example.org" });
+    await send({ email: "me@example.com?bcc=other%40example.org" });
     mocks.user = ADMIN;
-    expect(await page()).toContain('href="mailto:me@example.com%3Fbcc%3Dother%40example.org"');
+    expect(await page()).toContain('href="mailto:me@example.com%3Fbcc%3Dother%2540example.org"');
   });
 
   it("filters by reason, within a status", async () => {
