@@ -29,8 +29,12 @@ describe("badge themes", () => {
   it.each(BADGE_THEMES)("keeps the %s theme readable", (theme) => {
     const t = THEMES[theme];
     expect(contrast(t.bg, t.fg)).toBeGreaterThanOrEqual(3);
-    expect(contrast(t.tile, t.tileInk)).toBeGreaterThanOrEqual(3);
     expect(contrast(t.chip, t.chipInk)).toBeGreaterThanOrEqual(4.5); // the count is small text
+  });
+
+  it("draws the flat logo so it never blends into the badge", () => {
+    expect(renderBadge("12M tokens", "button", "dark")).toContain('r="29.5" fill="#cdd2fb"');
+    expect(renderBadge("12M tokens", "button", "lilac")).toContain('r="29.5" fill="#ffffff"');
   });
 
   it.each(BADGE_THEMES)("keeps the shape of the compact %s badge's count on a white page", (theme) => {

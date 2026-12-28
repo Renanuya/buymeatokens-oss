@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
+import { CoinMark } from "@/components/coin-mark";
 import { appUrl } from "@/lib/config";
 import { cardLines, cardName, cardStats } from "@/lib/creator-card";
 import { getStats, goalReached } from "@/lib/donations";
@@ -22,7 +23,6 @@ const LILAC = "#cdd2fb";
 const IRIS = "#5b6cf2";
 const MUTED = "#66666b";
 const LINE = "#e3e2dc";
-const LOGO = "M5.5 4.75 2.25 8l3.25 3.25M10.5 4.75 13.75 8l-3.25 3.25M9 3.25 7 12.75";
 
 /** The GitHub avatar as a data URL, or null (then the card shows initials). Only GitHub's avatar host is fetched. */
 async function avatarData(url: string | null): Promise<string | null> {
@@ -39,14 +39,6 @@ async function avatarData(url: string | null): Promise<string | null> {
   } catch {
     return null;
   }
-}
-
-function Logo({ size: px, color }: { size: number; color: string }) {
-  return (
-    <svg width={px} height={px} viewBox="0 0 16 16" fill="none">
-      <path d={LOGO} stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
 }
 
 export default async function Image({ params }: { params: Promise<{ username: string }> }) {
@@ -96,9 +88,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ width: 48, height: 48, borderRadius: 14, background: INK, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Logo size={30} color="#ffffff" />
-            </div>
+            <CoinMark size={48} />
             <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-1px" }}>buymeatokens</div>
           </div>
           <div style={{ display: "flex", fontSize: 28, fontWeight: 600, color: IRIS, letterSpacing: "-0.4px" }}>{address}</div>
@@ -161,9 +151,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
             )}
           </div>
           <div style={{ display: "flex", alignItems: "center", height: 80, padding: "0 34px 0 14px", borderRadius: 40, background: INK, gap: 18 }}>
-            <div style={{ width: 52, height: 52, borderRadius: 26, background: LILAC, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Logo size={30} color={INK} />
-            </div>
+            <CoinMark size={52} />
             <div style={{ display: "flex", fontSize: 32, fontWeight: 600, color: "#ffffff", letterSpacing: "-0.6px" }}>Buy me AI tokens</div>
           </div>
         </div>
