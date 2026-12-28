@@ -26,7 +26,10 @@ vi.mock("../src/lib/session", () => ({
 import { SCHEMA, query } from "../src/lib/db";
 import { recordBadgeCopy, registrationFilters, registrationOverview } from "../src/lib/creator-activity";
 import { trackBadgeCopy } from "../src/app/dashboard/badge-actions";
-import AdminPage from "../src/app/admin/page";
+import OverviewPage from "../src/app/admin/page";
+import AlertsPage from "../src/app/admin/alerts/page";
+import AdminPage from "../src/app/admin/creators/page";
+import CreatorAdminPage from "../src/app/admin/creators/[id]/page";
 import { RegistrationSearch } from "../src/app/admin/registration-search";
 import { creatorEmail, enrollCreatorEmails, sendCreatorWelcome, sendCreatorReminder, sendCreatorEmailTest,
   processCreatorEmails, getCreatorEmailRecipient, backfillCandidates, backfillCreatorReminder,
@@ -109,14 +112,21 @@ describe("badge adoption and registrations", () => {
     await account("maker");
     await recordBadgeCopy("maker", "compact");
     const html = renderToStaticMarkup(await AdminPage({ searchParams: Promise.resolve({}) }));
-    expect(html).toContain("Registrations");
-    expect(html).toContain("maker@example.com");
-    expect(html).toContain("Creators who copied");
+    expect(html).toContain("1 GitHub accounts, 1 with a page");
+    expect(html).toContain('href="/admin/creators/maker"');
+    // An email is only on the creator's own admin page.
+    expect(html).not.toContain("maker@example.com");
+    const open = () => CreatorAdminPage({ params: Promise.resolve({ id: "maker" }) });
+    expect(renderToStaticMarkup(await open())).toContain("maker@example.com");
     expect(html).not.toContain("Waiting for approval");
     expect(html).not.toContain("Approved");
     for (const viewer of [null, { login: "other-user", authId: "github:2" }, { login: "owner", authId: "dev:owner" }]) {
       mocks.getCurrentUser.mockResolvedValueOnce(viewer);
       await expect(AdminPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+      for (const page of [open, OverviewPage, AlertsPage]) {
+        mocks.getCurrentUser.mockResolvedValueOnce(viewer);
+        await expect(page()).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+      }
     }
     await mocks.db.exec("TRUNCATE users CASCADE");
     const empty = renderToStaticMarkup(await AdminPage({ searchParams: Promise.resolve({}) }));
@@ -125,22 +135,22 @@ describe("badge adoption and registrations", () => {
 });
 
 describe("the admin page's lists", () => {
-  const page = async () => renderToStaticMarkup(await AdminPage({ searchParams: Promise.resolve({}) }));
   const alerts = (n: number) => query(
     "INSERT INTO ops_events (key, tag, detail, first_at, last_at) SELECT 'k' || i, 'problem-' || i, '', ?::bigint, ?::bigint - i FROM generate_series(1, ?::int) i",
     [NOW, NOW, n],
   );
 
-  it("shows the three latest alerts and folds the rest", async () => {
-    await alerts(3);
-    expect(await page()).not.toContain("<details");
-    await query("DELETE FROM ops_events");
-    await alerts(5);
-    const html = await page();
+  it("shows the latest alerts, three on the overview and ten on their own page, and folds the rest", async () => {
+    await alerts(12);
+    const overview = renderToStaticMarkup(await OverviewPage());
+    expect(overview).toContain(">12</span> server errors");
+    expect(overview).toContain("problem-3<");
+    expect(overview).not.toContain("problem-4<");
+    const html = renderToStaticMarkup(await AlertsPage());
     expect(html).toContain("Show 2 more");
     const [open, folded] = html.split("<details");
-    for (const n of [1, 2, 3]) expect(open).toContain(`problem-${n}<`);
-    for (const n of [4, 5]) {
+    for (const n of [1, 10]) expect(open).toContain(`problem-${n}<`);
+    for (const n of [11, 12]) {
       expect(open).not.toContain(`problem-${n}<`);
       expect(folded).toContain(`problem-${n}<`);
     }
@@ -148,9 +158,11 @@ describe("the admin page's lists", () => {
 
   it("says when a welcome email failed", async () => {
     await account("maker");
-    expect(await page()).not.toContain("Welcome failed");
+    const page = async () => renderToStaticMarkup(await CreatorAdminPage({ params: Promise.resolve({ id: "maker" }) }));
+    expect(await page()).not.toContain("Welcome email failed");
     await query("INSERT INTO creator_email_deliveries (user_id, template, status, attempted_at) VALUES ('maker', ?, 'failed', ?)", [WELCOME_TEMPLATE, NOW]);
-    expect(await page()).toContain("Welcome failed · Preview emails");
+    expect(await page()).toContain("Welcome email failed");
+    expect((await registrationOverview()).missing.email).toBe(1);
   });
 });
 
@@ -233,11 +245,11 @@ describe("finding a registration", () => {
     expect(last.registrations.map((u) => u.id)).toEqual(["bulk-1", "bulk-0"]);
 
     const html = await page({ q: "bulk", missing: "page", sort: "oldest", page: "2" });
-    expect(html).toContain('href="/admin?q=bulk&amp;missing=page&amp;sort=oldest#registrations"');
-    expect(html).toContain("27 of 31 · ");
+    expect(html).toContain('href="/admin/creators?q=bulk&amp;missing=page&amp;sort=oldest"');
+    expect(html).toContain("27 of 31 GitHub accounts");
     expect(html).toContain('value="bulk"');
     expect(html).toMatch(/<option value="page" selected="">No page yet \(28\)<\/option>/);
-    expect(html).toContain('href="/admin#registrations"');
+    expect(html).toContain('href="/admin/creators"');
   });
 
   it("starts the form again when the filters change, so Clear also resets the menus", async () => {

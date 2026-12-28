@@ -4,11 +4,42 @@ import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isAdmin } from "@/lib/access";
 import { getCurrentUser } from "@/lib/session";
+import { REASON_MAX, removeSupporterText, setPageHidden } from "@/lib/admin-panel";
 import { sendCreatorEmailTest, type CreatorEmailKind } from "@/lib/creator-emails";
 import type { ActionState } from "@/components/form-message";
 
 async function requireAdmin() {
-  if (!isAdmin(await getCurrentUser())) notFound();
+  const admin = await getCurrentUser();
+  if (!admin || !isAdmin(admin)) notFound();
+  return admin;
+}
+
+/** Everything that shows creators: the lists are cached per page, and so is the creator's own page. */
+function creatorChanged() {
+  for (const path of ["/", "/directory", "/leaderboard", "/sitemap.xml"]) revalidatePath(path);
+  revalidatePath("/[username]", "page");
+  revalidatePath("/admin", "layout");
+}
+
+/** Takes a creator's page offline or puts it back. Hiding needs a reason, for the record. */
+export async function setPageHiddenAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const hide = form.get("hide") === "1";
+  const reason = String(form.get("reason") ?? "").trim();
+  if (hide && !reason) return { error: "Write a short reason, so the other admins know why." };
+  if (reason.length > REASON_MAX) return { error: `Keep the reason under ${REASON_MAX} characters.` };
+  const changed = await setPageHidden(admin.id, String(form.get("userId") ?? ""), hide, reason);
+  creatorChanged();
+  if (!changed) return { error: hide ? "This page is already hidden, or doesn't exist." : "This page is already online, or doesn't exist." };
+  return { message: hide ? "The page is hidden." : "The page is online again." };
+}
+
+/** Removes the name and message a supporter typed, when they asked for it. */
+export async function removeSupporterTextAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const done = await removeSupporterText(admin.id, String(form.get("paymentId") ?? ""));
+  creatorChanged();
+  return done ? { message: "Removed." } : { error: "There is no name or message on this payment any more." };
 }
 
 export async function sendCreatorEmailTestAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

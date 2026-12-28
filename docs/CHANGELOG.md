@@ -8,6 +8,16 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **An admin area to run the site from.** `/admin` opens on an overview: support, payments and new accounts of the last
+  30 days against the 30 before, what needs a look, and the latest payments, creators and alerts. *Creators* is the
+  searchable list, now with what each one received, and every creator has a page with their setup, contact, payments
+  and admin history. *Payments* lists every creator's payments, filtered by creator, status, method and test mode.
+  *Alerts* has its own page.
+- **Hide a page.** An admin can take a creator's page offline with a reason and put it back at any time. A hidden page is
+  not found, takes no new payments, and leaves the directory, leaderboard, sitemap, badge and supporter wall. Its address
+  stays taken, a payment already under way is still recorded, and the creator sees a notice in their dashboard.
+- **Remove what a supporter wrote.** An admin can clear the name and message on a payment when the supporter asks, as the
+  Privacy Policy promises. The payment itself stays. Hiding, restoring and removing are all recorded with who and when.
 - **Fill with AI agent.** After the project is chosen, the guided setup has a new step before payments: it gives a
   prompt to copy into the AI agent you already code with (Claude Code, Cursor, Codex) and a box for its answer. The site
   reads the description, "where the tokens go" and links from the answer, shows each part as the page will show it
@@ -30,9 +40,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
-- **Shorter lists in the admin area.** The three latest alerts show and the rest open with *Show more*, so the
-  registrations are no longer pushed down the page. The README scan lists 25 repositories a page and says how long ago
-  each was checked, with the exact time on hover. A registration says when its welcome email failed
+- **Shorter lists in the admin area.** The latest alerts show and the rest open with *Show more*. The README scan lists 25 repositories a page and says how long ago
+  each was checked, with the exact time on hover. A creator's admin page says when their welcome email failed
   ([#163](https://github.com/Renanuya/buymeatokens-oss/issues/163), [#373](https://github.com/Renanuya/buymeatokens-oss/issues/373)).
 - **Discord notifications are cards.** Support and the test message are posted as one Components V2 card: a title,
   numbered supporters with their message and payment time, a divider, a line of details and a *View page* button.

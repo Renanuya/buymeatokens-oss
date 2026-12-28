@@ -1,5 +1,5 @@
 import { num, query, str } from "./db";
-import { first, oneLine } from "./format";
+import { first, hasNul, oneLine } from "./format";
 import type { CreatorReadmeSummary } from "./readme-status";
 import { USDC_PAUSED } from "./usdc-status";
 
@@ -34,6 +34,11 @@ export type Registration = {
   lastCopiedAt: number | null;
   welcomeStatus: string | null;
   setupDoneAt: number | null;
+  hiddenAt: number | null;
+  /** The first setup step still missing, in the order a creator does them. */
+  missing: "page" | "project" | "payment" | null;
+  /** Confirmed live support, less what was refunded. */
+  receivedCents: number;
   readmeCheck: CreatorReadmeSummary | null;
 };
 
@@ -48,7 +53,7 @@ export async function creatorsWithoutConsent(version: string): Promise<number> {
   return num(rs.rows[0]?.n) ?? 0;
 }
 
-/** The steps between signing up and a page people find, and the creators who are missing each: what the list can show. */
+/** What the list can be narrowed to: creators missing a step between signing up and a page people find, and what needs a look. */
 const MISSING = {
   page: "u.username IS NULL",
   project: "u.username IS NOT NULL AND NULLIF(u.project_url, '') IS NULL",
@@ -56,6 +61,9 @@ const MISSING = {
   payment: `u.username IS NOT NULL AND NULLIF(u.stripe_key_enc, '') IS NULL AND NULLIF(u.paypal_email, '') IS NULL${USDC_PAUSED ? "" : " AND NULLIF(u.usdc_address, '') IS NULL"}`,
   // What the list calls "README: Not found": checked, and the badge isn't there. Unchecked and failed don't count.
   readme: "u.username IS NOT NULL AND r.status = 'not_integrated'",
+  email: "EXISTS (SELECT 1 FROM creator_email_deliveries f WHERE f.user_id = u.id AND f.status = 'failed')",
+  webhook: "EXISTS (SELECT 1 FROM webhook_endpoints w WHERE w.creator_id = u.id AND NOT w.enabled)",
+  hidden: "u.hidden_at IS NOT NULL",
 };
 export type MissingStep = keyof typeof MISSING;
 export const MISSING_STEPS = Object.keys(MISSING) as MissingStep[];
@@ -63,6 +71,7 @@ export const MISSING_STEPS = Object.keys(MISSING) as MissingStep[];
 const SORT = {
   newest: "u.created_at DESC, u.id DESC",
   oldest: "u.created_at ASC, u.id ASC",
+  received: "received DESC, u.created_at DESC, u.id DESC",
   copies: "COALESCE(b.copies, 0) DESC, u.created_at DESC, u.id DESC",
 };
 export type RegistrationSort = keyof typeof SORT;
@@ -125,13 +134,31 @@ export async function registrationOverview(requestedPage = 1, filters: Registrat
   )).rows[0]?.n) ?? 0;
   const pages = Math.max(1, Math.ceil(total / REGISTRATIONS_PAGE_SIZE));
   const page = Number.isSafeInteger(requestedPage) ? Math.min(pages, Math.max(1, requestedPage)) : 1;
+  const registrations = await selectRegistrations(
+    `WHERE ${where.join(" AND ")} ORDER BY ${SORT[filters.sort]} LIMIT ? OFFSET ?`,
+    [...args, REGISTRATIONS_PAGE_SIZE, (page - 1) * REGISTRATIONS_PAGE_SIZE],
+  );
+  return { stats, missing, registrations, total, page, pages };
+}
+
+/** One GitHub account as the list shows it. */
+export async function getRegistration(userId: string): Promise<Registration | null> {
+  if (hasNul(userId)) return null;
+  return (await selectRegistrations("WHERE u.auth_id LIKE 'github:%' AND u.id = ?", [userId]))[0] ?? null;
+}
+
+/** `tail` is what follows the joins: u is the user, b their badge copies and r their README check. */
+async function selectRegistrations(tail: string, args: (string | number)[]): Promise<Registration[]> {
   const result = await query(
     `SELECT u.id, u.login, u.username, u.display_name, u.avatar_url, u.email, u.created_at,
        COALESCE(b.copies, 0) AS badge_copies,
        COALESCE(b.button_copies, 0) AS button_copies,
        COALESCE(b.compact_copies, 0) AS compact_copies,
        COALESCE(b.wall_copies, 0) AS wall_copies,
-       b.last_copied_at, e.status AS welcome_status, u.setup_done_at,
+       b.last_copied_at, e.status AS welcome_status, u.setup_done_at, u.hidden_at,
+       CASE WHEN ${MISSING.page} THEN 'page' WHEN ${MISSING.project} THEN 'project' WHEN ${MISSING.payment} THEN 'payment' END AS missing,
+       (SELECT COALESCE(SUM(d.amount_cents), 0) FROM donations d
+          WHERE d.creator_id = u.id AND d.status = 'paid' AND d.stripe_mode = 'live') AS received,
        r.status AS readme_status, r.phase AS readme_phase, r.due_at AS readme_due_at,
        r.completed_at AS readme_completed_at, r.matched_repo
      FROM users u
@@ -145,19 +172,20 @@ export async function registrationOverview(requestedPage = 1, filters: Registrat
      ) b ON b.user_id = u.id
      LEFT JOIN creator_email_deliveries e ON e.user_id = u.id AND e.template = 'creator-welcome-v2'
      LEFT JOIN creator_readme_checks r ON r.user_id = u.id
-     WHERE ${where.join(" AND ")}
-     ORDER BY ${SORT[filters.sort]} LIMIT ? OFFSET ?`,
-    [...args, REGISTRATIONS_PAGE_SIZE, (page - 1) * REGISTRATIONS_PAGE_SIZE],
+     ${tail}`,
+    args,
   );
-  const registrations: Registration[] = result.rows.map((r) => ({
+  return result.rows.map((r) => ({
     id: String(r.id), login: str(r.login), username: str(r.username), displayName: String(r.display_name),
     avatarUrl: str(r.avatar_url), email: str(r.email), createdAt: num(r.created_at) ?? 0,
     badgeCopies: num(r.badge_copies) ?? 0, buttonCopies: num(r.button_copies) ?? 0,
     compactCopies: num(r.compact_copies) ?? 0, wallCopies: num(r.wall_copies) ?? 0, lastCopiedAt: num(r.last_copied_at),
     welcomeStatus: str(r.welcome_status),
     setupDoneAt: num(r.setup_done_at),
+    hiddenAt: num(r.hidden_at),
+    missing: str(r.missing) as Registration["missing"],
+    receivedCents: num(r.received) ?? 0,
     readmeCheck: r.readme_status ? { status: r.readme_status as CreatorReadmeSummary["status"], phase: r.readme_phase as CreatorReadmeSummary["phase"],
       dueAt: num(r.readme_due_at) ?? 0, completedAt: num(r.readme_completed_at), matchedRepo: str(r.matched_repo) } : null,
   }));
-  return { stats, missing, registrations, total, page, pages };
 }

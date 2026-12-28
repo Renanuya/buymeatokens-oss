@@ -50,7 +50,7 @@ src/
     [username]/              public creator page, checkout action, thank-you page, link preview card
     onboarding/              guided setup, one step per route
     dashboard/               creator dashboard: overview, analytics, settings, payments, account
-    admin/                   registrations and email previews (ADMIN_GITHUB_IDS only)
+    admin/                   overview, creators, payments, alerts, emails, README scan (ADMIN_GITHUB_IDS only)
     apply/, r/[code]/        where a page starts, and invite links
     leaderboard/             most-supported projects: all time, plus daily/weekly/monthly (opt-in)
     blog/, about/, roadmap/  marketing pages; posts live in the `blog_posts` table

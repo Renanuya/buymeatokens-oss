@@ -19,7 +19,7 @@ import { recentReadmeRepositories } from "../src/lib/readme-github";
 import { scanReadmes } from "../src/lib/readme-integration";
 import { registrationOverview } from "../src/lib/creator-activity";
 import { CreatorReadmeStatus } from "../src/components/creator-readme-status";
-import AdminPage from "../src/app/admin/page";
+import AdminPage from "../src/app/admin/creators/[id]/page";
 import { POST as minuteCron } from "../src/app/api/cron/emails/route";
 
 const NOW = 1_800_000_000_000;
@@ -203,15 +203,14 @@ describe("automatic creator README checks", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it("shows a creator's stored result in admin registrations without triggering GitHub requests", async () => {
+  it("shows a creator's stored result on their admin page without triggering GitHub requests", async () => {
     await creator();
     const fetchMock = provider();
     await processCreatorReadmeChecks();
     fetchMock.mockClear();
-    const html = renderToStaticMarkup(await AdminPage({ searchParams: Promise.resolve({}) }));
+    const html = renderToStaticMarkup(await AdminPage({ params: Promise.resolve({ id: "maker" }) }));
     expect(html).toContain("README: Added");
     expect(html).toContain('href="https://github.com/maker/project"');
-    expect(html).toContain("one hour after setup");
     expect(fetchMock).not.toHaveBeenCalled();
     expect(renderToStaticMarkup(<CreatorReadmeStatus check={null} setupDoneAt={NOW} />)).toContain("Check in 60m");
     expect(renderToStaticMarkup(<CreatorReadmeStatus check={null} setupDoneAt={null} />)).toContain("Waiting for setup");
