@@ -57,6 +57,7 @@ const TEXTS: [prefix: string, text: AlertText][] = [
   ["[cron] webhooks", { area: "webhooks", title: "Webhook deliveries stopped for a moment", help: RETRIED }],
 
   ["[github oauth]", { area: "site", title: "Someone couldn't sign in with GitHub", help: "GitHub sign-in failed on the way back to the site. If it keeps happening, nobody can sign in." }],
+  ["[logout]", { area: "site", title: "A logout wasn't saved", help: "That browser was logged out, but a copy of its login would still work until it expires." }],
   ["[readme badge]", { area: "site", title: "A badge couldn't be added to a README", help: "The creator was told that GitHub didn't accept the change." }],
   ["[cron] README checks", { area: "site", title: "README checks stopped for a moment", help: RETRIED, link: { href: "/admin/readme", label: "See the README scan" } }],
   ["[directory] repo language", { area: "site", title: "A project's language couldn't be saved", help: "Only the language filter of the directory is affected." }],
