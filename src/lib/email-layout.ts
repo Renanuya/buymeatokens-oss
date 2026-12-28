@@ -19,7 +19,6 @@ const MUTED = "#6b6b70";
 const LINE = "#e3e2dc";
 const PAPER = "#f6f6f1";
 const LILAC = "#cdd2fb";
-const IRIS = "#5b6cf2";
 /** Iris for small text: the site's own accent text colour, readable on white. */
 const IRIS_TEXT = "#4150cf";
 const WHITE = "#ffffff";
@@ -51,9 +50,7 @@ ${DARK_MEDIA}{
 .mark{background-color:#cdd2fb!important;color:#1c1c1e!important}
 .cta-td{background-color:#cdd2fb!important}
 .cta-a{color:#1c1c1e!important;border-color:#cdd2fb!important}
-.dot-done{background-color:#f4f4ef!important;color:#1c1c1e!important}
 .dot-now{background-color:#aeb8fa!important;color:#1c1c1e!important}
-.dot-next{border-color:#4a4a52!important;color:#8a8a90!important}
 .chip{background-color:#1d1e21!important;border-color:#3a3a40!important;color:#f4f4ef!important}
 .badge{border-color:#4a4a52!important}
 }`;
@@ -61,32 +58,6 @@ ${DARK_MEDIA}{
 /** Vertical spacing that Outlook respects (it ignores margins on tables). */
 function block(html: string, top: number, bottom: number) {
   return `<table ${TABLE} width="100%"><tr><td style="padding:${top}px 0 ${bottom}px">${html}</td></tr></table>`;
-}
-
-export type Step = { title: string; detail: string; state: "done" | "now" | "next" };
-
-/** Numbered setup checklist: done steps get a check, the current one is highlighted. */
-export function stepList(steps: Step[]) {
-  const dot = (step: Step, n: number) => {
-    const base = `align="center" valign="middle" style="border-radius:999px;font-family:${SANS};font-size:12px;font-weight:700;mso-line-height-rule:exactly;`;
-    if (step.state === "done") {
-      return `<td class="dot-done" width="24" height="24" bgcolor="${INK}" ${base}width:24px;height:24px;line-height:24px;background-color:${INK};color:${WHITE}">&#10003;</td>`;
-    }
-    if (step.state === "now") {
-      return `<td class="dot-now" width="24" height="24" bgcolor="${IRIS}" ${base}width:24px;height:24px;line-height:24px;background-color:${IRIS};color:${WHITE}">${n}</td>`;
-    }
-    return `<td class="dot-next" width="22" height="22" ${base}width:22px;height:22px;line-height:22px;border:1px solid #cfcec8;color:${MUTED}">${n}</td>`;
-  };
-  const rows = steps.map((step, i) => `<tr><td class="b-line" style="padding:14px 0;${i ? "border-top:1px solid #e6e5df;" : ""}">
-<table ${TABLE} width="100%"><tr>
-<td width="24" valign="top" style="width:24px"><table ${TABLE}><tr>${dot(step, i + 1)}</tr></table></td>
-<td style="padding-left:14px;font-family:${SANS}">
-<p class="${step.state === "next" ? "t-muted" : "t-ink"}" style="margin:0;font-size:15px;line-height:22px;font-weight:600;color:${step.state === "next" ? MUTED : INK}">${esc(step.title)}</p>
-<p class="t-muted" style="margin:2px 0 0;font-size:13px;line-height:19px;color:${MUTED}">${esc(step.detail)}</p>
-</td></tr></table>
-</td></tr>`).join("");
-  return block(`<table ${TABLE} width="100%" class="bg-panel" bgcolor="${PAPER}" style="background-color:${PAPER};border-radius:14px">
-<tr><td style="padding:4px 20px"><table ${TABLE} width="100%">${rows}</table></td></tr></table>`, 20, 30);
 }
 
 /** A labelled panel of small outlined chips. Chips are inline blocks, so they wrap on narrow phones. */
@@ -151,7 +122,7 @@ export type EmailLayout = {
   heading: string;
   greeting: string;
   paragraphs: string[];
-  /** Trusted HTML from stepList / chipRow / readmePreview. */
+  /** Trusted HTML from chipPanel / listPanel / readmePreview. */
   visual?: string;
   button: { label: string; url: string };
   /** Why the recipient got this email. */
@@ -209,6 +180,26 @@ ${esc(e.footer)}<br>buymeatokens &middot; Coffee is nice. AI tokens ship&nbsp;co
 </td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table>
+</body></html>`;
+}
+
+/**
+ * An email that reads like one person wrote it to another: only text, with no logo, card or button. The first lines
+ * are also what the inbox shows, so there is no hidden preview text.
+ */
+export function renderLetter(title: string, paragraphs: string[]): string {
+  const body = paragraphs.map((text) =>
+    `<p class="t-ink" style="margin:0 0 18px;font-family:${SANS};font-size:16px;line-height:25px;color:${INK}">${esc(text)}</p>`);
+  return `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
+<title>${esc(title)}</title>
+<style>${DARK_MEDIA}{.letter{background-color:#111111!important}.t-ink{color:#f4f4ef!important}}</style></head>
+<body class="letter" style="margin:0;padding:0;background-color:${WHITE}">
+<table ${TABLE} width="100%" style="max-width:600px"><tr><td style="padding:20px;word-wrap:break-word">
+${body.join("\n")}
 </td></tr></table>
 </body></html>`;
 }
