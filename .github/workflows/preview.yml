@@ -1,0 +1,98 @@
+name: Preview database
+
+# Gives every pull request its own throwaway database on Neon, with demo creators and support in it, and deletes it when
+# the pull request closes. preview-deploy.yml then puts the site on top. See docs/maintainers/previews.md.
+#
+# Only for branches of this repository. A pull request from a fork gets no secrets from GitHub, so it is skipped, and so
+# is Dependabot. Never change this to `pull_request_target`.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-database-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+env:
+  BRANCH: preview/pr-${{ github.event.pull_request.number }}
+
+jobs:
+  database:
+    name: Create the preview database
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # A safety net for a branch the cleanup below missed. The next push makes a new one if it ran out.
+      - name: Expire in four weeks
+        id: expiry
+        run: echo "at=$(date -u -d '+28 days' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      # Returns the existing branch on later pushes, so what you did on the test site stays.
+      - name: Create the Neon branch
+        id: neon
+        uses: neondatabase/create-branch-action@72ed4f69a12b6be9c16aebfad893f6a21e9aba8b # v6.4.0
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch_name: ${{ env.BRANCH }}
+          expires_at: ${{ steps.expiry.outputs.at }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      - name: Add the demo data
+        env:
+          POSTGRES_URL: ${{ steps.neon.outputs.db_url }}
+          NEON_BRANCH: ${{ steps.neon.outputs.branch_id }}
+          # The seed and the schema only touch a remote database that says it belongs to a test site.
+          VERCEL_ENV: preview
+          ALLOW_REMOTE_SCHEMA: "1"
+        run: |
+          # The password only leaves the URL in here, already masked: this repository's logs are public.
+          password="$(sed -E 's|^[^:]+://[^:]+:([^@]+)@.*$|\1|' <<< "$POSTGRES_URL")"
+          echo "::add-mask::$password"
+          ENCRYPTION_KEY="$(printf 'encryption:%s:%s' "$NEON_BRANCH" "$password" | openssl dgst -sha256 -binary | base64)"
+          echo "::add-mask::$ENCRYPTION_KEY"
+          export ENCRYPTION_KEY
+          npm run db:seed
+
+  cleanup:
+    name: Delete the preview database
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Delete the Neon branch
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          BRANCHES: https://console.neon.tech/api/v2/projects/${{ vars.NEON_PROJECT_ID }}/branches
+        run: |
+          neon() { curl -sS --fail-with-body --retry 3 -H "Authorization: Bearer $NEON_API_KEY" "$@"; }
+          # The exact name: the search also finds pr-12 when it looks for pr-1.
+          id="$(neon --get "$BRANCHES" --data-urlencode "search=$BRANCH" |
+            jq -r --arg name "$BRANCH" '.branches[] | select(.name == $name and (.default | not)) | .id')"
+          if [ -z "$id" ]; then
+            echo "::notice::$BRANCH has no database, nothing to delete."
+            exit 0
+          fi
+          neon -X DELETE "$BRANCHES/$id" > /dev/null
+          echo "Deleted $BRANCH."

@@ -31,6 +31,7 @@
 - [Review checklist](maintainers/review-checklist.md): how we decide whether a pull request is good
 - [Triage](maintainers/triage.md): labels, the issue flow and good first issues
 - [Releasing and deploying](maintainers/releasing.md)
+- [Test sites for pull requests](maintainers/previews.md): the copy of the site every pull request gets
 - [Dependency updates](maintainers/dependencies.md): the required checks, exceptions and the branch rules
 - [Going public](maintainers/going-public.md): the one-time checklist for opening the repository
 - [Review pictures](reviews/): before and after screenshots from past pull requests

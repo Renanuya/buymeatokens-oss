@@ -18,7 +18,7 @@ function signIn(user: User) {
   return res;
 }
 
-/** Development-only login. Returns 404 in production or when DEV_LOGIN is off. */
+/** Login for local development and test sites. Returns 404 on the live site or when DEV_LOGIN is off. */
 export async function POST(req: NextRequest) {
   if (!devLoginEnabled()) return new NextResponse("Not found", { status: 404 });
 

@@ -2,6 +2,8 @@
 // We don't need a PayPal account: each link carries a notify_url, PayPal posts an IPN there after payment,
 // and we confirm the message by posting it back to PayPal (the standard IPN handshake).
 
+import { isPreview } from "./config";
+
 const IPN_VERIFY_URL = "https://ipnpb.paypal.com/cgi-bin/webscr";
 
 export function isEmail(value: string): boolean {
@@ -32,7 +34,9 @@ export function paypalCheckoutUrl(input: {
     no_note: "1",
     charset: "utf-8",
   });
-  return `https://www.paypal.com/cgi-bin/webscr?${params.toString()}`;
+  // PayPal's sandbox on a test site, so nobody can pay real money there.
+  const host = isPreview() ? "www.sandbox.paypal.com" : "www.paypal.com";
+  return `https://${host}/cgi-bin/webscr?${params.toString()}`;
 }
 
 /** Asks PayPal whether an IPN body really came from PayPal. Throws if PayPal can't be reached (so PayPal retries). */

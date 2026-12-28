@@ -8,6 +8,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **A test site for every pull request.** A pull request from a branch of this repository gets its own copy of the site,
+  with its own database and made-up creators, linked in a comment. It can't send emails or take real payments, and its
+  database is deleted when the pull request closes ([previews.md](maintainers/previews.md)).
 - **A notice when a project is someone else's.** A creator can still add a repository that isn't in their GitHub account,
   but both sides are told on their dashboard and by email: the creator, and the repository's owner if they have an account
   here ([#154](https://github.com/Renanuya/buymeatokens-oss/issues/154)).

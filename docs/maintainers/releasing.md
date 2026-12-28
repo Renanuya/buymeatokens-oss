@@ -10,6 +10,8 @@ deploys that exact commit to Vercel and checks that the home page and a badge an
 only, never for pull requests. If a newer push has already landed, it skips the older commit. *Actions → Deploy → Run
 workflow* redeploys the current `main`.
 
+To try a change before merging, open the [test site](previews.md) linked on its pull request.
+
 The workflow needs three secrets in the repository's `production` environment (Settings → Environments → production),
 which only `main` can use:
 
