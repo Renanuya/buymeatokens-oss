@@ -136,7 +136,7 @@ describe("the admins' queue", () => {
     mocks.user = ADMIN;
     const html = await page();
     expect(html).toContain("Open (2)");
-    expect(html).toContain("1 more open about this page");
+    expect(html).toContain("· 1 more open");
     expect(html).toContain("&lt;script&gt;");
     expect(html).not.toContain('href="https://bad.example');
     expect(html).toContain('href="/maker"');
@@ -155,6 +155,72 @@ describe("the admins' queue", () => {
     expect(html).toContain("by @boss");
     expect(html).toContain("Wrote to them");
     expect(html).not.toContain("Mark as resolved");
+  });
+
+  it("hides the page and closes the report in one go", async () => {
+    await send();
+    await send({ reason: "spam" });
+    const [first, second] = (await rows()).map((r) => String(r.id));
+    mocks.user = ADMIN;
+    expect(await close({ id: first, decision: "hide", note: "Checked" })).toEqual({});
+    // A second click, or the other report about the same page, doesn't hide it or record it again.
+    expect((await close({ id: first, decision: "hide" })).error).toContain("already closed");
+    expect(await close({ id: second, decision: "hide" })).toEqual({});
+    expect((await query("SELECT hidden_at FROM users WHERE id = 'maker'")).rows[0].hidden_at).not.toBeNull();
+    const actions = (await query("SELECT admin_id, action, reason FROM admin_actions WHERE user_id = 'maker'")).rows;
+    expect(actions).toHaveLength(1);
+    expect(actions[0]).toMatchObject({ admin_id: "admin", action: "hide_page" });
+    expect(String(actions[0].reason)).toMatch(/^Reported: .+\. Checked$/);
+    expect((await rows()).map((r) => r.status)).toEqual(["resolved", "resolved"]);
+  });
+
+  it("hides once when two admins decide at the same moment", async () => {
+    await send();
+    const id = String((await rows())[0].id);
+    mocks.user = ADMIN;
+    const answers = await Promise.all([close({ id, decision: "hide" }), close({ id, decision: "hide" })]);
+    expect(answers.filter((a) => !a.error)).toHaveLength(1);
+    expect((await query("SELECT 1 FROM admin_actions")).rows).toHaveLength(1);
+  });
+
+  it("offers to hide only a page that is online", async () => {
+    await send();
+    mocks.user = ADMIN;
+    expect(await page()).toContain("Hide page");
+    await query("UPDATE users SET hidden_at = 1 WHERE id = 'maker'");
+    expect(await page()).not.toContain('value="hide"');
+  });
+
+  it("writes only to the address the reporter left", async () => {
+    await send({ email: "me@example.com?bcc=other%40example.org" });
+    mocks.user = ADMIN;
+    expect(await page()).toContain('href="mailto:me@example.com%3Fbcc%3Dother%2540example.org"');
+  });
+
+  it("filters by reason, within a status", async () => {
+    await send({ details: "about a scam" });
+    await send({ reason: "spam", details: "about spam" });
+    await send({ reason: "spam", details: "more spam" });
+    mocks.user = ADMIN;
+    const spam = await page({ reason: "spam" });
+    expect(spam).toContain("Open (2)");
+    for (const label of ["All (3)", "Scam (1)", "Spam (2)", "Impersonation (0)"]) expect(spam).toContain(label);
+    expect(spam).toContain("about spam");
+    expect(spam).not.toContain("about a scam");
+    // The status tabs and the rows keep the reason.
+    expect(spam).toContain('href="/admin/reports?status=resolved&amp;reason=spam"');
+    expect(spam).toMatch(/href="\/admin\/reports\?reason=spam&amp;open=/);
+    expect(await page({ reason: "link" })).toContain("No open reports with the reason");
+    for (const reason of ["toString", "nope", "a\u0000"]) expect(await page({ reason })).toBe(await page());
+    expect(await listReports("open", 9, "spam")).toMatchObject({ total: 2, page: 1, pages: 1 });
+  });
+
+  it("still counts and shows a reason it no longer knows", async () => {
+    await query("INSERT INTO profile_reports (id, user_id, reason, created_at) VALUES ('old', 'maker', 'retired', ?)", [NOW]);
+    mocks.user = ADMIN;
+    const html = await page();
+    expect(html).toContain("All (1)");
+    expect(html).toContain("retired");
   });
 
   it("pages a long list and stays inside it", async () => {

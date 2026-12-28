@@ -131,16 +131,19 @@ export type PageAnalytics = {
   previousConverted: number;
 };
 
-function rangeStarts(range: AnalyticsRange, now: number) {
+/** The first moments of a range's days or months, oldest first, and of as many before them. */
+export function rangeStarts(range: AnalyticsRange, now: number) {
   if (range === "12m") {
     const d = new Date(now);
     const months = Array.from({ length: 12 }, (_, i) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 11 + i, 1));
-    return { starts: months, from: months[0], previousFrom: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 23, 1) };
+    const previousStarts = Array.from({ length: 12 }, (_, i) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 23 + i, 1));
+    return { starts: months, previousStarts, from: months[0], previousFrom: previousStarts[0] };
   }
   const size = range === "7d" ? 7 : 30;
   const today = dayStart(now);
   const starts = Array.from({ length: size }, (_, i) => today - (size - 1 - i) * DAY_MS);
-  return { starts, from: starts[0], previousFrom: starts[0] - size * DAY_MS };
+  const previousStarts = starts.map((start) => start - size * DAY_MS);
+  return { starts, previousStarts, from: starts[0], previousFrom: previousStarts[0] };
 }
 
 const emptyTotals = (): FunnelTotals => ({ views: 0, visitors: 0, starts: 0, supported: 0, cents: 0 });

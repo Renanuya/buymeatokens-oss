@@ -57,6 +57,8 @@ export type User = {
   leaderboardOptIn: boolean;
   /** When the creator last changed their page address (Unix ms), or null (see changeUsername). */
   usernameChangedAt: number | null;
+  /** When an admin took the page offline (Unix ms), or null. See getPublicCreator in page-creator.ts. */
+  hiddenAt: number | null;
   createdAt: number;
 };
 
@@ -101,6 +103,7 @@ function mapUser(r: Row): User {
     projectLanguage: str(r.project_language),
     leaderboardOptIn: r.leaderboard_opt_in === true,
     usernameChangedAt: num(r.username_changed_at),
+    hiddenAt: num(r.hidden_at),
     createdAt: num(r.created_at) ?? 0,
   };
 }
