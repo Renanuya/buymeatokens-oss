@@ -61,7 +61,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   loads, and the last toss lands on its place in "They cover the AI tokens." It replaces the logo and progress bar, so
   everyone sees it once more. It stays hidden for people who asked for less motion.
 - **The coin's rare side is a hologram, and so are the words beside it.** Once a toss lands on the BMT side, "AI tokens."
-  takes on the coin's shimmering colours. The coin no longer changes colour the moment it lands on that side.
+  takes on the coin's shimmering colours, and the coin can be tossed again once they have changed. The coin no longer
+  changes colour the moment it lands on that side.
 - **A page without support invites people** instead of telling every visitor "No supporters yet"
   ([#507](https://github.com/Renanuya/buymeatokens-oss/issues/507)).
 - **Shorter lists in the admin area.** Alerts show ten a page. The README scan lists 25 repositories a page and says how long ago

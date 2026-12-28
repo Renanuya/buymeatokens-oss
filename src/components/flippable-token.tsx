@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import styles from "./flippable-token.module.css";
 
 const METALLIC_KEY = "bmt-token-metallic";
+const HOLOGRAM_MS = 500; // how long "AI tokens." takes to turn into a hologram (.hologram in the CSS)
 const RIM_SEGMENTS = Array.from({ length: 48 }, (_, index) => ({
   "--rim-angle": `${index * 7.5}deg`,
   "--rim-light": `${52 + Math.cos(index * Math.PI / 24) * 20}%`,
@@ -41,6 +42,7 @@ export function FlippableToken() {
     back: boolean; from: number; to: number; x: number; height: number; tilt: number; duration: number;
   } | null>(null);
   const [idle, setIdle] = useState<"hop" | "spin" | null>(null);
+  const [settling, setSettling] = useState(false); // The BMT side was just found and the words beside it are changing.
   const [announcement, setAnnouncement] = useState("");
 
   // Before paint, so a returning visitor never sees the other side first.
@@ -74,7 +76,14 @@ export function FlippableToken() {
   function land(result: boolean) {
     setBack(result);
     setFlip(null);
-    busy.current = false;
+    if (result && !back) {
+      // No new toss until the words have finished changing, so the moment isn't cut short.
+      setSettling(true);
+      setTimeout(() => {
+        setSettling(false);
+        busy.current = false;
+      }, HOLOGRAM_MS);
+    } else busy.current = false;
     setAnnouncement(result ? (back ? "Metallic BMT token." : "BMT! You found the rare metallic token.") : "AI token. Flip again!");
     if (result) {
       try { localStorage.setItem(METALLIC_KEY, "1"); } catch { /* Keep the in-memory unlock. */ }
@@ -85,11 +94,11 @@ export function FlippableToken() {
     if (busy.current) return;
     const result = back || Math.random() < 0.1;
     setIdle(null);
+    busy.current = true;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       land(result);
       return;
     }
-    busy.current = true;
     setAnnouncement("");
     const turns = 3 + Math.floor(Math.random() * 4);
     const direction = Math.random() < 0.5 ? -1 : 1;
@@ -120,7 +129,7 @@ export function FlippableToken() {
         type="button"
         className={styles.button}
         aria-label="Flip the BMT token"
-        aria-disabled={Boolean(flip)}
+        aria-disabled={Boolean(flip) || settling}
         title="Flip the token"
         data-flipping={Boolean(flip)}
         data-idle={idle ?? "none"}
