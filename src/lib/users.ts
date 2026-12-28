@@ -122,6 +122,11 @@ export function getUserById(id: string) {
   return findOne("SELECT * FROM users WHERE id = ?", [id]);
 }
 
+/** The account a session belongs to, unless that session was logged out (see endSession in src/lib/session.ts). */
+export function getSessionUser(id: string, sessionHash: string) {
+  return findOne("SELECT * FROM users WHERE id = ? AND NOT EXISTS (SELECT 1 FROM ended_sessions WHERE session_hash = ?)", [id, sessionHash]);
+}
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A creator can change their page address once every this many days. */
 export const USERNAME_CHANGE_COOLDOWN_DAYS = 90;

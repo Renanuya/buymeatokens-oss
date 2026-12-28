@@ -81,7 +81,7 @@ Key modules in `src/lib`:
 | Module | Responsibility |
 |---|---|
 | `db.ts` | Connection, the schema and its automatic application ([database.md](database.md)) |
-| `session.ts` | Signed session cookie. The OAuth flow itself is in `src/app/api/auth/github/` |
+| `session.ts` | Signed session cookie, and the list of sessions that were logged out (`ended_sessions`). The OAuth flow itself is in `src/app/api/auth/github/` |
 | `github.ts`, `contributors.ts` | GitHub API: repo stats, the README brief for AI drafts, the Contributor badge |
 | `crypto.ts` | AES-256-GCM encryption of creators' Stripe keys with `ENCRYPTION_KEY`, HMAC signing |
 | `redact.ts` | `logError`, which blanks out anything shaped like a key before it reaches the logs |
