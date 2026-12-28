@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { noticeProject } from "@/app/notice-project";
 import type { ActionState } from "@/components/form-message";
-import { appUrl } from "@/lib/config";
+import { appUrl, isPreview } from "@/lib/config";
 import { assertConsent } from "@/lib/consent";
 import { encrypt } from "@/lib/crypto";
 import { setListing } from "@/lib/directory";
@@ -13,12 +14,14 @@ import { BASE, isEvmAddress } from "@/lib/usdc";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { isEmail } from "@/lib/paypal";
 import { parseProfileForm } from "@/lib/profile-form";
+import { dismissRepoNotice } from "@/lib/repo-notices";
 import { disableAlerts, rotateAlertsToken } from "@/lib/stream-alerts";
 import { formatDate } from "@/lib/format";
 import {
   changeUsername,
   getUserByUsername,
   nextUsernameChangeAt,
+  setHideNumbers,
   setPaypalEmail,
   setStripeKey,
   setUsdcAddress,
@@ -53,8 +56,16 @@ export async function updateProfileAction(_prev: ActionState, formData: FormData
   if (Object.keys(update).length === 0) return { error: "There was nothing to save." };
 
   await updateProfile(user.id, update);
+  if (update.projectUrl !== undefined) await noticeProject(user, update.projectUrl);
   refresh(user.username);
   return { message: "Saved. Your page is updated." };
+}
+
+/** "Got it" on a notice about a project from someone else's GitHub account. */
+export async function dismissRepoNoticeAction(formData: FormData): Promise<void> {
+  const user = await requireCreator();
+  await dismissRepoNotice(user, String(formData.get("creatorId") ?? ""), String(formData.get("repo") ?? ""));
+  revalidatePath("/dashboard");
 }
 
 /** The directory switch and its two picks. Values outside the fixed lists are refused, nothing is saved. */
@@ -65,6 +76,17 @@ export async function setDirectoryAction(input: { listed: boolean; category: str
   const ok = await setListing(user.id, { listed: input?.listed, category: input?.category, language: input?.language });
   if (ok) revalidatePath("/directory");
   return { ok };
+}
+
+/** Shows or hides the creator's supporter count and token amounts to the public. Badges and link previews follow when their caches end. */
+export async function setSupportNumbersAction(show: boolean): Promise<{ ok: boolean }> {
+  const user = await requireCreator();
+  if (typeof show !== "boolean") return { ok: false };
+  // Showing it again publishes something, so it needs the current Terms; hiding it never does.
+  if (show) assertConsent(user);
+  await setHideNumbers(user.id, !show);
+  refresh(user.username);
+  return { ok: true };
 }
 
 /** Why the creator can't move their page to `username` right now, or null when they can. Same rules as signup. */
@@ -131,6 +153,7 @@ export async function saveStripeKeyAction(_prev: ActionState, formData: FormData
     }
     return { error: "Restricted keys start with rk_live_ or rk_test_." };
   }
+  if (mode === "live" && isPreview()) return { error: "This is a test site. Use a key that starts with rk_test_." };
 
   try {
     await verifyRestrictedKey(key, appUrl());

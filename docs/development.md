@@ -147,8 +147,8 @@ Sign in with **Continue without GitHub** and enter one of these names to revisit
 | `demo-wallet` | PayPal and a USDC address, a one-time goal, paid and pending support |
 | `demo-full` | Everything filled in: monthly goal, thank-you note, socials, replies and likes, listed in the directory and on the leaderboard |
 
-- It only writes to a local `POSTGRES_URL` (the same rule as `isLocalDatabaseHost` in `src/lib/db.ts`) and refuses
-  to run while `PROD_POSTGRES_URL` is set.
+- It only writes to a local `POSTGRES_URL` (the same rule as `isLocalDatabaseHost` in `src/lib/db.ts`), or to a
+  [test site](maintainers/previews.md)'s own database, and refuses to run while `PROD_POSTGRES_URL` is set.
 - Running it again changes nothing. If one of the names already belongs to your own account, that creator is
   skipped. To start over, empty the database (`docker compose down -v`, then `docker compose up -d db`) and seed
   again.
@@ -175,6 +175,11 @@ Remove-Item Env:POSTGRES_URL
 
 - `npm test` runs Vitest against **PGlite**, an in-memory Postgres. It never reads `.env.local` or touches a real
   database. Tests are in `tests/`.
+- PGlite has one connection, so requests in a test never truly overlap. `npm run test:postgres` runs the payment and
+  webhook tests on a real Postgres, as CI does. With the database from `compose.yaml` running:
+  `TEST_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres npm run test:postgres`. Each file gets a new
+  database that is removed afterwards; your own data isn't touched. A new test file that mocks `src/lib/db` should use
+  `tests/support/test-db.ts`.
 - The build prerenders some pages that query the database. Pointing it at an unreachable URL, as above, keeps a
   local build from ever touching real data. CI does the same.
 

@@ -9,16 +9,12 @@ import { Message } from "@/components/form-message";
 import { ArrowUpRight } from "@/components/icons";
 import { SolidGlyph, Spinner } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
-import {
-  DescriptionField,
-  GOAL_START_UNITS,
-  GoalField,
-  ProjectFields,
-  RestingThankYou,
-  SocialFields,
-  ThankYouField,
-  TokenUseField,
-} from "@/components/profile-fields";
+import { DescriptionField } from "@/components/profile-fields/description-field";
+import { GOAL_START_UNITS, GoalField } from "@/components/profile-fields/goal-field";
+import { ProjectFields } from "@/components/profile-fields/project-fields";
+import { SocialFields } from "@/components/profile-fields/social-fields";
+import { RestingThankYou, ThankYouField } from "@/components/profile-fields/thank-you-field";
+import { TokenUseField } from "@/components/profile-fields/token-use-field";
 import { ReadmeQuickAdd } from "@/components/readme-quick-add";
 import { useReadmeCheck } from "@/components/use-readme-check";
 import { Button } from "@/components/ui/button";

@@ -138,6 +138,16 @@ describe("seedDatabaseUrl", () => {
     expect(seedDatabaseUrl({ POSTGRES_URL: "postgres://u:p@db:5432/x" })).toContain("@db:");
   });
 
+  it("accepts a test site's Neon database, and only there", () => {
+    const neon = "postgres://u:p@ep-test-1.eu-central-1.aws.neon.tech/neondb?sslmode=require";
+    expect(seedDatabaseUrl({ POSTGRES_URL: neon, VERCEL_ENV: "preview" })).toBe(neon);
+    expect(() => seedDatabaseUrl({ POSTGRES_URL: neon })).toThrow(/Refusing/);
+    expect(() => seedDatabaseUrl({ POSTGRES_URL: neon, VERCEL_ENV: "production" })).toThrow(/Refusing/);
+    for (const host of ["db.example.supabase.co", "neon.tech.example.com"]) {
+      expect(() => seedDatabaseUrl({ POSTGRES_URL: `postgres://u:p@${host}/x`, VERCEL_ENV: "preview" })).toThrow(/Refusing/);
+    }
+  });
+
   it("refuses a remote host, a missing URL and any production URL", () => {
     expect(() => seedDatabaseUrl({ POSTGRES_URL: "postgres://u:p@db.example.supabase.co:5432/postgres" })).toThrow(/Refusing/);
     expect(() => seedDatabaseUrl({})).toThrow(/POSTGRES_URL/);

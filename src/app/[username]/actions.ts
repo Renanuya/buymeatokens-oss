@@ -15,7 +15,7 @@ import { createDonationCheckout } from "@/lib/stripe";
 import { isTxHash } from "@/lib/usdc";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { attemptUsdcPayment, openUsdcPayment, type UsdcAttempt } from "@/lib/usdc-payments";
-import { getUserByUsername } from "@/lib/users";
+import { getPublicCreator } from "@/lib/page-creator";
 import { clampInt } from "@/lib/validation";
 import { classifyVisit, encodeSource } from "@/lib/visit-source";
 
@@ -34,7 +34,7 @@ export async function startPaypal(formData: FormData) {
   const supporterName = String(formData.get("name") ?? "").trim().slice(0, SUPPORTER_NAME_MAX);
   const message = String(formData.get("message") ?? "").trim().slice(0, SUPPORT_MESSAGE_MAX);
 
-  const creator = await getUserByUsername(username);
+  const creator = await getPublicCreator(username);
   if (!creator?.username) redirect("/");
   if (!creator.paypalEmail) redirect(`/${creator.username}?error=setup`);
   if (!(await takeCheckout(await headers()))) redirect(`/${creator.username}?error=busy`);
@@ -80,7 +80,7 @@ export async function confirmUsdcPayment(input: {
     return { ok: false, message: "That doesn't look like a transaction hash. It starts with 0x and has 64 characters." };
   }
 
-  const creator = await getUserByUsername(String(input.username).toLowerCase());
+  const creator = await getPublicCreator(String(input.username).toLowerCase());
   if (!creator?.username || !creator.usdcAddress) {
     return { ok: false, message: "This creator isn't accepting USDC right now." };
   }
@@ -133,7 +133,7 @@ export async function startCheckout(formData: FormData) {
   const supporterName = String(formData.get("name") ?? "").trim().slice(0, SUPPORTER_NAME_MAX);
   const message = String(formData.get("message") ?? "").trim().slice(0, SUPPORT_MESSAGE_MAX);
 
-  const creator = await getUserByUsername(username);
+  const creator = await getPublicCreator(username);
   if (!creator?.username) redirect("/");
   if (!creator.stripeKeyEnc || !creator.stripeMode) redirect(`/${creator.username}?error=setup`);
   const stripeKeyEnc = creator.stripeKeyEnc;

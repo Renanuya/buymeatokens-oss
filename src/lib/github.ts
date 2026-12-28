@@ -92,6 +92,22 @@ export async function topRepos(login: string): Promise<RepoSuggestion[]> {
     .map((r) => ({ name: r.name, url: r.html_url, stars: r.stargazers_count, description: r.description ?? "" }));
 }
 
+export type RepoOwner = { id: string; login: string; organization: boolean; fullName: string };
+
+/** Who owns `repo` now, also after a rename or a transfer. Null when GitHub can't be asked or doesn't show the repo. */
+export async function repoOwner(repo: string): Promise<RepoOwner | null> {
+  const data = await gh<{ full_name?: string; owner?: { id?: number; login?: string; type?: string } }>(`/repos/${repo}`);
+  if (!data?.owner?.id || !data.owner.login) return null;
+  return { id: String(data.owner.id), login: data.owner.login, organization: data.owner.type === "Organization", fullName: data.full_name ?? repo };
+}
+
+/** Whether `login` shows on the organization's public member list. Null when GitHub can't be asked. */
+export async function isPublicOrgMember(org: string, login: string): Promise<boolean | null> {
+  const res = await ghFetch(`/orgs/${encodeURIComponent(org)}/public_members/${encodeURIComponent(login)}`);
+  if (res?.status === 204) return true;
+  return res?.status === 404 ? false : null;
+}
+
 export type RepoStats = {
   fullName: string;
   url: string;

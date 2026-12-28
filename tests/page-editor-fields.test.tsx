@@ -32,7 +32,9 @@ vi.mock("../src/components/use-readme-check", () => ({ useReadmeCheck: () => [nu
 
 const { Field, InputGroup } = await import("../src/components/ui/field");
 const { Message } = await import("../src/components/form-message");
-const { GoalField, SocialFields, ThankYouField } = await import("../src/components/profile-fields");
+const { GoalField } = await import("../src/components/profile-fields/goal-field");
+const { SocialFields } = await import("../src/components/profile-fields/social-fields");
+const { ThankYouField } = await import("../src/components/profile-fields/thank-you-field");
 const { NameEditor } = await import("../src/app/dashboard/settings/page-editor");
 const { SOCIAL_NETWORKS, normalizeSocial, socialsFromForm } = await import("../src/lib/socials");
 

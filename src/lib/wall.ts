@@ -1,5 +1,6 @@
 import { INTER_TIGHT_600, INTER_TIGHT_700, type BadgeFont } from "./badge-font";
 import { INK, IRIS_INK, LILAC, LILAC_SOFT, WHITE, badgeIcon, baselineFor, esc, logo, n, run, wrap, type Run } from "./badge";
+import { PALETTE } from "./palette";
 import { TEST_MARK, type WallTheme } from "./badge-options";
 import { compactNumber, formatTokens, oneLine } from "./format";
 
@@ -8,7 +9,7 @@ export type { WallTheme };
 // The README supporter wall: a card with the creator's recent supporters by name, the totals and a button.
 //
 //   ┌──────────────────────────────────────────────┐
-//   │ (</>)  Supported by 14 people     [ 42M tokens ]│
+//   │ (logo) Supported by 14 people     [ 42M tokens ]│
 //   │ (G) Grace Hopper          (L) Linus           │
 //   │ (A) Ada                   (M) Margaret        │
 //   │ (K) Ken                   (+9) more supporters │
@@ -20,7 +21,7 @@ export type { WallTheme };
 // character the embedded font doesn't have (CJK, emoji, …) is written as plain SVG text in the viewer's system font,
 // and shortened with an estimate of its width instead.
 
-const FUEL = "#aeb8fa";
+const FACES = [PALETTE.light.lilac, PALETTE.light.fuel, PALETTE.light["lilac-soft"]];
 const W = 480;
 const PAD = 20;
 const GAP = 16;
@@ -33,14 +34,14 @@ const FALLBACK_FONT = "'Inter Tight',Inter,-apple-system,BlinkMacSystemFont,'Seg
 
 const THEMES = {
   light: {
-    bg: WHITE, fg: INK, muted: "#6b6b70", edge: INK, edgeOpacity: 0.12, line: INK, lineOpacity: 0.08,
-    tile: LILAC, tileInk: INK, chip: LILAC_SOFT, chipInk: IRIS_INK, faces: [LILAC, FUEL, "#e3e6fd"], faceInk: INK,
+    bg: WHITE, fg: INK, muted: PALETTE.light.muted, edge: INK, edgeOpacity: 0.12, line: INK, lineOpacity: 0.08,
+    chip: LILAC_SOFT, chipInk: IRIS_INK, faces: FACES, faceInk: INK,
     more: LILAC_SOFT, moreInk: IRIS_INK, cta: INK, ctaInk: WHITE,
   },
   dark: {
-    bg: INK, fg: WHITE, muted: "#a1a1a6", edge: WHITE, edgeOpacity: 0.14, line: WHITE, lineOpacity: 0.1,
-    tile: LILAC, tileInk: INK, chip: LILAC, chipInk: INK, faces: [LILAC, FUEL, "#e3e6fd"], faceInk: INK,
-    more: "#34343a", moreInk: WHITE, cta: LILAC, ctaInk: INK,
+    bg: INK, fg: WHITE, muted: PALETTE.dark.muted, edge: WHITE, edgeOpacity: 0.14, line: WHITE, lineOpacity: 0.1,
+    chip: LILAC, chipInk: INK, faces: FACES, faceInk: INK,
+    more: PALETTE.dark["tile-active"], moreInk: WHITE, cta: LILAC, ctaInk: INK,
   },
 } as const satisfies Record<WallTheme, unknown>;
 
@@ -113,6 +114,8 @@ export type WallData = {
   units: number;
   /** Recent supporter names, newest first. */
   names: string[];
+  /** The creator hides the numbers: no count or total is drawn, and no words that say there are no supporters. */
+  hideNumbers?: boolean;
 };
 
 /** `page` is the address shown in the footer, e.g. "buymeatokens.com/maya"; `test` marks the total as test support. */
@@ -127,13 +130,14 @@ export function renderWall(data: WallData, theme: WallTheme = "light", page = "b
   const parts: string[] = [];
   const headY = PAD + 16;
 
-  // Header: the logo tile, the headline and the token total.
-  parts.push(`<circle cx="${PAD + 16}" cy="${headY}" r="16" fill="${t.tile}"/>`);
-  parts.push(logo(PAD + 8, headY - 8, 16, t.tileInk, 1.8));
-  const headline = people === 0 ? "Be the first supporter" : `Supported by ${people.toLocaleString("en-US")} ${people === 1 ? "person" : "people"}`;
+  // Header: the logo, the headline and the token total.
+  parts.push(logo(PAD, headY - 16, 32, t.bg));
+  const headline = data.hideNumbers
+    ? people === 0 ? "Support my work" : "Thank you to my supporters"
+    : people === 0 ? "Be the first supporter" : `Supported by ${people.toLocaleString("en-US")} ${people === 1 ? "person" : "people"}`;
   const title = run(INTER_TIGHT_700, headline, 15.5, -0.01);
   parts.push(title.svg(PAD + 32 + 12, baselineFor(INTER_TIGHT_700, 15.5, headY), t.fg));
-  if (people > 0) {
+  if (people > 0 && !data.hideNumbers) {
     const chip = run(INTER_TIGHT_700, `${test ? TEST_MARK : ""}${formatTokens(data.units)} tokens`, 12.5, -0.005);
     const chipW = chip.width + 22;
     const chipX = W - PAD - chipW;
@@ -159,7 +163,7 @@ export function renderWall(data: WallData, theme: WallTheme = "light", page = "b
       const cy = bodyY + Math.floor(i / 2) * ROW_H + FACE / 2;
       parts.push(`<circle cx="${n(x + FACE / 2)}" cy="${n(cy)}" r="${FACE / 2}" fill="${t.more}"/>`);
       parts.push(badgeIcon("plus", x + FACE / 2 - 5, cy - 5, 10, t.moreInk));
-      const label = `${compactNumber(more)} more ${more === 1 ? "supporter" : "supporters"}`;
+      const label = data.hideNumbers ? "More supporters" : `${compactNumber(more)} more ${more === 1 ? "supporter" : "supporters"}`;
       parts.push(run(INTER_TIGHT_600, label, 14).svg(x + FACE + 10, baselineFor(INTER_TIGHT_600, 14, cy), t.muted));
     }
     bodyBottom = bodyY + (Math.ceil(cells / 2) - 1) * ROW_H + FACE;
@@ -188,9 +192,9 @@ export function renderWall(data: WallData, theme: WallTheme = "light", page = "b
     `<rect x=".5" y=".5" width="${W - 1}" height="${h - 1}" rx="15.5" fill="none" stroke="${t.edge}" stroke-opacity="${t.edgeOpacity}"/>`;
   const said = test ? `Test mode. ${headline}` : headline;
   const summary = people === 0
-    ? "Be the first to buy me AI tokens"
+    ? data.hideNumbers ? "Buy me AI tokens" : "Be the first to buy me AI tokens"
     : shown.length === 0
       ? said
-      : `${said}: ${[...shown, ...(more > 0 ? [`${more} more`] : [])].join(", ")}`;
+      : `${said}: ${[...shown, ...(more > 0 ? [data.hideNumbers ? "and more" : `${more} more`] : [])].join(", ")}`;
   return wrap(W, h, esc(summary), card + parts.join(""));
 }

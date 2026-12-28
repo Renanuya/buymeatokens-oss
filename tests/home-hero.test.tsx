@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { CoinBody } from "../src/components/flippable-token";
 import { HERO_SLOGAN, HomeHero } from "../src/components/home-hero";
 
 import { bundleTile } from "../src/components/support-controls";
@@ -37,5 +38,19 @@ describe("homepage hero heading", () => {
   it("lifts the line's mask for the coin's focus ring, which is taller than the line", () => {
     const css = readFileSync("src/components/flippable-token.module.css", "utf8");
     expect(css).toMatch(/\.headline:has\([^{]*\.button:focus-visible\) :global\(\.reveal-line\) \{ overflow: visible; \}/);
+  });
+});
+
+describe("the coin's BMT side", () => {
+  it("is metallic before a toss lands on it too, so its colour doesn't jump on landing", () => {
+    const bmtSide = (unlocked: boolean) => renderToStaticMarkup(<CoinBody unlocked={unlocked} />).match(/<span class="[^"]*"><span class="[^"]*">BMT/)?.[0];
+    expect(bmtSide(false)).toContain("early-supporter-badge");
+    expect(bmtSide(false)).toBe(bmtSide(true));
+  });
+
+  it("can't be tossed again until the words beside it have become a hologram", () => {
+    const lock = readFileSync("src/components/flippable-token.tsx", "utf8").match(/HOLOGRAM_MS = (\d+)/)?.[1];
+    const fade = readFileSync("src/components/flippable-token.module.css", "utf8").match(/\.hologram \{ transition: color ([\d.]+)s/)?.[1];
+    expect(Number(lock)).toBe(Number(fade) * 1000);
   });
 });

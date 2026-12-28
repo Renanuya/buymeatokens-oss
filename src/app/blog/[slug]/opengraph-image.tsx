@@ -2,6 +2,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
+import { CoinMark } from "@/components/coin-mark";
+import { PALETTE } from "@/lib/palette";
 import { categoryOf } from "@/lib/blog";
 import { cachedPost } from "@/lib/blog-cache";
 
@@ -14,11 +16,7 @@ export const contentType = "image/png";
 export const revalidate = 300;
 export const generateStaticParams = () => [];
 
-const INK = "#1c1c1e";
-const PAPER = "#f6f6f1";
-const LILAC = "#cdd2fb";
-const IRIS = "#5b6cf2";
-const MUTED = "#66666b";
+const { ink: INK, paper: PAPER, lilac: LILAC, iris: IRIS, muted: MUTED } = PALETTE.light;
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const post = await cachedPost((await params).slug);
@@ -47,17 +45,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div style={{ width: 56, height: 56, borderRadius: 16, background: INK, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <svg width="34" height="34" viewBox="0 0 16 16" fill="none">
-                <path
-                  d="M5.5 4.75 2.25 8l3.25 3.25M10.5 4.75 13.75 8l-3.25 3.25M9 3.25 7 12.75"
-                  stroke="#ffffff"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </div>
+            <CoinMark size={56} />
             <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-1.2px" }}>buymeatokens</div>
             <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: "-1.2px", color: MUTED }}>/ blog</div>
           </div>

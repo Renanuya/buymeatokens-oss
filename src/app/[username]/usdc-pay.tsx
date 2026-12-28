@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { CopyButton } from "@/components/copy-button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Message } from "@/components/form-message";
 import { ArrowUpRight } from "@/components/icons";
 import { PlatformFee } from "@/components/platform-fee";

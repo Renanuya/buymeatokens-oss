@@ -3,8 +3,8 @@ name: Deploy
 # Production follows main: when CI passes for a push to main, that exact commit is deployed to Vercel. Vercel builds
 # it, as `npx vercel deploy --prod` from a clean checkout of main would. See docs/maintainers/releasing.md.
 #
-# This is the only workflow with a credential. It never runs for a pull request, so code from a fork never runs next to
-# the deploy token, and the token lives in the `production` environment, which only main can use.
+# It never runs for a pull request, so code from a fork never runs next to the deploy token, and the token lives in the
+# `production` environment, which only main can use. preview-deploy.yml uses it too, for test sites.
 on:
   workflow_run:
     workflows: [CI]

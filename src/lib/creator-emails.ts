@@ -1,21 +1,19 @@
 import { appUrl } from "./config";
 import { num, query, str } from "./db";
 import { deliverEmail, emailConfigured, liveEmailEnabled, testEmailRecipient } from "./email";
-import { chipPanel, readmePreview, renderEmail, stepList, type Step } from "./email-layout";
+import { mailButton, mailSignature, mailText, renderMail, type MailLink } from "./email-layout";
 import { oneLine, shortName } from "./format";
 import { USDC_PAUSED } from "./usdc-status";
 
 export const WELCOME_TEMPLATE = "creator-welcome-v2";
 export const REMINDER_TEMPLATE = "creator-followup-v2";
 /** Part of preview-test slot names, so each new design can be test-sent once more. Live slots never change with it. */
-const EMAIL_DESIGN = "letter-v2";
+const EMAIL_DESIGN = "note-v7";
 export const REMINDER_DELAY = 60 * 60 * 1000;
 const RETRY_DELAY = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
 
-const PAYMENT_OPTIONS = USDC_PAUSED ? ["PayPal", "Stripe"] : ["PayPal", "Stripe", "USDC on Base"];
 const PAYMENT_OPTIONS_TEXT = USDC_PAUSED ? "PayPal or Stripe" : "PayPal, Stripe or USDC on Base";
-const PAID_TO = USDC_PAUSED ? "Paid straight to your account." : "Paid straight to your account or wallet.";
 
 export type CreatorEmailKind = "welcome" | "payment" | "badge";
 export type CreatorEmailResult = "sent" | "skipped" | "not_configured" | "failed" | "unknown" | "test_mode";
@@ -110,77 +108,65 @@ export function nextReminderKind(user: Pick<CreatorEmailRecipient, "hasPaymentMe
   return user.copied ? null : "badge";
 }
 
+type CreatorEmail = { subject: string; preheader: string; text: string; html: string; fromName: string };
+
+/** These notes come from a person; the address stays the one in EMAIL_FROM. */
+const PERSONAL_FROM = "Renan from buymeatokens";
+
+/** A paragraph, one with links in it, or (a link on its own) the button. */
+type NotePart = string | (string | MailLink)[] | MailLink;
+const isButton = (part: NotePart): part is MailLink => typeof part !== "string" && !Array.isArray(part);
+/** A paragraph's words; `link` writes a link in it. */
+const words = (part: string | (string | MailLink)[], link: (l: MailLink) => string) =>
+  [part].flat().map((piece) => (typeof piece === "string" ? piece : link(piece))).join("");
+
+/** A short note from Renan with the shared footer. `reason` says why the creator got it. The inbox shows its first lines. */
+export function noteFromRenan(subject: string, name: string, body: NotePart[], reason: string): CreatorEmail {
+  const parts: NotePart[] = [`Hi ${name},`, ...body];
+  return {
+    subject,
+    preheader: parts.flatMap((part) => (isButton(part) ? [] : [words(part, (l) => l.label)])).slice(0, 2).join(" "),
+    text: [...parts.map((part) => (isButton(part) ? `${part.label}: ${part.url}` : words(part, (l) => `${l.label} (${l.url})`))),
+      "Renan\nFounder, buymeatokens", reason].join("\n\n"),
+    html: renderMail({
+      title: subject,
+      body: parts.map((part) => (isButton(part) ? mailButton(part.label, part.url) : mailText(part))).join("\n") + mailSignature,
+      reason,
+    }),
+    fromName: PERSONAL_FROM,
+  };
+}
+
 /**
- * One message, one purpose, one button. No code blocks or external assets.
- * Each email carries one small visual for its step: the setup checklist, the payment options, or
- * the README badge as visitors will see it.
+ * One message, one purpose, at most one button, in wording Renan approved: don't add to it. The welcome has no button on
+ * purpose; the one thing it asks for is a reply.
  */
-export function creatorEmail(user: Pick<CreatorEmailRecipient, "name" | "username">, kind: CreatorEmailKind) {
+export function creatorEmail(user: Pick<CreatorEmailRecipient, "name" | "username">, kind: CreatorEmailKind): CreatorEmail {
   const name = shortName(oneLine(user.name)) || user.username || "there";
   const base = appUrl();
   const hasPage = Boolean(user.username);
   const claimPage = { label: "Set up my page", url: `${base}/onboarding` };
-  const reminderFooter = "A one-time reminder about finishing your buymeatokens setup.";
-  const steps: Step[] = [
-    { title: "Claim your page", detail: "Pick the name supporters will visit", state: hasPage ? "done" : "now" },
-    { title: "Connect payments", detail: PAYMENT_OPTIONS_TEXT, state: hasPage ? "now" : "next" },
-    { title: "Add your README badge", detail: "Let visitors find your page", state: "next" },
-  ];
-  const content = {
-    welcome: {
-      subject: "Welcome to buymeatokens",
-      preheader: "Three short steps between you and your first supporter.",
-      eyebrow: "Welcome aboard",
-      heading: "Three steps to your first supporter.",
-      paragraphs: [
-        "Thanks for joining buymeatokens. It gives your community a simple way to fund the AI tokens you build with.",
-        hasPage ? "Your page is already claimed. Next, connect a payment method from your dashboard."
-          : "Start by claiming your page name. It only takes a moment.",
-      ],
-      visual: stepList(steps),
-      textVisual: steps.map((s, i) => `${i + 1}. ${s.title}${s.state === "done" ? " (done)" : ""}`),
-      button: hasPage ? { label: "Open my dashboard", url: `${base}/dashboard` } : claimPage,
-      footer: "You're receiving this because you just signed up with GitHub.",
-    },
-    payment: {
-      subject: "Connect a payment method to start receiving support",
-      preheader: hasPage ? "Your page is ready. One step left before anyone can support you."
-        : "Claim your page and connect a payment method to start receiving support.",
-      eyebrow: hasPage ? "Step 2 of 3" : "Step 1 of 3",
-      heading: "Ready for your first supporter?",
-      paragraphs: hasPage ? [
-        "Your page is ready, but supporters can't buy you tokens until a payment method is connected.",
-        "Use whichever option works for you. You can add more later.",
-      ] : [
-        "Your account is ready, but you haven't claimed your page yet, so supporters can't buy you tokens.",
-        "Pick a page name, then connect whichever payment option works for you.",
-      ],
-      visual: chipPanel("Ways to get paid", PAYMENT_OPTIONS, `${PAID_TO} 0% platform commission.`),
-      textVisual: [`Options: ${PAYMENT_OPTIONS_TEXT}. Paid straight to you, 0% platform commission.`],
-      button: hasPage ? { label: "Add a payment method", url: `${base}/dashboard/stripe` } : claimPage,
-      footer: reminderFooter,
-    },
-    badge: {
-      subject: "Your README badge is ready to share",
-      preheader: "One line in your README and people can find your page.",
-      eyebrow: "Step 3 of 3",
-      heading: "Let people find your page.",
-      paragraphs: [
-        "Your payment method is connected, so your page can receive support. The last step is helping people find it.",
-        "Add your badge to a project README. Visitors can click it to land on your page and buy you tokens.",
-      ],
-      visual: readmePreview(),
-      textVisual: [],
-      button: hasPage ? { label: "Get my README badge", url: `${base}/dashboard#readme-badge` } : claimPage,
-      footer: reminderFooter,
-    },
-  }[kind];
-  const text = [`Hi ${name},`, "", content.heading, "", ...content.paragraphs.flatMap((p) => [p, ""]),
-    ...(content.textVisual.length ? [...content.textVisual, ""] : []),
-    `${content.button.label}: ${content.button.url}`, "", "Stuck on anything? Just reply to this email.", "",
-    "Renan", "Founder, buymeatokens", "", content.footer].join("\n");
-  const html = renderEmail({ ...content, title: content.subject, greeting: `Hi ${name},` });
-  return { subject: content.subject, preheader: content.preheader, text, html };
+  const reminder = "This is a one-time reminder about setting up your buymeatokens page.";
+  switch (kind) {
+    case "welcome":
+      return noteFromRenan("Thanks for signing up", name, [
+        "I'm Renan, I made buymeatokens. Thank you for signing up.",
+        "It's still early, so if anything is confusing, missing or annoying, just reply to this. Even one sentence helps.",
+      ], "You got this email because you signed up to buymeatokens with GitHub.");
+    case "payment":
+      return noteFromRenan("Your page can't take payments yet", name, [
+        hasPage ? `Your page is up, but there's no way to pay you on it yet. Connect ${PAYMENT_OPTIONS_TEXT} and it's ready:`
+          : `Your page doesn't have a name yet, so nobody can pay you on it. Pick one, then connect ${PAYMENT_OPTIONS_TEXT}:`,
+        hasPage ? { label: "Add a payment method", url: `${base}/dashboard/stripe` } : claimPage,
+        "If you got stuck on this step, reply and tell me where.",
+      ], reminder);
+    case "badge":
+      return noteFromRenan("Put your page in your README", name, [
+        "Your page can take payments now. The next thing is getting people to it, and your README is a good place to start. Here's the badge to paste in:",
+        hasPage ? { label: "Get your badge", url: `${base}/dashboard#readme-badge` } : claimPage,
+        "If it doesn't look right in your README, reply and tell me.",
+      ], reminder);
+  }
 }
 
 /**
@@ -188,10 +174,10 @@ export function creatorEmail(user: Pick<CreatorEmailRecipient, "name" | "usernam
  * overlap; only an explicit rejection can be claimed again.
  */
 export async function deliverOnce(mail: {
-  userId: string; template: string; to: string; subject: string; html: string; text: string;
+  userId: string; template: string; to: string; subject: string; html: string; text: string; fromName?: string;
   retryDelay?: number; onClaim?: () => Promise<unknown>;
 }): Promise<"sent" | "failed" | "unknown" | "skipped"> {
-  const { userId, template, to, subject, html, text } = mail;
+  const { userId, template, to, subject, html, text, fromName } = mail;
   const claim = await query(
     `INSERT INTO creator_email_deliveries (user_id, template, status, attempted_at)
      VALUES (?, ?, 'sending', ?)
@@ -204,7 +190,7 @@ export async function deliverOnce(mail: {
   );
   if (!claim.rows.length) return "skipped";
   await mail.onClaim?.();
-  const outcome = await deliverEmail({ html, text, to, subject, idempotencyKey: `${template}-${userId}` });
+  const outcome = await deliverEmail({ html, text, to, subject, fromName, idempotencyKey: `${template}-${userId}` });
   const status = outcome.status === "accepted" ? "sent" : outcome.status === "unknown" ? "unknown" : "failed";
   await query("UPDATE creator_email_deliveries SET status = ?, sent_at = ?, provider_id = ? WHERE user_id = ? AND template = ?",
     [status, status === "sent" ? Date.now() : null, outcome.status === "accepted" ? outcome.id : null, userId, template]);
@@ -213,7 +199,7 @@ export async function deliverOnce(mail: {
 
 async function deliver(user: CreatorEmailRecipient, kind: CreatorEmailKind, test = false): Promise<CreatorEmailResult> {
   const slot = kind === "welcome" ? WELCOME_TEMPLATE : REMINDER_TEMPLATE;
-  const { subject, html, text } = creatorEmail(user, kind);
+  const { subject, html, text, fromName } = creatorEmail(user, kind);
   const status = await deliverOnce({
     userId: user.id,
     // Reminder branches share ONE live slot. A payment reminder can never be followed by a third badge email.
@@ -222,6 +208,7 @@ async function deliver(user: CreatorEmailRecipient, kind: CreatorEmailKind, test
     subject: test ? `[TEST] ${subject}` : subject,
     html,
     text,
+    fromName,
     retryDelay: test ? 0 : RETRY_DELAY,
     onClaim: async () => {
       if (!test && kind !== "welcome") await query("UPDATE creator_email_flows SET reminder_kind = ? WHERE user_id = ?", [kind, user.id]);

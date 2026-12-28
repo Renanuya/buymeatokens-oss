@@ -105,7 +105,7 @@ describe("/terms and /privacy", () => {
     expect(unfilledPlaceholders(doc.markdown)).toEqual([]);
     expect(doc.markdown).toContain("then remove it within 30 days");
     expect(doc.markdown).toContain("Technical logs are kept for 90 days.");
-    expect(doc.markdown).toContain("Last updated: December 26, 2026.");
+    expect(doc.markdown).toContain("Last updated: December 28, 2026.");
     expect(doc.markdown).toContain(
       "Hosting, database and email providers process data for us under their own terms: Vercel (hosting and visit counts), Supabase (database) and Mailjet (email delivery).",
     );
@@ -113,7 +113,7 @@ describe("/terms and /privacy", () => {
       "are sent to Groq to draft their project description. Without a GitHub repository, the project name, link and " +
         "token use they saved for their public page are sent instead. No account data is sent with it.",
     );
-    expect(doc.markdown).toContain("send you account emails: a welcome, at most one setup reminder, and an email when someone supports you");
+    expect(doc.markdown).toContain("send you account emails: a welcome, at most one setup reminder, an email when someone supports you");
     expect(doc.markdown).toContain("- We do not use advertising tools. The only outside analytics tool is Vercel Web Analytics");
     expect(doc.markdown).toContain("we do not send visits to creator pages, the dashboard or private links");
     expect(doc.markdown).toContain("No cookies are used and no IP address is stored");
@@ -208,7 +208,7 @@ describe("the layout of the legal pages", () => {
     const dialog = renderToStaticMarkup(<LegalMarkdown newTabLinks>{legalPageParts(getLegalDocument("privacy")).body}</LegalMarkdown>);
     for (const html of [pages[1].html, dialog]) {
       const cells = [...html.matchAll(/<td[^>]*data-label="([^"]+)"/g)].map((match) => match[1]);
-      expect(cells).toHaveLength(21);
+      expect(cells).toHaveLength(27);
       expect(cells.slice(0, 3)).toEqual(["Who", "Data", "Why"]);
       expect(html).toContain('<table role="table">');
     }

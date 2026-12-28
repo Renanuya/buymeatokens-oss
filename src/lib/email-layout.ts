@@ -1,6 +1,10 @@
-// Shared shell for account emails. Tables and inline styles only: no images, web fonts, scripts or
-// tracking, and exactly one link (the call to action). Light by default; Apple Mail, iOS Mail and
-// other clients that honour prefers-color-scheme also get a matching dark theme.
+// Shared shells for account emails. Tables and inline styles only: no web fonts, scripts or
+// tracking, and no images but the logo. Light by default; Apple Mail, iOS Mail and other clients that honour prefers-color-scheme
+// also get a matching dark theme. Colours use background-color and bgcolor, never the background shorthand,
+// which some mail tools drop.
+
+import { DISCORD_URL, SOURCE_URL, appUrl } from "./config";
+import { PALETTE } from "./palette";
 
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -13,16 +17,9 @@ const SANS = "Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica
 const DISPLAY = `'Inter Tight',${SANS}`;
 const MONO = "'JetBrains Mono',SFMono-Regular,Menlo,Consolas,'Courier New',monospace";
 
-const INK = "#1c1c1e";
-const BODY = "#404046";
-const MUTED = "#6b6b70";
-const LINE = "#e3e2dc";
-const PAPER = "#f6f6f1";
-const LILAC = "#cdd2fb";
-const IRIS = "#5b6cf2";
-/** Iris for small text: the site's own accent text colour, readable on white. */
-const IRIS_TEXT = "#4150cf";
-const WHITE = "#ffffff";
+// Every colour comes from the site's theme.
+const { ink: INK, muted: MUTED, line: LINE, paper: PAPER, surface: WHITE, "accent-text": ACCENT, action: ACTION, "on-action": ON_ACTION } = PALETTE.light;
+const DARK = PALETTE.dark;
 
 const TABLE = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
 
@@ -40,22 +37,16 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
 .cta-a{display:block!important;text-align:center!important}
 }
 ${DARK_MEDIA}{
-.bg-page{background-color:#1a1b1e!important}
-.bg-card{background-color:#242427!important;border-color:#36363c!important}
-.bg-panel{background-color:#1d1e21!important;border-color:#36363c!important}
-.b-line{border-color:#36363c!important}
-.t-ink{color:#f4f4ef!important}
-.t-body{color:#cacacf!important}
-.t-muted{color:#9d9da3!important}
-.t-accent{color:#aeb8fa!important}
-.mark{background-color:#cdd2fb!important;color:#1c1c1e!important}
-.cta-td{background-color:#cdd2fb!important}
-.cta-a{color:#1c1c1e!important;border-color:#cdd2fb!important}
-.dot-done{background-color:#f4f4ef!important;color:#1c1c1e!important}
-.dot-now{background-color:#aeb8fa!important;color:#1c1c1e!important}
-.dot-next{border-color:#4a4a52!important;color:#8a8a90!important}
-.chip{background-color:#1d1e21!important;border-color:#3a3a40!important;color:#f4f4ef!important}
-.badge{border-color:#4a4a52!important}
+.bg-page{background-color:${DARK.paper}!important}
+.bg-card{background-color:${DARK.surface}!important;border-color:${DARK.line}!important}
+.bg-panel{background-color:${DARK.surface}!important;border-color:${DARK.line}!important}
+.bg-card .bg-panel{background-color:${DARK.tile}!important}
+.b-line{border-color:${DARK.line}!important}
+.t-ink{color:${DARK.ink}!important}
+.t-muted{color:${DARK.muted}!important}
+.t-accent{color:${DARK["accent-text"]}!important}
+.cta-td{background-color:${DARK.action}!important}
+.cta-a{color:${DARK["on-action"]}!important;border-color:${DARK.action}!important}
 }`;
 
 /** Vertical spacing that Outlook respects (it ignores margins on tables). */
@@ -63,78 +54,20 @@ function block(html: string, top: number, bottom: number) {
   return `<table ${TABLE} width="100%"><tr><td style="padding:${top}px 0 ${bottom}px">${html}</td></tr></table>`;
 }
 
-export type Step = { title: string; detail: string; state: "done" | "now" | "next" };
+/**
+ * The logo: the site's own logo file, so a new logo also shows in emails that were already sent. It is the only image
+ * in an email. Its alt text is empty because the name stands beside it, also when an email app blocks images.
+ */
+const logo = (size: 24 | 30) => `<table ${TABLE}><tr>
+<td width="${size}" valign="middle" style="width:${size}px;font-size:0;line-height:0"><img src="${esc(appUrl())}/images/logo.png" width="${size}" height="${size}" alt="" style="display:block;width:${size}px;height:${size}px;border:0"></td>
+<td class="t-ink" style="padding-left:9px;font-family:${DISPLAY};font-size:${size === 30 ? 18 : 16}px;line-height:${size}px;font-weight:700;letter-spacing:-.5px;color:${INK}">buymeatokens</td>
+</tr></table>`;
 
-/** Numbered setup checklist: done steps get a check, the current one is highlighted. */
-export function stepList(steps: Step[]) {
-  const dot = (step: Step, n: number) => {
-    const base = `align="center" valign="middle" style="border-radius:999px;font-family:${SANS};font-size:12px;font-weight:700;mso-line-height-rule:exactly;`;
-    if (step.state === "done") {
-      return `<td class="dot-done" width="24" height="24" bgcolor="${INK}" ${base}width:24px;height:24px;line-height:24px;background-color:${INK};color:${WHITE}">&#10003;</td>`;
-    }
-    if (step.state === "now") {
-      return `<td class="dot-now" width="24" height="24" bgcolor="${IRIS}" ${base}width:24px;height:24px;line-height:24px;background-color:${IRIS};color:${WHITE}">${n}</td>`;
-    }
-    return `<td class="dot-next" width="22" height="22" ${base}width:22px;height:22px;line-height:22px;border:1px solid #cfcec8;color:${MUTED}">${n}</td>`;
-  };
-  const rows = steps.map((step, i) => `<tr><td class="b-line" style="padding:14px 0;${i ? "border-top:1px solid #e6e5df;" : ""}">
-<table ${TABLE} width="100%"><tr>
-<td width="24" valign="top" style="width:24px"><table ${TABLE}><tr>${dot(step, i + 1)}</tr></table></td>
-<td style="padding-left:14px;font-family:${SANS}">
-<p class="${step.state === "next" ? "t-muted" : "t-ink"}" style="margin:0;font-size:15px;line-height:22px;font-weight:600;color:${step.state === "next" ? MUTED : INK}">${esc(step.title)}</p>
-<p class="t-muted" style="margin:2px 0 0;font-size:13px;line-height:19px;color:${MUTED}">${esc(step.detail)}</p>
-</td></tr></table>
-</td></tr>`).join("");
-  return block(`<table ${TABLE} width="100%" class="bg-panel" bgcolor="${PAPER}" style="background-color:${PAPER};border-radius:14px">
-<tr><td style="padding:4px 20px"><table ${TABLE} width="100%">${rows}</table></td></tr></table>`, 20, 30);
-}
-
-/** A labelled panel of small outlined chips. Chips are inline blocks, so they wrap on narrow phones. */
-export function chipPanel(label: string, chips: string[], caption: string) {
-  const chip = (text: string) => `<span class="chip" style="display:inline-block;margin:0 6px 8px 0;padding:6px 13px;border:1px solid ${LINE};border-radius:999px;background-color:${WHITE};font-size:13px;line-height:18px;font-weight:600;color:${INK};white-space:nowrap">${esc(text)}</span>`;
-  return block(`<table ${TABLE} width="100%" class="bg-panel" bgcolor="${PAPER}" style="background-color:${PAPER};border-radius:14px">
-<tr><td style="padding:18px 20px 16px;font-family:${SANS}">
-<p class="t-muted" style="margin:0 0 12px;font-size:14px;line-height:20px;font-weight:600;color:${MUTED}">${esc(label)}</p>
-<div style="font-size:0;line-height:0">${chips.map(chip).join("")}</div>
-<p class="t-muted" style="margin:4px 0 0;font-size:13px;line-height:20px;color:${MUTED}">${esc(caption)}</p>
-</td></tr></table>`, 20, 30);
-}
-
-/** The README button badge as it renders on GitHub, inside a small README frame. Not a link. */
-export function readmePreview() {
-  const badge = `<table ${TABLE}><tr><td class="badge" bgcolor="${INK}" style="padding:5px 14px 5px 5px;border:1px solid ${INK};border-radius:999px;background-color:${INK}">
-<table ${TABLE}><tr>
-<td width="24" height="24" align="center" valign="middle" bgcolor="${LILAC}" style="width:24px;height:24px;border-radius:999px;background-color:${LILAC};font-family:${MONO};font-size:9px;line-height:24px;font-weight:700;letter-spacing:-.4px;color:${INK};mso-line-height-rule:exactly">&lt;/&gt;</td>
-<td style="padding-left:9px;font-family:${DISPLAY};font-size:14px;line-height:24px;font-weight:600;color:${WHITE};white-space:nowrap">Buy me AI tokens&nbsp;&#8599;</td>
-</tr></table></td></tr></table>`;
-  return block(`<table ${TABLE} width="100%" class="bg-card" bgcolor="${WHITE}" style="border:1px solid ${LINE};border-radius:14px;background-color:${WHITE}">
-<tr><td class="bg-panel b-line" bgcolor="${PAPER}" style="padding:9px 16px;border-bottom:1px solid ${LINE};border-radius:13px 13px 0 0;background-color:${PAPER};font-family:${MONO};font-size:12px;line-height:18px;color:${MUTED}"><span class="t-muted">README.md</span></td></tr>
-<tr><td style="padding:20px 20px 22px;font-family:${SANS}">
-<p class="t-ink" style="margin:0 0 4px;font-family:${DISPLAY};font-size:20px;line-height:26px;font-weight:700;letter-spacing:-.4px;color:${INK}">your-project</p>
-<p class="t-muted" style="margin:0 0 16px;font-size:14px;line-height:21px;color:${MUTED}">If this project helps you, you can buy me some AI tokens.</p>
-${badge}
-</td></tr></table>`, 20, 30);
-}
-
-/** A panel of rows split by hairlines, for lists such as new support or site alerts. Rows are trusted HTML. */
+/** A panel of rows split by hairlines, for site alerts. Rows are trusted HTML. */
 export function listPanel(rows: string[]) {
-  const body = rows.map((row, i) => `<tr><td class="b-line" style="padding:14px 0;${i ? "border-top:1px solid #e6e5df;" : ""}">${row}</td></tr>`).join("");
+  const body = rows.map((row, i) => `<tr><td class="b-line" style="padding:14px 0;${i ? "border-top:1px solid ${LINE};" : ""}">${row}</td></tr>`).join("");
   return block(`<table ${TABLE} width="100%" class="bg-panel" bgcolor="${PAPER}" style="background-color:${PAPER};border-radius:14px">
 <tr><td style="padding:4px 20px"><table ${TABLE} width="100%">${body}</table></td></tr></table>`, 20, 30);
-}
-
-/** One supporter in a listPanel: initial, name, how they paid, their message and the amount. Escapes everything. */
-export function supportRow(s: { name: string; meta: string; message: string; amount: string }) {
-  const initial = Array.from(s.name.trim() || "?")[0].toUpperCase();
-  return `<table ${TABLE} width="100%"><tr>
-<td width="32" valign="top" style="width:32px"><table ${TABLE}><tr><td class="dot-now" width="32" height="32" align="center" valign="middle" bgcolor="${LILAC}" style="width:32px;height:32px;border-radius:999px;background-color:${LILAC};font-family:${DISPLAY};font-size:14px;line-height:32px;font-weight:700;color:${INK};mso-line-height-rule:exactly">${esc(initial)}</td></tr></table></td>
-<td style="padding-left:12px;font-family:${SANS}">
-<p class="t-ink" style="margin:0;font-size:15px;line-height:22px;font-weight:600;color:${INK};word-break:break-word">${esc(s.name)}</p>
-<p class="t-muted" style="margin:0;font-size:13px;line-height:19px;color:${MUTED}">${esc(s.meta)}</p>
-${s.message ? `<p class="t-body" style="margin:8px 0 0;font-size:14px;line-height:21px;color:${BODY};word-break:break-word">&ldquo;${esc(s.message)}&rdquo;</p>` : ""}
-</td>
-<td width="64" align="right" valign="top" class="t-ink" style="width:64px;padding-left:10px;font-family:${DISPLAY};font-size:16px;line-height:22px;font-weight:700;color:${INK};white-space:nowrap">${esc(s.amount)}</td>
-</tr></table>`;
 }
 
 /** A small mono detail line for operator emails. */
@@ -151,13 +84,11 @@ export type EmailLayout = {
   heading: string;
   greeting: string;
   paragraphs: string[];
-  /** Trusted HTML from stepList / chipRow / readmePreview. */
+  /** Trusted HTML from listPanel. */
   visual?: string;
   button: { label: string; url: string };
   /** Why the recipient got this email. */
   footer: string;
-  /** The "just reply" line and the founder's sign-off. On by default; off for notifications. */
-  signature?: boolean;
 };
 
 /** Keeps the last two words together so a heading never ends on a lone word. */
@@ -165,7 +96,7 @@ const noOrphan = (text: string) => esc(text).replace(/ (\S+)$/, "&nbsp;$1");
 
 export function renderEmail(e: EmailLayout): string {
   const paragraph = (text: string, last: boolean) =>
-    `<p class="t-body" style="margin:0 0 ${last ? 0 : 14}px;font-family:${SANS};font-size:16px;line-height:26px;color:${BODY}">${esc(text)}</p>`;
+    `<p class="t-ink" style="margin:0 0 ${last ? 0 : 14}px;font-family:${SANS};font-size:16px;line-height:26px;color:${INK}">${esc(text)}</p>`;
   return `<!doctype html>
 <html lang="en" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -182,30 +113,109 @@ export function renderEmail(e: EmailLayout): string {
 <!--[if mso]><table ${TABLE} width="560"><tr><td><![endif]-->
 <table ${TABLE} width="100%" style="max-width:560px;table-layout:fixed">
 <tr><td style="padding:0 2px 22px">
-<table ${TABLE}><tr>
-<td class="mark" width="30" height="30" align="center" valign="middle" bgcolor="${INK}" style="width:30px;height:30px;border-radius:9px;background-color:${INK};font-family:${MONO};font-size:12px;line-height:30px;font-weight:700;letter-spacing:-.5px;color:${WHITE};mso-line-height-rule:exactly">&lt;/&gt;</td>
-<td class="t-ink" style="padding-left:10px;font-family:${DISPLAY};font-size:18px;line-height:30px;font-weight:700;letter-spacing:-.6px;color:${INK}">buymeatokens</td>
-</tr></table>
+${logo(30)}
 </td></tr>
 <tr><td class="card bg-card" bgcolor="${WHITE}" style="padding:40px 40px 34px;border:1px solid ${LINE};border-radius:20px;background-color:${WHITE};word-wrap:break-word">
-<p class="t-accent" style="margin:0 0 14px;font-family:${SANS};font-size:14px;line-height:20px;font-weight:600;color:${IRIS_TEXT}">${esc(e.eyebrow)}</p>
+<p class="t-accent" style="margin:0 0 14px;font-family:${SANS};font-size:14px;line-height:20px;font-weight:600;color:${ACCENT}">${esc(e.eyebrow)}</p>
 <h1 class="h1 t-ink" style="margin:0 0 22px;font-family:${DISPLAY};font-size:32px;line-height:37px;font-weight:700;letter-spacing:-.9px;color:${INK}">${noOrphan(e.heading)}</h1>
 <p class="t-ink" style="margin:0 0 10px;font-family:${SANS};font-size:16px;line-height:26px;color:${INK}">${esc(e.greeting)}</p>
 ${e.paragraphs.map((p, i) => paragraph(p, i === e.paragraphs.length - 1)).join("\n")}
 ${e.visual ?? block("", 0, 26)}
-<table ${TABLE} class="cta-table"><tr><td class="cta-td" align="center" bgcolor="${INK}" style="border-radius:999px;background-color:${INK};mso-padding-alt:15px 28px">
-<a class="cta-a" href="${esc(e.button.url)}" target="_blank" style="display:inline-block;padding:15px 28px;border:1px solid ${INK};border-radius:999px;font-family:${SANS};font-size:15px;line-height:20px;font-weight:600;color:${WHITE};text-decoration:none;mso-padding-alt:0;mso-border-alt:none">${esc(e.button.label)}&nbsp;&nbsp;&rarr;</a>
+<table ${TABLE} class="cta-table"><tr><td class="cta-td" align="center" bgcolor="${ACTION}" style="border-radius:999px;background-color:${ACTION};mso-padding-alt:15px 28px">
+<a class="cta-a" href="${esc(e.button.url)}" target="_blank" style="display:inline-block;padding:15px 28px;border:1px solid ${ACTION};border-radius:999px;font-family:${SANS};font-size:15px;line-height:20px;font-weight:600;color:${ON_ACTION};text-decoration:none;mso-padding-alt:0;mso-border-alt:none">${esc(e.button.label)}&nbsp;&nbsp;&rarr;</a>
 </td></tr></table>
-${e.signature === false ? "" : `<p class="t-muted" style="margin:30px 0 20px;font-family:${SANS};font-size:14px;line-height:22px;color:${MUTED}">Stuck on anything? Just reply to this email.</p>
-<table ${TABLE}><tr>
-<td width="38" height="38" align="center" valign="middle" bgcolor="${LILAC}" style="width:38px;height:38px;border-radius:999px;background-color:${LILAC};font-family:${DISPLAY};font-size:15px;line-height:38px;font-weight:700;color:${INK};mso-line-height-rule:exactly">R</td>
-<td style="padding-left:12px;font-family:${SANS}">
-<p class="t-ink" style="margin:0;font-size:14px;line-height:20px;font-weight:600;color:${INK}">Renan</p>
-<p class="t-muted" style="margin:0;font-size:13px;line-height:19px;color:${MUTED}">Founder, buymeatokens</p>
-</td></tr></table>`}
 </td></tr>
 <tr><td class="t-muted" style="padding:22px 4px 0;font-family:${SANS};font-size:12px;line-height:19px;color:${MUTED}">
 ${esc(e.footer)}<br>buymeatokens &middot; Coffee is nice. AI tokens ship&nbsp;code.
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table>
+</body></html>`;
+}
+
+export type MailLink = { label: string; url: string };
+
+/** A link inside a sentence, the email version of the site's inline TextLink. */
+const inlineLink = ({ label, url }: MailLink) =>
+  `<a class="t-ink" href="${esc(url)}" target="_blank" style="color:${INK};font-weight:600;text-decoration:underline">${esc(label)}</a>`;
+
+/** One paragraph of an email to a creator: text, or text with links between it. Escapes everything. */
+export const mailText = (text: string | (string | MailLink)[]) =>
+  `<p class="t-ink" style="margin:0 0 16px;font-family:${SANS};font-size:16px;line-height:26px;color:${INK}">${[text].flat().map((part) => (typeof part === "string" ? esc(part) : inlineLink(part))).join("")}</p>`;
+
+/** The one button of an email to a creator. */
+export const mailButton = (label: string, url: string, wide = false) =>
+  block(`<table ${TABLE}${wide ? ' width="100%"' : ""}><tr><td class="cta-td" align="center" bgcolor="${ACTION}" style="border-radius:999px;background-color:${ACTION}"><a class="cta-a" href="${esc(url)}" target="_blank" style="display:block;padding:13px 26px;font-family:${SANS};font-size:15px;line-height:20px;font-weight:600;color:${ON_ACTION};text-align:center;text-decoration:none">${esc(label)}</a></td></tr></table>`, 6, wide ? 0 : 24);
+
+export const mailSignature = `<p class="t-ink" style="margin:24px 0 0;font-family:${SANS};font-size:16px;line-height:24px;font-weight:600;color:${INK}">Renan</p>
+<p class="t-muted" style="margin:0;font-family:${SANS};font-size:14px;line-height:21px;color:${MUTED}">Founder, buymeatokens</p>`;
+
+/** The top of a support email: the amount, who it is from and, for a single payment, their message. Escapes everything. */
+export function amountReceived(s: { amount: string; from: string; message?: string }) {
+  const line = (text: string, bottom: number) =>
+    `<p class="t-muted" style="margin:0 0 ${bottom}px;font-family:${SANS};font-size:15px;line-height:22px;color:${MUTED};word-break:break-word">${esc(text)}</p>`;
+  return `${line("You received", 4)}
+<p class="t-ink" style="margin:0 0 4px;font-family:${DISPLAY};font-size:40px;line-height:46px;font-weight:700;letter-spacing:-1.2px;color:${INK}">${esc(s.amount)}</p>
+${line(`from ${s.from}`, 20)}
+${s.message ? `<table ${TABLE} width="100%" style="table-layout:fixed"><tr><td class="bg-panel" bgcolor="${PAPER}" style="padding:14px 16px;border-radius:12px;background-color:${PAPER}"><p class="t-ink" style="margin:0;font-family:${SANS};font-size:16px;line-height:25px;color:${INK};word-break:break-word">&ldquo;${esc(s.message)}&rdquo;</p></td></tr></table>` : ""}`;
+}
+
+/** Rows split by hairlines: a label with an optional line under it, and a value on the right. Escapes everything. */
+export function detailRows(rows: { label: string; value: string; note?: string; strong?: boolean }[]) {
+  const row = (r: (typeof rows)[number], i: number) => {
+    const cell = `padding:12px 0;${i ? `border-top:1px solid ${LINE};` : ""}font-family:${SANS};font-size:15px;line-height:22px`;
+    return `<tr><td class="b-line" valign="top" style="${cell}"><p class="${r.strong ? "t-ink" : "t-muted"}" style="margin:0;${r.strong ? "font-weight:600;" : ""}color:${r.strong ? INK : MUTED};word-break:break-word">${esc(r.label)}</p>${r.note ? `
+<p class="t-muted" style="margin:2px 0 0;font-size:14px;line-height:21px;color:${MUTED};word-break:break-word">${esc(r.note)}</p>` : ""}</td>
+<td class="b-line t-ink" width="120" align="right" valign="top" style="width:120px;${cell};font-weight:600;color:${INK}">${esc(r.value)}</td></tr>`;
+  };
+  return block(`<table ${TABLE} width="100%" style="table-layout:fixed">${rows.map(row).join("")}</table>`, 12, 12);
+}
+
+/** The footer's links, the same places the site's own footer links to. */
+const footerLinks = () => [["Website", appUrl()], ["GitHub", SOURCE_URL], ["Discord", DISCORD_URL],
+  ["Terms", `${appUrl()}/terms`], ["Privacy", `${appUrl()}/privacy`]];
+
+/**
+ * Every email to a creator: the content on a plain page, and one footer with the logo, the site's links and why the
+ * creator got it. No header bar and no card; both were tried and rejected.
+ */
+export function renderMail(mail: {
+  title: string;
+  /** Inbox preview text. Leave it out when the first lines of the email already say it. */
+  preheader?: string;
+  /** Trusted HTML from the mail parts above. */
+  body: string;
+  /** Why the creator got this email. */
+  reason: string;
+  /** Where to turn this email off, when it can be. */
+  turnOffUrl?: string;
+}): string {
+  const small = (html: string, top: number) =>
+    `<p class="t-muted" style="margin:${top}px 0 0;font-family:${SANS};font-size:13px;line-height:20px;color:${MUTED}">${html}</p>`;
+  const links = footerLinks().map(([label, url]) =>
+    `<a class="t-ink" href="${esc(url)}" target="_blank" style="color:${INK};font-weight:600;text-decoration:none">${label}</a>`);
+  return `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
+<title>${esc(mail.title)}</title>
+<style>${STYLES}</style></head>
+<body class="bg-page" style="margin:0;padding:0;background-color:${WHITE}">
+${mail.preheader ? `<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:${WHITE}">${esc(mail.preheader)}${"&#847;&zwnj;&nbsp;".repeat(40)}</div>` : ""}
+<table ${TABLE} width="100%"><tr><td align="center">
+<!--[if mso]><table ${TABLE} width="600"><tr><td><![endif]-->
+<table ${TABLE} width="100%" style="max-width:600px;table-layout:fixed;text-align:left">
+<tr><td style="padding:28px 24px 36px;word-wrap:break-word">
+${mail.body}
+</td></tr>
+<tr><td class="bg-panel" bgcolor="${PAPER}" style="padding:24px;border-top:1px solid ${LINE};background-color:${PAPER}">
+${logo(24)}
+<p class="t-muted" style="margin:14px 0 0;font-family:${SANS};font-size:14px;line-height:24px;color:${MUTED}">${links.join(" &nbsp;&middot;&nbsp; ")}</p>
+${small(`${esc(mail.reason)}${mail.turnOffUrl ? ` <a class="t-muted" href="${esc(mail.turnOffUrl)}" target="_blank" style="color:${MUTED};text-decoration:underline">Turn these emails off</a>` : ""}`, 12)}
+${small(`&copy; ${new Date().getFullYear()} buymeatokens. Made for builders.`, 10)}
 </td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->

@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { CoinMark } from "@/components/coin-mark";
+import { PALETTE } from "@/lib/palette";
 
 // The link preview (Instagram, X, iMessage, Discord...). Without it, apps grab the first photo on the page,
 // which was a creator's avatar.
@@ -9,11 +11,7 @@ export const alt = "buymeatokens: You ship the code. They cover the AI tokens.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const INK = "#1c1c1e";
-const LILAC = "#cdd2fb";
-const IRIS = "#5b6cf2";
-const MUTED = "#66666b";
-const COIN_FACE = "#dfe3fd";
+const { ink: INK, iris: IRIS, muted: MUTED, surface: SURFACE } = PALETTE.light;
 
 export default async function Image() {
   const [bold, semibold] = await Promise.all([
@@ -30,34 +28,14 @@ export default async function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#ffffff",
+          background: SURFACE,
           padding: "64px 72px",
           fontFamily: "Inter Tight",
           color: INK,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: 18,
-              background: INK,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <svg width="40" height="40" viewBox="0 0 16 16" fill="none">
-              <path
-                d="M5.5 4.75 2.25 8l3.25 3.25M10.5 4.75 13.75 8l-3.25 3.25M9 3.25 7 12.75"
-                stroke="#ffffff"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
+          <CoinMark size={64} />
           <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: "-1.4px" }}>buymeatokens</div>
         </div>
 
@@ -65,16 +43,8 @@ export default async function Image() {
           <div style={{ whiteSpace: "nowrap" }}>You ship the code.</div>
           <div style={{ display: "flex", alignItems: "center", marginTop: 8 }}>
             <div style={{ whiteSpace: "nowrap", flexShrink: 0 }}>They cover the</div>
-            {/* The token coin from the homepage headline (TokenCoin in src/components/icons.tsx). */}
-            <svg width="72" height="72" viewBox="0 0 64 64" style={{ flexShrink: 0, margin: "4px 18px 0 20px" }}>
-              <circle cx="32" cy="35" r="26" fill={IRIS} />
-              <circle cx="32" cy="30.5" r="26" fill={LILAC} />
-              <circle cx="32" cy="30.5" r="20.5" fill={COIN_FACE} />
-              <path
-                d="M32 17.5C32.8 24.7 37.8 29.7 45 30.5C37.8 31.3 32.8 36.3 32 43.5C31.2 36.3 26.2 31.3 19 30.5C26.2 29.7 31.2 24.7 32 17.5Z"
-                fill={INK}
-              />
-            </svg>
+            {/* The token coin from the homepage headline with the room around it. */}
+            <CoinMark size={72} viewBox="0 0 64 64" style={{ flexShrink: 0, margin: "4px 18px 0 20px" }} />
             <div style={{ color: IRIS, whiteSpace: "nowrap", flexShrink: 0 }}>AI tokens.</div>
           </div>
         </div>

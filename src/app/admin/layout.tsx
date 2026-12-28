@@ -5,12 +5,16 @@ import { SiteFooter } from "@/components/site-footer";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/status";
 import { isAdmin } from "@/lib/access";
+import { alertCount } from "@/lib/admin-panel";
+import { openReportCount } from "@/lib/reports";
 import { getCurrentUser } from "@/lib/session";
 import { AdminNav } from "./admin-nav";
 
 /** The admin area's own header, tabs and footer. Every page and action under /admin also checks isAdmin itself. */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   if (!isAdmin(await getCurrentUser())) notFound();
+  // A count that can't be read must not take the whole area down.
+  const [reports, alerts] = await Promise.all([openReportCount(), alertCount()].map((count) => count.catch(() => 0)));
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b border-line">
@@ -19,13 +23,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <Logo />
             <Pill tone="accent">Admin</Pill>
           </div>
-          <AdminNav inline />
+          <AdminNav inline reports={reports} alerts={alerts} />
           <Button look="secondary" size="sm" href="/dashboard" aria-label="Back to dashboard" className="ml-auto whitespace-nowrap">
             <span className="sm:hidden">Back</span>
             <span className="hidden sm:inline">Back to dashboard</span>
           </Button>
         </div>
-        <AdminNav />
+        <AdminNav reports={reports} alerts={alerts} />
       </header>
       <div className="flex-1">{children}</div>
       <SiteFooter />
