@@ -216,7 +216,16 @@ describe("the wording", () => {
     expect(added.text).toContain("/dashboard/settings#project");
     expect(added.html).not.toContain("<b>Lena");
     expect(repoAddedEmail({ name: "Lena", username: "lena", fullName: "acme/kit", owner: "acme", organization: true }).text).not.toContain("@acme");
-    expect(repoOwnerEmail({ name: "Octo", username: "octo", fullName: "octo/docsmith", creator: "lena", creatorUsername: "lena-page" }).text).toContain("/lena-page");
+    const owner = repoOwnerEmail({ name: "Octo", username: "octo", fullName: "octo/docsmith", creator: "lena", creatorUsername: "lena-page" });
+    for (const url of ["https://github.com/lena", "https://github.com/octo/docsmith", "/lena-page", "/lena-page#report"]) {
+      expect(owner.html).toMatch(new RegExp(`<a [^>]*href="[^"]*${url}"`));
+      expect(owner.text).toContain(`${url})`);
+    }
+    // The inbox line has the words only.
+    expect(owner.preheader).toBe("Hi Octo, @lena added your repo octo/docsmith to their buymeatokens page. Support on that page goes to them, not to you.");
+    for (const url of ["https://github.com/octo/docsmith", "https://github.com/octo", "/lena", "/dashboard/settings#about"]) {
+      expect(added.html).toMatch(new RegExp(`<a [^>]*href="[^"]*${url}"`));
+    }
   });
 
   it("draws both notices with a way to act and to put them away", () => {
@@ -226,6 +235,8 @@ describe("the wording", () => {
     ]} />);
     expect(html).toContain('href="/dashboard/settings#project"');
     expect(html).toContain('href="/eve-page"');
+    expect(html).toContain('href="/eve-page#report"');
+    for (const path of ["octo/docsmith", "octo", "lena/tool", "eve"]) expect(html).toContain(`href="https://github.com/${path}"`);
     expect(html.match(/Got it/g)).toHaveLength(2);
   });
 });

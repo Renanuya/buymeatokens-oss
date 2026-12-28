@@ -123,24 +123,34 @@ export async function dismissRepoNotice(user: Pick<User, "id" | "authId">, creat
   if (ownerId) await query("UPDATE repo_notices SET owner_dismissed_at = ? WHERE creator_id = ? AND repo = ? AND owner_github_id = ?", [now, creatorId, repo, ownerId]);
 }
 
+/** Where the names in a notice lead, on the dashboard and in the emails. */
+export const githubUrl = (path: string) => `https://github.com/${path}`;
+/** Opens the report form on a creator's page (src/app/[username]/report-page.tsx). */
+export const reportPath = (username: string) => `/${username}#report`;
+
 const greeting = (name: string, fallback: string | null) => shortName(oneLine(name)) || fallback || "there";
 
 export function repoAddedEmail(mail: { name: string; username: string | null; fullName: string; owner: string; organization: boolean }) {
   const { fullName, owner, organization } = mail;
   return noteFromRenan("The repo on your page isn't in your account", greeting(mail.name, mail.username), [
-    `You added ${fullName} to your page. On GitHub it belongs to ${organization ? `the ${owner} organization` : `@${owner}`}, not to your account.`,
-    "If you work on it, that's fine and you can keep it. Support on your page goes to you, so say in your description how you're involved.",
+    ["You added ", { label: fullName, url: githubUrl(fullName) }, " to ", mail.username ? { label: "your page", url: `${appUrl()}/${mail.username}` } : "your page",
+      `. On GitHub it belongs to ${organization ? "the " : ""}`, { label: organization ? owner : `@${owner}`, url: githubUrl(owner) },
+      `${organization ? " organization" : ""}, not to your account.`],
+    ["If you work on it, that's fine and you can keep it. Support on your page goes to you, so say in ",
+      { label: "your description", url: `${appUrl()}/dashboard/settings#about` }, " how you're involved."],
     "If you picked it by mistake, you can change it here:",
     { label: "Change the project", url: `${appUrl()}/dashboard/settings#project` },
-    ...(organization ? [] : [`If @${owner} has a buymeatokens account, they get a note about this too.`]),
+    ...(organization ? [] : [["If ", { label: `@${owner}`, url: githubUrl(owner) }, " has a buymeatokens account, they get a note about this too."]]),
   ], "You got this email because you added a project to your buymeatokens page.");
 }
 
 export function repoOwnerEmail(mail: { name: string; username: string | null; fullName: string; creator: string; creatorUsername: string }) {
   return noteFromRenan("Someone added your repo to their page", greeting(mail.name, mail.username), [
-    `@${mail.creator} added your repo ${mail.fullName} to their buymeatokens page. Support on that page goes to them, not to you.`,
+    [{ label: `@${mail.creator}`, url: githubUrl(mail.creator) }, " added your repo ", { label: mail.fullName, url: githubUrl(mail.fullName) }, " to ",
+      { label: "their buymeatokens page", url: `${appUrl()}/${mail.creatorUsername}` }, ". Support on that page goes to them, not to you."],
     { label: "See their page", url: `${appUrl()}/${mail.creatorUsername}` },
-    "If you're fine with it, you don't need to do anything. If you're not, press Report on that page or just reply, and I'll look into it.",
+    ["If you're fine with it, you don't need to do anything. If you're not, ", { label: "report the page", url: `${appUrl()}${reportPath(mail.creatorUsername)}` },
+      " or just reply, and I'll look into it."],
   ], "You got this email because you own this repo on GitHub and have a buymeatokens account.");
 }
 

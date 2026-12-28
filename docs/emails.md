@@ -42,6 +42,9 @@ their dashboard and by email (`src/lib/repo-notices.ts`, table `repo_notices`):
 - **The owner,** when they have an account here: who added it, and that support on that page goes to the creator. One email
   per creator, however many of the owner's repositories that creator adds.
 
+Every name in a notice is a link: the repository and the accounts on GitHub, the creator's page, and the report form
+(`/<page>#report` opens it).
+
 The owner comes from GitHub right after the save, matched by GitHub id. When GitHub doesn't answer, the minute worker asks
 again every ten minutes for a week. Emails wait five minutes, so a project picked by mistake can be changed first.
 
@@ -169,7 +172,7 @@ Every email to a creator uses one shell (`renderMail` in `src/lib/email-layout.t
 footer with the logo, the site's links, why the creator got the email and, where they can, how to turn it off. There is no
 header bar and no card; Renan rejected both.
 
-- The welcome, the two reminders, the USDC notice and the repository notices are short notes from Renan (`noteFromRenan`): text, at most one
+- The welcome, the two reminders, the USDC notice and the repository notices are short notes from Renan (`noteFromRenan`): text with links in it, at most one
   button and "Renan, Founder, buymeatokens", sent as "Renan from buymeatokens" from the usual address. They ask for
   replies, so `EMAIL_REPLY_TO` has to reach Renan. Renan approved the wording; don't add to it.
 - The support email is a notification from buymeatokens: the amount, who sent it, their message and the payment details.

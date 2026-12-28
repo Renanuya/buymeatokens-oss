@@ -134,9 +134,15 @@ ${esc(e.footer)}<br>buymeatokens &middot; Coffee is nice. AI tokens ship&nbsp;co
 </body></html>`;
 }
 
-/** One paragraph of an email to a creator. Escapes the text. */
-export const mailText = (text: string) =>
-  `<p class="t-ink" style="margin:0 0 16px;font-family:${SANS};font-size:16px;line-height:26px;color:${INK}">${esc(text)}</p>`;
+export type MailLink = { label: string; url: string };
+
+/** A link inside a sentence, the email version of the site's inline TextLink. */
+const inlineLink = ({ label, url }: MailLink) =>
+  `<a class="t-ink" href="${esc(url)}" target="_blank" style="color:${INK};font-weight:600;text-decoration:underline">${esc(label)}</a>`;
+
+/** One paragraph of an email to a creator: text, or text with links between it. Escapes everything. */
+export const mailText = (text: string | (string | MailLink)[]) =>
+  `<p class="t-ink" style="margin:0 0 16px;font-family:${SANS};font-size:16px;line-height:26px;color:${INK}">${[text].flat().map((part) => (typeof part === "string" ? esc(part) : inlineLink(part))).join("")}</p>`;
 
 /** The one button of an email to a creator. */
 export const mailButton = (label: string, url: string, wide = false) =>
