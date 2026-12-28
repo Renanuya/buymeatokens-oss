@@ -1,26 +1,16 @@
 import { createHash, createHmac } from "node:crypto";
-import { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 process.env.ENCRYPTION_KEY = Buffer.alloc(32, 9).toString("base64");
 
-const mocks = vi.hoisted(() => ({ db: null as unknown as PGlite }));
+const mocks = vi.hoisted(() => ({ db: null as unknown as TestDb }));
 
-vi.mock("../src/lib/db", async (importOriginal) => {
-  const original = await importOriginal<typeof import("../src/lib/db")>();
-  return {
-    ...original,
-    query: async (sql: string, args: unknown[] = []) => {
-      let index = 0;
-      const result = await mocks.db.query(sql.replace(/\?/g, () => `$${++index}`), args);
-      return { rows: result.rows, rowsAffected: result.affectedRows ?? 0 };
-    },
-  };
-});
+vi.mock("../src/lib/db", async (original) => (await import("./support/test-db")).mockDb(await original()));
 
 import { deleteAccount } from "../src/lib/account-deletion";
 import { decrypt } from "../src/lib/crypto";
 import { SCHEMA, query } from "../src/lib/db";
+import { openTestDb, type TestDb } from "./support/test-db";
 import { markPaid, markPaypalPaid, markPaypalReversed, recordUsdcDonation } from "../src/lib/donations";
 import {
   FAIL_LIMIT, LEASE_MS, MAX_ATTEMPTS, PER_TICK, RETRY_DELAYS, processWebhooks, pruneWebhookDeliveries,
@@ -70,7 +60,7 @@ const deps = (post: HttpsPost, extra: object = {}) => ({ resolve: PUBLIC, post, 
 
 describe("signed webhooks", () => {
   beforeAll(async () => {
-    mocks.db = new PGlite();
+    mocks.db = await openTestDb();
     await mocks.db.exec(SCHEMA);
   });
   beforeEach(async () => {

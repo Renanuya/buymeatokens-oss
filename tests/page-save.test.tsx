@@ -23,7 +23,7 @@ vi.mock("../src/lib/session", async () => {
 
 import { updateProfileAction } from "../src/app/dashboard/actions";
 import { TokenUse } from "../src/components/creator-profile";
-import { TokenUseField } from "../src/components/profile-fields";
+import { TokenUseField } from "../src/components/profile-fields/token-use-field";
 import { TokenUseIconPicker } from "../src/components/token-use-icon";
 import { SCHEMA, query } from "../src/lib/db";
 import { TERMS_VERSION } from "../src/lib/legal/config";

@@ -149,13 +149,18 @@ secrets. Alerts go to `OPS_ALERT_TO`, or to `EMAIL_TEST_TO` when that's empty.
 
 ## Templates
 
-The welcome is a short note from Renan (`renderLetter`): only text, no link, logo, card or button, sent as "Renan from
-buymeatokens" from the usual address. It asks for a reply, so `EMAIL_REPLY_TO` has to reach Renan. Renan approved the
-wording; don't add to it.
+Every email to a creator uses one shell (`renderMail` in `src/lib/email-layout.ts`): the content on a plain page and a
+footer with the logo, the site's links, why the creator got the email and, where they can, how to turn it off. There is no
+header bar and no card; Renan rejected both.
 
-Every other template has one heading, two short paragraphs, one small visual for its step and one button. The shared
-layout in `src/lib/email-layout.ts` uses tables and inline styles only: no images, web fonts, external assets or
-JavaScript, and exactly one link. It includes a dark theme for clients that support `prefers-color-scheme`.
+- The welcome, the two reminders and the USDC notice are short notes from Renan (`noteFromRenan`): text, at most one
+  button and "Renan, Founder, buymeatokens", sent as "Renan from buymeatokens" from the usual address. They ask for
+  replies, so `EMAIL_REPLY_TO` has to reach Renan. Renan approved the wording; don't add to it.
+- The support email is a notification from buymeatokens: the amount, who sent it, their message and the payment details.
+
+Site alerts, which only the operator gets, use a card layout (`renderEmail`). Both layouts use tables and inline styles
+only: no images, web fonts, external assets or JavaScript, and a dark theme for clients that support
+`prefers-color-scheme`.
 Admins can preview every variant at *Admin → Emails → Templates* (computer/phone, light/dark, inbox line and plain text)
 and see every email that was sent, refused or not confirmed at *Admin → Emails* (`src/lib/email-log.ts`).
 

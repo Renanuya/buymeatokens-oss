@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { HERO_TITLE_SIZE, HomeHero } from "../src/components/home-hero";
 import { Preloader } from "../src/components/preloader";
 import { INTRO_KEY, INTRO_SCRIPT, introAlreadyPlayed, markIntroPlayed } from "../src/lib/intro";
 
@@ -30,7 +32,19 @@ const blockedStorage = {
 
 describe("Preloader", () => {
   it("is in the server HTML, so hydration matches whatever the browser remembers", () => {
-    expect(renderToStaticMarkup(<Preloader />)).toContain("preloader");
+    expect(renderToStaticMarkup(<Preloader sizeClass="" />)).toContain("preloader");
+  });
+
+  it("shows the headline's coin at the headline's size, so it can land there without a jump", () => {
+    const loading = renderToStaticMarkup(<Preloader sizeClass={HERO_TITLE_SIZE} />);
+    const hero = renderToStaticMarkup(<HomeHero creators={[]} />);
+    expect(loading).toContain(HERO_TITLE_SIZE);
+    expect(hero.match(/<h1\b[^>]*>/)?.[0]).toContain(HERO_TITLE_SIZE);
+
+    const css = readFileSync("src/components/flippable-token.module.css", "utf8");
+    const box = (selector: string) =>
+      `\n${css}`.split(`\n${selector} {`)[1].split("}")[0].match(/(?:min-)?(?:width|height): [^;]+/g);
+    expect(box(".introCoin")).toEqual(box(".button"));
   });
 });
 

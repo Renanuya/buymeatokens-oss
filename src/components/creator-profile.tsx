@@ -258,7 +258,8 @@ export function SupportItem({
   thread,
 }: {
   name: string;
-  units: number;
+  /** Null when the creator hides token amounts. */
+  units: number | null;
   message: string;
   at: number;
   amountCents?: number;
@@ -278,7 +279,7 @@ export function SupportItem({
           <p className="min-w-0 text-[15px] leading-snug [overflow-wrap:anywhere]">
             <span className="font-semibold">{name || "Someone"}</span>{" "}
             <span className="text-muted">bought</span>{" "}
-            <span className="font-semibold text-accent-text">{formatTokens(units)} AI tokens</span>
+            <span className="font-semibold text-accent-text">{units === null ? "" : `${formatTokens(units)} `}AI tokens</span>
             {test && (
               <span className="ml-2 rounded-full bg-lilac-soft px-2 py-0.5 align-middle text-[11px] font-semibold text-accent-text">test</span>
             )}

@@ -74,6 +74,13 @@ describe("creator card text", () => {
     expect(cardStats({ units: 0, supporters: 0, goal: null, test: true }).label).toBe("Be the first to buy me AI tokens");
     expect(cardStats({ units: 0, supporters: 0, goal: null })).toEqual({ kind: "first", label: "Be the first to buy me AI tokens" });
   });
+
+  it("says nothing about how much support there is when the creator hides it", () => {
+    const hidden = { kind: "first", label: "Help pay for my AI tokens" };
+    expect(cardStats({ units: 12, supporters: 3, goal: null, hidden: true })).toEqual(hidden);
+    expect(cardStats({ units: 0, supporters: 0, goal: null, hidden: true })).toEqual(hidden);
+    expect(cardStats({ units: 12, supporters: 3, goal: { units: 50, reached: 12 }, hidden: true })).toEqual(hidden);
+  });
 });
 
 describe("website snippet", () => {
