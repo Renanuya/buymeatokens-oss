@@ -47,6 +47,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **The homepage's coin is its loading screen.** On a first visit the coin from the headline is tossed while the page
+  loads, and the last toss lands on its place in "They cover the AI tokens." It replaces the logo and progress bar, so
+  everyone sees it once more. It stays hidden for people who asked for less motion.
 - **The welcome email is a short note from Renan.** It comes from "Renan from buymeatokens", thanks the creator and asks for
   a reply if anything is confusing, missing or annoying. No link, logo, card or button.
 - **Shorter lists in the admin area.** Alerts show ten a page. The README scan lists 25 repositories a page and says how long ago
