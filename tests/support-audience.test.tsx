@@ -60,10 +60,10 @@ describe("support left without a name", () => {
     const item = { supporterName: "", message: "Keep going", units: 3, test: false };
     expect(discordPayload([item], "https://buymeatokens.com/maker").content).toContain("**Someone** bought");
 
-    const email = supportEmail({ displayName: "Maker", username: "maker" }, [
+    const email = supportEmail([
       { ...item, id: "don", amountCents: 1500, method: "stripe", paidAt: 1 },
     ]);
-    expect(email.subject).toMatch(/^Someone bought you/);
+    expect(email.subject).toBe("You received $15 from Someone");
     expect(email.text).toContain("Someone (3M tokens");
   });
 

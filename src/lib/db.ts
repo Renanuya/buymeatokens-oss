@@ -482,6 +482,8 @@ CREATE INDEX IF NOT EXISTS users_directory_search ON users USING GIN (to_tsvecto
 -- Leaderboard (src/lib/leaderboard.ts): a creator appears only after turning this on under Account. The short
 -- windows are range scans on the donations_paid_at index above.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS leaderboard_opt_in BOOLEAN NOT NULL DEFAULT false;
+-- Set on the Page tab: how many supporters there are and how many tokens they sent is left out of everything public.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS hide_support_numbers BOOLEAN NOT NULL DEFAULT false;
 -- Page address changes (src/lib/users.ts, changeUsername): for 10 days an old handle still leads to its creator, so
 -- they have time to update shared links and README badges, then anyone can take it. One row per handle, for whoever
 -- left it last. username_changed_at limits changes to one per 90 days.
@@ -500,6 +502,25 @@ CREATE TABLE IF NOT EXISTS released_usernames (
   released_at BIGINT NOT NULL
 );
 ALTER TABLE released_usernames ENABLE ROW LEVEL SECURITY;
+
+-- Reports about a creator's page, sent from the page and read only by the site's admins. status is open, resolved (the
+-- admins did something about it) or dismissed. No address or account of the reporter is stored; reporter_email is
+-- what they chose to type. A report goes with the reported account.
+CREATE TABLE IF NOT EXISTS profile_reports (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reason TEXT NOT NULL,
+  details TEXT NOT NULL DEFAULT '',
+  reporter_email TEXT,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed')),
+  created_at BIGINT NOT NULL,
+  closed_at BIGINT,
+  closed_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  note TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS profile_reports_status ON profile_reports(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS profile_reports_user ON profile_reports(user_id);
+ALTER TABLE profile_reports ENABLE ROW LEVEL SECURITY;
 
 -- Discord role verification (src/lib/discord-roles.ts): the token of each private reply to the role message, kept so
 -- the reply can be deleted 10 seconds after its link is opened. The token is encrypted. Discord expires interaction
@@ -560,6 +581,20 @@ CREATE TABLE IF NOT EXISTS checkout_limits (
 );
 CREATE INDEX IF NOT EXISTS checkout_limits_hour ON checkout_limits(hour);
 ALTER TABLE checkout_limits ENABLE ROW LEVEL SECURITY;
+
+-- Moderation from the admin area. hidden_at (Unix ms) takes a creator's page offline without touching their account;
+-- NULL = online. admin_actions records who did what to which account, and goes with that account when it is deleted.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS hidden_at BIGINT;
+CREATE TABLE IF NOT EXISTS admin_actions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  admin_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  action TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  created_at BIGINT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS admin_actions_user ON admin_actions(user_id, created_at DESC);
+ALTER TABLE admin_actions ENABLE ROW LEVEL SECURITY;
 `;
 
 export type Row = Record<string, unknown>;
@@ -635,9 +670,14 @@ function getSql(): Promise<postgres.Sql> {
     const ready = (async () => {
       const url = connectionUrl();
       // Supabase's pooler runs in transaction mode, which doesn't support prepared statements.
+      // It can also leave a connection waiting forever when a statement is sent before the previous one is answered
+      // (supabase/supavisor#1239). 0 turns that off, so extra statements wait here for a free connection. In this
+      // version of the driver 1 still sends two at a time.
       // A local PGlite socket shares a single session across clients.
       const single = process.env.NODE_ENV === "development" && process.env.DEV_DB_SINGLE_CONNECTION === "true" && isLocalDatabaseHost(new URL(url).hostname);
-      const sql = postgres(url, { prepare: false, max: single ? 1 : 5, idle_timeout: 20, connect_timeout: 10 });
+      // Kept in a variable because the driver's types leave max_pipeline out.
+      const options = { prepare: false, max_pipeline: 0, max: single ? 1 : 5, idle_timeout: 20, connect_timeout: 10 };
+      const sql = postgres(url, options);
       await applySchema(sql, url);
       return sql;
     })();

@@ -2,7 +2,7 @@ import { appUrl } from "@/lib/config";
 import { clientIp, isLikelyBot, recordVisit, type VisitKind } from "@/lib/page-visits";
 import { reportError } from "@/lib/ops";
 import { getCurrentUser } from "@/lib/session";
-import { getUserByUsername } from "@/lib/users";
+import { getPublicCreator } from "@/lib/page-creator";
 import { normalizeUsername } from "@/lib/validation";
 import { classifyVisit } from "@/lib/visit-source";
 
@@ -36,7 +36,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ usernam
   for (const field of [body.ref, body.referrer]) if (field !== undefined && typeof field !== "string") return done();
 
   try {
-    const creator = await getUserByUsername(normalizeUsername((await params).username));
+    const creator = await getPublicCreator(normalizeUsername((await params).username));
     if (!creator?.username) return done();
     const viewer = await getCurrentUser().catch(() => null);
     if (viewer?.id === creator.id) return done();
