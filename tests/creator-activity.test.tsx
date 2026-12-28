@@ -331,12 +331,13 @@ describe("registration welcome and one conditional one-hour reminder", () => {
       const email = creatorEmail({ name: "<script>alert(1)</script>", username: "maker" }, kind);
       expect(email.html).not.toContain("<script>");
       expect(email.html).toContain("&lt;script&gt;");
-      expect(email.html.match(/href=/g)).toHaveLength(1);
+      // The welcome only asks for a reply; the reminders each have one link.
+      expect(email.html.match(/href=/g) ?? []).toHaveLength(kind === "welcome" ? 0 : 1);
       expect(email.text.split(/\s+/).length).toBeLessThan(130);
       expect(email.html).not.toContain("<pre");
       expect(email.html).not.toContain("<img");
     }
-    expect(creatorEmail({ name: "Maker", username: null }, "welcome").text).toContain("/onboarding");
+    expect(creatorEmail({ name: "Maker", username: null }, "payment").text).toContain("/onboarding");
     expect(creatorEmail({ name: "Maker", username: "maker" }, "badge").text).toContain("/dashboard#readme-badge");
   });
 
@@ -360,8 +361,8 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     const fetchMock = provider();
     expect((await Promise.all([sendCreatorWelcome("maker"), sendCreatorWelcome("maker")])).sort()).toEqual(["sent", "skipped"]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(payload(fetchMock).subject).toBe("Welcome to buymeatokens");
-    expect(payload(fetchMock).text).toContain("/onboarding");
+    expect(payload(fetchMock).subject).toBe("Thanks for signing up");
+    expect(payload(fetchMock).text).toContain("just reply to this");
     await enroll("copied"); await recordBadgeCopy("copied", "button");
     expect(await sendCreatorWelcome("copied")).toBe("sent");
   });
@@ -490,7 +491,7 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     expect(await sendCreatorWelcome("maker")).toBe("sent");
     expect(fetchMock.mock.calls[0][0]).toBe("https://api.mailjet.com/v3.1/send");
     expect(fetchMock.mock.calls[0][1]?.headers).toMatchObject({ Authorization: `Basic ${Buffer.from("test-public:test-private").toString("base64")}` });
-    expect(payload(fetchMock).Messages[0]).toMatchObject({ From: { Email: "hello@buymeatokens.com", Name: "buymeatokens" }, To: [{ Email: "maker@example.com" }], ReplyTo: { Email: "founder@example.com" }, TrackOpens: "disabled", TrackClicks: "disabled" });
+    expect(payload(fetchMock).Messages[0]).toMatchObject({ From: { Email: "hello@buymeatokens.com", Name: "Renan from buymeatokens" }, To: [{ Email: "maker@example.com" }], ReplyTo: { Email: "founder@example.com" }, TrackOpens: "disabled", TrackClicks: "disabled" });
     expect((await query("SELECT provider_id FROM creator_email_deliveries")).rows[0].provider_id).toBe("mailjet-uuid");
     await enroll("error"); fetchMock.mockResolvedValueOnce(Response.json({ Messages: [{ Status: "error" }] }));
     expect(await sendCreatorWelcome("error")).toBe("failed");

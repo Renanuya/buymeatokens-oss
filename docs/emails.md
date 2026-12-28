@@ -149,7 +149,11 @@ secrets. Alerts go to `OPS_ALERT_TO`, or to `EMAIL_TEST_TO` when that's empty.
 
 ## Templates
 
-Each template has one heading, two short paragraphs, one small visual for its step and one button. The shared
+The welcome is a short note from Renan (`renderLetter`): only text, no link, logo, card or button, sent as "Renan from
+buymeatokens" from the usual address. It asks for a reply, so `EMAIL_REPLY_TO` has to reach Renan. Renan approved the
+wording; don't add to it.
+
+Every other template has one heading, two short paragraphs, one small visual for its step and one button. The shared
 layout in `src/lib/email-layout.ts` uses tables and inline styles only: no images, web fonts, external assets or
 JavaScript, and exactly one link. It includes a dark theme for clients that support `prefers-color-scheme`.
 Admins can preview every variant at *Admin → Emails → Templates* (computer/phone, light/dark, inbox line and plain text)
