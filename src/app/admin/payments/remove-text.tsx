@@ -15,7 +15,7 @@ export function RemoveText({ paymentId, name, creator }: { paymentId: string; na
   const title = useId();
   return (
     <>
-      <TextButton look="quiet" type="button" className="mt-1.5" onClick={() => setOpen(true)}>Remove name and message</TextButton>
+      <TextButton look="quiet" type="button" className="whitespace-nowrap" title="Remove the name and message" aria-label={`Remove name and message from ${name || "someone"}'s payment to ${creator}`} onClick={() => setOpen(true)}>Remove text</TextButton>
       {open && (
         <Dialog onClose={() => !pending && setOpen(false)} aria-labelledby={title} className="max-w-md">
           <form action={action} className="p-6">

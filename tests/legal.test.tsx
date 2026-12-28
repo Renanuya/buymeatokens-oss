@@ -300,7 +300,8 @@ describe("footer", () => {
   it("is on every page: each page or one of its layouts renders a footer", () => {
     const app = join(ROOT, "src", "app");
     // The stream alerts widget is a transparent OBS browser source: no site chrome on purpose.
-    const pages = files(app, (p) => (/[/\\]page\.tsx$/.test(p) || /[/\\]not-found\.tsx$/.test(p)) && !/[/\\]alerts[/\\]/.test(p));
+    // The admin area has a frame of its own and only admins ever see it.
+    const pages = files(app, (p) => (/[/\\]page\.tsx$/.test(p) || /[/\\]not-found\.tsx$/.test(p)) && !/[/\\](alerts|admin)[/\\]/.test(p));
     const hasFooter = (source: string) => /<(SiteFooter|LegalFooter|LegalPage)\b/.test(source);
     const missing = pages.filter((page) => {
       if (hasFooter(readFileSync(page, "utf8"))) return false;

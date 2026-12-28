@@ -209,7 +209,7 @@ describe("automatic creator README checks", () => {
     await processCreatorReadmeChecks();
     fetchMock.mockClear();
     const html = renderToStaticMarkup(await AdminPage({ params: Promise.resolve({ id: "maker" }) }));
-    expect(html).toContain("README: Added");
+    expect(html).toContain(">Added<");
     expect(html).toContain('href="https://github.com/maker/project"');
     expect(fetchMock).not.toHaveBeenCalled();
     expect(renderToStaticMarkup(<CreatorReadmeStatus check={null} setupDoneAt={NOW} />)).toContain("Check in 60m");

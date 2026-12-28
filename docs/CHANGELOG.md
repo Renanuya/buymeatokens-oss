@@ -8,11 +8,12 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
-- **An admin area to run the site from.** `/admin` opens on an overview: support, payments and new accounts of the last
-  30 days against the 30 before, what needs a look, and the latest payments, creators and alerts. *Creators* is the
-  searchable list, now with what each one received, and every creator has a page with their setup, contact, payments
-  and admin history. *Payments* lists every creator's payments, filtered by creator, status, method and test mode.
-  *Alerts* has its own page.
+- **An admin area to run the site from.** `/admin` opens on the numbers: a chart of support over 7 days, 30 days or 12
+  months against the period before, with payments, new accounts and visitors, then what needs a look, the top creators and
+  the latest payments. *Creators* is a sortable table with each one's status, payment methods, support per week and
+  visitors; a creator opens beside it, and picked creators can be exported, checked for the README badge or hidden
+  together. The CSV has no email addresses. *Payments* is a table of every creator's payments, filtered by creator,
+  status, method and test mode. *Alerts* has its own page.
 - **Hide a page.** An admin can take a creator's page offline with a reason and put it back at any time. A hidden page is
   not found, takes no new payments, and leaves the directory, leaderboard, sitemap, badge and supporter wall. Its address
   stays taken, a payment already under way is still recorded, and the creator sees a notice in their dashboard.

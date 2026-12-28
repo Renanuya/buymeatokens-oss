@@ -14,11 +14,14 @@ vi.mock("../src/lib/db", async (importOriginal) => ({
 vi.mock("../src/lib/session", () => ({ getCurrentUser: mocks.getCurrentUser }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-import { removeSupporterTextAction, setPageHiddenAction } from "../src/app/admin/actions";
+import { hidePagesAction, removeSupporterTextAction, setPageHiddenAction } from "../src/app/admin/actions";
 import CreatorAdminPage from "../src/app/admin/creators/[id]/page";
+import { GET as exportCreators } from "../src/app/admin/creators/export/route";
+import CreatorsPage from "../src/app/admin/creators/page";
 import PaymentsPage from "../src/app/admin/payments/page";
+import { scaleTop } from "../src/app/admin/support-chart";
 import { GET as wall } from "../src/app/api/wall/[username]/route";
-import { ALL_PAYMENTS, adminOverview, creatorExtras, listPayments, paymentFilters, removeSupporterText, setPageHidden } from "../src/lib/admin-panel";
+import { ALL_PAYMENTS, adminOverview, creatorExtras, listPayments, overviewRange, paymentFilters, removeSupporterText, setPageHidden } from "../src/lib/admin-panel";
 import { registrationFilters, registrationOverview } from "../src/lib/creator-activity";
 import { SCHEMA, query } from "../src/lib/db";
 import { listDirectory } from "../src/lib/directory";
@@ -81,9 +84,27 @@ describe("the overview's totals", () => {
     await payment("open", "ada", { status: "pending" });
     await payment("back", "ada", { status: "failed", paid: true });
     await payment("demo", "demo");
-    expect(await adminOverview(NOW)).toEqual({
-      cents: { now: 700, before: 200 }, payments: { now: 1, before: 1 }, signups: { now: 2, before: 1 }, alerts: 0,
+    await query("INSERT INTO page_visits (creator_id, day, source, visitors) VALUES ('ada', ?, 'direct', 4), ('ada', ?, 'x', 2), ('demo', ?, 'direct', 9)",
+      [Date.UTC(2026, 11, 28), Date.UTC(2026, 10, 28), Date.UTC(2026, 11, 28)]);
+    const month = await adminOverview("30d", NOW);
+    expect(month).toMatchObject({
+      cents: { now: 700, before: 200 }, payments: { now: 1, before: 1 }, signups: { now: 2, before: 1 }, visitors: { now: 4, before: 2 }, alerts: 0,
+      top: [{ id: "ada", name: "ADA", cents: 700 }],
     });
+    expect(month.cents.points).toHaveLength(30);
+    // Yesterday's payment is the last but one day; the one from 31 days ago is a day before today's place in the range before.
+    expect(month.cents.points[28]).toEqual({ start: Date.UTC(2026, 11, 27), now: 700, before: 200 });
+    expect(month.visitors.points[29]).toEqual({ start: Date.UTC(2026, 11, 28), now: 4, before: 2 });
+
+    const year = await adminOverview("12m", NOW);
+    expect(year.cents).toMatchObject({ now: 1400, before: 0 });
+    expect(year.cents.points.slice(-3).map((p) => p.now)).toEqual([500, 200, 700]);
+    expect((await adminOverview("7d", NOW)).cents).toMatchObject({ now: 700, before: 0 });
+  });
+
+  it("reads the range from the address, and rounds the chart's scale up", () => {
+    expect(["7d", "12m", "x", undefined].map(overviewRange)).toEqual(["7d", "12m", "30d", "30d"]);
+    for (const [cents, top] of [[0, 400], [400, 400], [7000, 8000], [8100, 10_000], [100_001, 200_000]]) expect(scaleTop(cents)).toBe(top);
   });
 });
 
@@ -115,7 +136,7 @@ describe("payments of every creator", () => {
 
   it("adds up what still counts, and pages through all of it", async () => {
     const all = await listPayments(ALL_PAYMENTS, 2, 2);
-    expect(all).toMatchObject({ total: 3, cents: 900, page: 2, pages: 2 });
+    expect(all).toMatchObject({ total: 3, cents: 900, page: 2, pages: 2, counts: { confirmed: 3, refunded: 1, reversed: 1, pending: 1, expired: 1 } });
     expect(all.payments).toMatchObject([{ id: "p3", state: "reversed", sentCents: 500 }]);
     expect((await listPayments(ALL_PAYMENTS, 99, 2)).page).toBe(2);
     expect((await listPayments(ALL_PAYMENTS, NaN, 2)).page).toBe(1);
@@ -128,7 +149,9 @@ describe("payments of every creator", () => {
       await expect(PaymentsPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("404");
       await expect(CreatorAdminPage({ params: Promise.resolve({ id: "ada" }) })).rejects.toThrow("404");
       await expect(setPageHiddenAction({}, form({ userId: "ada", hide: "1", reason: "x" }))).rejects.toThrow("404");
+      await expect(hidePagesAction({}, form({ userId: "ada", reason: "x" }))).rejects.toThrow("404");
       await expect(removeSupporterTextAction({}, form({ paymentId: "p1" }))).rejects.toThrow("404");
+      expect((await exportCreators(new Request("http://localhost/admin/creators/export"))).status).toBe(404);
     }
     expect((await getUserByUsername("ada"))?.hiddenAt).toBeNull();
     expect((await query("SELECT message FROM donations WHERE id = 'p1'")).rows[0].message).toBe("Nice work");
@@ -170,6 +193,62 @@ describe("hiding a page", () => {
     expect((await creatorExtras("ada")).actions).toMatchObject([{ action: "hide_page", reason: "Spam", by: "boss-gh" }]);
     expect(await setPageHidden("boss", "nobody", true, "Spam", NOW)).toBe(false);
     expect(await setPageHidden("boss", "a\0", true, "Spam", NOW)).toBe(false);
+  });
+});
+
+describe("the table of creators", () => {
+  const page = async (params: Record<string, string>) => renderToStaticMarkup(await CreatorsPage({ searchParams: Promise.resolve(params) }));
+
+  it("sorts by its columns and shows what each creator received per week", async () => {
+    await account("linus", "github:linus", NOW - 2 * DAY);
+    await payment("p1", "linus", { cents: 900, at: NOW - 8 * DAY });
+    await payment("p2", "ada", { cents: 300 });
+    await query("INSERT INTO page_visits (creator_id, day, source, visitors) VALUES ('ada', ?, 'direct', 7), ('ada', ?, 'x', 5)", [Date.UTC(2026, 11, 28), NOW - 60 * DAY]);
+    const order = async (sort: string) => (await registrationOverview(1, registrationFilters({ sort }))).registrations.map((u) => u.id);
+    expect(await order("received")).toEqual(["linus", "ada", "boss"]);
+    expect(await order("support")).toEqual(["ada", "linus", "boss"]);
+    expect((await order("visitors"))[0]).toBe("ada");
+    const { registrations } = await registrationOverview(1, registrationFilters({ sort: "received" }));
+    expect(registrations[0].weeklyCents).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 900, 0]);
+    expect(registrations[1]).toMatchObject({ visitors: 7, lastPaidAt: NOW - DAY, methods: ["paypal"] });
+    expect(await page({ sort: "received" })).toMatch(/aria-sort="descending"[^>]*><a[^>]*>Received/);
+    expect(await page({ sort: "oldest" })).toMatch(/aria-sort="ascending"[^>]*><a[^>]*>Joined/);
+  });
+
+  it("opens a creator beside the list and closes back to it", async () => {
+    await query("UPDATE users SET email = 'ada@example.com' WHERE id = 'ada'");
+    const html = await page({ sort: "received", open: "ada" });
+    expect(html).toContain('<aside aria-label="ADA"');
+    expect(html).toMatch(/<a[^>]*aria-label="Close"[^>]*href="\/admin\/creators\?sort=received"/);
+    expect(await page({})).not.toContain("ada@example.com");
+    expect(await page({ open: "nobody" })).not.toContain("<aside");
+  });
+
+  it("exports the view or the picked creators, without emails and safe for a spreadsheet", async () => {
+    await query("UPDATE users SET email = 'ada@example.com', display_name = '=1+1' WHERE id = 'ada'");
+    const csv = async (search: string) => (await (await exportCreators(new Request(`http://localhost/admin/creators/export${search}`))).text()).trim().split("\r\n");
+    const all = await csv("");
+    expect(all).toHaveLength(3);
+    expect(all.join()).toContain("'=1+1,ada-gh,ada");
+    expect(all.join()).not.toContain("@example.com");
+    expect(await csv("?id=ada&id=nobody")).toHaveLength(2);
+    expect(await csv("?q=boss")).toHaveLength(2);
+  });
+
+  it("hides several pages for one reason, each recorded once", async () => {
+    await account("linus");
+    await setPageHidden("boss", "linus", true, "Earlier", NOW);
+    const many = new FormData();
+    for (const id of ["ada", "ada", "linus", "nobody"]) many.append("userId", id);
+    expect((await hidePagesAction({}, many)).error).toContain("reason");
+    many.set("reason", "Spam");
+    expect(await hidePagesAction({}, many)).toEqual({ message: "1 page is hidden." });
+    expect((await creatorExtras("ada")).actions).toMatchObject([{ action: "hide_page", reason: "Spam" }]);
+    expect((await creatorExtras("linus")).actions).toHaveLength(1);
+    expect((await hidePagesAction({}, many)).error).toContain("already hidden");
+    const tooMany = form({ reason: "x" });
+    for (let i = 0; i < 26; i++) tooMany.append("userId", `u${i}`);
+    expect((await hidePagesAction({}, tooMany)).error).toContain("1 to 25");
   });
 });
 

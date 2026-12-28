@@ -18,7 +18,7 @@ export function ReadmeScanForm({ repo }: { repo?: string }) {
         </div>
       )}
       <div>
-        <Button look="secondary" size="md" type="submit" disabled={pending}>
+        <Button look="secondary" size={repo ? "sm" : "md"} type="submit" disabled={pending}>
           {pending ? "Checking…" : repo ? "Recheck" : "Queue and check"}
         </Button>
         <FormMessage state={state} className="mt-2" />

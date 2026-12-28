@@ -10,9 +10,10 @@ import { first, formatDate } from "@/lib/format";
 import { creatorEmail, getCreatorEmailRecipient, nextReminderKind, type CreatorEmailKind } from "@/lib/creator-emails";
 import { getCurrentUser } from "@/lib/session";
 import { WelcomeSendForm } from "./send-form";
+import { AdminPage } from "../admin-page";
 import { EmailDesignPreview } from "./design-preview";
 
-export const metadata: Metadata = { title: "Creator email previews", robots: { index: false } };
+export const metadata: Metadata = { title: "Admin · Emails", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 const TEMPLATES = [
@@ -58,14 +59,8 @@ export default async function EmailPreview({ searchParams }: {
   const from = process.env.EMAIL_FROM || "buymeatokens <hello@buymeatokens.com>";
   const fromName = /^(.*?)\s*<[^>]+>$/.exec(from)?.[1]?.trim() || from;
   return (
-      <main className="wrap max-w-6xl py-12">
-        <div className="max-w-2xl">
-          <p className="eyebrow">Admin · Creator emails</p>
-          <h1 className="display mt-4 text-4xl">Two emails. One next step.</h1>
-          <p className="mt-4 text-sm leading-relaxed text-muted">Welcome at registration, then one reminder after an hour. Missing a payment method takes priority; otherwise, remind creators who haven&apos;t copied a badge. Completed accounts receive no reminder.</p>
-        </div>
-
-        <nav className="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-3" aria-label="Email templates">
+    <AdminPage title="Emails" line="Creators get a welcome at registration and at most one reminder an hour later: a missing payment method comes first, else a badge they haven't copied.">
+        <nav className="grid grid-cols-1 gap-2 sm:grid-cols-3" aria-label="Email templates">
           {TEMPLATES.map(([value, label, when], i) => (
             <Link key={value} href={`/admin/emails?user=${encodeURIComponent(recipient.id)}&kind=${value}`} aria-current={kind === value ? "page" : undefined}
               className={`rounded-2xl border px-4 py-3 transition ${kind === value ? "border-ink bg-action text-on-action" : "border-line bg-surface hover:border-ink/40"}`}>
@@ -77,7 +72,7 @@ export default async function EmailPreview({ searchParams }: {
           ))}
         </nav>
 
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
           <div className="min-w-0 space-y-6">
             <EmailDesignPreview html={email.html} from={fromName} subject={email.subject} preheader={email.preheader} />
             <Card as="details" inset="none" className="p-5">
@@ -89,7 +84,7 @@ export default async function EmailPreview({ searchParams }: {
 
           <aside className="space-y-5 lg:sticky lg:top-8">
             <section className="card p-5" aria-labelledby="delivery-heading">
-              <h2 id="delivery-heading" className="eyebrow">Delivery</h2>
+              <h2 id="delivery-heading" className="font-display text-base font-semibold">Delivery</h2>
               <dl className="mt-2 divide-y divide-line">
                 <Detail label="Status"><StatusPill status={status} /></Detail>
                 <Detail label="To">{recipient.email}</Detail>
@@ -100,7 +95,7 @@ export default async function EmailPreview({ searchParams }: {
               </dl>
             </section>
             <section className="card p-5" aria-labelledby="creator-heading">
-              <h2 id="creator-heading" className="eyebrow">Creator</h2>
+              <h2 id="creator-heading" className="font-display text-base font-semibold">Creator</h2>
               <dl className="mt-2 divide-y divide-line">
                 <Detail label="Payments">{recipient.hasPaymentMethod ? "Connected" : "Not connected"}</Detail>
                 <Detail label="Badge copied">{recipient.copied ? "Yes" : "No"}</Detail>
@@ -108,7 +103,7 @@ export default async function EmailPreview({ searchParams }: {
               </dl>
             </section>
             <section className="card space-y-4 p-5" aria-labelledby="test-heading">
-              <h2 id="test-heading" className="eyebrow">Test send</h2>
+              <h2 id="test-heading" className="font-display text-base font-semibold">Test send</h2>
               {!configured && <p className="text-sm text-muted">Email setup is not complete. Sending will be available once the API credentials and sender domain are ready.</p>}
               {(status === "unknown" || status === "sending") && <p className="text-sm text-muted">Check the delivery in the provider dashboard before taking any further action. Repeat sends are blocked.</p>}
               {!live && <p className="text-sm leading-relaxed text-muted">Test mode is on. Automatic welcome emails and sending to other creators are disabled.</p>}
@@ -118,6 +113,6 @@ export default async function EmailPreview({ searchParams }: {
             </section>
           </aside>
         </div>
-      </main>
+    </AdminPage>
   );
 }

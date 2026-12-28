@@ -123,7 +123,7 @@ describe("badge adoption and registrations", () => {
     for (const viewer of [null, { login: "other-user", authId: "github:2" }, { login: "owner", authId: "dev:owner" }]) {
       mocks.getCurrentUser.mockResolvedValueOnce(viewer);
       await expect(AdminPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
-      for (const page of [open, OverviewPage, AlertsPage]) {
+      for (const page of [open, () => OverviewPage({ searchParams: Promise.resolve({}) }), AlertsPage]) {
         mocks.getCurrentUser.mockResolvedValueOnce(viewer);
         await expect(page()).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
       }
@@ -140,12 +140,12 @@ describe("the admin page's lists", () => {
     [NOW, NOW, n],
   );
 
-  it("shows the latest alerts, three on the overview and ten on their own page, and folds the rest", async () => {
+  it("counts the alerts on the start page, lists ten on their own page and folds the rest", async () => {
     await alerts(12);
-    const overview = renderToStaticMarkup(await OverviewPage());
-    expect(overview).toContain(">12</span> server errors");
-    expect(overview).toContain("problem-3<");
-    expect(overview).not.toContain("problem-4<");
+    const overview = renderToStaticMarkup(await OverviewPage({ searchParams: Promise.resolve({}) }));
+    // Alert emails link to this place on the page.
+    expect(overview).toMatch(/<section[^>]*id="alerts"/);
+    expect(overview).toMatch(/href="\/admin\/alerts"[^]*12 alerts/);
     const html = renderToStaticMarkup(await AlertsPage());
     expect(html).toContain("Show 2 more");
     const [open, folded] = html.split("<details");
@@ -246,15 +246,16 @@ describe("finding a registration", () => {
 
     const html = await page({ q: "bulk", missing: "page", sort: "oldest", page: "2" });
     expect(html).toContain('href="/admin/creators?q=bulk&amp;missing=page&amp;sort=oldest"');
-    expect(html).toContain("27 of 31 GitHub accounts");
+    expect(html).toContain("27 matching “bulk”");
     expect(html).toContain('value="bulk"');
-    expect(html).toMatch(/<option value="page" selected="">No page yet \(28\)<\/option>/);
-    expect(html).toContain('href="/admin/creators"');
+    expect(html).toMatch(/aria-current="page"[^>]*>No page yet <span[^>]*>28</);
+    expect(html).toContain('<input type="hidden" name="missing" value="page"/>');
+    // Clear drops the word and keeps the view.
+    expect(html).toContain('href="/admin/creators?missing=page&amp;sort=oldest"');
   });
 
-  it("starts the form again when the filters change, so Clear also resets the menus", async () => {
-    const { missing } = await registrationOverview();
-    const keyFor = (params: Params) => RegistrationSearch({ filters: registrationFilters(params), missing }).key;
+  it("starts the form again when the filters change, so Clear also resets the menus", () => {
+    const keyFor = (params: Params) => RegistrationSearch({ filters: registrationFilters(params) }).key;
     const cleared = keyFor({});
     const narrowed: Params[] = [{ q: "ada" }, { missing: "page" }, { sort: "oldest" }];
     for (const params of narrowed) expect(keyFor(params)).not.toBe(cleared);

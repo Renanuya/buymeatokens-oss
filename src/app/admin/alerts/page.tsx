@@ -24,7 +24,7 @@ export default async function AlertsPage() {
       title="Alerts"
       line={`Server errors and payment problems from the last seven days. ${mailed ? "New ones are emailed to you." : "Set OPS_ALERT_TO or EMAIL_TEST_TO to get them by email."}`}
     >
-      <Card inset="none">
+      <Card inset="none" className="overflow-hidden">
         {!events?.length ? (
           <p className="px-5 py-6 text-sm text-muted">{events ? "No server errors or payment problems in the last seven days." : "Alerts couldn't be loaded."}</p>
         ) : (

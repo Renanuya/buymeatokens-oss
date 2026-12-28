@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isAdmin } from "@/lib/access";
 import { getCurrentUser } from "@/lib/session";
-import { REASON_MAX, removeSupporterText, setPageHidden } from "@/lib/admin-panel";
+import { REASON_MAX, hidePages, removeSupporterText, setPageHidden } from "@/lib/admin-panel";
+import { REGISTRATIONS_PAGE_SIZE } from "@/lib/creator-activity";
 import { sendCreatorEmailTest, type CreatorEmailKind } from "@/lib/creator-emails";
 import type { ActionState } from "@/components/form-message";
 
@@ -32,6 +33,19 @@ export async function setPageHiddenAction(_prev: ActionState, form: FormData): P
   creatorChanged();
   if (!changed) return { error: hide ? "This page is already hidden, or doesn't exist." : "This page is already online, or doesn't exist." };
   return { message: hide ? "The page is hidden." : "The page is online again." };
+}
+
+/** Hides the pages picked in the list, for one reason. */
+export async function hidePagesAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const ids = form.getAll("userId").map(String);
+  const reason = String(form.get("reason") ?? "").trim();
+  if (!ids.length || ids.length > REGISTRATIONS_PAGE_SIZE) return { error: `Pick 1 to ${REGISTRATIONS_PAGE_SIZE} creators.` };
+  if (!reason) return { error: "Write a short reason, so the other admins know why." };
+  if (reason.length > REASON_MAX) return { error: `Keep the reason under ${REASON_MAX} characters.` };
+  const hidden = await hidePages(admin.id, ids, reason);
+  creatorChanged();
+  return hidden ? { message: `${hidden} ${hidden === 1 ? "page is" : "pages are"} hidden.` } : { error: "These pages are already hidden, or don't exist." };
 }
 
 /** Removes the name and message a supporter typed, when they asked for it. */

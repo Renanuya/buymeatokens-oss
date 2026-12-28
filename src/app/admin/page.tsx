@@ -2,121 +2,161 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SolidGlyph } from "@/components/glyph";
-import { Card, CardHead } from "@/components/ui/card";
-import { Status } from "@/components/ui/status";
+import { Avatar } from "@/components/avatar";
+import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
+import { Card } from "@/components/ui/card";
+import { TabLinks } from "@/components/ui/tab-links";
 import { TextLink } from "@/components/ui/text-link";
 import { isAdmin } from "@/lib/access";
-import { ALERT_WINDOW_MS, ALL_PAYMENTS, OVERVIEW_DAYS, adminOverview, listPayments, type Change } from "@/lib/admin-panel";
+import { ALL_PAYMENTS, adminOverview, listPayments, overviewRange, type OverviewSeries } from "@/lib/admin-panel";
 import { ALL_REGISTRATIONS, creatorsWithoutConsent, registrationOverview, type MissingStep } from "@/lib/creator-activity";
-import { formatUsd } from "@/lib/format";
+import { first, formatUsd } from "@/lib/format";
 import { TERMS_VERSION } from "@/lib/legal/config";
-import { recentOpsEvents } from "@/lib/ops";
+import { ANALYTICS_RANGES, type AnalyticsRange } from "@/lib/page-visits";
 import { getCurrentUser } from "@/lib/session";
 import { AdminPage } from "./admin-page";
-import { AlertRows } from "./alert-rows";
-import { CreatorRows } from "./creators/creator-rows";
-import { PaymentRows } from "./payment-rows";
+import { PaymentTable } from "./payment-rows";
 import { registrationsHref } from "./registration-search";
+import { SparkBars } from "./spark-bars";
+import { SupportChart } from "./support-chart";
 
-export const metadata: Metadata = { title: "Admin · Overview", robots: { index: false } };
+export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-const ALERTS_SHOWN = 3;
-const LATEST_SHOWN = 5;
+const LATEST_SHOWN = 12;
+const BEFORE: Record<AnalyticsRange, string> = { "7d": "the 7 days before", "30d": "the 30 days before", "12m": "the 12 months before" };
 
 const number = (n: number) => n.toLocaleString("en-US");
 
-/** "+4 vs the 30 days before": the difference in words, so it doesn't lean on a colour. */
-function change({ now, before }: Change, format: (n: number) => string): string {
-  if (now === before) return `Same as the ${OVERVIEW_DAYS} days before`;
-  return `${now > before ? "+" : "−"}${format(Math.abs(now - before))} vs the ${OVERVIEW_DAYS} days before`;
+/** "+4 on the 30 days before": the difference in words, so it doesn't lean on its colour. */
+function Change({ series: { now, before }, range, format }: { series: OverviewSeries; range: AnalyticsRange; format: (n: number) => string }) {
+  if (now === before) return <span className="text-muted">Same as {BEFORE[range]}</span>;
+  const up = now > before;
+  return <span className={up ? "text-success-strong" : "text-danger-text"}>{up ? "+" : "−"}{format(Math.abs(now - before))} on {BEFORE[range]}</span>;
 }
 
-function Stat({ label, value, note, href }: { label: string; value: string; note: string; href: string }) {
+function Figure({ label, series, range }: { label: string; series: OverviewSeries; range: AnalyticsRange }) {
   return (
-    <Link href={href} className="card card-compact block transition hover:border-button-hover-edge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 text-3xl font-semibold tabular-nums">{value}</p>
-      <p className="mt-1 text-xs text-muted">{note}</p>
-    </Link>
+    <div className="flex items-end justify-between gap-3 px-4 py-3.5 sm:px-5">
+      <div className="min-w-0">
+        <p className="text-sm text-muted">{label}</p>
+        <p className="mt-0.5 text-2xl font-semibold leading-tight tracking-heading tabular-nums">{number(series.now)}</p>
+        <p className="text-sm font-medium"><Change series={series} range={range} format={number} /></p>
+      </div>
+      <SparkBars values={series.points.map((point) => point.now)} className="h-10 w-28 shrink-0" />
+    </div>
   );
 }
 
-function Section({ id, title, href, more, children }: { id?: string; title: string; href: string; more: string; children: ReactNode }) {
+function Section({ id, title, more, children }: { id?: string; title: string; more?: ReactNode; children: ReactNode }) {
   return (
-    <Card as="section" inset="none" id={id} className="scroll-mt-8 overflow-hidden">
-      <div className="border-b border-line px-4 py-4 sm:px-5">
-        <CardHead title={title}><TextLink look="quiet" href={href}>{more}</TextLink></CardHead>
+    <Card as="section" inset="none" id={id} className="scroll-mt-6 overflow-hidden">
+      <div className="flex items-center justify-between gap-4 px-4 py-3.5 sm:px-5">
+        <h2 className="font-display text-base font-semibold">{title}</h2>
+        {more}
       </div>
       {children}
     </Card>
   );
 }
 
-const Empty = ({ children }: { children: ReactNode }) => <p className="px-4 py-6 text-sm text-muted sm:px-5">{children}</p>;
+const Empty = ({ children }: { children: ReactNode }) => <p className="border-t border-line px-4 py-6 text-sm text-muted sm:px-5">{children}</p>;
 
-export default async function AdminOverviewPage() {
+const TILE = {
+  danger: "bg-danger-surface text-danger-icon",
+  warning: "bg-warning-surface text-warning-icon",
+  quiet: "bg-lilac-soft text-accent-text",
+};
+
+export default async function AdminHomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!isAdmin(await getCurrentUser())) notFound();
-  const [overview, creators, withoutConsent, latest, alerts] = await Promise.all([
-    adminOverview(),
+  const range = overviewRange(first((await searchParams).range));
+  const [overview, creators, withoutConsent, latest] = await Promise.all([
+    adminOverview(range),
     registrationOverview(),
     creatorsWithoutConsent(TERMS_VERSION),
     listPayments(ALL_PAYMENTS, 1, LATEST_SHOWN),
-    recentOpsEvents(Date.now() - ALERT_WINDOW_MS, ALERTS_SHOWN).catch(() => null),
   ]);
   const { stats, missing } = creators;
   const list = (step: MissingStep) => registrationsHref({ ...ALL_REGISTRATIONS, missing: step });
+  const some = (n: number, one: string, many: string) => `${number(n)} ${n === 1 ? one : many}`;
   // What someone should look at, most urgent first. A line with nothing in it is left out.
-  const attention = [
-    { n: overview.alerts, one: "server error or payment problem in the last seven days", many: "server errors or payment problems in the last seven days", href: "/admin/alerts", urgent: true },
-    { n: missing.email, one: "creator we couldn't send an email to", many: "creators we couldn't send an email to", href: list("email"), urgent: true },
-    { n: missing.webhook, one: "creator with a webhook that is switched off", many: "creators with a webhook that is switched off", href: list("webhook"), urgent: true },
-    { n: missing.payment, one: "page that can't take payments yet", many: "pages that can't take payments yet", href: list("payment"), urgent: false },
-    { n: missing.page, one: "account that never made a page", many: "accounts that never made a page", href: list("page"), urgent: false },
-    { n: missing.hidden, one: "page hidden by an admin", many: "pages hidden by an admin", href: list("hidden"), urgent: false },
-  ].filter((item) => item.n > 0);
-  const ready = stats.creatorPages - missing.payment;
+  const attention: { n: number; title: string; line: string; href: string; icon: SolidGlyphName; tone: keyof typeof TILE }[] = [
+    { n: overview.alerts, title: some(overview.alerts, "alert", "alerts"), line: "Server errors and payment problems this week", href: "/admin/alerts", icon: "alert", tone: "danger" },
+    { n: missing.email, title: some(missing.email, "creator we can't email", "creators we can't email"), line: "An automatic email failed", href: list("email"), icon: "at-sign", tone: "warning" },
+    { n: missing.webhook, title: some(missing.webhook, "creator with a webhook off", "creators with a webhook off"), line: "It was switched off or kept failing", href: list("webhook"), icon: "link", tone: "warning" },
+    { n: missing.payment, title: some(missing.payment, "page can't take payments", "pages can't take payments"), line: "No payment method yet", href: list("payment"), icon: "wallet", tone: "quiet" },
+    { n: missing.page, title: some(missing.page, "account without a page", "accounts without a page"), line: "Signed up and stopped there", href: list("page"), icon: "user", tone: "quiet" },
+    { n: missing.hidden, title: some(missing.hidden, "hidden page", "hidden pages"), line: "Taken offline by an admin", href: list("hidden"), icon: "lock", tone: "quiet" },
+  ];
+  const open = attention.filter((item) => item.n > 0);
+  const best = overview.top[0]?.cents ?? 1;
   return (
-    <AdminPage title="Overview" line={`The last ${OVERVIEW_DAYS} days on buymeatokens.`}>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Support received" value={formatUsd(overview.cents.now)} note={change(overview.cents, formatUsd)} href="/admin/payments" />
-        <Stat label="Payments" value={number(overview.payments.now)} note={change(overview.payments, number)} href="/admin/payments" />
-        <Stat label="New accounts" value={number(overview.signups.now)} note={change(overview.signups, number)} href="/admin/creators" />
-        <Stat label="Pages taking payments" value={number(ready)} note={`Of ${number(stats.creatorPages)} pages, ${number(stats.registrations)} accounts`} href="/admin/creators" />
-      </div>
-
-      <Card as="section" inset="none" className="overflow-hidden">
-        <div className="border-b border-line px-4 py-4 sm:px-5"><CardHead title="Needs a look" /></div>
-        {attention.length ? (
-          <ul className="divide-y divide-line">
-            {attention.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="flex min-h-12 items-center gap-3 px-4 py-3 text-sm transition hover:bg-tile focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-5">
-                  <Status state={item.urgent ? "warning" : "off"} />
-                  <span className="min-w-0 flex-1"><span className="font-semibold tabular-nums">{number(item.n)}</span> {item.n === 1 ? item.one : item.many}</span>
-                  <SolidGlyph name="arrow-right" className="size-3.5 shrink-0 text-muted" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : <Empty>Nothing right now.</Empty>}
+    <AdminPage
+      title="Home"
+      actions={<TabLinks label="Period" scroll={false} items={ANALYTICS_RANGES.map(({ key, label }) => ({ href: key === "30d" ? "/admin" : `/admin?range=${key}`, label, current: key === range }))} />}
+    >
+      <Card as="section" inset="none" aria-label="Numbers">
+        <div className="px-4 pb-4 pt-4 sm:px-5 sm:pt-5">
+          <p className="text-sm text-muted">Support received</p>
+          <p className="mt-0.5 flex flex-wrap items-baseline gap-x-3">
+            <span className="text-4xl font-semibold tracking-heading tabular-nums">{formatUsd(overview.cents.now)}</span>
+            <span className="text-sm font-medium"><Change series={overview.cents} range={range} format={formatUsd} /></span>
+          </p>
+          <div className="mt-3"><SupportChart key={range} range={range} points={overview.cents.points} /></div>
+        </div>
+        <div className="grid divide-y divide-line border-t border-line md:grid-cols-3 md:divide-x md:divide-y-0">
+          <Figure label="Payments" series={overview.payments} range={range} />
+          <Figure label="New accounts" series={overview.signups} range={range} />
+          <Figure label="Page visitors" series={overview.visitors} range={range} />
+        </div>
       </Card>
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <Section title="Latest payments" href="/admin/payments" more="All payments">
-          {latest.payments.length ? <PaymentRows payments={latest.payments} /> : <Empty>No confirmed payments yet.</Empty>}
-        </Section>
-        <Section title="New creators" href="/admin/creators" more="All creators">
-          {creators.registrations.length ? <CreatorRows users={creators.registrations.slice(0, LATEST_SHOWN)} compact /> : <Empty>No GitHub registrations yet.</Empty>}
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        {/* Narrow screens show what needs a look before the payments. */}
+        <div className="grid gap-5 xl:order-last max-xl:md:grid-cols-2 max-xl:md:items-start">
+          {/* Alert emails link to /admin#alerts. */}
+          <Section id="alerts" title="Needs you">
+            {open.length ? (
+              <ul className="divide-y divide-line border-t border-line">
+                {open.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className="flex items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-tile focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-5">
+                      <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-xl ${TILE[item.tone]}`}><SolidGlyph name={item.icon} className="size-4" /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">{item.title}</span>
+                        <span className="block text-muted">{item.line}</span>
+                      </span>
+                      <SolidGlyph name="arrow-right" className="size-3.5 shrink-0 text-muted" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : <Empty>Nothing right now.</Empty>}
+          </Section>
+          <Section title="Top creators" more={<TextLink look="quiet" href={registrationsHref({ ...ALL_REGISTRATIONS, sort: "received" })}>See all</TextLink>}>
+            {overview.top.length ? (
+              <ol className="grid gap-1 border-t border-line py-2">
+                {overview.top.map((creator) => (
+                  <li key={creator.id}>
+                    <Link href={`/admin/creators/${encodeURIComponent(creator.id)}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-4 py-2 text-sm transition-colors hover:bg-tile focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-5">
+                      <Avatar name={creator.name} url={creator.avatarUrl} className="row-span-2 size-9 text-xs" />
+                      <span className="truncate font-semibold">{creator.name}</span>
+                      <span className="font-semibold tabular-nums">{formatUsd(creator.cents)}</span>
+                      <span aria-hidden className="col-span-2 h-1 overflow-hidden rounded-full bg-track">
+                        <span className="block h-full rounded-full bg-chart-fill" style={{ width: `${(creator.cents / best) * 100}%` }} />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            ) : <Empty>No support in this period yet.</Empty>}
+          </Section>
+        </div>
+        <Section title="Latest payments" more={<TextLink look="quiet" href="/admin/payments">See all</TextLink>}>
+          {latest.payments.length ? <PaymentTable payments={latest.payments} compact /> : <Empty>No confirmed payments yet.</Empty>}
         </Section>
       </div>
-
-      <Section id="alerts" title="Latest alerts" href="/admin/alerts" more="All alerts">
-        {alerts === null ? <Empty>Alerts couldn&apos;t be loaded.</Empty>
-          : alerts.length ? <AlertRows events={alerts} />
-          : <Empty>No server errors or payment problems in the last seven days.</Empty>}
-      </Section>
 
       {withoutConsent > 0 && (
         <p className="px-1 text-sm text-muted">
