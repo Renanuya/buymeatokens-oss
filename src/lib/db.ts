@@ -604,6 +604,29 @@ CREATE TABLE IF NOT EXISTS ended_sessions (
 );
 CREATE INDEX IF NOT EXISTS ended_sessions_expires ON ended_sessions(expires_at);
 ALTER TABLE ended_sessions ENABLE ROW LEVEL SECURITY;
+
+-- A creator's project that isn't in their own GitHub account (src/lib/repo-notices.ts). Both sides are told: the creator
+-- who added it and, if they have an account here, its owner. repo is the lowercase owner/name from the project link; the
+-- full name and the owner come from GitHub. owner_github_id is what a login's auth_id holds, so an owner who signs up
+-- later is told then. owner_kind is NULL until GitHub answered; 'self' is the creator's own repository after all (a
+-- renamed account, or an organization they are a public member of). A row goes with the creator who added the project.
+CREATE TABLE IF NOT EXISTS repo_notices (
+  creator_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  repo TEXT NOT NULL,
+  full_name TEXT,
+  owner_login TEXT,
+  owner_github_id TEXT,
+  owner_kind TEXT CHECK (owner_kind IN ('self', 'person', 'organization')),
+  added_at BIGINT NOT NULL,
+  removed_at BIGINT,
+  checked_at BIGINT,
+  creator_dismissed_at BIGINT,
+  owner_dismissed_at BIGINT,
+  PRIMARY KEY (creator_id, repo)
+);
+CREATE INDEX IF NOT EXISTS repo_notices_owner ON repo_notices(owner_github_id) WHERE removed_at IS NULL;
+CREATE INDEX IF NOT EXISTS repo_notices_unchecked ON repo_notices(added_at) WHERE owner_kind IS NULL AND removed_at IS NULL;
+ALTER TABLE repo_notices ENABLE ROW LEVEL SECURITY;
 `;
 
 export type Row = Record<string, unknown>;
