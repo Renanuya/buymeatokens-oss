@@ -13,13 +13,29 @@ import { reportPageAction } from "./report-action";
 /** The button in the header of a creator's page, and the dialog it opens. */
 export function ReportPage({ username, name }: { username: string; name: string }) {
   const [open, setOpen] = useState(false);
+  // A link to #report opens the form, as the notice to a repository's owner does (src/lib/repo-notices.ts).
+  useEffect(() => {
+    const follow = () => {
+      if (window.location.hash === "#report") setOpen(true);
+    };
+    follow();
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
+  const close = () => {
+    setOpen(false);
+    // Or a reload would open it again.
+    if (window.location.hash === "#report") {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+  };
   return (
     <>
       <Button look="secondary" size="sm" type="button" aria-haspopup="dialog" title="Report this page" onClick={() => setOpen(true)}>
         <SolidGlyph name="flag" className="size-3.5" />
         <span>Report<span className="sr-only"> this page</span></span>
       </Button>
-      {open && <ReportDialog username={username} name={name} onClose={() => setOpen(false)} />}
+      {open && <ReportDialog username={username} name={name} onClose={close} />}
     </>
   );
 }

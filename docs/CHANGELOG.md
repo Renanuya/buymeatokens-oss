@@ -8,6 +8,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **A notice when a project is someone else's.** A creator can still add a repository that isn't in their GitHub account,
+  but both sides are told on their dashboard and by email: the creator, and the repository's owner if they have an account
+  here ([#154](https://github.com/Renanuya/buymeatokens-oss/issues/154)).
 - **Hide your support numbers.** A switch under *Page → Support numbers* takes the supporter count and every token amount
   off the creator page, its link preview, the README badge and the supporter wall. The token goal is hidden from
   visitors too, and the creator leaves the leaderboard. Supporters' names and messages stay, and the creator still sees

@@ -1,7 +1,7 @@
 import { appUrl } from "./config";
 import { num, query, str } from "./db";
 import { deliverEmail, emailConfigured, liveEmailEnabled, testEmailRecipient } from "./email";
-import { mailButton, mailSignature, mailText, renderMail } from "./email-layout";
+import { mailButton, mailSignature, mailText, renderMail, type MailLink } from "./email-layout";
 import { oneLine, shortName } from "./format";
 import { USDC_PAUSED } from "./usdc-status";
 
@@ -113,19 +113,24 @@ type CreatorEmail = { subject: string; preheader: string; text: string; html: st
 /** These notes come from a person; the address stays the one in EMAIL_FROM. */
 const PERSONAL_FROM = "Renan from buymeatokens";
 
-type NotePart = string | { label: string; url: string };
+/** A paragraph, one with links in it, or (a link on its own) the button. */
+type NotePart = string | (string | MailLink)[] | MailLink;
+const isButton = (part: NotePart): part is MailLink => typeof part !== "string" && !Array.isArray(part);
+/** A paragraph's words; `link` writes a link in it. */
+const words = (part: string | (string | MailLink)[], link: (l: MailLink) => string) =>
+  [part].flat().map((piece) => (typeof piece === "string" ? piece : link(piece))).join("");
 
 /** A short note from Renan with the shared footer. `reason` says why the creator got it. The inbox shows its first lines. */
 export function noteFromRenan(subject: string, name: string, body: NotePart[], reason: string): CreatorEmail {
-  const parts = [`Hi ${name},`, ...body];
+  const parts: NotePart[] = [`Hi ${name},`, ...body];
   return {
     subject,
-    preheader: parts.filter((part) => typeof part === "string").slice(0, 2).join(" "),
-    text: [...parts.map((part) => (typeof part === "string" ? part : `${part.label}: ${part.url}`)),
+    preheader: parts.flatMap((part) => (isButton(part) ? [] : [words(part, (l) => l.label)])).slice(0, 2).join(" "),
+    text: [...parts.map((part) => (isButton(part) ? `${part.label}: ${part.url}` : words(part, (l) => `${l.label} (${l.url})`))),
       "Renan\nFounder, buymeatokens", reason].join("\n\n"),
     html: renderMail({
       title: subject,
-      body: parts.map((part) => (typeof part === "string" ? mailText(part) : mailButton(part.label, part.url))).join("\n") + mailSignature,
+      body: parts.map((part) => (isButton(part) ? mailButton(part.label, part.url) : mailText(part))).join("\n") + mailSignature,
       reason,
     }),
     fromName: PERSONAL_FROM,

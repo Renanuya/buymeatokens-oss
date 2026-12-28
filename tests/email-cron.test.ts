@@ -16,6 +16,7 @@ const slow = vi.hoisted(() => (job: string, sendMs: number, max: number) => (dea
 
 vi.mock("../src/lib/creator-emails", () => ({ processCreatorEmails: async (_: number, deadline = Infinity) => slow("creator", 8600, 5)(deadline) }));
 vi.mock("../src/lib/usdc-pause-email", () => ({ processUsdcPauseEmails: async (_: number, deadline = Infinity) => slow("usdc", 8600, 5)(deadline) }));
+vi.mock("../src/lib/repo-notices", () => ({ processRepoNotices: async (_: number, deadline = Infinity) => slow("repos", 8600, 5)(deadline) }));
 vi.mock("../src/lib/support-emails", () => ({ processSupportEmails: async (_: number, deadline = Infinity) => slow("support", 8400, 10)(deadline) }));
 vi.mock("../src/lib/webhook-delivery", () => ({
   processWebhooks: async (now: number, { budgetMs = 20_000 } = {}) => slow("webhooks", 5000, 4)(now + budgetMs - 6000),
@@ -50,7 +51,7 @@ describe("the minute worker", () => {
     expect(mocks.now - START).toBeLessThanOrEqual((maxDuration - 2) * 1000);
     // One slow job doesn't use up everybody's time: support emails and alerts still get theirs.
     const jobs = mocks.log.map((s) => s.job);
-    expect(jobs).toEqual(expect.arrayContaining(["creator", "usdc", "support", "alerts"]));
+    expect(jobs).toEqual(expect.arrayContaining(["creator", "usdc", "repos", "support", "alerts"]));
   });
 
   it("leaves the alerts for the next tick rather than starting one it can't finish", async () => {

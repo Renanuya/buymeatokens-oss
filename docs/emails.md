@@ -1,8 +1,8 @@
 # Creator emails
 
 New creators get **one welcome** at their first GitHub login and **at most one reminder** an hour later. After that,
-the only automatic email to a creator is the **support email** when someone pays them, which they can turn off. The
-operator also gets **site alerts** about server errors and payment problems.
+the only automatic emails to a creator are the **support email** when someone pays them, which they can turn off, and a
+note about a project from someone else's account (below). The operator also gets **site alerts** about server errors and payment problems.
 
 ## The flow
 
@@ -32,6 +32,25 @@ operator also gets **site alerts** about server errors and payment problems.
 While `USDC_PAUSED` is on (`src/lib/usdc-status.ts`), the same worker tells every GitHub creator with a connected USDC
 wallet, once, that USDC is inactive (`src/lib/usdc-pause-email.ts`, slot `usdc-paused-v1`, up to five per tick). The text
 depends on whether another live payment method is connected. It uses the delivery claims above.
+
+## Projects from someone else's account
+
+A creator may add a repository that isn't in their own GitHub account. Nothing is blocked, but both sides are told, on
+their dashboard and by email (`src/lib/repo-notices.ts`, table `repo_notices`):
+
+- **The creator:** the repository belongs to someone else, with a link to change it. One email per repository.
+- **The owner,** when they have an account here: who added it, and that support on that page goes to the creator. One email
+  per creator, however many of the owner's repositories that creator adds.
+
+Every name in a notice is a link: the repository and the accounts on GitHub, the creator's page, and the report form
+(`/<page>#report` opens it).
+
+The owner comes from GitHub right after the save, matched by GitHub id. When GitHub doesn't answer, the minute worker asks
+again every ten minutes for a week. Emails wait five minutes, so a project picked by mistake can be changed first.
+
+- **An owner without an account is never emailed.** They are told when they sign up, if the project is still there.
+- **An organization** has no account to tell, so only the creator is. A public member of it gets no notice at all.
+- Projects added before this shipped are not looked at.
 
 ## Support emails
 
@@ -153,7 +172,7 @@ Every email to a creator uses one shell (`renderMail` in `src/lib/email-layout.t
 footer with the logo, the site's links, why the creator got the email and, where they can, how to turn it off. There is no
 header bar and no card; Renan rejected both.
 
-- The welcome, the two reminders and the USDC notice are short notes from Renan (`noteFromRenan`): text, at most one
+- The welcome, the two reminders, the USDC notice and the repository notices are short notes from Renan (`noteFromRenan`): text with links in it, at most one
   button and "Renan, Founder, buymeatokens", sent as "Renan from buymeatokens" from the usual address. They ask for
   replies, so `EMAIL_REPLY_TO` has to reach Renan. Renan approved the wording; don't add to it.
 - The support email is a notification from buymeatokens: the amount, who sent it, their message and the payment details.

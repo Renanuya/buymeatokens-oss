@@ -9,6 +9,7 @@ import { CreatorBadges } from "@/components/early-supporter-badge";
 import { EmptyState } from "@/components/empty-state";
 import { EarningsCard } from "./earnings-card";
 import { AlertsCard } from "./alerts-card";
+import { RepoNotices } from "./repo-notices";
 import { SolidGlyph, PaymentMark } from "@/components/glyph";
 import { ArrowUpRight, CheckDot } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
@@ -25,6 +26,7 @@ import { githubRepo } from "@/lib/profile";
 import { readmeAnswerNotice } from "@/lib/readme-answer";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { syncCreator } from "@/lib/reconcile";
+import { listRepoNotices } from "@/lib/repo-notices";
 import { reportError } from "@/lib/ops";
 import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
@@ -46,13 +48,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const mode = user.stripeMode ?? "live";
   const hasGoal = user.goalUnits !== null && user.goalStartedAt !== null;
-  const [stats, recent, goalReached, history, contributor, visitors] = await Promise.all([
+  const [stats, recent, goalReached, history, contributor, visitors, repoNotices] = await Promise.all([
     getStats(user.id, mode),
     listRecentPaid(user.id, null, RECENT_SHOWN),
     progressOf(user),
     earningsHistory(user.id, mode),
     isContributor(isSeededDemoCreator(user) ? null : user.login),
     visitorsSince(user.id, Date.now() - 29 * 86_400_000).catch(() => null),
+    listRepoNotices(user).catch(() => []),
   ]);
   const setupDone = user.setupDoneAt !== null;
   const stepsDone = setupProgress(user);
@@ -147,6 +150,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </Link>
         </Reveal>
       )}
+
+      <RepoNotices notices={repoNotices} />
 
       <BillingBanner state={planState(user)} />
 
