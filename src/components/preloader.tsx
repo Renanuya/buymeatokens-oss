@@ -13,9 +13,11 @@ const IN_FLIGHT = "bmt-coin-in-flight";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const middle = (r: DOMRect) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
 
+const headlineCoin = () => document.querySelector<HTMLElement>(`.${tokenStyles.headline} .${tokenStyles.button}`);
+
 /** How far the headline's coin is from `from`, or null when it is not on screen (the page opened further down). */
 function wayToHeadline(from: Element): { x: number; y: number } | null {
-  const slot = document.querySelector(`.${tokenStyles.headline} .${tokenStyles.button}`);
+  const slot = headlineCoin();
   if (!slot) return null;
   const to = middle(slot.getBoundingClientRect());
   // The headline's line still waits below its mask (RevealLines). Aim for where it will stand.
@@ -28,7 +30,8 @@ function wayToHeadline(from: Element): { x: number; y: number } | null {
 
 /** Lets the toss that is in the air come down, so the next one starts from rest. */
 async function finishToss(coin: Element) {
-  const tosses = coin.getAnimations({ subtree: true });
+  // Only the toss and the spin. The metallic side has a hologram of its own that never ends.
+  const tosses = [tokenStyles.flight, tokenStyles.coin].flatMap((name) => coin.querySelector(`.${name}`)!.getAnimations());
   for (const toss of tosses) {
     const played = toss.effect?.getComputedTiming().currentIteration ?? 0;
     toss.effect?.updateTiming({ iterations: played + 1 });
@@ -41,6 +44,10 @@ function flyTo(coin: HTMLElement, way: { x: number; y: number }): Animation[] {
   const flight = coin.querySelector(`.${tokenStyles.flight}`)!;
   const body = coin.querySelector(`.${tokenStyles.coin}`)!;
   const top = Math.min(0, way.y) - window.innerHeight * 0.2;
+  // Come down on the side the headline's coin shows: BMT for someone who has already found it.
+  const face = headlineCoin()?.dataset.face;
+  coin.dataset.face = face;
+  const down = `rotateX(${face === "bmt" ? 1254 : 1074}deg) rotateY(-6deg)`;
   const y = (px: number) => `0 ${px}px`;
   const timing = { duration: FLIGHT_MS, fill: "forwards" } as const;
   return [
@@ -58,8 +65,8 @@ function flyTo(coin: HTMLElement, way: { x: number; y: number }): Animation[] {
     body.animate(
       [
         { transform: "rotateX(-6deg) rotateY(-6deg)", easing: "cubic-bezier(.3, .5, .5, 1)" },
-        { transform: "rotateX(1074deg) rotateY(-6deg)", offset: LANDING },
-        { transform: "rotateX(1074deg) rotateY(-6deg)" },
+        { transform: down, offset: LANDING },
+        { transform: down },
       ],
       timing,
     ),
