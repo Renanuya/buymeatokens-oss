@@ -331,8 +331,11 @@ describe("registration welcome and one conditional one-hour reminder", () => {
       const email = creatorEmail({ name: "<script>alert(1)</script>", username: "maker" }, kind);
       expect(email.html).not.toContain("<script>");
       expect(email.html).toContain("&lt;script&gt;");
-      // The welcome only asks for a reply; the reminders each have one link.
-      expect(email.html.match(/href=/g) ?? []).toHaveLength(kind === "welcome" ? 0 : 1);
+      // The welcome only asks for a reply; the reminders each have one button. The footer is the same in all of them.
+      const [content, footer] = email.html.split("Founder, buymeatokens");
+      expect(content.match(/href=/g) ?? []).toHaveLength(kind === "welcome" ? 0 : 1);
+      expect(content).not.toContain("&lt;/&gt;");
+      for (const text of ["&lt;/&gt;", "github.com/Renanuya/buymeatokens-oss", "discord.gg/", "/terms", "/privacy", "Made for builders."]) expect(footer).toContain(text);
       expect(email.text.split(/\s+/).length).toBeLessThan(130);
       expect(email.html).not.toContain("<pre");
       expect(email.html).not.toContain("<img");
@@ -388,7 +391,7 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     expect(await sendCreatorReminder("maker")).toBe("skipped");
     vi.mocked(Date.now).mockReturnValue(NOW + REMINDER_DELAY);
     expect(await sendCreatorReminder("maker")).toBe("sent");
-    expect(payload(fetchMock, 1).subject).toContain("Connect a payment method");
+    expect(payload(fetchMock, 1).subject).toBe("Your page can't take payments yet");
     expect(payload(fetchMock, 1).text).toContain("/dashboard/stripe");
     expect((await getCreatorEmailRecipient("maker"))?.reminderKind).toBe("payment");
   });
@@ -398,7 +401,7 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     await query(`UPDATE users SET ${column} = ? WHERE id = ?`, ["connected", "maker"]);
     vi.mocked(Date.now).mockReturnValue(NOW + REMINDER_DELAY);
     expect(await sendCreatorReminder("maker")).toBe("sent");
-    expect(payload(fetchMock, 1).subject).toBe("Your README badge is ready to share");
+    expect(payload(fetchMock, 1).subject).toBe("Put your page in your README");
     expect((await getCreatorEmailRecipient("maker"))?.reminderKind).toBe("badge");
   });
 
@@ -541,9 +544,9 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     expect(await processCreatorEmails()).toEqual({ configured: true, sent: 0 });
     const sent = fetchMock.mock.calls.slice(1).map((_, i) => payload(fetchMock, i + 1));
     expect(sent.map((p) => `${p.to[0]} ${p.subject}`).sort()).toEqual([
-      "nopay@example.com Connect a payment method to start receiving support",
-      "payer@example.com Your README badge is ready to share",
-      "signup@example.com Connect a payment method to start receiving support",
+      "nopay@example.com Your page can't take payments yet",
+      "payer@example.com Put your page in your README",
+      "signup@example.com Your page can't take payments yet",
     ]);
     expect((await query("SELECT user_id FROM creator_email_deliveries WHERE template = ? ORDER BY user_id", [WELCOME_TEMPLATE])).rows)
       .toEqual([{ user_id: "signup" }]);

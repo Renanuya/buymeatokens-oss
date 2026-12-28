@@ -51,13 +51,14 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **New emails to creators.** The welcome, the payment and badge reminders and the USDC notice are short notes from "Renan
+  from buymeatokens". The support email shows the amount first, then the message and the payment details. All of them end
+  with a footer: the logo, the site's links and why the creator got the email.
 - **The homepage's coin is its loading screen.** On a first visit the coin from the headline is tossed while the page
   loads, and the last toss lands on its place in "They cover the AI tokens." It replaces the logo and progress bar, so
   everyone sees it once more. It stays hidden for people who asked for less motion.
 - **A page without support invites people** instead of telling every visitor "No supporters yet"
   ([#507](https://github.com/Renanuya/buymeatokens-oss/issues/507)).
-- **The welcome email is a short note from Renan.** It comes from "Renan from buymeatokens", thanks the creator and asks for
-  a reply if anything is confusing, missing or annoying. No link, logo, card or button.
 - **Shorter lists in the admin area.** Alerts show ten a page. The README scan lists 25 repositories a page and says how long ago
   each was checked, with the exact time on hover. A creator's admin page says when their welcome email failed
   ([#163](https://github.com/Renanuya/buymeatokens-oss/issues/163), [#373](https://github.com/Renanuya/buymeatokens-oss/issues/373)).
