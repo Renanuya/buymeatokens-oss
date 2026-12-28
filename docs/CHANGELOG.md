@@ -61,6 +61,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **Pages that kept loading for minutes.** Opening a page that asks the database many things at once, such as the admin
+  overview, could leave its database connections waiting forever and take the other pages down with it. Each connection
+  now sends one statement at a time.
 - **"No payment method" in the admin area** also lists creators whose only method is a USDC address, which takes no
   payments while USDC is paused. The setup reminder already counted them that way.
 
