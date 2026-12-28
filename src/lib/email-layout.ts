@@ -51,40 +51,11 @@ ${DARK_MEDIA}{
 .cta-td{background-color:#cdd2fb!important}
 .cta-a{color:#1c1c1e!important;border-color:#cdd2fb!important}
 .dot-now{background-color:#aeb8fa!important;color:#1c1c1e!important}
-.chip{background-color:#1d1e21!important;border-color:#3a3a40!important;color:#f4f4ef!important}
-.badge{border-color:#4a4a52!important}
 }`;
 
 /** Vertical spacing that Outlook respects (it ignores margins on tables). */
 function block(html: string, top: number, bottom: number) {
   return `<table ${TABLE} width="100%"><tr><td style="padding:${top}px 0 ${bottom}px">${html}</td></tr></table>`;
-}
-
-/** A labelled panel of small outlined chips. Chips are inline blocks, so they wrap on narrow phones. */
-export function chipPanel(label: string, chips: string[], caption: string) {
-  const chip = (text: string) => `<span class="chip" style="display:inline-block;margin:0 6px 8px 0;padding:6px 13px;border:1px solid ${LINE};border-radius:999px;background-color:${WHITE};font-size:13px;line-height:18px;font-weight:600;color:${INK};white-space:nowrap">${esc(text)}</span>`;
-  return block(`<table ${TABLE} width="100%" class="bg-panel" bgcolor="${PAPER}" style="background-color:${PAPER};border-radius:14px">
-<tr><td style="padding:18px 20px 16px;font-family:${SANS}">
-<p class="t-muted" style="margin:0 0 12px;font-size:14px;line-height:20px;font-weight:600;color:${MUTED}">${esc(label)}</p>
-<div style="font-size:0;line-height:0">${chips.map(chip).join("")}</div>
-<p class="t-muted" style="margin:4px 0 0;font-size:13px;line-height:20px;color:${MUTED}">${esc(caption)}</p>
-</td></tr></table>`, 20, 30);
-}
-
-/** The README button badge as it renders on GitHub, inside a small README frame. Not a link. */
-export function readmePreview() {
-  const badge = `<table ${TABLE}><tr><td class="badge" bgcolor="${INK}" style="padding:5px 14px 5px 5px;border:1px solid ${INK};border-radius:999px;background-color:${INK}">
-<table ${TABLE}><tr>
-<td width="24" height="24" align="center" valign="middle" bgcolor="${LILAC}" style="width:24px;height:24px;border-radius:999px;background-color:${LILAC};font-family:${MONO};font-size:9px;line-height:24px;font-weight:700;letter-spacing:-.4px;color:${INK};mso-line-height-rule:exactly">&lt;/&gt;</td>
-<td style="padding-left:9px;font-family:${DISPLAY};font-size:14px;line-height:24px;font-weight:600;color:${WHITE};white-space:nowrap">Buy me AI tokens&nbsp;&#8599;</td>
-</tr></table></td></tr></table>`;
-  return block(`<table ${TABLE} width="100%" class="bg-card" bgcolor="${WHITE}" style="border:1px solid ${LINE};border-radius:14px;background-color:${WHITE}">
-<tr><td class="bg-panel b-line" bgcolor="${PAPER}" style="padding:9px 16px;border-bottom:1px solid ${LINE};border-radius:13px 13px 0 0;background-color:${PAPER};font-family:${MONO};font-size:12px;line-height:18px;color:${MUTED}"><span class="t-muted">README.md</span></td></tr>
-<tr><td style="padding:20px 20px 22px;font-family:${SANS}">
-<p class="t-ink" style="margin:0 0 4px;font-family:${DISPLAY};font-size:20px;line-height:26px;font-weight:700;letter-spacing:-.4px;color:${INK}">your-project</p>
-<p class="t-muted" style="margin:0 0 16px;font-size:14px;line-height:21px;color:${MUTED}">If this project helps you, you can buy me some AI tokens.</p>
-${badge}
-</td></tr></table>`, 20, 30);
 }
 
 /** A panel of rows split by hairlines, for lists such as new support or site alerts. Rows are trusted HTML. */
@@ -122,13 +93,11 @@ export type EmailLayout = {
   heading: string;
   greeting: string;
   paragraphs: string[];
-  /** Trusted HTML from chipPanel / listPanel / readmePreview. */
+  /** Trusted HTML from listPanel. */
   visual?: string;
   button: { label: string; url: string };
   /** Why the recipient got this email. */
   footer: string;
-  /** The "just reply" line and the founder's sign-off. On by default; off for notifications. */
-  signature?: boolean;
 };
 
 /** Keeps the last two words together so a heading never ends on a lone word. */
@@ -167,13 +136,6 @@ ${e.visual ?? block("", 0, 26)}
 <table ${TABLE} class="cta-table"><tr><td class="cta-td" align="center" bgcolor="${INK}" style="border-radius:999px;background-color:${INK};mso-padding-alt:15px 28px">
 <a class="cta-a" href="${esc(e.button.url)}" target="_blank" style="display:inline-block;padding:15px 28px;border:1px solid ${INK};border-radius:999px;font-family:${SANS};font-size:15px;line-height:20px;font-weight:600;color:${WHITE};text-decoration:none;mso-padding-alt:0;mso-border-alt:none">${esc(e.button.label)}&nbsp;&nbsp;&rarr;</a>
 </td></tr></table>
-${e.signature === false ? "" : `<p class="t-muted" style="margin:30px 0 20px;font-family:${SANS};font-size:14px;line-height:22px;color:${MUTED}">Stuck on anything? Just reply to this email.</p>
-<table ${TABLE}><tr>
-<td width="38" height="38" align="center" valign="middle" bgcolor="${LILAC}" style="width:38px;height:38px;border-radius:999px;background-color:${LILAC};font-family:${DISPLAY};font-size:15px;line-height:38px;font-weight:700;color:${INK};mso-line-height-rule:exactly">R</td>
-<td style="padding-left:12px;font-family:${SANS}">
-<p class="t-ink" style="margin:0;font-size:14px;line-height:20px;font-weight:600;color:${INK}">Renan</p>
-<p class="t-muted" style="margin:0;font-size:13px;line-height:19px;color:${MUTED}">Founder, buymeatokens</p>
-</td></tr></table>`}
 </td></tr>
 <tr><td class="t-muted" style="padding:22px 4px 0;font-family:${SANS};font-size:12px;line-height:19px;color:${MUTED}">
 ${esc(e.footer)}<br>buymeatokens &middot; Coffee is nice. AI tokens ship&nbsp;code.
@@ -184,19 +146,23 @@ ${esc(e.footer)}<br>buymeatokens &middot; Coffee is nice. AI tokens ship&nbsp;co
 </body></html>`;
 }
 
+export type LetterPart = string | { label: string; url: string };
+
 /**
- * An email that reads like one person wrote it to another: only text, with no logo, card or button. The first lines
- * are also what the inbox shows, so there is no hidden preview text.
+ * An email that reads like one person wrote it to another: text and at most one plain link, with no logo, card or
+ * button. The first lines are also what the inbox shows, so there is no hidden preview text.
  */
-export function renderLetter(title: string, paragraphs: string[]): string {
-  const body = paragraphs.map((text) =>
-    `<p class="t-ink" style="margin:0 0 18px;font-family:${SANS};font-size:16px;line-height:25px;color:${INK}">${esc(text)}</p>`);
+export function renderLetter(title: string, parts: LetterPart[]): string {
+  const paragraph = (html: string) =>
+    `<p class="t-ink" style="margin:0 0 18px;font-family:${SANS};font-size:16px;line-height:25px;color:${INK}">${html}</p>`;
+  const body = parts.map((part) => paragraph(typeof part === "string" ? esc(part)
+    : `<a class="t-accent" href="${esc(part.url)}" target="_blank" style="color:${IRIS_TEXT};text-decoration:underline">${esc(part.label)}</a>`));
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
 <title>${esc(title)}</title>
-<style>${DARK_MEDIA}{.letter{background-color:#111111!important}.t-ink{color:#f4f4ef!important}}</style></head>
+<style>${DARK_MEDIA}{.letter{background-color:#111111!important}.t-ink{color:#f4f4ef!important}.t-accent{color:#aeb8fa!important}}</style></head>
 <body class="letter" style="margin:0;padding:0;background-color:${WHITE}">
 <table ${TABLE} width="100%" style="max-width:600px"><tr><td style="padding:20px;word-wrap:break-word">
 ${body.join("\n")}

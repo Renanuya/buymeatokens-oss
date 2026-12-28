@@ -176,10 +176,15 @@ describe("the pause notice", () => {
     expect(only.text).toContain("USDC was the only way to pay you");
     expect(only.html).not.toContain("<b>Ada</b>");
     expect(both.text).toContain("still pay you with PayPal and Stripe");
+    // Only a creator with no other method has something to do, so only that one has a link.
+    expect(only.html.match(/<a /g)).toHaveLength(1);
+    expect(only.text).toContain("/dashboard/stripe");
+    expect(both.html).not.toContain("<a ");
     for (const mail of [only, both]) {
-      expect(mail.text).toContain("because of legal uncertainty");
-      expect(mail.text).toContain("confirmed date");
-      expect(mail.html.match(/<a /g)).toHaveLength(1);
+      expect(mail.fromName).toBe("Renan from buymeatokens");
+      expect(mail.text).toContain("the legal side isn't clear");
+      expect(mail.text).toContain("I don't have a date");
+      expect(mail.text).toContain("isn't affected");
     }
   });
 });

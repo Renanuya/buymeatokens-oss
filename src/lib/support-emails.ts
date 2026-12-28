@@ -89,7 +89,6 @@ export function supportEmail(creator: { displayName: string; username: string },
     visual: listPanel(more > 0 ? [...rows, `<p class="t-muted" style="margin:0;font-family:Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:13px;line-height:19px;color:#6b6b70">and ${more} more on your dashboard</p>`] : rows),
     button: { label: "Say thanks", url },
     footer: "You get this email when someone supports your buymeatokens page. You can turn it off under Account in your dashboard.",
-    signature: false,
   });
   const text = [`Hi ${firstName},`, "", heading, "", ...paragraphs.flatMap((p) => [p, ""]),
     ...listed.flatMap((i) => [

@@ -388,7 +388,7 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     expect(await sendCreatorReminder("maker")).toBe("skipped");
     vi.mocked(Date.now).mockReturnValue(NOW + REMINDER_DELAY);
     expect(await sendCreatorReminder("maker")).toBe("sent");
-    expect(payload(fetchMock, 1).subject).toContain("Connect a payment method");
+    expect(payload(fetchMock, 1).subject).toBe("Your page can't take payments yet");
     expect(payload(fetchMock, 1).text).toContain("/dashboard/stripe");
     expect((await getCreatorEmailRecipient("maker"))?.reminderKind).toBe("payment");
   });
@@ -398,7 +398,7 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     await query(`UPDATE users SET ${column} = ? WHERE id = ?`, ["connected", "maker"]);
     vi.mocked(Date.now).mockReturnValue(NOW + REMINDER_DELAY);
     expect(await sendCreatorReminder("maker")).toBe("sent");
-    expect(payload(fetchMock, 1).subject).toBe("Your README badge is ready to share");
+    expect(payload(fetchMock, 1).subject).toBe("Put your page in your README");
     expect((await getCreatorEmailRecipient("maker"))?.reminderKind).toBe("badge");
   });
 
@@ -541,9 +541,9 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     expect(await processCreatorEmails()).toEqual({ configured: true, sent: 0 });
     const sent = fetchMock.mock.calls.slice(1).map((_, i) => payload(fetchMock, i + 1));
     expect(sent.map((p) => `${p.to[0]} ${p.subject}`).sort()).toEqual([
-      "nopay@example.com Connect a payment method to start receiving support",
-      "payer@example.com Your README badge is ready to share",
-      "signup@example.com Connect a payment method to start receiving support",
+      "nopay@example.com Your page can't take payments yet",
+      "payer@example.com Put your page in your README",
+      "signup@example.com Your page can't take payments yet",
     ]);
     expect((await query("SELECT user_id FROM creator_email_deliveries WHERE template = ? ORDER BY user_id", [WELCOME_TEMPLATE])).rows)
       .toEqual([{ user_id: "signup" }]);
