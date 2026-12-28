@@ -1,14 +1,14 @@
 import { appUrl } from "./config";
 import { num, query, str } from "./db";
 import { deliverEmail, emailConfigured, liveEmailEnabled, testEmailRecipient } from "./email";
-import { chipPanel, readmePreview, renderEmail, renderLetter, type LetterPart } from "./email-layout";
+import { chipPanel, readmePreview, renderEmail, renderLetter } from "./email-layout";
 import { oneLine, shortName } from "./format";
 import { USDC_PAUSED } from "./usdc-status";
 
 export const WELCOME_TEMPLATE = "creator-welcome-v2";
 export const REMINDER_TEMPLATE = "creator-followup-v2";
 /** Part of preview-test slot names, so each new design can be test-sent once more. Live slots never change with it. */
-const EMAIL_DESIGN = "letter-v3";
+const EMAIL_DESIGN = "letter-v4";
 export const REMINDER_DELAY = 60 * 60 * 1000;
 const RETRY_DELAY = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 3;
@@ -116,26 +116,19 @@ type CreatorEmail = { subject: string; preheader: string; text: string; html: st
 const WELCOME_FROM = "Renan from buymeatokens";
 
 /**
- * The welcome, as Renan would write it by hand. What it says about him comes from the site (his page, About); don't add
- * things he hasn't said. It goes out by itself, so it never claims that he saw someone sign up.
+ * The welcome: a short note from Renan, in wording Renan approved. Don't add to it. It has no link on purpose; the one
+ * thing it asks for is a reply.
  */
-function welcomeLetter(name: string, username: string | null) {
-  const base = appUrl();
-  const site = base.replace(/^https?:\/\//, "");
-  const parts: LetterPart[] = [
+function welcomeLetter(name: string) {
+  const paragraphs = [
     `Hi ${name},`,
-    "I'm Renan, I built buymeatokens. Thanks for signing up.",
-    "I made it because AI tools like Claude, Codex and Cursor get expensive when you're building your own projects. If people like what you make, they should be able to help with that bill. The money goes straight to you, and I don't take a cut.",
-    username ? `Your page is ${site}/${username}. The next step is a way to get paid:`
-      : "Your page needs a name first. It takes a minute:",
-    username ? { label: "Connect PayPal or Stripe", url: `${base}/dashboard/stripe` } : { label: "Pick your page name", url: `${base}/onboarding` },
-    "What are you building? Hit reply and tell me. If something on the site is confusing or broken, tell me that too.",
+    "I'm Renan, I made buymeatokens. Thank you for signing up.",
+    "It's still early, so if anything is confusing, missing or annoying, just reply to this. Even one sentence helps.",
+    "Renan",
   ];
-  const subject = "What are you building?";
-  const footer = "You got this because you signed up to buymeatokens with GitHub.";
-  const text = [...parts.map((part) => (typeof part === "string" ? part : `${part.label}: ${part.url}`)), "Renan", footer].join("\n\n");
+  const subject = "Thanks for signing up";
   // The inbox shows the letter's own first lines.
-  return { subject, preheader: parts.slice(0, 2).join(" "), text, html: renderLetter({ title: subject, parts, name: "Renan", footer }), fromName: WELCOME_FROM };
+  return { subject, preheader: paragraphs.slice(0, 2).join(" "), text: paragraphs.join("\n\n"), html: renderLetter(subject, paragraphs), fromName: WELCOME_FROM };
 }
 
 /**
@@ -145,7 +138,7 @@ function welcomeLetter(name: string, username: string | null) {
  */
 export function creatorEmail(user: Pick<CreatorEmailRecipient, "name" | "username">, kind: CreatorEmailKind): CreatorEmail {
   const name = shortName(oneLine(user.name)) || user.username || "there";
-  if (kind === "welcome") return welcomeLetter(name, user.username);
+  if (kind === "welcome") return welcomeLetter(name);
   const base = appUrl();
   const hasPage = Boolean(user.username);
   const claimPage = { label: "Set up my page", url: `${base}/onboarding` };

@@ -184,27 +184,22 @@ ${esc(e.footer)}<br>buymeatokens &middot; Coffee is nice. AI tokens ship&nbsp;co
 </body></html>`;
 }
 
-export type LetterPart = string | { label: string; url: string };
-
 /**
- * An email that reads like one person wrote it to another: text and links, with no logo, card or button. The first
- * lines are also what the inbox shows, so there is no hidden preview text.
+ * An email that reads like one person wrote it to another: only text, with no logo, card or button. The first lines
+ * are also what the inbox shows, so there is no hidden preview text.
  */
-export function renderLetter(letter: { title: string; parts: LetterPart[]; name: string; footer: string }): string {
-  const style = `margin:0 0 18px;font-family:${SANS};font-size:16px;line-height:25px;color:${INK}`;
-  const body = letter.parts.map((part) => `<p class="t-ink" style="${style}">${typeof part === "string" ? esc(part)
-    : `<a class="t-accent" href="${esc(part.url)}" target="_blank" style="color:${IRIS_TEXT};text-decoration:underline">${esc(part.label)}</a>`}</p>`);
+export function renderLetter(title: string, paragraphs: string[]): string {
+  const body = paragraphs.map((text) =>
+    `<p class="t-ink" style="margin:0 0 18px;font-family:${SANS};font-size:16px;line-height:25px;color:${INK}">${esc(text)}</p>`);
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">
-<title>${esc(letter.title)}</title>
-<style>${DARK_MEDIA}{.letter{background-color:#111111!important}.t-ink{color:#f4f4ef!important}.t-muted{color:#9d9da3!important}.t-accent{color:#aeb8fa!important}}</style></head>
+<title>${esc(title)}</title>
+<style>${DARK_MEDIA}{.letter{background-color:#111111!important}.t-ink{color:#f4f4ef!important}}</style></head>
 <body class="letter" style="margin:0;padding:0;background-color:${WHITE}">
 <table ${TABLE} width="100%" style="max-width:600px"><tr><td style="padding:20px;word-wrap:break-word">
 ${body.join("\n")}
-<p class="t-ink" style="${style}">${esc(letter.name)}</p>
-<p class="t-muted" style="margin:32px 0 0;font-family:${SANS};font-size:13px;line-height:19px;color:${MUTED}">${esc(letter.footer)}</p>
 </td></tr></table>
 </body></html>`;
 }

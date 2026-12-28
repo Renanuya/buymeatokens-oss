@@ -101,7 +101,7 @@ describe("the emails sent to creators", () => {
 
 describe("the email templates", () => {
   it("previews each one with the admin's own name", async () => {
-    expect(await templates()).toContain("What are you building?");
+    expect(await templates()).toContain("Thanks for signing up");
     expect(await templates({ kind: "badge" })).toContain("Your README badge is ready to share");
     expect(await templates({ kind: "toString" })).toBe(await templates());
   });

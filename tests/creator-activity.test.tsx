@@ -331,12 +331,13 @@ describe("registration welcome and one conditional one-hour reminder", () => {
       const email = creatorEmail({ name: "<script>alert(1)</script>", username: "maker" }, kind);
       expect(email.html).not.toContain("<script>");
       expect(email.html).toContain("&lt;script&gt;");
-      expect(email.html.match(/href=/g)).toHaveLength(1);
+      // The welcome only asks for a reply; the reminders each have one link.
+      expect(email.html.match(/href=/g) ?? []).toHaveLength(kind === "welcome" ? 0 : 1);
       expect(email.text.split(/\s+/).length).toBeLessThan(130);
       expect(email.html).not.toContain("<pre");
       expect(email.html).not.toContain("<img");
     }
-    expect(creatorEmail({ name: "Maker", username: null }, "welcome").text).toContain("/onboarding");
+    expect(creatorEmail({ name: "Maker", username: null }, "payment").text).toContain("/onboarding");
     expect(creatorEmail({ name: "Maker", username: "maker" }, "badge").text).toContain("/dashboard#readme-badge");
   });
 
@@ -360,8 +361,8 @@ describe("registration welcome and one conditional one-hour reminder", () => {
     const fetchMock = provider();
     expect((await Promise.all([sendCreatorWelcome("maker"), sendCreatorWelcome("maker")])).sort()).toEqual(["sent", "skipped"]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(payload(fetchMock).subject).toBe("What are you building?");
-    expect(payload(fetchMock).text).toContain("/onboarding");
+    expect(payload(fetchMock).subject).toBe("Thanks for signing up");
+    expect(payload(fetchMock).text).toContain("just reply to this");
     await enroll("copied"); await recordBadgeCopy("copied", "button");
     expect(await sendCreatorWelcome("copied")).toBe("sent");
   });
