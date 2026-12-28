@@ -19,6 +19,7 @@ import {
   changeUsername,
   getUserByUsername,
   nextUsernameChangeAt,
+  setHideNumbers,
   setPaypalEmail,
   setStripeKey,
   setUsdcAddress,
@@ -65,6 +66,17 @@ export async function setDirectoryAction(input: { listed: boolean; category: str
   const ok = await setListing(user.id, { listed: input?.listed, category: input?.category, language: input?.language });
   if (ok) revalidatePath("/directory");
   return { ok };
+}
+
+/** Shows or hides the creator's supporter count and token amounts to the public. Badges and link previews follow when their caches end. */
+export async function setSupportNumbersAction(show: boolean): Promise<{ ok: boolean }> {
+  const user = await requireCreator();
+  if (typeof show !== "boolean") return { ok: false };
+  // Showing it again publishes something, so it needs the current Terms; hiding it never does.
+  if (show) assertConsent(user);
+  await setHideNumbers(user.id, !show);
+  refresh(user.username);
+  return { ok: true };
 }
 
 /** Why the creator can't move their page to `username` right now, or null when they can. Same rules as signup. */

@@ -836,7 +836,10 @@ describe("thank-you note", () => {
     expect(html.length).toBeGreaterThan(without.length);
     // Signed with the creator's name, so it doesn't read like a notice from the site.
     expect(html).toContain("Pinned note from Maker");
-    expect(without).toContain("No supporters yet");
+    // A page without support invites people, and doesn't say that nobody has supported it so far.
+    expect(without).toMatch(/Support Maker(&#x27;|')s work/);
+    expect(without).toContain("Help pay for the AI tokens behind it.");
+    expect(without).not.toMatch(/no supporters yet|be the first/i);
   });
 
   it("applies the schema twice and adds one column", async () => {
