@@ -84,6 +84,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Fixed
 
+- **Uneven columns on the dashboard.** With a full list of support, the left column ended well above the right one. Both
+  columns now end on the same line, and *Stream alerts* takes a row of its own below them.
 - **Pages that kept loading for minutes.** Opening a page that asks the database many things at once, such as the admin
   overview, could leave its database connections waiting forever and take the other pages down with it. Each connection
   now sends one statement at a time.

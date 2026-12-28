@@ -36,6 +36,13 @@ import { getUserById, hasPaymentMethod } from "@/lib/users";
 const DASHBOARD_SYNC_BUDGET_MS = 3_000;
 const RECENT_SHOWN = 5;
 
+/** Up to this weight, the list and Stream alerts together are about as tall as the Payments and Get found cards. */
+const SHORT_LIST_WEIGHT = 6.5;
+
+/** Roughly how tall the list is, in plain rows: a message adds about half a row, a reply about one. */
+const listWeight = (rows: { message: string; reply: string | null }[]) =>
+  rows.reduce((sum, row) => sum + 1 + (row.message ? 0.5 : 0) + (row.reply ? 1 : 0), 0);
+
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sessionUser = await requireCreator();
   // Pick up payments whose supporters closed the tab before returning to the thank-you page. Stripe gets a short
@@ -81,16 +88,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     },
   ];
 
-  // Few supporters make a short list: Stream alerts goes under it, so the card isn't a tall empty box beside the stack.
-  const shortList = recent.length < RECENT_SHOWN;
-  const alerts = (
-    <Reveal delay={285} className={shortList ? "lg:col-span-7 lg:col-start-1 lg:row-start-3" : ""}>
-      <div className="card card-inset">
-        <CardHead title="Stream alerts" />
-        <AlertsCard enabled={user.alertsEnabled} />
-      </div>
-    </Reveal>
-  );
+  // Beside a short list there is room for Stream alerts under it. A long one fills its column, so the card takes a row
+  // of its own.
+  const shortList = listWeight(recent) <= SHORT_LIST_WEIGHT;
 
   return (
     <div className="space-y-4">
@@ -155,8 +155,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <BillingBanner state={planState(user)} />
 
-      {/* The earnings chart grows to match the goal and sharing cards. A full Recent support list keeps its own height. */}
-      <div className={`grid grid-cols-1 gap-4 lg:grid-cols-12 ${shortList ? "lg:grid-rows-[auto_1fr_auto]" : ""}`}>
+      {/* Both columns end on the same line in every row: the chart, the list and the last card of a stack grow to match. */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:grid-rows-[auto_1fr_auto]">
         <Reveal delay={60} className="flex flex-col lg:col-span-7">
           <EarningsCard history={history} lifetime={stats} now={Date.now()} />
           {mode === "test" && user.stripeKeyEnc && (
@@ -231,7 +231,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
 
         <Reveal delay={120} className="lg:col-span-7">
-          <div className={`card card-inset flex flex-col ${shortList ? "h-full" : ""}`}>
+          <div className="card card-inset flex h-full flex-col">
             <CardHead title="Recent support" id="recent-support">
               <Link href={`/${username}#supporters`} className="link-arrow text-[13px]">
                 See on your page <ArrowUpRight className="size-3" />
@@ -329,10 +329,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               />
             </div>
           </Reveal>
-
-          {!shortList && alerts}
         </div>
-        {shortList && alerts}
+        {/* One place in the tree for both layouts: the card holds a URL that is shown once, and must not remount. */}
+        <Reveal delay={285} className={shortList ? "lg:col-span-7 lg:col-start-1 lg:row-start-3" : "lg:col-span-12"}>
+          <div className="card card-inset">
+            <CardHead title="Stream alerts" />
+            <AlertsCard enabled={user.alertsEnabled} />
+          </div>
+        </Reveal>
       </div>
     </div>
   );

@@ -54,13 +54,18 @@ describe("the Overview", () => {
     expect(await overview("demo-wallet")).not.toContain('href="/dashboard/stripe#paypal"');
   });
 
-  it("puts Stream alerts under a short list of support, and beside a full one", async () => {
+  it("puts Stream alerts under a short list of support, and in a row of its own below a long one", async () => {
     const under = "lg:row-start-3";
     expect(await overview("demo-new")).toContain(under);
     expect(await overview("demo-wallet")).toContain(under);
     const full = await overview("demo-full");
     expect(full).not.toContain(under);
+    expect(full).toContain("lg:col-span-12");
     for (const html of [full, await overview("demo-new")]) expect(html.match(/>Stream alerts</g)).toHaveLength(1);
+
+    // Five supports without messages or replies are still a short list.
+    await query("UPDATE donations SET message = '', reply = NULL WHERE creator_id = (SELECT id FROM users WHERE username = 'demo-full')");
+    expect(await overview("demo-full")).toContain(under);
   });
 
   it("closes the goal ring only at 100%", async () => {
