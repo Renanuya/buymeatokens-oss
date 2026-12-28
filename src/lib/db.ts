@@ -501,6 +501,25 @@ CREATE TABLE IF NOT EXISTS released_usernames (
 );
 ALTER TABLE released_usernames ENABLE ROW LEVEL SECURITY;
 
+-- Reports about a creator's page, sent from the page and read only by the site's admins. status is open, resolved (the
+-- admins did something about it) or dismissed. No address or account of the reporter is stored; reporter_email is
+-- what they chose to type. A report goes with the reported account.
+CREATE TABLE IF NOT EXISTS profile_reports (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reason TEXT NOT NULL,
+  details TEXT NOT NULL DEFAULT '',
+  reporter_email TEXT,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'resolved', 'dismissed')),
+  created_at BIGINT NOT NULL,
+  closed_at BIGINT,
+  closed_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  note TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS profile_reports_status ON profile_reports(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS profile_reports_user ON profile_reports(user_id);
+ALTER TABLE profile_reports ENABLE ROW LEVEL SECURITY;
+
 -- Discord role verification (src/lib/discord-roles.ts): the token of each private reply to the role message, kept so
 -- the reply can be deleted 10 seconds after its link is opened. The token is encrypted. Discord expires interaction
 -- tokens after 15 minutes, and rows older than that are deleted.
