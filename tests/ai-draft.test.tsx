@@ -51,7 +51,7 @@ vi.mock("../src/lib/session", async () => {
 });
 
 import { draftWithAiAction } from "../src/app/draft-actions";
-import { DescriptionField } from "../src/components/profile-fields";
+import { DescriptionField } from "../src/components/profile-fields/description-field";
 import {
   DRAFTS_PER_CREATOR_PER_DAY,
   aiDraftEnabled,
