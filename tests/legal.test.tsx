@@ -105,7 +105,7 @@ describe("/terms and /privacy", () => {
     expect(unfilledPlaceholders(doc.markdown)).toEqual([]);
     expect(doc.markdown).toContain("then remove it within 30 days");
     expect(doc.markdown).toContain("Technical logs are kept for 90 days.");
-    expect(doc.markdown).toContain("Last updated: December 26, 2026.");
+    expect(doc.markdown).toContain("Last updated: December 28, 2026.");
     expect(doc.markdown).toContain(
       "Hosting, database and email providers process data for us under their own terms: Vercel (hosting and visit counts), Supabase (database) and Mailjet (email delivery).",
     );
@@ -208,7 +208,7 @@ describe("the layout of the legal pages", () => {
     const dialog = renderToStaticMarkup(<LegalMarkdown newTabLinks>{legalPageParts(getLegalDocument("privacy")).body}</LegalMarkdown>);
     for (const html of [pages[1].html, dialog]) {
       const cells = [...html.matchAll(/<td[^>]*data-label="([^"]+)"/g)].map((match) => match[1]);
-      expect(cells).toHaveLength(21);
+      expect(cells).toHaveLength(24);
       expect(cells.slice(0, 3)).toEqual(["Who", "Data", "Why"]);
       expect(html).toContain('<table role="table">');
     }
@@ -300,8 +300,7 @@ describe("footer", () => {
   it("is on every page: each page or one of its layouts renders a footer", () => {
     const app = join(ROOT, "src", "app");
     // The stream alerts widget is a transparent OBS browser source: no site chrome on purpose.
-    // The admin area has a frame of its own and only admins ever see it.
-    const pages = files(app, (p) => (/[/\\]page\.tsx$/.test(p) || /[/\\]not-found\.tsx$/.test(p)) && !/[/\\](alerts|admin)[/\\]/.test(p));
+    const pages = files(app, (p) => (/[/\\]page\.tsx$/.test(p) || /[/\\]not-found\.tsx$/.test(p)) && !/[/\\]alerts[/\\]/.test(p));
     const hasFooter = (source: string) => /<(SiteFooter|LegalFooter|LegalPage)\b/.test(source);
     const missing = pages.filter((page) => {
       if (hasFooter(readFileSync(page, "utf8"))) return false;

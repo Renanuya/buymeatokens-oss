@@ -1,17 +1,17 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Avatar } from "@/components/avatar";
-import { StateTag } from "@/components/ui/status";
 import type { AdminPayment, PaymentFilters } from "@/lib/admin-panel";
 import { formatDate, formatUsd, timeAgo } from "@/lib/format";
+import { RowStatus } from "./row-status";
 
 export const METHOD: Record<AdminPayment["method"], string> = { stripe: "Stripe", paypal: "PayPal", usdc: "USDC" };
 const STATE = {
-  settled: { label: "Settled", state: "good" },
-  partially_refunded: { label: "Partly refunded", state: "accent" },
-  reversed: { label: "Reversed", state: "danger" },
-  pending: { label: "Not finished", state: "quiet" },
-  expired: { label: "Expired", state: "quiet" },
+  settled: { label: "Settled", state: "on" },
+  partially_refunded: { label: "Partly refunded", state: "warning" },
+  reversed: { label: "Reversed", state: "off" },
+  pending: { label: "Not finished", state: "off" },
+  expired: { label: "Expired", state: "off" },
 } as const;
 
 export function paymentsHref(filters: PaymentFilters, page = 1): string {
@@ -48,12 +48,12 @@ const FOCUS = "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2
 export function PaymentTable({ payments, compact = false, showCreator = true, action }: {
   payments: AdminPayment[]; compact?: boolean; showCreator?: boolean; action?: (payment: AdminPayment) => ReactNode;
 }) {
-  const cell = compact ? "px-3 py-2.5 first:pl-4 last:pr-4 sm:first:pl-5 sm:last:pr-5" : "px-3 py-3 first:pl-4 last:pr-4 lg:first:pl-8 lg:last:pr-8";
+  const cell = "px-3 py-3 first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6";
   const creatorHref = (payment: AdminPayment) => `/admin/creators/${encodeURIComponent(payment.creatorId)}`;
   return (
     <>
       <table className="hidden w-full text-left text-sm md:table">
-        <thead className={compact ? "sr-only" : "border-b border-line bg-paper text-muted"}>
+        <thead className={compact ? "sr-only" : "border-b border-line text-muted"}>
           <tr>
             {showCreator && <th scope="col" className={`font-medium ${cell}`}>Creator</th>}
             <th scope="col" className={`font-medium ${cell}`}>Supporter</th>
@@ -64,7 +64,7 @@ export function PaymentTable({ payments, compact = false, showCreator = true, ac
             {action && <th scope="col" className={cell}><span className="sr-only">Actions</span></th>}
           </tr>
         </thead>
-        <tbody className={`divide-y divide-line ${compact ? "border-t border-line" : ""}`}>
+        <tbody className="divide-y divide-line">
           {payments.map((payment) => (
             <tr key={payment.id} className="transition-colors hover:bg-tile">
               {showCreator && (
@@ -81,7 +81,7 @@ export function PaymentTable({ payments, compact = false, showCreator = true, ac
               </td>
               <td className={`text-muted ${cell}`}>{METHOD[payment.method]}</td>
               <td className={cell}>
-                <StateTag state={STATE[payment.state].state} title={refundLine(payment) ?? undefined}>{STATE[payment.state].label}</StateTag>
+                <RowStatus state={STATE[payment.state].state}>{STATE[payment.state].label}</RowStatus>
                 {!compact && refundLine(payment) && <p className="mt-1 text-xs text-muted">{refundLine(payment)}</p>}
               </td>
               <td className={`whitespace-nowrap text-muted ${cell}`}><When at={payment.at} /></td>
@@ -91,9 +91,9 @@ export function PaymentTable({ payments, compact = false, showCreator = true, ac
           ))}
         </tbody>
       </table>
-      <ul className="divide-y divide-line border-t border-line text-sm md:hidden">
+      <ul className="divide-y divide-line text-sm md:hidden">
         {payments.map((payment) => (
-          <li key={payment.id} className="flex items-start gap-3 px-4 py-3">
+          <li key={payment.id} className="flex items-start gap-3 px-5 py-3">
             {showCreator && <Avatar name={payment.creatorName} url={payment.creatorAvatar} className="size-9 text-xs" />}
             <div className="min-w-0 flex-1">
               {showCreator && <Link href={creatorHref(payment)} className={`font-semibold wrap-anywhere ${FOCUS}`}>{payment.creatorName}</Link>}
@@ -105,7 +105,7 @@ export function PaymentTable({ payments, compact = false, showCreator = true, ac
             </div>
             <div className="grid shrink-0 justify-items-end gap-1">
               <p className="font-semibold tabular-nums"><Amount payment={payment} /></p>
-              <StateTag state={STATE[payment.state].state}>{STATE[payment.state].label}</StateTag>
+              <RowStatus state={STATE[payment.state].state}>{STATE[payment.state].label}</RowStatus>
             </div>
           </li>
         ))}

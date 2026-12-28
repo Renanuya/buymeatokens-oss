@@ -29,7 +29,6 @@ have hand-written versions; moving them over is a good first contribution (see [
 | A card | `Card`, with `CardHead` for its title row | `ui/card` | `rounded-2xl border border-line bg-surface p-5` |
 | A dialog | `Dialog` | `ui/dialog` | your own scroll lock or Escape key |
 | A status dot, a small tag | `Status`, `Pill` | `ui/status` | `size-2.5 rounded-full bg-emerald-500` |
-| Where a table row stands ("Settled", "Email failed") | `StateTag` | `ui/status` | |
 | An icon on a lilac tile | `IconTile` | `ui/icon-tile` | |
 | A list with nothing in it | `EmptyState` | `empty-state` | |
 | A page's heading | `PageTitle` | `page-title` | |
@@ -46,7 +45,6 @@ Each file has a short comment on when to use what. These choices are always writ
 | `IconTile` | `size`: `sm` or `lg`, and `tone`: `soft` or `strong` |
 | `IconButton`, `Switch`, `Segmented`, `TabLinks`, `SwatchPicker` | `label`, for screen readers |
 | `Status`, `Pill` | `state`: `on`, `warning` or `off`; `tone`: `accent` or `quiet` |
-| `StateTag` | `state`: `good`, `warning`, `danger`, `accent` or `quiet` |
 
 `className` is for **layout only**: margin, width, placement. If you want to change a colour, height, padding or font size,
 you probably want another choice from the table. Three parts differ: `Dialog` takes its width there, `CopyIconButton`'s

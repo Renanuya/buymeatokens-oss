@@ -148,16 +148,6 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
   --color-surface: #f3f3f5;
 }
 
-/* The admin area is a workspace of tables, so in the light theme its page and cards are lighter than the site's. The
-   dark theme keeps the site's own values. */
-.admin-shell {
-  --color-paper: light-dark(#f5f5f7, #090909);
-  --color-surface: light-dark(#fff, #111111);
-  --color-tile: light-dark(#f0f0f3, #1c1c1c);
-  --color-track: light-dark(#e6e6ea, #1c1c1c);
-  --color-line: light-dark(#e3e3e8, #1f1f1f);
-}
-
 /* The dark theme, whether it was picked with the button or follows the computer's own setting. */
 @custom-variant dark-theme {
   html[data-theme="dark"] & {

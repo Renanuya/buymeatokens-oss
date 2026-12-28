@@ -1,24 +1,24 @@
 import { SolidGlyph } from "@/components/glyph";
-import { StateTag } from "@/components/ui/status";
+import { RowStatus } from "../row-status";
 import type { Registration } from "@/lib/creator-activity";
 
 export const creatorName = (user: Pick<Registration, "displayName" | "login" | "username">) =>
   user.displayName || user.login || user.username || "Creator";
 
-export type CreatorState = { state: "good" | "warning" | "danger" | "quiet"; label: string };
+export type CreatorState = { state: "on" | "warning" | "off"; label: string };
 
 /** Where the creator stands, in a few words: what an admin did first, then what is broken, then what isn't done yet. */
 export function creatorState(user: Pick<Registration, "hiddenAt" | "missing" | "emailFailed">): CreatorState {
-  if (user.hiddenAt !== null) return { state: "danger", label: "Hidden" };
+  if (user.hiddenAt !== null) return { state: "off", label: "Hidden" };
   if (user.emailFailed) return { state: "warning", label: "Email failed" };
   if (user.missing === "payment") return { state: "warning", label: "No payment method" };
-  if (user.missing === "project") return { state: "quiet", label: "No project" };
-  if (user.missing === "page") return { state: "quiet", label: "No page yet" };
-  return { state: "good", label: "Set up" };
+  if (user.missing === "project") return { state: "off", label: "No project" };
+  if (user.missing === "page") return { state: "off", label: "No page yet" };
+  return { state: "on", label: "Set up" };
 }
 
 export function CreatorTag({ value }: { value: CreatorState }) {
-  return <StateTag state={value.state}>{value.label}</StateTag>;
+  return <RowStatus state={value.state}>{value.label}</RowStatus>;
 }
 
 const METHOD = { stripe: "Stripe", paypal: "PayPal", usdc: "USDC" } as const;

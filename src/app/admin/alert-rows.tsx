@@ -6,7 +6,7 @@ export function AlertRows({ events }: { events: OpsEvent[] }) {
   return (
     <ul className="divide-y divide-line">
       {events.map((event) => (
-        <li key={event.key} className="grid grid-cols-1 gap-2 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6 sm:px-5">
+        <li key={event.key} className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6 sm:px-6">
           <div className="min-w-0">
             <p className="break-words text-sm font-semibold">{event.tag}</p>
             {event.detail && <p className="mt-1 break-words font-mono text-xs leading-relaxed text-muted">{event.detail}</p>}

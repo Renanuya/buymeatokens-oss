@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { TextLink } from "@/components/ui/text-link";
 import { isAdmin } from "@/lib/access";
 import { REASON_MAX } from "@/lib/admin-panel";
@@ -10,6 +11,7 @@ import { integrationRepo } from "@/lib/readme-integration";
 import { getCurrentUser } from "@/lib/session";
 import { AdminPage, ViewTabs } from "../admin-page";
 import { Pager } from "../pager";
+import { Nothing } from "../section-card";
 import { MISSING, RegistrationSearch, registrationsHref } from "../registration-search";
 import { loadCreator } from "./creator-detail";
 import { CreatorPanel } from "./creator-panel";
@@ -64,28 +66,29 @@ export default async function CreatorsPage({ searchParams }: {
     : { ...column(filters.sort === "newest" ? "oldest" : "newest", "Joined"), order: filters.sort === "newest" ? ("descending" as const) : null };
   const exported = registrationsHref(filters).replace("/admin/creators", "/admin/creators/export");
   const views = [
-    { href: registrationsHref({ ...filters, missing: "" }), label: "All", count: stats.registrations, current: !filters.missing },
+    { value: "", href: registrationsHref({ ...filters, missing: "" }), label: "All", count: stats.registrations, current: !filters.missing },
     // An empty view is left out, unless someone is in it.
     ...MISSING_STEPS.filter((step) => missing[step] > 0 || filters.missing === step).map((step) => ({
-      href: registrationsHref({ ...filters, missing: step }), label: MISSING[step], count: missing[step], current: filters.missing === step,
+      value: step, href: registrationsHref({ ...filters, missing: step }), label: MISSING[step], count: missing[step], current: filters.missing === step,
     })),
   ];
   return (
-    <div className={open ? "xl:grid xl:grid-cols-[minmax(0,1fr)_24rem]" : undefined}>
       <AdminPage
-        flush
         title="Creators"
         line={filters.q
           ? <>{number(total)} matching “{filters.q}”. <TextLink look="quiet" href={registrationsHref({ ...ALL_REGISTRATIONS, missing: filters.missing, sort: filters.sort })}>Clear</TextLink></>
           : `${number(stats.registrations)} GitHub accounts, ${number(stats.creatorPages)} with a page.`}
         actions={
-          <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
-            <RegistrationSearch filters={filters} />
+          <div className="flex flex-wrap items-center gap-2">
+            <RegistrationSearch filters={filters} views={views} />
             <Button look="secondary" size="md" href={exported} download className="max-md:hidden">Export</Button>
           </div>
         }
       >
-        <ViewTabs label="Views" items={views} />
+        <ViewTabs label="Views" className="max-sm:hidden" items={views} />
+        {/* A creator opens beside the list where there is room for both. */}
+        <div className={open ? "grid grid-cols-1 items-start gap-4 xl:grid-cols-12" : undefined}>
+        <Card inset="none" className={open ? "xl:col-span-8" : undefined}>
         {registrations.length > 0 ? (
           <CreatorTable
             rows={registrations.map((user) => toRow(user, registrationsHref(filters, page, user.id)))}
@@ -94,13 +97,14 @@ export default async function CreatorsPage({ searchParams }: {
             reasonMax={REASON_MAX}
           />
         ) : (
-          <p className="px-4 py-10 text-sm text-muted lg:px-8">
+          <Nothing>
             {filters.q || filters.missing ? "No creators match. Try another word, or clear the search." : "No GitHub registrations yet."}
-          </p>
+          </Nothing>
         )}
         <Pager label="Creator pages" page={page} pages={pages} href={(n) => registrationsHref(filters, n)} />
+        </Card>
+        {open && <CreatorPanel data={open} closeHref={registrationsHref(filters, page)} />}
+        </div>
       </AdminPage>
-      {open && <CreatorPanel data={open} closeHref={registrationsHref(filters, page)} />}
-    </div>
   );
 }

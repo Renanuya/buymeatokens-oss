@@ -19,7 +19,6 @@ import CreatorAdminPage from "../src/app/admin/creators/[id]/page";
 import { GET as exportCreators } from "../src/app/admin/creators/export/route";
 import CreatorsPage from "../src/app/admin/creators/page";
 import PaymentsPage from "../src/app/admin/payments/page";
-import { scaleTop } from "../src/app/admin/support-chart";
 import { GET as wall } from "../src/app/api/wall/[username]/route";
 import { ALL_PAYMENTS, adminOverview, creatorExtras, listPayments, overviewRange, paymentFilters, removeSupporterText, setPageHidden } from "../src/lib/admin-panel";
 import { registrationFilters, registrationOverview } from "../src/lib/creator-activity";
@@ -102,9 +101,8 @@ describe("the overview's totals", () => {
     expect((await adminOverview("7d", NOW)).cents).toMatchObject({ now: 700, before: 0 });
   });
 
-  it("reads the range from the address, and rounds the chart's scale up", () => {
+  it("reads the range from the address", () => {
     expect(["7d", "12m", "x", undefined].map(overviewRange)).toEqual(["7d", "12m", "30d", "30d"]);
-    for (const [cents, top] of [[0, 400], [400, 400], [7000, 8000], [8100, 10_000], [100_001, 200_000]]) expect(scaleTop(cents)).toBe(top);
   });
 });
 

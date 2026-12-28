@@ -8,7 +8,7 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
-- **An admin area to run the site from.** `/admin` opens on the numbers: a chart of support over 7 days, 30 days or 12
+- **An admin area to run the site from.** `/admin` opens on the numbers: support over 7 days, 30 days or 12
   months against the period before, with payments, new accounts and visitors, then what needs a look, the top creators and
   the latest payments. *Creators* is a sortable table with each one's status, payment methods, support per week and
   visitors; a creator opens beside it, and picked creators can be exported, checked for the README badge or hidden
@@ -19,6 +19,11 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
   stays taken, a payment already under way is still recorded, and the creator sees a notice in their dashboard.
 - **Remove what a supporter wrote.** An admin can clear the name and message on a payment when the supporter asks, as the
   Privacy Policy promises. The payment itself stays. Hiding, restoring and removing are all recorded with who and when.
+- **Report a page.** Every creator page has a *Report this page* link at its end. A visitor picks a reason, can add
+  details and an email address, and needs no account. Admins read reports at `/admin/reports`, hide the page, resolve or
+  dismiss with a note, and get an email alert when one comes in. The creator isn't told, and no number of reports
+  changes a page by itself. What a reporter typed is deleted 90 days after the report is closed (part of
+  [#247](https://github.com/Renanuya/buymeatokens-oss/issues/247)).
 - **Fill with AI agent.** After the project is chosen, the guided setup has a new step before payments: it gives a
   prompt to copy into the AI agent you already code with (Claude Code, Cursor, Codex) and a box for its answer. The site
   reads the description, "where the tokens go" and links from the answer, shows each part as the page will show it

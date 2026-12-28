@@ -37,9 +37,9 @@ export function CreatorHead({ data: { entry, user, name }, heading: Heading, chi
     <div className="flex items-start gap-4">
       <Avatar name={name} url={user.avatarUrl} className="size-14 text-lg" />
       <div className="min-w-0 flex-1">
-        <Heading className="font-display text-xl font-semibold leading-tight tracking-heading wrap-anywhere">{name}</Heading>
-        <p className="mt-0.5 text-sm wrap-anywhere text-muted">{user.username ? `/${user.username}` : `@${user.login ?? "unknown"}`}</p>
-        <p className="mt-2"><CreatorTag value={creatorState(entry)} /></p>
+        <Heading className={Heading === "h1" ? "display text-4xl wrap-anywhere md:text-5xl" : "font-display text-xl font-semibold leading-tight tracking-heading wrap-anywhere"}>{name}</Heading>
+        <p className="mt-1.5 text-sm wrap-anywhere text-muted">{user.username ? `/${user.username}` : `@${user.login ?? "unknown"}`}</p>
+        <p className="mt-2 text-sm"><CreatorTag value={creatorState(entry)} /></p>
       </div>
       {children}
     </div>
@@ -139,6 +139,10 @@ export function CreatorFacts({ data: { entry, user, extras } }: { data: CreatorD
       ].filter(Boolean).join(", "),
     },
     { label: "Terms", value: hasCurrentConsent(user) && user.termsAcceptedAt !== null ? `Accepted ${formatDate(user.termsAcceptedAt)}` : "Current version not accepted yet" },
+    ...(extras.openReports ? [{
+      label: "Reports",
+      value: <TextLink look="inline" href="/admin/reports">{extras.openReports.toLocaleString("en-US")} open</TextLink>,
+    }] : []),
     { label: "Joined", value: formatDate(user.createdAt) },
   ];
   return (

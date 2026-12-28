@@ -29,11 +29,10 @@ export function registrationsHref(filters: RegistrationFilters, page = 1, open?:
 }
 
 /** Search and sort for the creators. A plain GET form, like the project directory's; it stays in the current view. */
-export function RegistrationSearch({ filters }: { filters: RegistrationFilters }) {
+export function RegistrationSearch({ filters, views }: { filters: RegistrationFilters; views: { value: string; label: string; count: number }[] }) {
   return (
     // Clear is a link within the page, which keeps the form as it is. A new key starts it again with the new values.
-    <form key={registrationsHref(filters)} action="/admin/creators" role="search" className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:w-auto">
-      {filters.missing && <input type="hidden" name="missing" value={filters.missing} />}
+    <form key={registrationsHref(filters)} action="/admin/creators" role="search" className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto">
       <div className="col-span-2 sm:w-64">
         <Input
           type="search"
@@ -47,13 +46,16 @@ export function RegistrationSearch({ filters }: { filters: RegistrationFilters }
           title="Emails aren't searched. Use the name, GitHub login or page address."
         />
       </div>
-      {/* On wide screens the table's headings sort it; the choice stays in the form, out of sight. */}
+      {/* Wide screens have tabs for the views and headings to sort by; the choices stay in the form, out of sight. */}
+      <Select name="missing" className="sm:hidden" defaultValue={filters.missing} aria-label="Show">
+        {views.map((view) => <option key={view.value} value={view.value}>{view.label} ({view.count.toLocaleString("en-US")})</option>)}
+      </Select>
       <Select name="sort" className="md:hidden" defaultValue={filters.sort} aria-label="Sort by">
         {Object.entries(SORT).map(([value, label]) => (
           <option key={value} value={value}>{label}</option>
         ))}
       </Select>
-      <Button type="submit" look="secondary" size="md" className="md:hidden">Apply</Button>
+      <Button type="submit" look="secondary" size="md" className="max-sm:col-span-2 md:hidden">Apply</Button>
     </form>
   );
 }

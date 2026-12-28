@@ -8,7 +8,7 @@ import { CreatorActions, CreatorFacts, CreatorHead, CreatorNumbers, type Creator
 export function CreatorPanel({ data, closeHref }: { data: CreatorData; closeHref: string }) {
   const { recent, name, user } = data;
   return (
-    <aside aria-label={name} className="sticky top-0 hidden h-dvh overflow-y-auto border-l border-line bg-surface p-6 xl:block">
+    <aside aria-label={name} className="card card-inset sticky top-4 hidden max-h-[calc(100dvh-2rem)] overflow-y-auto xl:col-span-4 xl:block">
       <CreatorHead data={data} heading="h2">
         <Link href={closeHref} scroll={false} aria-label="Close" className="-mr-1.5 -mt-1.5 grid size-9 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-tile hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
           <SolidGlyph name="x" className="size-4" />

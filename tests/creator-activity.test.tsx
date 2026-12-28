@@ -248,14 +248,14 @@ describe("finding a registration", () => {
     expect(html).toContain('href="/admin/creators?q=bulk&amp;missing=page&amp;sort=oldest"');
     expect(html).toContain("27 matching “bulk”");
     expect(html).toContain('value="bulk"');
-    expect(html).toMatch(/aria-current="page"[^>]*>No page yet <span[^>]*>28</);
-    expect(html).toContain('<input type="hidden" name="missing" value="page"/>');
+    expect(html).toMatch(/aria-current="page"[^>]*>No page yet \(28\)</);
+    expect(html).toMatch(/<option value="page" selected="">No page yet \(28\)</);
     // Clear drops the word and keeps the view.
     expect(html).toContain('href="/admin/creators?missing=page&amp;sort=oldest"');
   });
 
   it("starts the form again when the filters change, so Clear also resets the menus", () => {
-    const keyFor = (params: Params) => RegistrationSearch({ filters: registrationFilters(params) }).key;
+    const keyFor = (params: Params) => RegistrationSearch({ filters: registrationFilters(params), views: [] }).key;
     const cleared = keyFor({});
     const narrowed: Params[] = [{ q: "ada" }, { missing: "page" }, { sort: "oldest" }];
     for (const params of narrowed) expect(keyFor(params)).not.toBe(cleared);

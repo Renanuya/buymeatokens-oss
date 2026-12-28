@@ -195,6 +195,8 @@ export type CreatorExtras = {
   /** Support per UTC day for the last 30, oldest first. */
   days: { start: number; cents: number }[];
   webhooks: { total: number; off: number };
+  /** Reports about the page that nobody has decided on. */
+  openReports: number;
   actions: AdminAction[];
 };
 export const ACTIONS_SHOWN = 10;
@@ -202,7 +204,7 @@ export const ACTIONS_SHOWN = 10;
 /** What the creator's admin page shows besides the user row, the emails and the visits. */
 export async function creatorExtras(userId: string, now = Date.now()): Promise<CreatorExtras> {
   const { starts, from } = rangeStarts("30d", now);
-  const [money, daily, hooks, actions] = await Promise.all([
+  const [money, daily, hooks, actions, reports] = await Promise.all([
     query(
       `SELECT COALESCE(SUM(amount_cents), 0) AS cents, COUNT(*) AS payments, MAX(COALESCE(paid_at, created_at)) AS last
        FROM donations WHERE creator_id = ? AND status = 'paid' AND stripe_mode = 'live'`,
@@ -220,6 +222,7 @@ export async function creatorExtras(userId: string, now = Date.now()): Promise<C
        WHERE a.user_id = ? ORDER BY a.created_at DESC, a.id LIMIT ?::int`,
       [userId, ACTIONS_SHOWN],
     ),
+    query("SELECT COUNT(*) AS n FROM profile_reports WHERE user_id = ? AND status = 'open'", [userId]),
   ]);
   const m = money.rows[0];
   const byDay = new Map(daily.rows.map((r) => [num(r.day), num(r.cents) ?? 0]));
@@ -227,6 +230,7 @@ export async function creatorExtras(userId: string, now = Date.now()): Promise<C
     days: starts.map((start) => ({ start, cents: byDay.get(start) ?? 0 })),
     received: { cents: num(m?.cents) ?? 0, payments: num(m?.payments) ?? 0, last: num(m?.last) },
     webhooks: { total: num(hooks.rows[0]?.total) ?? 0, off: num(hooks.rows[0]?.off) ?? 0 },
+    openReports: num(reports.rows[0]?.n) ?? 0,
     actions: actions.rows.map((r) => ({
       id: String(r.id), action: String(r.action), reason: str(r.reason) ?? "", by: str(r.by), at: num(r.created_at) ?? 0,
     })),

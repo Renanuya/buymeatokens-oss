@@ -74,9 +74,9 @@ export function CreatorTable({ rows, openId, columns, reasonMax }: {
   return (
     <div className="@container">
       <table className="hidden w-full text-left text-sm md:table">
-        <thead className="border-b border-line bg-paper text-muted">
+        <thead className="border-b border-line text-muted">
           <tr>
-            <th scope="col" className="w-px py-2.5 pl-4 pr-1 lg:pl-8">
+            <th scope="col" className="w-px py-2.5 pl-5 pr-1 sm:pl-6">
               <input ref={all} type="checkbox" aria-label="Pick everyone on this page" checked={chosen.length === rows.length} onChange={() => setPicked(new Set(chosen.length ? [] : rows.map((row) => row.id)))} className={`block ${BOX}`} />
             </th>
             <th scope="col" className="px-3 py-2.5 font-medium">Creator</th>
@@ -87,13 +87,13 @@ export function CreatorTable({ rows, openId, columns, reasonMax }: {
             <th scope="col" className="hidden whitespace-nowrap px-3 py-2.5 font-medium @3xl:table-cell">Last 12 weeks</th>
             <SortHead column={columns.visitors} className={`text-right ${MEDIUM}`} />
             <SortHead column={columns.support} className="hidden whitespace-nowrap @3xl:table-cell" />
-            <SortHead column={columns.joined} className={`lg:pr-8 ${WIDE}`} />
+            <SortHead column={columns.joined} className={`sm:pr-6 ${WIDE}`} />
           </tr>
         </thead>
         <tbody className="divide-y divide-line">
           {rows.map((row) => (
             <tr key={row.id} className={`transition-colors ${picked.has(row.id) ? "bg-selected-bg" : row.id === openId ? "bg-tile" : "hover:bg-tile"}`}>
-              <td className="py-2.5 pl-4 pr-1 lg:pl-8">
+              <td className="py-2.5 pl-5 pr-1 sm:pl-6">
                 <input type="checkbox" aria-label={`Pick ${row.name}`} checked={picked.has(row.id)} onChange={() => toggle(row.id)} className={`block ${BOX}`} />
               </td>
               <td className="px-3 py-2.5">
@@ -112,7 +112,7 @@ export function CreatorTable({ rows, openId, columns, reasonMax }: {
               <td className="hidden px-3 py-2.5 @3xl:table-cell"><SparkBars values={row.weekly} /></td>
               <td className={`px-3 py-2.5 pr-7 text-right tabular-nums ${row.visitors ? "" : "text-muted"} ${MEDIUM}`}>{row.visitors.toLocaleString("en-US")}</td>
               <td className="hidden whitespace-nowrap px-3 py-2.5 text-muted @3xl:table-cell">{row.lastSupport}</td>
-              <td className={`whitespace-nowrap px-3 py-2.5 text-muted lg:pr-8 ${WIDE}`}>{row.joined}</td>
+              <td className={`whitespace-nowrap px-3 py-2.5 text-muted sm:pr-6 ${WIDE}`}>{row.joined}</td>
             </tr>
           ))}
         </tbody>
@@ -120,7 +120,7 @@ export function CreatorTable({ rows, openId, columns, reasonMax }: {
       <ul className="divide-y divide-line text-sm md:hidden">
         {rows.map((row) => (
           <li key={row.id}>
-            <Link href={`/admin/creators/${encodeURIComponent(row.id)}`} className="flex items-center gap-3 px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
+            <Link href={`/admin/creators/${encodeURIComponent(row.id)}`} className="flex items-center gap-3 px-5 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus">
               <Avatar name={row.name} url={row.avatarUrl} className="size-10 text-xs" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{row.name}</span>
@@ -128,7 +128,7 @@ export function CreatorTable({ rows, openId, columns, reasonMax }: {
               </span>
               <span className="grid shrink-0 justify-items-end gap-1">
                 <span className={`tabular-nums ${row.hasSupport ? "font-semibold" : "text-muted"}`}>{row.received}</span>
-                {row.state.state === "good" ? <SparkBars values={row.weekly} className="h-5 w-18" /> : <CreatorTag value={row.state} />}
+                {row.state.state === "on" ? <SparkBars values={row.weekly} className="h-5 w-18" /> : <CreatorTag value={row.state} />}
               </span>
             </Link>
           </li>
@@ -146,7 +146,7 @@ function BulkBar({ chosen, reasonMax, onClear }: { chosen: CreatorRow[]; reasonM
   const repos = [...new Set(chosen.flatMap((row) => row.repo ?? []))];
   const pages = chosen.filter((row) => row.canHide);
   return (
-    <div role="region" aria-label="Picked creators" className="sticky bottom-5 z-20 mx-auto mt-5 hidden w-fit max-w-[calc(100%-2rem)] rounded-2xl bg-surface p-2.5 pl-5 text-sm shadow-dialog outline-1 outline-button-edge md:block">
+    <div role="region" aria-label="Picked creators" className="sticky bottom-5 z-20 mx-auto my-4 hidden w-fit max-w-[calc(100%-2rem)] rounded-2xl bg-surface p-2.5 pl-5 text-sm shadow-dialog outline-1 outline-button-edge md:block">
       <div className="flex flex-wrap items-center gap-2">
         <p aria-live="polite" className="mr-3 font-semibold tabular-nums">{chosen.length} picked</p>
         {repos.length > 0 && (

@@ -8,18 +8,12 @@ import { REASON_MAX, hidePages, removeSupporterText, setPageHidden } from "@/lib
 import { REGISTRATIONS_PAGE_SIZE } from "@/lib/creator-activity";
 import { sendCreatorEmailTest, type CreatorEmailKind } from "@/lib/creator-emails";
 import type { ActionState } from "@/components/form-message";
+import { creatorChanged } from "./creator-changed";
 
 async function requireAdmin() {
   const admin = await getCurrentUser();
   if (!admin || !isAdmin(admin)) notFound();
   return admin;
-}
-
-/** Everything that shows creators: the lists are cached per page, and so is the creator's own page. */
-function creatorChanged() {
-  for (const path of ["/", "/directory", "/leaderboard", "/sitemap.xml"]) revalidatePath(path);
-  revalidatePath("/[username]", "page");
-  revalidatePath("/admin", "layout");
 }
 
 /** Takes a creator's page offline or puts it back. Hiding needs a reason, for the record. */
