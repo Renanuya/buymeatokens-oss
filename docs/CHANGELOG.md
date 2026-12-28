@@ -6,6 +6,13 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ## [Unreleased]
 
+**[Watch the update video](https://youtu.be/xzsFuAPRBLM)** to see what has changed on the site since December 5, 2026. It
+also covers changes listed under 0.2.0.
+
+Thank you Varp0s, Barış, Sayak, Gustavo, Jay, meisam.06, Berk and neom4627 for your help. Each of you has a cursor in the
+video. Many updates happened in the background and are not in it. If you worked on one of them and your name is not here,
+this thank you is for you too.
+
 ### Added
 
 - **A test site for every pull request.** A pull request from a branch of this repository gets its own copy of the site,
