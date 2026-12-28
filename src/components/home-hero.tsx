@@ -42,6 +42,9 @@ function Piece({
 /** The headline as one sentence; the coin button between its halves is not part of the heading's name. */
 export const HERO_SLOGAN = "You ship the code. They cover the AI tokens.";
 
+/** The headline's size. The loading screen's coin uses it too, so it lands on the headline at the right size. */
+export const HERO_TITLE_SIZE = "text-[clamp(2.6rem,13.5vw,4.5rem)] sm:text-[clamp(2rem,min(7.4vw,12svh),6.75rem)]";
+
 const LABEL = "text-[14px] font-medium leading-none text-muted";
 const VALUE = "font-display text-[17px] font-semibold leading-none tracking-[-0.03em] text-ink";
 
@@ -92,7 +95,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
             afterLoad
             delay={120}
             stagger={140}
-            className={`${tokenStyles.headline} display text-[clamp(2.6rem,13.5vw,4.5rem)] sm:text-[clamp(2rem,min(7.4vw,12svh),6.75rem)]`}
+            className={`${tokenStyles.headline} display ${HERO_TITLE_SIZE}`}
             lines={[
               // Four lines on a phone, so the headline stays big; two from sm up, kept short enough for a laptop screen.
               <Fragment key="ship">

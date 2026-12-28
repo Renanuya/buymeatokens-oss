@@ -3,7 +3,8 @@
 // so a returning visitor never sees the intro, not even for a frame; the preloader component reads it again after
 // hydration.
 
-export const INTRO_KEY = "bmt_intro_played";
+// Renamed when the coin replaced the logo, so everyone sees the new intro once.
+export const INTRO_KEY = "bmt_coin_intro_played";
 
 /**
  * The inline script for <head>: `bmt-intro-seen` hides the preloader in CSS, and `bmt-ready` lets the hero reveal start

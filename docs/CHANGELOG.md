@@ -51,6 +51,9 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **The homepage's coin is its loading screen.** On a first visit the coin from the headline is tossed while the page
+  loads, and the last toss lands on its place in "They cover the AI tokens." It replaces the logo and progress bar, so
+  everyone sees it once more. It stays hidden for people who asked for less motion.
 - **A page without support invites people** instead of telling every visitor "No supporters yet"
   ([#507](https://github.com/Renanuya/buymeatokens-oss/issues/507)).
 - **The welcome email is a short note from Renan.** It comes from "Renan from buymeatokens", thanks the creator and asks for
