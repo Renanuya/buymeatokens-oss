@@ -60,8 +60,9 @@
     linear-gradient(90deg, light-dark(#ffffff45, #ffffff1f), transparent 20% 75%, light-dark(#25224b55, #00000055)),
     linear-gradient(0deg, #00000025, transparent 25% 75%, light-dark(#ffffff60, #ffffff2e));
   backface-visibility: hidden;
+  transition: background-color .4s ease;
 }
-.button[data-face="bmt"] .rimSegment {
+[data-face="bmt"] .rimSegment {
   background-color: light-dark(hsl(250 22% var(--rim-light)), hsl(0 0% calc(var(--rim-light) * .5)));
 }
 
@@ -90,6 +91,23 @@
 }
 .spark { width: 53%; height: 53%; }
 .mark { font: 800 .24em var(--font-display); letter-spacing: 0; text-shadow: 0 1px 0 #ffffffa0; }
+
+/* "AI tokens." beside the coin turns into the same hologram once the BMT side is up. The coin's own colours are too
+   pale to read on the light page, so there they are deeper (at least 3:1 before the shine passes over them). */
+.hologram { transition: color .5s ease; }
+.headline:has(.button[data-face="bmt"]) .hologram {
+  color: transparent;
+  background-image:
+    linear-gradient(110deg, transparent 44%, light-dark(#ffffff70, #ffffffd9) 50%, transparent 56%),
+    repeating-linear-gradient(125deg, transparent 0 .03em, #ffffff2e .03em .045em, transparent .045em .08em),
+    linear-gradient(115deg,
+      light-dark(#357dd6, #a9d8fb), light-dark(#c24fb4, #f0b8e2), light-dark(#7c62ee, #c9c0ff),
+      light-dark(#0f8d95, #a5e6d8), light-dark(#d0527c, #f8e0a4), light-dark(#357dd6, #a9d8fb));
+  background-size: 300% 100%, auto, 240% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: hologram 9s ease-in-out infinite;
+}
 
 .button[data-idle="hop"] .flight { animation: idle-hop .6s ease-in-out both; }
 .button[data-idle="spin"] .coin { animation: idle-spin 2.2s ease-in-out both; }
@@ -121,6 +139,11 @@
 @keyframes glint {
   0%, 18% { transform: translateX(-110%); }
   62%, 100% { transform: translateX(110%); }
+}
+
+@keyframes hologram {
+  0%, 100% { background-position: 100% 50%, 0 0, 0% 50%; }
+  50% { background-position: 0% 50%, 0 0, 100% 50%; }
 }
 
 @keyframes idle-hop {
@@ -180,7 +203,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .surface.metallic { animation: none; }
+  .surface.metallic,
+  .headline:has(.button[data-face="bmt"]) .hologram { animation: none; }
   .surface.metallic::after { display: none; }
   .button[data-idle="hop"] .flight,
   .button[data-idle="spin"] .coin,
