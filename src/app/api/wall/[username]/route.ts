@@ -2,7 +2,7 @@ import { parseWallTheme } from "@/lib/badge-options";
 import { appUrl } from "@/lib/config";
 import { supporterSummary } from "@/lib/donations";
 import { pageMode } from "@/lib/page-mode";
-import { getUserByUsername } from "@/lib/users";
+import { getPublicCreator } from "@/lib/page-creator";
 import { renderWall } from "@/lib/wall";
 
 /**
@@ -13,7 +13,7 @@ import { renderWall } from "@/lib/wall";
 export async function GET(req: Request, { params }: { params: Promise<{ username: string }> }) {
   const username = (await params).username.replace(/\.svg$/i, "");
   const theme = parseWallTheme(new URL(req.url).searchParams.get("theme"));
-  const creator = await getUserByUsername(username);
+  const creator = await getPublicCreator(username);
   const host = new URL(appUrl()).host;
   const mode = creator ? pageMode(creator) : "live";
   const data = creator?.username

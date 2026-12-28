@@ -27,6 +27,8 @@ type EmailInput = {
   subject: string;
   html: string;
   text: string;
+  /** Shown instead of the name in EMAIL_FROM; the address stays. One line, never something a user typed. */
+  fromName?: string;
   /** Resend drops repeats with the same key for 24h, so a double click can't send twice. */
   idempotencyKey?: string;
 };
@@ -43,6 +45,7 @@ export async function deliverEmail(input: EmailInput): Promise<EmailDeliveryResu
     const mailjet = emailProvider() === "mailjet";
     const from = process.env.EMAIL_FROM || "buymeatokens <hello@buymeatokens.com>";
     const sender = /^(.*?)\s*<([^>]+)>$/.exec(from);
+    const address = sender ? sender[2].trim() : from.trim();
     const res = await fetch(mailjet ? "https://api.mailjet.com/v3.1/send" : process.env.RESEND_API_URL ?? "https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -54,7 +57,7 @@ export async function deliverEmail(input: EmailInput): Promise<EmailDeliveryResu
       },
       body: JSON.stringify(mailjet ? {
         Messages: [{
-          From: { Email: sender ? sender[2].trim() : from.trim(), Name: sender ? sender[1].trim() : "buymeatokens" },
+          From: { Email: address, Name: input.fromName ?? (sender ? sender[1].trim() : "buymeatokens") },
           To: [{ Email: input.to }],
           Subject: input.subject,
           HTMLPart: input.html,
@@ -68,7 +71,7 @@ export async function deliverEmail(input: EmailInput): Promise<EmailDeliveryResu
           ...(input.idempotencyKey ? { CustomID: input.idempotencyKey.length <= 64 ? input.idempotencyKey : createHash("sha256").update(input.idempotencyKey).digest("hex") } : {}),
         }],
       } : {
-        from,
+        from: input.fromName ? `${input.fromName} <${address}>` : from,
         to: [input.to],
         subject: input.subject,
         html: input.html,
