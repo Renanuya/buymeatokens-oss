@@ -42,9 +42,12 @@ export type CreatorPageModel = {
   goal: { units: number; reached: number; period: GoalPeriod } | null;
   lifetimeFreeAt: number | null;
   contributor: boolean;
-  stats: { units: number; supporters: number };
+  /** `supporters` is null when the creator hides the count. */
+  stats: { units: number; supporters: number | null };
   repo: RepoStats | null;
   supporters: PageSupporter[];
+  /** Whether "Show more" has more to show. */
+  moreSupporters: boolean;
   payments: { cardEnabled: boolean; paypalEnabled: boolean; usdcAddress: string | null; disabledReason: string | null };
 };
 
@@ -52,6 +55,7 @@ export type CreatorPageModel = {
 export const SUPPORTERS_SHOWN = 20;
 export const SUPPORTERS_STEP = 100;
 export const SUPPORTERS_MAX = 1000;
+export const hasMoreSupporters = (shown: number, total: number) => shown < Math.min(total, SUPPORTERS_MAX);
 
 /** The parts of the page the creator edits on the page itself (the page editor at /dashboard/settings). */
 export const EDITABLE_PARTS = ["avatar", "name", "goal", "project", "about", "token-use", "links", "thank-you"] as const;
@@ -118,7 +122,8 @@ export function CreatorPageBody({
   );
 
   // Not in the editor or its preview, where following a link would drop unsaved changes.
-  const moreSupporters = !edit && !preview && page.supporters.length < Math.min(page.stats.supporters, SUPPORTERS_MAX);
+  const moreSupporters = !edit && !preview && page.moreSupporters;
+  const count = page.stats.supporters ?? 0;
   const column = (
     <>
       {part("goal", page.goal ? <GoalProgress reached={page.goal.reached} goal={page.goal.units} period={page.goal.period} /> : null, 100)}
@@ -154,9 +159,7 @@ export function CreatorPageBody({
               {/* A new page shows no zeros; the supporters card below invites the first one. */}
               <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 empty:hidden">
                 {page.stats.units > 0 && <TokenCount units={page.stats.units} label="AI tokens received" />}
-                {page.stats.supporters > 0 && (
-                  <ProfileStat icon="users" value={page.stats.supporters} label={page.stats.supporters === 1 ? "supporter" : "supporters"} />
-                )}
+                {count > 0 && <ProfileStat icon="users" value={count} label={count === 1 ? "supporter" : "supporters"} />}
               </div>
               <div className="mt-2.5 empty:hidden">
                 <CreatorBadges lifetimeFreeAt={page.lifetimeFreeAt} contributor={page.contributor} />
@@ -208,7 +211,7 @@ export function CreatorPageBody({
         {reveal(
           <section id="supporters" className="scroll-mt-8">
             <h2 className="text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]">
-              Supporters{page.stats.supporters > 0 && <span className="text-muted"> {page.stats.supporters}</span>}
+              Supporters{count > 0 && <span className="text-muted"> {count}</span>}
             </h2>
             <div className="card-inset mt-4 rounded-[18px] border border-line bg-surface">
               {/* No reveal of its own on the page: it shows with the supporters card around it. */}

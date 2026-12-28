@@ -8,6 +8,10 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **Hide your supporter count.** A switch under *Page → Supporter count* leaves the number out of the creator page, its
+  link preview, the README badge and supporter wall, and the leaderboard. Supporters' names, their messages and the token
+  total stay, and the creator still sees the count beside the switch. The count shows by default
+  ([#508](https://github.com/Renanuya/buymeatokens-oss/issues/508)).
 - **An admin area to run the site from.** `/admin` opens on the numbers: support over 7 days, 30 days or 12
   months against the period before, with payments, new accounts and visitors, then what needs a look, the top creators and
   the latest payments. *Creators* is a sortable table with each one's status, payment methods, support per week and

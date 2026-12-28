@@ -19,6 +19,7 @@ const EMPTY: CreatorPageModel = {
   lifetimeFreeAt: null,
   contributor: false,
   stats: { units: 0, supporters: 0 },
+  moreSupporters: false,
   repo: null,
   supporters: [],
   payments: { cardEnabled: false, paypalEnabled: true, usdcAddress: null, disabledReason: null },

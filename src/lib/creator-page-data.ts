@@ -1,4 +1,4 @@
-import { SUPPORTERS_SHOWN, type CreatorPageModel } from "@/components/creator-page";
+import { SUPPORTERS_SHOWN, hasMoreSupporters, type CreatorPageModel } from "@/components/creator-page";
 import { isContributor } from "./contributors";
 import { rememberRepoLanguage } from "./directory";
 import { getStats, goalReached, listRecentPaid } from "./donations";
@@ -44,7 +44,8 @@ export async function loadCreatorPage(creator: User, supporters = SUPPORTERS_SHO
     goal: hasGoal ? { units: creator.goalUnits!, reached, period: creator.goalPeriod } : null,
     lifetimeFreeAt: creator.lifetimeFreeGrantedAt,
     contributor,
-    stats: { units: stats.units, supporters: stats.supporters },
+    stats: { units: stats.units, supporters: creator.hideSupporterCount ? null : stats.supporters },
+    moreSupporters: hasMoreSupporters(recent.length, stats.supporters),
     repo: repoInfo,
     supporters: recent.map((d) => ({
       id: d.id,

@@ -28,7 +28,7 @@ vi.mock("react", async (importOriginal) => {
 });
 
 import { SupportForm } from "../src/app/[username]/support-form";
-import { CreatorPageBody, SUPPORTERS_MAX, SUPPORTERS_SHOWN, type CreatorPageModel } from "../src/components/creator-page";
+import { CreatorPageBody, SUPPORTERS_MAX, SUPPORTERS_SHOWN, hasMoreSupporters, type CreatorPageModel } from "../src/components/creator-page";
 import { ProjectCard } from "../src/components/creator-profile";
 import { pinTop } from "../src/components/pinned-column";
 import { SupportThread } from "../src/components/support-thread";
@@ -54,6 +54,7 @@ const PAGE: CreatorPageModel = {
   lifetimeFreeAt: null,
   contributor: false,
   stats: { units: 0, supporters: 0 },
+  moreSupporters: false,
   repo: null,
   supporters: [],
   payments: { cardEnabled: true, paypalEnabled: false, usdcAddress: null, disabledReason: null },
@@ -119,13 +120,15 @@ describe("a page's totals", () => {
 
 describe("the supporters list", () => {
   it("offers the rest when there are more than it shows", () => {
-    expect(body({ supporters: supporters(SUPPORTERS_SHOWN), stats: { units: 1, supporters: 143 } })).toMatch(/href="\/maker\?supporters=120"[^>]*>Show more</);
+    expect(body({ supporters: supporters(SUPPORTERS_SHOWN), moreSupporters: true })).toMatch(/href="\/maker\?supporters=120"[^>]*>Show more</);
   });
 
   it("doesn't when everything shows, at the limit, or while the page is edited or previewed", () => {
-    const more = { supporters: supporters(SUPPORTERS_SHOWN), stats: { units: 1, supporters: 143 } };
-    expect(body({ ...more, stats: { units: 1, supporters: SUPPORTERS_SHOWN } })).not.toContain("Show more");
-    expect(body({ supporters: supporters(SUPPORTERS_MAX), stats: { units: 1, supporters: 5000 } })).not.toContain("Show more");
+    const more = { supporters: supporters(SUPPORTERS_SHOWN), moreSupporters: true };
+    expect(hasMoreSupporters(SUPPORTERS_SHOWN, 143)).toBe(true);
+    expect(hasMoreSupporters(SUPPORTERS_SHOWN, SUPPORTERS_SHOWN)).toBe(false);
+    expect(hasMoreSupporters(SUPPORTERS_MAX, 5000)).toBe(false);
+    expect(body({ ...more, moreSupporters: false })).not.toContain("Show more");
     expect(body(more, { preview: true })).not.toContain("Show more");
     expect(body(more, { preview: true, edit: (_: unknown, content: ReactNode) => content })).not.toContain("Show more");
   });

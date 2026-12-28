@@ -4,8 +4,10 @@ import { aiDraftEnabled } from "@/lib/ai-draft";
 import { appUrl } from "@/lib/config";
 import { loadCreatorPage } from "@/lib/creator-page-data";
 import { CATEGORIES, LANGUAGES, languageFromGitHub } from "@/lib/directory";
+import { getStats } from "@/lib/donations";
 import { formatDate } from "@/lib/format";
 import { topRepos } from "@/lib/github";
+import { pageMode } from "@/lib/page-mode";
 import { githubRepo } from "@/lib/profile";
 import { readmeAnswerNotice } from "@/lib/readme-answer";
 import { requireCreator } from "@/lib/session";
@@ -24,12 +26,16 @@ export const metadata: Metadata = { title: "Page" };
 
 /**
  * The Page tab: the creator's real page, edited where each part sits (src/app/dashboard/settings/page-editor.tsx),
- * with the two settings that aren't on the page (its address and the directory listing) under it. Payments and the account have
+ * with the settings that aren't on the page (its address, the directory listing and the supporter count) under it. Payments and the account have
  * their own tabs.
  */
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireCreator();
-  const [repos, page] = await Promise.all([user.login ? topRepos(user.login) : Promise.resolve([]), loadCreatorPage(user)]);
+  const [repos, page, stats] = await Promise.all([
+    user.login ? topRepos(user.login) : Promise.resolve([]),
+    loadCreatorPage(user),
+    getStats(user.id, pageMode(user)),
+  ]);
   const nextChange = nextUsernameChangeAt(user);
   const redirectsUntil = oldHandleRedirectsUntil(user.usernameChangedAt);
   const host = new URL(appUrl()).host;
@@ -67,6 +73,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               // A wallet still counts while USDC is paused, as in indexableSql().
               ready: (hasPaymentMethod(user) || user.usdcAddress !== null) && Boolean(user.projectName?.trim() || user.bio.trim()),
             }}
+            supporterCount={{ shown: !user.hideSupporterCount, count: stats.supporters }}
           />
           <p className="text-[13px] text-muted">
             Your payment history and deleting your account are under{" "}

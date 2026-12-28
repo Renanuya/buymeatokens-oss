@@ -75,7 +75,7 @@ export default async function AccountPage() {
         <OpeningRow
           id="leaderboard"
           title="Show my project on the leaderboard"
-          line="Shows everyone your name, avatar, supporter count and how much you received. On by default; turn it off any time."
+          line={`Shows everyone your name, avatar${user.hideSupporterCount ? "" : ", supporter count"} and how much you received. On by default; turn it off any time.`}
           control={<LeaderboardToggle on={user.leaderboardOptIn} />}
         >
           The <TextLink look="inline" href="/leaderboard">public leaderboard</TextLink> lists the tokens you received in the last day,

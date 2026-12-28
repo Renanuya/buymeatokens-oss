@@ -318,6 +318,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 pageUrl={pageUrl}
                 base={base}
                 hasGoal={hasGoal}
+                countHidden={user.hideSupporterCount}
                 repo={githubRepo(user.projectUrl)}
                 notice={readmeAnswerNotice(await searchParams, user.id, githubRepo(user.projectUrl))}
               />

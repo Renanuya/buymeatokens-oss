@@ -37,6 +37,7 @@ export function BadgeBuilder({
   username,
   base,
   hasGoal,
+  countHidden = false,
   repo = null,
   back,
   notice = null,
@@ -46,6 +47,8 @@ export function BadgeBuilder({
   base: string;
   /** Whether the creator has a token goal. Without one the goal badge shows the button, so the builder says so. */
   hasGoal: boolean;
+  /** Whether the creator hides their supporter count. Then the supporters badge shows the button, so the builder says so. */
+  countHidden?: boolean;
   /** The creator's GitHub project ("owner/name"): with `back`, the builder offers to add the badge to its README. */
   repo?: string | null;
   /** The page to come back to after GitHub. */
@@ -103,6 +106,8 @@ export function BadgeBuilder({
         <p className="min-w-0 flex-1 basis-64 text-sm leading-5 text-muted [overflow-wrap:anywhere]">
           {style === "goal" && !hasGoal ? (
             "No token goal yet, so this badge shows the button. Set a goal on your Overview and it shows your progress."
+          ) : style === "supporters" && countHidden ? (
+            "Your supporter count is hidden, so this badge shows the button. You can show the count again on your Page tab."
           ) : repo && back ? (
             <span className="font-medium text-ink">{repo}</span>
           ) : (

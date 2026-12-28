@@ -5,6 +5,7 @@ import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
 import { DirectoryCard } from "./directory-card";
 import { HandleCard } from "./handle-card";
+import { SupporterCountCard } from "./supporter-count-card";
 
 type Address = {
   host: string;
@@ -16,10 +17,12 @@ type Address = {
 };
 
 type DirectoryPick = { listed: boolean; category: string; language: string };
+/** `count` is the creator's own number: this row is where they see it while visitors don't. */
+type SupporterCount = { shown: boolean; count: number };
 type Directory = { initial: DirectoryPick; ready: boolean; categories: string[]; languages: string[] };
 
-// /dashboard/settings#address and #directory open their row; the page's own parts are opened by the page editor.
-const ROW_IDS = ["address", "directory"] as const;
+// /dashboard/settings#address, #directory and #supporter-count open their row; the page's own parts are opened by the page editor.
+const ROW_IDS = ["address", "directory", "supporter-count"] as const;
 type RowId = (typeof ROW_IDS)[number];
 const isRowId = (value: string): value is RowId => (ROW_IDS as readonly string[]).includes(value);
 
@@ -96,10 +99,11 @@ function Row({
   );
 }
 
-/** What isn't on the page itself: its address and whether it's in the project directory, as two lines in one card, each opening under itself. */
-export function PageSettings({ address, directory }: { address: Address; directory: Directory }) {
+/** What isn't edited on the page itself: its address, the project directory and the supporter count, as lines of one card, each opening under itself. */
+export function PageSettings({ address, directory, supporterCount }: { address: Address; directory: Directory; supporterCount: SupporterCount }) {
   const [open, setOpen] = useState<RowId | null>(null);
   const [listing, setListing] = useState(directory.initial);
+  const [countShown, setCountShown] = useState(supporterCount.shown);
 
   useEffect(() => {
     const fromHash = () => {
@@ -130,6 +134,16 @@ export function PageSettings({ address, directory }: { address: Address; directo
         onToggle={toggle("directory")}
       >
         {() => <DirectoryCard {...directory} initial={listing} onChange={setListing} />}
+      </Row>
+      <Row
+        id="supporter-count"
+        icon="users"
+        title="Supporter count"
+        summary={`${countShown ? "Shown" : "Hidden from visitors"} · ${supporterCount.count.toLocaleString("en-US")} ${supporterCount.count === 1 ? "supporter" : "supporters"}`}
+        open={open === "supporter-count"}
+        onToggle={toggle("supporter-count")}
+      >
+        {() => <SupporterCountCard initial={countShown} onChange={setCountShown} />}
       </Row>
     </div>
   );

@@ -17,7 +17,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ username
   const host = new URL(appUrl()).host;
   const mode = creator ? pageMode(creator) : "live";
   const data = creator?.username
-    ? await supporterSummary(creator.id, mode, 12)
+    ? { ...(await supporterSummary(creator.id, mode, 12)), hideCount: creator.hideSupporterCount }
     : { people: 0, units: 0, names: [] };
 
   return new Response(renderWall(data, theme, creator?.username ? `${host}/${creator.username}` : host, mode === "test"), {
