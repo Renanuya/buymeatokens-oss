@@ -8,6 +8,10 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Added
 
+- **Hide your support numbers.** A switch under *Page → Support numbers* takes the supporter count and every token amount
+  off the creator page, its link preview, the README badge and the supporter wall. The token goal is hidden from
+  visitors too, and the creator leaves the leaderboard. Supporters' names and messages stay, and the creator still sees
+  the totals beside the switch. The numbers show by default ([#508](https://github.com/Renanuya/buymeatokens-oss/issues/508)).
 - **An admin area to run the site from.** `/admin` opens on the numbers: support over 7 days, 30 days or 12
   months against the period before, with payments, new accounts and visitors, then what needs a look, the top creators and
   the latest payments. *Creators* is a sortable table with each one's status, payment methods, support per week and
@@ -47,8 +51,14 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
-- **The welcome email is a short note from Renan.** It comes from "Renan from buymeatokens", thanks the creator and asks for
-  a reply if anything is confusing, missing or annoying. No link, logo, card or button.
+- **New emails to creators.** The welcome, the payment and badge reminders and the USDC notice are short notes from "Renan
+  from buymeatokens". The support email shows the amount first, then the message and the payment details. All of them end
+  with a footer: the logo, the site's links and why the creator got the email.
+- **The homepage's coin is its loading screen.** On a first visit the coin from the headline is tossed while the page
+  loads, and the last toss lands on its place in "They cover the AI tokens." It replaces the logo and progress bar, so
+  everyone sees it once more. It stays hidden for people who asked for less motion.
+- **A page without support invites people** instead of telling every visitor "No supporters yet"
+  ([#507](https://github.com/Renanuya/buymeatokens-oss/issues/507)).
 - **Shorter lists in the admin area.** Alerts show ten a page. The README scan lists 25 repositories a page and says how long ago
   each was checked, with the exact time on hover. A creator's admin page says when their welcome email failed
   ([#163](https://github.com/Renanuya/buymeatokens-oss/issues/163), [#373](https://github.com/Renanuya/buymeatokens-oss/issues/373)).

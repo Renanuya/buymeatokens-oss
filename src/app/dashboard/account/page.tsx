@@ -76,6 +76,15 @@ export default async function AccountPage() {
           id="leaderboard"
           title="Show my project on the leaderboard"
           line="Shows everyone your name, avatar, supporter count and how much you received. On by default; turn it off any time."
+          notice={
+            user.leaderboardOptIn &&
+            user.hideNumbers && (
+              <p className="text-note text-muted">
+                You aren&apos;t on it now, because your support numbers are hidden.{" "}
+                <TextLink look="inline" href="/dashboard/settings#support-numbers">Change that on the Page tab</TextLink>.
+              </p>
+            )
+          }
           control={<LeaderboardToggle on={user.leaderboardOptIn} />}
         >
           The <TextLink look="inline" href="/leaderboard">public leaderboard</TextLink> lists the tokens you received in the last day,

@@ -1,4 +1,4 @@
-import { TEST_MARK, goalBadge, renderBadge, supportersBadge } from "@/lib/badge";
+import { TEST_MARK, goalBadge, numberlessBadge, renderBadge, supportersBadge } from "@/lib/badge";
 import { parseBadgeStyle, parseBadgeTheme } from "@/lib/badge-options";
 import { getStats, goalReached } from "@/lib/donations";
 import { formatTokens } from "@/lib/format";
@@ -9,7 +9,7 @@ import { getPublicCreator } from "@/lib/page-creator";
  * README badge. `?style=flat` gives a 20px shields-style badge that always shows the count ("0M tokens" before
  * the first support), and `?style=pill` a medium pill; `?style=goal` progress
  * toward the funding goal, and `?style=supporters` the supporter count; the default is a larger button. `?theme=light|iris|lilac|paper|slate|mist`
- * picks the colours (default dark).
+ * picks the colours (default dark). A creator who hides the numbers gets a badge without any, whatever the style.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ username: string }> }) {
   const username = (await params).username.replace(/\.svg$/i, "");
@@ -23,7 +23,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ username
   const count = stats && stats.units > 0 ? `${test ? TEST_MARK : ""}${formatTokens(stats.units)} tokens` : null;
 
   let svg: string;
-  if (style === "goal") {
+  if (creator?.hideNumbers) {
+    svg = numberlessBadge(style, theme);
+  } else if (style === "goal") {
     const goal = creator && creator.goalStartedAt !== null ? (creator.goalUnits ?? 0) : 0;
     svg = goalBadge(creator ? await goalReached(creator) : 0, goal, theme, count, test);
   } else if (style === "supporters") {
