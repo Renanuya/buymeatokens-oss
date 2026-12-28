@@ -12,7 +12,12 @@ const svg = await readFile(join(root, "src/app/icon.svg"));
 const png = (size) => sharp(svg).resize(size, size).png().toBuffer();
 await mkdir(join(root, "public/images"), { recursive: true });
 await writeFile(join(root, "public/images/logo.png"), await png(512));
-await writeFile(join(root, "src/app/apple-icon.png"), await png(180));
+// iOS paints transparent pixels black, so the home screen icon has a white background, with room around the coin.
+const coin = await png(132);
+await writeFile(
+  join(root, "src/app/apple-icon.png"),
+  await sharp({ create: { width: 180, height: 180, channels: 3, background: "#ffffff" } }).composite([{ input: coin }]).png().toBuffer(),
+);
 
 // ICO permits PNG entries. Include a 96px image as well as the usual small browser sizes.
 const sizes = [16, 32, 48, 96];

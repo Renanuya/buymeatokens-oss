@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { CoinMark } from "@/components/coin-mark";
+import { SPARK_PATH } from "@/lib/coin";
 
 // The link preview (Instagram, X, iMessage, Discord...). Without it, apps grab the first photo on the page,
 // which was a creator's avatar.
@@ -37,27 +39,7 @@ export default async function Image() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <div
-            style={{
-              width: 64,
-              height: 64,
-              borderRadius: 18,
-              background: INK,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <svg width="40" height="40" viewBox="0 0 16 16" fill="none">
-              <path
-                d="M5.5 4.75 2.25 8l3.25 3.25M10.5 4.75 13.75 8l-3.25 3.25M9 3.25 7 12.75"
-                stroke="#ffffff"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
+          <CoinMark size={64} />
           <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: "-1.4px" }}>buymeatokens</div>
         </div>
 
@@ -71,7 +53,7 @@ export default async function Image() {
               <circle cx="32" cy="30.5" r="26" fill={LILAC} />
               <circle cx="32" cy="30.5" r="20.5" fill={COIN_FACE} />
               <path
-                d="M32 17.5C32.8 24.7 37.8 29.7 45 30.5C37.8 31.3 32.8 36.3 32 43.5C31.2 36.3 26.2 31.3 19 30.5C26.2 29.7 31.2 24.7 32 17.5Z"
+                d={SPARK_PATH}
                 fill={INK}
               />
             </svg>

@@ -5,6 +5,8 @@
 
 import { DISCORD_URL, SOURCE_URL, appUrl } from "./config";
 
+import { COIN_COLORS } from "./coin";
+
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -49,7 +51,6 @@ ${DARK_MEDIA}{
 .t-body{color:#cacacf!important}
 .t-muted{color:#9d9da3!important}
 .t-accent{color:#aeb8fa!important}
-.mark{background-color:#cdd2fb!important;color:#1c1c1e!important}
 .cta-td{background-color:#cdd2fb!important}
 .cta-a{color:#1c1c1e!important;border-color:#cdd2fb!important}
 }`;
@@ -59,9 +60,9 @@ function block(html: string, top: number, bottom: number) {
   return `<table ${TABLE} width="100%"><tr><td style="padding:${top}px 0 ${bottom}px">${html}</td></tr></table>`;
 }
 
-/** The logo as text and a coloured cell, so it shows with images off. */
+/** The logo, the token coin, as a text star in a coloured cell, so it shows with images off. */
 const logo = (size: 24 | 30) => `<table ${TABLE}><tr>
-<td class="mark" width="${size}" height="${size}" align="center" valign="middle" bgcolor="${INK}" style="width:${size}px;height:${size}px;border-radius:${size === 30 ? 9 : 7}px;background-color:${INK};font-family:${MONO};font-size:${size === 30 ? 12 : 10}px;line-height:${size}px;font-weight:700;letter-spacing:-.5px;color:${WHITE};mso-line-height-rule:exactly">&lt;/&gt;</td>
+<td width="${size}" height="${size}" align="center" valign="middle" bgcolor="${COIN_COLORS.face}" style="box-sizing:border-box;width:${size}px;height:${size}px;border:2px solid ${COIN_COLORS.ring};border-bottom-color:${COIN_COLORS.rim};border-radius:${size / 2}px;background-color:${COIN_COLORS.face};font-family:'Segoe UI Symbol','Apple Symbols','Noto Sans Symbols 2',${SANS};font-size:${size === 30 ? 17 : 14}px;line-height:${size - 4}px;color:${COIN_COLORS.spark};mso-line-height-rule:exactly">&#10022;</td>
 <td class="t-ink" style="padding-left:9px;font-family:${DISPLAY};font-size:${size === 30 ? 18 : 16}px;line-height:${size}px;font-weight:700;letter-spacing:-.5px;color:${INK}">buymeatokens</td>
 </tr></table>`;
 
