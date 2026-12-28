@@ -1,11 +1,9 @@
-// Shared shells for account emails. Tables and inline styles only: no images, web fonts, scripts or
-// tracking. Light by default; Apple Mail, iOS Mail and other clients that honour prefers-color-scheme
+// Shared shells for account emails. Tables and inline styles only: no web fonts, scripts or
+// tracking, and no images but the logo. Light by default; Apple Mail, iOS Mail and other clients that honour prefers-color-scheme
 // also get a matching dark theme. Colours use background-color and bgcolor, never the background shorthand,
 // which some mail tools drop.
 
 import { DISCORD_URL, SOURCE_URL, appUrl } from "./config";
-
-import { COIN_COLORS } from "./coin";
 
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -60,9 +58,12 @@ function block(html: string, top: number, bottom: number) {
   return `<table ${TABLE} width="100%"><tr><td style="padding:${top}px 0 ${bottom}px">${html}</td></tr></table>`;
 }
 
-/** The logo, the token coin, as a text star in a coloured cell, so it shows with images off. */
+/**
+ * The logo: the site's own logo file, so a new logo also shows in emails that were already sent. It is the only image
+ * in an email. Its alt text is empty because the name stands beside it, also when an email app blocks images.
+ */
 const logo = (size: 24 | 30) => `<table ${TABLE}><tr>
-<td width="${size}" height="${size}" align="center" valign="middle" bgcolor="${COIN_COLORS.face}" style="box-sizing:border-box;width:${size}px;height:${size}px;border:2px solid ${COIN_COLORS.ring};border-bottom-color:${COIN_COLORS.rim};border-radius:${size / 2}px;background-color:${COIN_COLORS.face};font-family:'Segoe UI Symbol','Apple Symbols','Noto Sans Symbols 2',${SANS};font-size:${size === 30 ? 17 : 14}px;line-height:${size - 4}px;color:${COIN_COLORS.spark};mso-line-height-rule:exactly">&#10022;</td>
+<td width="${size}" valign="middle" style="width:${size}px;font-size:0;line-height:0"><img src="${esc(appUrl())}/images/logo.png" width="${size}" height="${size}" alt="" style="display:block;width:${size}px;height:${size}px;border:0"></td>
 <td class="t-ink" style="padding-left:9px;font-family:${DISPLAY};font-size:${size === 30 ? 18 : 16}px;line-height:${size}px;font-weight:700;letter-spacing:-.5px;color:${INK}">buymeatokens</td>
 </tr></table>`;
 

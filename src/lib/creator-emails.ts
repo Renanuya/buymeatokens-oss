@@ -8,7 +8,7 @@ import { USDC_PAUSED } from "./usdc-status";
 export const WELCOME_TEMPLATE = "creator-welcome-v2";
 export const REMINDER_TEMPLATE = "creator-followup-v2";
 /** Part of preview-test slot names, so each new design can be test-sent once more. Live slots never change with it. */
-const EMAIL_DESIGN = "note-v6";
+const EMAIL_DESIGN = "note-v7";
 export const REMINDER_DELAY = 60 * 60 * 1000;
 const RETRY_DELAY = 5 * 60 * 1000;
 const MAX_ATTEMPTS = 3;

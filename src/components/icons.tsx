@@ -1,4 +1,4 @@
-import { SPARK_PATH } from "@/lib/coin";
+import { COIN_DISCS, SPARK_PATH, type CoinPart } from "@/lib/coin";
 import { SolidGlyph } from "./glyph";
 
 type IconProps = { className?: string };
@@ -39,21 +39,18 @@ export function CheckDot({ on, className = "size-4" }: { on: boolean; className?
   );
 }
 
+/** The theme's colours for the coin; in the light theme they are COIN_COLORS. */
+const COIN_FILL: Record<CoinPart, string> = { rim: "fill-coin-rim", ring: "fill-lilac", face: "fill-coin-face", spark: "fill-on-fuel" };
+
 /**
  * One AI token: a lilac coin with an iris edge (white and graphite in the dark theme) and the AI spark on its face. It is square, so give it one size; in a
- * headline size it in em (`size-[0.86em]`) and it scales with the text.
+ * headline size it in em (`size-[0.86em]`) and it scales with the text. `viewBox` can cut away the room around it.
  */
-/** The token coin in the site's theme. `viewBox` can cut away the room around it. */
 export function TokenCoin({ className = "size-6", viewBox = "0 0 64 64" }: IconProps & { viewBox?: string }) {
   return (
     <svg viewBox={viewBox} aria-hidden className={`inline-block shrink-0 ${className}`}>
-      <circle cx="32" cy="35" r="26" className="fill-coin-rim" />
-      <circle cx="32" cy="30.5" r="26" className="fill-lilac" />
-      <circle cx="32" cy="30.5" r="20.5" className="fill-coin-face" />
-      <path
-        d={SPARK_PATH}
-        className="fill-on-fuel"
-      />
+      {COIN_DISCS.map(({ part, ...disc }) => <circle key={part} {...disc} className={COIN_FILL[part]} />)}
+      <path d={SPARK_PATH} className={COIN_FILL.spark} />
     </svg>
   );
 }

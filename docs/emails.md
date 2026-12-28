@@ -159,7 +159,7 @@ header bar and no card; Renan rejected both.
 - The support email is a notification from buymeatokens: the amount, who sent it, their message and the payment details.
 
 Site alerts, which only the operator gets, use a card layout (`renderEmail`). Both layouts use tables and inline styles
-only: no images, web fonts, external assets or JavaScript, and a dark theme for clients that support
+only: no web fonts, JavaScript or images other than the logo (`/images/logo.png` on the site), and a dark theme for clients that support
 `prefers-color-scheme`.
 Admins can preview every variant at *Admin → Emails → Templates* (computer/phone, light/dark, inbox line and plain text)
 and see every email that was sent, refused or not confirmed at *Admin → Emails* (`src/lib/email-log.ts`).

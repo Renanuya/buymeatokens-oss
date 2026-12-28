@@ -53,7 +53,8 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 - **The logo is the token coin.** The coin from the homepage headline replaces the `</>` mark on the site, the site icon,
   the website button, link previews and emails. README badges and the supporter wall have a flat version of it, and badges
-  already in a README change by themselves.
+  already in a README change by themselves. It is drawn in one place, `src/lib/coin.ts`; `npm run logo` writes the files
+  that need a copy, and emails load the site's own logo file.
 - **New emails to creators.** The welcome, the payment and badge reminders and the USDC notice are short notes from "Renan
   from buymeatokens". The support email shows the amount first, then the message and the payment details. All of them end
   with a footer: the logo, the site's links and why the creator got the email.
