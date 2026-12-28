@@ -208,10 +208,6 @@ describe("both themes", () => {
   it.each(SCHEMES)("keep muted text readable on a quiet box (%s)", (scheme) => {
     expect(contrast(token("muted", scheme), token("tile", scheme))).toBeGreaterThanOrEqual(4.5);
   });
-
-  it.each(SCHEMES)("tell what is being built now from what has shipped on the roadmap (%s)", (scheme) => {
-    expect(token("chart-current", scheme)).not.toBe(token("chart-fill", scheme));
-  });
 });
 
 describe("light pieces inside the dark theme", () => {

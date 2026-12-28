@@ -102,7 +102,3 @@ export async function deliverEmail(input: EmailInput): Promise<EmailDeliveryResu
     return { status: "unknown" };
   }
 }
-
-export async function sendEmail(input: EmailInput): Promise<boolean> {
-  return (await deliverEmail(input)).status === "accepted";
-}
