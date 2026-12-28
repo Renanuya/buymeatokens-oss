@@ -71,7 +71,7 @@ export function baselineFor(font: BadgeFont, size: number, centerY: number) {
 export function logo(x: number, y: number, size: number, bg: string) {
   const disc = bg === COIN_COLORS.ring ? WHITE : COIN_COLORS.ring;
   return (
-    `<g transform="translate(${n(x)} ${n(y)}) scale(${size / 64})"><circle cx="32" cy="32" r="32" fill="${disc}"/>` +
+    `<g transform="translate(${n(x)} ${n(y)}) scale(${size / 64})"><circle cx="32" cy="32" r="29.5" fill="${disc}" stroke="${COIN_COLORS.rim}" stroke-width="5"/>` +
     `<path transform="${FLAT_SPARK_TRANSFORM}" d="${SPARK_PATH}" fill="${COIN_COLORS.spark}"/></g>`
   );
 }

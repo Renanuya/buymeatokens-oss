@@ -9,5 +9,5 @@ export const COIN_VIEW_BOX = "3.75 4.5 56.5 56.5";
 
 export const COIN_COLORS = { rim: "#5b6cf2", ring: "#cdd2fb", face: "#dfe3fd", spark: "#1c1c1e" } as const;
 
-/** The flat coin, for READMEs: one disc (a circle of radius 32 at 32, 32) and the spark, larger than on the 3D coin. */
+/** The flat coin, for READMEs: one disc with an iris border (64 wide in all) and the spark, larger than on the 3D coin. */
 export const FLAT_SPARK_TRANSFORM = "translate(32 32) scale(1.45) translate(-32 -30.5)";

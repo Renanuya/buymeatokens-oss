@@ -33,8 +33,8 @@ describe("badge themes", () => {
   });
 
   it("draws the flat logo so it never blends into the badge", () => {
-    expect(renderBadge("12M tokens", "button", "dark")).toContain('r="32" fill="#cdd2fb"');
-    expect(renderBadge("12M tokens", "button", "lilac")).toContain('r="32" fill="#ffffff"');
+    expect(renderBadge("12M tokens", "button", "dark")).toContain('r="29.5" fill="#cdd2fb"');
+    expect(renderBadge("12M tokens", "button", "lilac")).toContain('r="29.5" fill="#ffffff"');
   });
 
   it.each(BADGE_THEMES)("keeps the shape of the compact %s badge's count on a white page", (theme) => {
