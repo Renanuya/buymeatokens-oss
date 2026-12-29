@@ -210,7 +210,7 @@ function SourceRow({ row, max, index }: { row: SourceStats; max: number; index: 
         <span className="relative">
           <SourceIcon source={row.source} />
         </span>
-        <span className="relative min-w-0 truncate text-[13px] font-semibold sm:text-sm" title={label}>
+        <span className="relative min-w-0 break-words text-[13px] font-semibold sm:truncate sm:text-sm" title={label}>
           {label}
         </span>
       </div>
