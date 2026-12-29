@@ -60,7 +60,7 @@ export function EarningsCard({
   const at = hover ?? focused;
   const shown = at === null ? current : buckets[at];
   const name = (b: Bucket) =>
-    `${label(b)}: ${formatUsd(b.cents)}, ${formatTokens(b.units)} AI tokens, ${b.count} support ${b.count === 1 ? "payment" : "payments"}`;
+    `${label(b)}: ${formatUsd(b.cents)}, ${formatTokens(b.units)} AI tokens, ${b.count.toLocaleString("en-US")} support ${b.count === 1 ? "payment" : "payments"}`;
 
   const months = history.months;
   const year = new Date(now).getUTCFullYear();
@@ -116,7 +116,7 @@ export function EarningsCard({
         </div>
         <div className="flex gap-7 pb-1">
           <Figure value={formatTokens(shown.units)} label="AI tokens" />
-          <Figure value={String(shown.count)} label={shown.count === 1 ? "Payment" : "Payments"} />
+          <Figure value={shown.count.toLocaleString("en-US")} label={shown.count === 1 ? "Payment" : "Payments"} />
         </div>
       </div>
 

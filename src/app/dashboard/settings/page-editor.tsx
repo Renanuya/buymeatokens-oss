@@ -646,7 +646,7 @@ function AvatarEditor({
 
   return (
     // As tall as the row it's in, so a problem with the photo shows under the whole row, never over the badges in it.
-    <div id="avatar" className="relative flex shrink-0 scroll-mt-28 items-center self-stretch">
+    <div id="avatar" className="relative flex shrink-0 scroll-mt-28 items-start self-stretch sm:items-center">
       <div className="relative">
         {content}
         <IconButton

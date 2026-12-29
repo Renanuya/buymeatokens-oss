@@ -64,8 +64,15 @@ function drawable(font: BadgeFont, text: string): boolean {
   return Array.from(text).every((ch) => ch.length === 1 && font.glyphs[ch]);
 }
 
-/** Rough width of one character in a system font: wide scripts and emoji take about a full em. */
+/** An emoji or a flag, also where it is several code points long. */
+const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
+
+/**
+ * Rough width of one character in a system font. Wide scripts take about a full em. Emoji take more than that
+ * (about 1.25em in Noto Color Emoji), so they count as 1.4em and a row of them stays inside its column.
+ */
 function approxWidth(g: string, size: number): number {
+  if (EMOJI.test(g)) return size * 1.4;
   const cp = g.codePointAt(0) ?? 0;
   const wide = (cp >= 0x1100 && cp <= 0x115f) || (cp >= 0x2e80 && cp <= 0xa4cf) || (cp >= 0xac00 && cp <= 0xd7a3) ||
     (cp >= 0xf900 && cp <= 0xfaff) || (cp >= 0xfe30 && cp <= 0xfe4f) || (cp >= 0xff00 && cp <= 0xff60) ||

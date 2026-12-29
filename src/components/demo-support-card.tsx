@@ -5,7 +5,7 @@ import { Avatar } from "./avatar";
 import { SolidGlyph, PaymentMark } from "./glyph";
 import { PlatformFee } from "./platform-fee";
 import { ArrowUpRight, TokenCoin } from "./icons";
-import { METHOD_CHOICE, METHOD_OFF, METHOD_SELECTED, bundleTile } from "./support-controls";
+import { CUSTOM_DIGITS, METHOD_CHOICE, METHOD_OFF, METHOD_SELECTED, bundleTile } from "./support-controls";
 import { Button, Working } from "./ui/button";
 import { Card } from "./ui/card";
 import { Input } from "./ui/field";
@@ -343,6 +343,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
             <span className="flex max-w-full items-baseline justify-center font-display text-base font-semibold leading-none tracking-heading">
               <input
                 inputMode="numeric"
+                maxLength={CUSTOM_DIGITS}
                 aria-label="Custom amount in millions of AI tokens"
                 aria-invalid={units === null}
                 placeholder="Other"

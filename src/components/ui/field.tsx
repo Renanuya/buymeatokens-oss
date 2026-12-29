@@ -106,12 +106,22 @@ export function Checkbox({
   checked,
   children,
   ...props
-}: Omit<ComponentProps<"input">, "type" | "className" | "checked" | "defaultChecked"> & { checked: boolean }) {
+}: Omit<ComponentProps<"input">, "type" | "className" | "checked" | "defaultChecked" | "ref"> & { checked: boolean }) {
   return (
     <label
       className={`flex cursor-pointer items-start gap-3 px-3.5 py-3 text-sm leading-5 ${choiceClass(checked)}`}
     >
-      <input type="checkbox" {...props} checked={checked} className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary" />
+      <input
+        type="checkbox"
+        {...props}
+        checked={checked}
+        // React resets a form after its action, and a reset takes a box back to its default. Unlike a text field's,
+        // React leaves that default alone, so a ticked box would show as unticked after an answer from the server.
+        ref={(box) => {
+          if (box) box.defaultChecked = checked;
+        }}
+        className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary"
+      />
       <span className="min-w-0">{children}</span>
     </label>
   );

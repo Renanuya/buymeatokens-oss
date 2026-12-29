@@ -126,6 +126,8 @@ export default async function Image({ params }: { params: Promise<{ username: st
                   fontWeight: 600,
                   color: i === 0 && lines.length > 1 ? INK : MUTED,
                   lineHeight: 1.25,
+                  // A word longer than the line goes on to the next one instead of off the picture.
+                  wordBreak: "break-word",
                 }}
               >
                 {line}

@@ -151,15 +151,16 @@ export function CreatorPageBody({
           <div
             className={`${action ? "grid grid-cols-[auto_minmax(0,1fr)] gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] big-text:flex" : "flex"} items-center gap-x-4 sm:gap-x-6 lg:gap-x-4 xl:gap-x-6 big-text:flex-col big-text:items-start big-text:gap-y-4`}
           >
-            {/* On phones the text beside it is taller, so there the two start at the same height. */}
-            <div className={`flex shrink-0 self-start sm:self-center ${action ? "row-span-2 sm:row-span-1" : ""}`}>{edit ? edit("avatar", avatar) : avatar}</div>
+            {/* On phones the text beside it is taller, so there the two start at the same height. The editor's photo
+                is as tall as the row, so that what it has to say goes under the row. */}
+            <div className={`flex shrink-0 ${edit ? "self-stretch" : "self-start sm:self-center"} ${action ? "row-span-2 sm:row-span-1" : ""}`}>{edit ? edit("avatar", avatar) : avatar}</div>
             <div className={`min-w-0 ${fontSize ? "@container flex-1" : ""}`}>
               {edit ? edit("name", name) : name}
               {/* A new page shows no zeros; the supporters card below invites the first one. */}
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 empty:hidden">
                 {totals.units > 0 && <TokenCount units={totals.units} label="AI tokens received" />}
                 {totals.supporters > 0 && (
-                  <ProfileStat icon="users" value={totals.supporters} label={totals.supporters === 1 ? "supporter" : "supporters"} />
+                  <ProfileStat icon="users" value={totals.supporters.toLocaleString("en-US")} label={totals.supporters === 1 ? "supporter" : "supporters"} />
                 )}
               </div>
               <div className="mt-3 empty:hidden">
@@ -212,7 +213,7 @@ export function CreatorPageBody({
         {reveal(
           <section id="supporters" className="scroll-mt-8">
             <Heading size="section">
-              Supporters{totals.supporters > 0 && <span className="text-muted"> {totals.supporters}</span>}
+              Supporters{totals.supporters > 0 && <span className="text-muted"> {totals.supporters.toLocaleString("en-US")}</span>}
             </Heading>
             <Card inset="standard" className="mt-4">
               {/* No reveal of its own on the page: it shows with the supporters card around it. */}
@@ -225,7 +226,7 @@ export function CreatorPageBody({
                   <div className="min-w-0 flex-1">
                     <p className="flex items-start gap-2 text-sm font-semibold leading-5 text-ink">
                       <SolidGlyph name="pin" className="mt-0.5 size-4 shrink-0 text-muted" />
-                      <span>Pinned note from {firstName}</span>
+                      <span className="min-w-0 wrap-anywhere">Pinned note from {firstName}</span>
                     </p>
                     <p className="mt-2 text-sm leading-relaxed text-prose [overflow-wrap:anywhere]">{page.thankYou}</p>
                   </div>

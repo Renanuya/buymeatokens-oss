@@ -8,7 +8,7 @@ import { ArrowUpRight } from "@/components/icons";
 import { PlatformFee } from "@/components/platform-fee";
 import { SupporterPaymentNotice } from "@/components/payment-notices";
 import { SubmitButton } from "@/components/submit-button";
-import { METHOD_CHOICE, METHOD_OFF, METHOD_SELECTED, bundleTile } from "@/components/support-controls";
+import { CUSTOM_DIGITS, METHOD_CHOICE, METHOD_OFF, METHOD_SELECTED, bundleTile } from "@/components/support-controls";
 import { formatUsd, shortName } from "@/lib/format";
 import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS, parseCustomUnits, supportCents } from "@/lib/pricing";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
@@ -23,8 +23,6 @@ import { TRACK } from "@/components/ui/tab-links";
 import { TextLink } from "@/components/ui/text-link";
 
 type Method = "card" | "paypal" | "usdc";
-/** One more digit than the largest amount has, so a number that is too big can still be typed and gets its error. */
-const CUSTOM_DIGITS = String(MAX_SUPPORT_UNITS).length + 1;
 const LABELS: Record<Method, string> = { card: "Card", paypal: "PayPal", usdc: "USDC" };
 
 export function SupportForm({

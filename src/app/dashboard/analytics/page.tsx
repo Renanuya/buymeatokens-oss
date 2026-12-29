@@ -12,7 +12,7 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { Pill } from "@/components/ui/status";
 import { TabLinks } from "@/components/ui/tab-links";
 import { appUrl } from "@/lib/config";
-import { first, formatUsd } from "@/lib/format";
+import { compactNumber, first, formatUsd } from "@/lib/format";
 import { pageMode } from "@/lib/page-mode";
 import { ANALYTICS_RANGES, pageAnalytics, visitorsSince, type AnalyticsRange, type FunnelTotals, type SourceStats } from "@/lib/page-visits";
 import { requireCreator } from "@/lib/session";
@@ -26,6 +26,8 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 const SOURCES_SHOWN = 8;
 const count = (n: number) => n.toLocaleString("en-US");
+/** A count in a narrow column of the sources table: whole up to 99,999, then "323k", with the whole number on hover. */
+const columnCount = (n: number) => (n < 100_000 ? count(n) : <span title={count(n)}>{compactNumber(n)}</span>);
 const percent = (part: number, whole: number) => {
   if (whole <= 0) return null;
   const p = (part / whole) * 100;
@@ -186,8 +188,8 @@ function SourceIcon({ source }: { source: SourceKey }) {
   );
 }
 
-// Phones drop the Started column so the source names have room.
-const COLUMNS = "grid grid-cols-[minmax(0,1fr)_3rem_4.25rem] gap-2 sm:grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_4.5rem]";
+// Phones drop the Started column so the source names have room. The narrowest column still holds "99,999".
+const COLUMNS = "grid grid-cols-[minmax(0,1fr)_3.5rem_4.25rem] gap-2 sm:grid-cols-[minmax(0,1fr)_4.5rem_4.5rem_4.5rem]";
 
 function SourceRow({ row, max, index }: { row: SourceStats; max: number; index: number }) {
   const label = sourceLabel(row);
@@ -207,15 +209,15 @@ function SourceRow({ row, max, index }: { row: SourceStats; max: number; index: 
         </span>
       </div>
       <span className="text-right text-sm font-semibold tabular-nums">
-        {count(row.visitors)}
+        {columnCount(row.visitors)}
         <span className="sr-only"> {row.visitors === 1 ? "visitor" : "visitors"}</span>
       </span>
       <span className="hidden text-right text-sm tabular-nums text-muted sm:block">
-        {count(row.starts)}
+        {columnCount(row.starts)}
         <span className="sr-only"> started</span>
       </span>
       <span className="text-right text-sm tabular-nums text-muted" title={row.cents > 0 ? formatUsd(row.cents) : undefined}>
-        {row.supported > 0 ? <span className="font-semibold text-accent-text">{count(row.supported)}</span> : 0}
+        {row.supported > 0 ? <span className="font-semibold text-accent-text">{columnCount(row.supported)}</span> : 0}
         <span className="sr-only"> supported</span>
       </span>
     </li>

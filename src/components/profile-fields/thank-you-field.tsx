@@ -19,7 +19,7 @@ function ThankYouCard({ name, firstName, avatarUrl, children }: { name: string; 
       <div className="min-w-0 flex-1">
         <p className="flex items-start gap-2 text-sm font-semibold leading-5 text-ink">
           <SolidGlyph name="pin" className="mt-0.5 size-4 shrink-0 text-muted" />
-          <span>Pinned note from {firstName}</span>
+          <span className="min-w-0 wrap-anywhere">Pinned note from {firstName}</span>
         </p>
         {children}
       </div>

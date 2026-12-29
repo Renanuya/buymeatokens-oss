@@ -204,7 +204,7 @@ export function goalBadge(reached: number, goal: number, theme: BadgeTheme = "da
   if (goal <= 0) return buttonBadge(count, t);
   const amounts = `${test ? TEST_MARK : ""}${formatTokens(reached)} / ${formatTokens(goal)}`;
   const percent = Math.floor((reached / goal) * 100);
-  return buttonBadge(amounts, t, `Buy me AI tokens: ${percent}% of goal (${amounts} tokens)`);
+  return buttonBadge(amounts, t, `Buy me AI tokens: ${percent.toLocaleString("en-US")}% of goal (${amounts} tokens)`);
 }
 
 /** The badge of a creator who hides the numbers: no count in any style. Goal and supporters badges show the button. */
@@ -216,5 +216,5 @@ export function numberlessBadge(style: BadgeStyle, theme: BadgeTheme = "dark"): 
 /** Button layout with a supporter count in the chip: [ (logo)  Buy me AI tokens  (12 supporters) ]. */
 export function supportersBadge(supporters: number, theme: BadgeTheme = "dark", test = false): string {
   const t = THEMES[theme];
-  return buttonBadge(`${test ? TEST_MARK : ""}${supporters} supporter${supporters === 1 ? "" : "s"}`, t);
+  return buttonBadge(`${test ? TEST_MARK : ""}${supporters.toLocaleString("en-US")} supporter${supporters === 1 ? "" : "s"}`, t);
 }

@@ -1,6 +1,10 @@
 // Amount tiles and payment-method choices, shared by the hero, demo, editor and live form.
 
+import { MAX_SUPPORT_UNITS } from "@/lib/pricing";
 import { choiceClass } from "./ui/field";
+
+/** One more digit than the largest amount has, so a number that is too big can still be typed and gets its error. */
+export const CUSTOM_DIGITS = String(MAX_SUPPORT_UNITS).length + 1;
 
 /** The hero, demo and full form differ only in minimum height. Larger text makes a tile taller. */
 const TILE_HEIGHT = { preview: "min-h-10", compact: "min-h-12.5", regular: "min-h-15" };

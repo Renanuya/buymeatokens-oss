@@ -37,9 +37,10 @@ export type CreatorData = NonNullable<Awaited<ReturnType<typeof loadCreator>>>;
 
 export function CreatorHead({ data: { entry, user, name }, heading, children }: { data: CreatorData; heading: "h1" | "h2"; children?: ReactNode }) {
   return (
-    <div className="flex items-start gap-4">
+    <div className="flex min-w-0 items-start gap-4">
       <Avatar name={name} url={user.avatarUrl} size={heading === "h1" ? "lg" : "md"} />
-      <div className="min-w-0 flex-1">
+      {/* A name can be one long word: it breaks instead of pushing the page sideways. */}
+      <div className="min-w-0 flex-1 wrap-anywhere">
         {heading === "h1" ? <PageTitle title={name} /> : <Heading size="card">{name}</Heading>}
         <p className="mt-1.5 text-sm wrap-anywhere text-muted">{user.username ? `/${user.username}` : `@${user.login ?? "unknown"}`}</p>
         <p className="mt-2 text-sm"><CreatorTag value={creatorState(entry)} /></p>

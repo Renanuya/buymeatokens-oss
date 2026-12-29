@@ -8,7 +8,7 @@ export function Change({ current, previous }: { current: number; previous: numbe
   if (previous === 0) return <Pill tone="accent">New</Pill>;
   const pct = Math.round(((current - previous) / previous) * 100);
   const up = pct >= 0;
-  return <Pill tone={up ? "accent" : "quiet"}>{up ? "+" : ""}{pct}%</Pill>;
+  return <Pill tone={up ? "accent" : "quiet"}>{up ? "+" : ""}{pct.toLocaleString("en-US")}%</Pill>;
 }
 
 /** A smaller number beside the big one, with its name under it. */

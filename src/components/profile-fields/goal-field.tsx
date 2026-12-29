@@ -91,7 +91,8 @@ export function GoalField({
         <p id="goal-label" className="label">
           Tokens to raise
         </p>
-        <div role="group" aria-labelledby="goal-label" className="grid grid-cols-4 gap-2">
+        {/* Two rows on the narrowest phones, where four tiles are too narrow for a goal of six digits. */}
+        <div role="group" aria-labelledby="goal-label" className="grid grid-cols-4 gap-2 max-xs:grid-cols-2">
           {tiles.map((preset) => {
             const active = mode === "preset" && units === preset;
             return (
@@ -102,7 +103,10 @@ export function GoalField({
             );
           })}
           <label className={`${bundleTile("regular", isCustom, Boolean(problem))} cursor-text`}>
-            <span className="flex items-baseline justify-center font-display text-lg font-semibold leading-none tracking-heading max-xs:text-base">
+            {/* Five and six digits are a step smaller on a phone, so that "100000M" stays inside its tile. */}
+            <span
+              className={`flex items-baseline justify-center font-display text-lg font-semibold leading-none tracking-heading max-xs:text-base ${isCustom && text.length > 4 ? "max-sm:text-base" : ""}`}
+            >
               {/* As wide and as tall as its own text, which stands unseen behind the field. */}
               <span className="relative">
                 <span aria-hidden className="invisible whitespace-pre">

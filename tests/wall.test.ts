@@ -73,6 +73,16 @@ describe("renderWall", () => {
     expect(Array.from(text).length).toBeLessThan(20);
   });
 
+  it("leaves room for emoji, which are wider than letters", () => {
+    for (const emoji of ["🚀", "❤️", "🇹🇷"]) {
+      const svg = renderWall({ people: 1, units: 1, names: [emoji.repeat(20)] });
+      const text = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).at(-1) ?? "";
+      expect(text.endsWith("…")).toBe(true);
+      // The column is 172px wide, and an emoji of 14px takes about 17.5px of it.
+      expect(text.split(emoji).length - 1).toBeLessThanOrEqual(9);
+    }
+  });
+
   it("keeps names to one line", () => {
     const svg = renderWall({ people: 1, units: 1, names: ["Grace\nHopper "] });
     expect(titleOf(svg)).toBe("Supported by 1 person: Grace Hopper");
