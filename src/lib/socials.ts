@@ -85,10 +85,18 @@ export function normalizeSocial(key: SocialKey, input: string): { url: string | 
     }
     case "youtube": {
       const path = stripHost(raw, ["youtube.com", "m.youtube.com"]);
-      const channel = /^channel\/(UC[\w-]{22})$/.exec(path);
+      // A link copied from a channel tab ends in the tab name, e.g. @ada/videos.
+      // Drop that extra part only after an @handle or a channel/UC id, so the
+      // older /c/ and /user/ addresses and watch links stay refused.
+      const channel = /^channel\/(UC[\w-]{22})(?:\/[\w-]+)?$/.exec(path);
       if (channel) return { url: `https://www.youtube.com/channel/${channel[1]}` };
-      const handle = path.replace(/^@/, "");
-      return /^[\w.-]{3,30}$/.test(handle) ? { url: `https://www.youtube.com/@${handle}` } : fail;
+      const handle = /^@([\w.-]{3,30})(?:\/[\w-]+)?$/.exec(path)?.[1];
+      if (handle) return { url: `https://www.youtube.com/@${handle}` };
+      // A bare typed handle still works, but a pasted youtube.com link has to
+      // be in @handle or channel/UC form. Without this, /watch?v=... would be
+      // saved as the handle @watch.
+      const bare = /^[\w.-]{3,30}$/.test(path) && !/^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\//i.test(raw);
+      return bare ? { url: `https://www.youtube.com/@${path}` } : fail;
     }
     case "discord": {
       const code = stripHost(raw, ["discord.gg", "discord.com", "discordapp.com"]).replace(/^invite\//i, "");
