@@ -2,16 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Avatar } from "@/components/avatar";
+import { DottedLine, PostBody, PostHeader } from "@/components/blog-parts";
 import { BlogMarkdown } from "@/components/blog-markdown";
 import { WriterBadge } from "@/components/early-supporter-badge";
-import { SolidGlyph } from "@/components/glyph";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TextLink } from "@/components/ui/text-link";
 import { getPublicArticle } from "@/lib/articles";
-import { readingMinutes } from "@/lib/blog";
+import { extractHeadings, readingMinutes } from "@/lib/blog";
 import { appUrl } from "@/lib/config";
 import { formatDate } from "@/lib/format";
 import { repoStats } from "@/lib/github";
@@ -63,49 +63,39 @@ export default async function CreatorArticlePage({ params }: Props) {
       <SiteHeader />
       <main className="wrap py-12 md:py-20">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
-        <nav aria-label="Breadcrumb">
-          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted">
-            <li><TextLink look="quiet" href="/blog">Blog</TextLink></li>
-            <li aria-hidden>/</li>
-            <li><TextLink look="quiet" href="/blog/creators">Articles by creators</TextLink></li>
-          </ol>
-        </nav>
-        <article className="mt-8 md:mt-12">
-          <header className="max-w-4xl">
-            <h1 className="display text-heading wrap-anywhere">{article.title}</h1>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted wrap-anywhere md:text-xl">{article.summary}</p>
-            <div className="mt-8 flex items-center gap-4">
-              <Avatar name={author.name} url={author.avatarUrl} className="size-14 text-lg" />
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <TextLink look="inline" href={`/${author.username}`} className="wrap-anywhere">{author.name}</TextLink>
-                  <WriterBadge show />
-                </div>
-                <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-                  {author.projectName && <span className="wrap-anywhere">Builds {author.projectName}</span>}
-                  {stats && stats.stars > 0 && (
-                    <span className="inline-flex items-center gap-1.5"><SolidGlyph name="star" className="size-3.5" />{stats.stars.toLocaleString("en-US")} stars on GitHub</span>
-                  )}
-                </p>
-              </div>
-            </div>
-          </header>
-          <div className="mt-10 border-t border-line pt-10 md:mt-14">
-            <div className="max-w-[720px]">
-              <p className="mb-8 text-sm text-muted"><time dateTime={published}>{formatDate(article.publishedAt)}</time> · {readingMinutes(article.body)} min read</p>
-              <div className="wrap-anywhere"><BlogMarkdown byCreator>{article.body}</BlogMarkdown></div>
-              <Card as="section" inset="standard" className="mt-14 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex min-w-0 items-center gap-4">
-                  <Avatar name={author.name} url={author.avatarUrl} className="size-11 text-sm" />
-                  <div className="min-w-0">
-                    <h2 className="font-semibold wrap-anywhere">Written by {author.name}</h2>
-                    <p className="mt-0.5 text-sm text-muted wrap-anywhere">Did it help? You can buy them AI tokens{author.projectName ? ` for ${author.projectName}` : ""}.</p>
+        <article>
+          <PostHeader
+            section={{ href: "/blog/creators", name: "Articles by creators" }}
+            title={article.title}
+            description={article.summary}
+            facts={[
+              <>By <TextLink look="inline" href={`/${author.username}`} className="wrap-anywhere">{author.name}</TextLink></>,
+              <time key="date" dateTime={published}>{formatDate(article.publishedAt)}</time>,
+              `${readingMinutes(article.body)} min read`,
+            ]}
+          />
+          <PostBody headings={extractHeadings(article.body)}>
+            <BlogMarkdown byCreator>{article.body}</BlogMarkdown>
+            <Card as="section" inset="standard" aria-label="About the author" className="mt-16 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-4">
+                <Avatar name={author.name} url={author.avatarUrl} className="size-12" />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <h2 className="font-semibold wrap-anywhere">{author.name}</h2>
+                    <WriterBadge show />
                   </div>
+                  <DottedLine
+                    className="mt-1 text-sm text-muted wrap-anywhere"
+                    items={[
+                      author.projectName ? `Builds ${author.projectName}` : "Creator on buymeatokens",
+                      ...(stats && stats.stars > 0 ? [`${stats.stars.toLocaleString("en-US")} stars on GitHub`] : []),
+                    ]}
+                  />
                 </div>
-                <Button look="primary" size="md" href={`/${author.username}`} className="self-start whitespace-nowrap sm:self-auto">Visit their page</Button>
-              </Card>
-            </div>
-          </div>
+              </div>
+              <Button look="primary" size="md" href={`/${author.username}`} className="self-start whitespace-nowrap sm:self-auto">Buy them tokens</Button>
+            </Card>
+          </PostBody>
         </article>
       </main>
       <SiteFooter />

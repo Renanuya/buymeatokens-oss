@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleCard } from "@/components/article-card";
+import { BlogSection, PostCard } from "@/components/blog-parts";
 import { ArrowUpRight } from "@/components/icons";
 import { PageTitle } from "@/components/page-title";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { Button } from "@/components/ui/button";
+import { TextLink } from "@/components/ui/text-link";
 import { listPublicArticles } from "@/lib/articles";
 import { CATEGORIES, categoryOf, formatPostDate, type Post } from "@/lib/blog";
 import { cachedPosts } from "@/lib/blog-cache";
@@ -36,17 +37,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/twitter-image"] },
 };
 
-function PostMeta({ post }: { post: Post }) {
-  return (
-    <p className="text-xs font-medium text-muted">
-      <time dateTime={post.date}>{formatPostDate(post.date)}</time> · {post.readingMinutes} min read
-    </p>
-  );
-}
+const PostFacts = ({ post }: { post: Post }) => <><time dateTime={post.date}>{formatPostDate(post.date)}</time> · {post.readingMinutes} min read</>;
 
 export default async function BlogIndexPage() {
   // The guides are worth showing even when the articles can't be read.
-  const [posts, { articles }] = await Promise.all([cachedPosts(), listPublicArticles(1, 3).catch(() => ({ articles: [] }))]);
+  const [posts, { articles, total }] = await Promise.all([cachedPosts(), listPublicArticles(1, 3).catch(() => ({ articles: [], total: 0 }))]);
   const featured = posts.find((post) => post.featured) ?? posts[0];
   const base = appUrl();
   const jsonLd = {
@@ -99,7 +94,7 @@ export default async function BlogIndexPage() {
                 {featured.title}
               </h2>
               <p className="mt-5 max-w-2xl leading-relaxed text-ink/70">{featured.description}</p>
-              <div className="mt-6"><PostMeta post={featured} /></div>
+              <p className="mt-6 text-xs font-medium text-muted"><PostFacts post={featured} /></p>
             </div>
             <span className="btn-dark self-start justify-self-start md:self-end">
               Read the guide <ArrowUpRight className="size-3 transition group-hover:translate-x-0.5" />
@@ -108,54 +103,38 @@ export default async function BlogIndexPage() {
         )}
 
         <div className="mt-16 space-y-16 md:mt-24 md:space-y-24">
-          <section id="creators" aria-labelledby="creators-title" className="scroll-mt-8 border-t border-line pt-8">
-            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-              <div>
-                <h2 id="creators-title" className="font-display text-3xl font-semibold tracking-heading">Articles by creators</h2>
-                <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted">What developers learned building their own projects.</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {articles.length > 0 && <Button look="secondary" size="sm" href="/blog/creators">All articles</Button>}
-                <Button look="secondary" size="sm" href="/dashboard/articles">Write an article</Button>
-              </div>
-            </div>
-            {articles.length > 0 && (
-              <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {articles.map((article) => <li key={article.id} className="min-w-0"><ArticleCard article={article} /></li>)}
-              </ul>
-            )}
-          </section>
+          {total > 0 && (
+            <BlogSection
+              id="creators"
+              count={`${total} ${total === 1 ? "article" : "articles"}`}
+              title="Articles by creators"
+              line={
+                <>
+                  What developers learned building their own projects.{" "}
+                  <TextLink look="inline" href="/blog/creators">Read them all</TextLink> or <TextLink look="inline" href="/dashboard/articles">write your own</TextLink>.
+                </>
+              }
+            >
+              {articles.map((article) => <li key={article.id} className="min-w-0"><ArticleCard article={article} /></li>)}
+            </BlogSection>
+          )}
           {CATEGORIES.map((category) => {
             const inCategory = posts.filter((post) => post.category === category.slug);
             if (inCategory.length === 0) return null;
             return (
-              <section key={category.slug} id={category.slug} aria-labelledby={`${category.slug}-title`} className="scroll-mt-8 border-t border-line pt-8">
-                <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-                  <div>
-                    <p className="eyebrow">{inCategory.length} {inCategory.length === 1 ? "guide" : "guides"}</p>
-                    <h2 id={`${category.slug}-title`} className="mt-3 font-display text-3xl font-semibold tracking-[-0.035em]">
-                      {category.name}
-                    </h2>
-                  </div>
-                  <p className="max-w-lg text-balance text-sm leading-relaxed text-muted md:text-right">{category.blurb}</p>
-                </div>
-                <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {inCategory.map((post) => (
-                    <li key={post.slug} className="min-w-0">
-                      <Link
-                        href={`/blog/${post.slug}`}
-                        className="card group flex h-full flex-col p-6 transition hover:border-ink/25 sm:p-7"
-                      >
-                        <h3 className="font-display text-xl font-semibold leading-snug tracking-[-0.025em] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
-                          {post.title}
-                        </h3>
-                        <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">{post.description}</p>
-                        <div className="mt-5"><PostMeta post={post} /></div>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              <BlogSection
+                key={category.slug}
+                id={category.slug}
+                count={`${inCategory.length} ${inCategory.length === 1 ? "guide" : "guides"}`}
+                title={category.name}
+                line={category.blurb}
+              >
+                {inCategory.map((post) => (
+                  <li key={post.slug} className="min-w-0">
+                    <PostCard href={`/blog/${post.slug}`} title={post.title} description={post.description}><PostFacts post={post} /></PostCard>
+                  </li>
+                ))}
+              </BlogSection>
             );
           })}
         </div>

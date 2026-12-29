@@ -121,7 +121,8 @@ const minutesFor = (words: number) => Math.max(1, Math.round(words / 230));
 
 export const readingMinutes = (markdown: string) => minutesFor(countWords(markdown));
 
-function extractHeadings(markdown: string): Heading[] {
+/** The `##` headings of a text, with the ids BlogMarkdown gives them. */
+export function extractHeadings(markdown: string): Heading[] {
   const withoutCode = markdown.replace(/```[\s\S]*?```/g, "");
   const headings: Heading[] = [];
   for (const line of withoutCode.split("\n")) {

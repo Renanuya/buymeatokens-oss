@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { SolidGlyph } from "./glyph";
 
+/** The shape every badge shares; each adds its own colors. */
+const BADGE =
+  "inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 font-sans text-xs font-semibold tracking-normal";
+
 export function EarlySupporterBadge({ grantedAt }: { grantedAt: number | null }) {
   if (grantedAt === null) return null;
 
@@ -8,7 +12,7 @@ export function EarlySupporterBadge({ grantedAt }: { grantedAt: number | null })
     <Link
       href="/about#lifetime-free"
       title="Joined as a creator during early access. Lifetime free access."
-      className="early-supporter-badge inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 font-sans text-xs font-semibold tracking-normal"
+      className={`early-supporter-badge ${BADGE}`}
     >
       <SolidGlyph name="award" className="size-4 shrink-0" />
       <span>Early supporter</span>
@@ -22,7 +26,7 @@ export function ContributorBadge({ show }: { show: boolean }) {
   return (
     <span
       title="Helped build buymeatokens with code in the open-source repo."
-      className="contributor-badge inline-flex cursor-default items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 font-sans text-xs font-semibold tracking-normal"
+      className={`contributor-badge cursor-default ${BADGE}`}
     >
       <SolidGlyph name="commit" className="size-4 shrink-0" />
       <span>Contributor</span>
@@ -30,13 +34,13 @@ export function ContributorBadge({ show }: { show: boolean }) {
   );
 }
 
-/** For creators with at least one published article (src/lib/articles.ts). In the design system's own selected colors. */
+/** For creators with at least one published article (src/lib/articles.ts). In the site's lilac, like the icon tiles. */
 export function WriterBadge({ show }: { show: boolean }) {
   if (!show) return null;
   return (
     <span
       title="Shares what they learned in articles on buymeatokens."
-      className="inline-flex cursor-default items-center gap-1.5 rounded-full border border-selected-edge bg-selected-bg px-3 py-1.5 font-sans text-xs font-semibold tracking-normal text-selected-text"
+      className={`cursor-default bg-lilac text-ink ${BADGE}`}
     >
       <SolidGlyph name="pencil" className="size-4 shrink-0" />
       <span>Writer</span>

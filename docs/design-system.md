@@ -33,6 +33,7 @@ have hand-written versions; moving them over is a good first contribution (see [
 | A list with nothing in it | `EmptyState` | `empty-state` | |
 | A page's heading | `PageTitle` | `page-title` | |
 | Roadmap, Directory or Leaderboard | `BrowsePage` with a short title and description, then the controls and results | `page-title` | |
+| A card, a section, the header or the body of something to read | `PostCard`, `BlogSection`, `PostHeader`, `PostBody` | `blog-parts` | a second blog layout |
 | An error, or "Saved" | `Message`, `FormMessage` | `form-message` | red text or a red box |
 
 Each file has a short comment on when to use what. These choices are always written out:

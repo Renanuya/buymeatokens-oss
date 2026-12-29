@@ -12,7 +12,7 @@ const LOOK: Record<State, { state: ComponentProps<typeof Status>["state"]; label
 /** Where an article stands, for its author. */
 export function ArticleStatus({ status }: { status: State }) {
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm">
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-note text-muted">
       <Status state={LOOK[status].state} />
       {LOOK[status].label}
     </span>

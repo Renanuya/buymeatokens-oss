@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { SupportForm } from "@/app/[username]/support-form";
 import { Avatar } from "@/components/avatar";
 import { GoalProgress, ProfileStat, ProjectCard, SocialLinks, SupportItem, TokenCount, TokenUse } from "@/components/creator-profile";
+import { PostCard } from "@/components/blog-parts";
 import { CreatorBadges } from "@/components/early-supporter-badge";
 import { SolidGlyph } from "@/components/glyph";
 import { PinnedColumn } from "@/components/pinned-column";
@@ -215,10 +216,7 @@ export function CreatorPageBody({
             <ul className="space-y-4">
               {page.articles.map((article) => (
                 <li key={article.slug}>
-                  <Link href={`/blog/creators/${article.slug}`} className="card card-inset group block transition hover:border-ink/25">
-                    <h3 className="text-lg font-semibold leading-snug group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 wrap-anywhere">{article.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted wrap-anywhere">{article.summary}</p>
-                  </Link>
+                  <PostCard href={`/blog/creators/${article.slug}`} title={article.title} description={article.summary} />
                 </li>
               ))}
             </ul>

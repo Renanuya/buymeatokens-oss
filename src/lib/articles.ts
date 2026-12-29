@@ -134,13 +134,14 @@ export async function deleteArticle(userId: string, id: string): Promise<boolean
 // What everyone can read.
 
 /** One page of the published articles, newest first. */
-export async function listPublicArticles(requested = 1, size = ARTICLES_PAGE_SIZE): Promise<{ articles: PublicArticle[]; page: number; pages: number }> {
+export async function listPublicArticles(requested = 1, size = ARTICLES_PAGE_SIZE): Promise<{ articles: PublicArticle[]; total: number; page: number; pages: number }> {
   const where = publicSql();
   const count = await query(`SELECT COUNT(*)::int AS n FROM creator_articles a JOIN users u ON u.id = a.user_id WHERE ${where}`);
-  const pages = Math.max(1, Math.ceil((num(count.rows[0]?.n) ?? 0) / size));
+  const total = num(count.rows[0]?.n) ?? 0;
+  const pages = Math.max(1, Math.ceil(total / size));
   const page = Math.min(pages, Math.max(1, Number.isSafeInteger(requested) ? requested : 1));
   const rs = await query(`${AUTHORED} WHERE ${where} ORDER BY a.published_at DESC, a.id LIMIT ?::int OFFSET ?::int`, [size, (page - 1) * size]);
-  return { articles: rs.rows.map((r) => toAuthored(r) as PublicArticle), page, pages };
+  return { articles: rs.rows.map((r) => toAuthored(r) as PublicArticle), total, page, pages };
 }
 
 export async function getPublicArticle(slug: string): Promise<PublicArticle | null> {
