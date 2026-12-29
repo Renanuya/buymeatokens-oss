@@ -8,6 +8,7 @@ import { TabLinks } from "@/components/ui/tab-links";
 import { TextLink } from "@/components/ui/text-link";
 import { isAdmin } from "@/lib/access";
 import { ALL_PAYMENTS, adminOverview, listPayments, overviewRange } from "@/lib/admin-panel";
+import { articlesToReview } from "@/lib/articles";
 import { ALL_REGISTRATIONS, creatorsWithoutConsent, registrationOverview, type MissingStep } from "@/lib/creator-activity";
 import { first, formatUsd } from "@/lib/format";
 import { TERMS_VERSION } from "@/lib/legal/config";
@@ -29,12 +30,13 @@ const number = (n: number) => n.toLocaleString("en-US");
 export default async function AdminHomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!isAdmin(await getCurrentUser())) notFound();
   const range = overviewRange(first((await searchParams).range));
-  const [overview, creators, withoutConsent, latest, reports] = await Promise.all([
+  const [overview, creators, withoutConsent, latest, reports, articles] = await Promise.all([
     adminOverview(range),
     registrationOverview(),
     creatorsWithoutConsent(TERMS_VERSION),
     listPayments(ALL_PAYMENTS, 1, LATEST_SHOWN),
     openReportCount(),
+    articlesToReview(),
   ]);
   const { stats, missing } = creators;
   const list = (step: MissingStep) => registrationsHref({ ...ALL_REGISTRATIONS, missing: step });
@@ -42,6 +44,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
   // What someone should look at, most urgent first. A line with nothing in it is left out.
   const attention: { n: number; title: string; line: string; href: string; icon: SolidGlyphName }[] = [
     { n: reports, title: some(reports, "report to review", "reports to review"), line: "Visitors told us something is wrong", href: "/admin/reports", icon: "flag" },
+    { n: articles, title: some(articles, "article to review", "articles to review"), line: "Written by creators, waiting to be published", href: "/admin/articles", icon: "text" },
     { n: overview.alerts, title: some(overview.alerts, "alert", "alerts"), line: "Server errors and payment problems this week", href: "/admin/alerts", icon: "alert" },
     { n: missing.email, title: some(missing.email, "creator we can't email", "creators we can't email"), line: "An automatic email failed", href: list("email"), icon: "at-sign" },
     { n: missing.webhook, title: some(missing.webhook, "creator with a webhook off", "creators with a webhook off"), line: "It was switched off or kept failing", href: list("webhook"), icon: "link" },

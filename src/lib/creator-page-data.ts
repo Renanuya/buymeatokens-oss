@@ -1,4 +1,5 @@
 import { SUPPORTERS_SHOWN, type CreatorPageModel } from "@/components/creator-page";
+import { articlesBy } from "./articles";
 import { isContributor } from "./contributors";
 import { rememberRepoLanguage } from "./directory";
 import { getStats, goalReached, listRecentPaid } from "./donations";
@@ -14,12 +15,13 @@ export async function loadCreatorPage(creator: User, supporters = SUPPORTERS_SHO
   const mode = pageMode(creator);
   const hasGoal = creator.goalUnits !== null && creator.goalStartedAt !== null;
   const repo = creator.projectUrl ? githubRepo(creator.projectUrl) : null;
-  const [stats, recent, reached, repoInfo, contributor] = await Promise.all([
+  const [stats, recent, reached, repoInfo, contributor, articles] = await Promise.all([
     getStats(creator.id, mode),
     listRecentPaid(creator.id, mode, supporters),
     goalReached(creator),
     repo ? repoStats(repo) : Promise.resolve(null),
     isContributor(creator.login),
+    articlesBy(creator.id).catch(() => []),
   ]);
 
   await rememberRepoLanguage(creator, repoInfo?.language).catch((error) => reportError("[directory] repo language", error));
@@ -44,6 +46,7 @@ export async function loadCreatorPage(creator: User, supporters = SUPPORTERS_SHO
     goal: hasGoal ? { units: creator.goalUnits!, reached, period: creator.goalPeriod } : null,
     lifetimeFreeAt: creator.lifetimeFreeGrantedAt,
     contributor,
+    articles,
     stats: { units: stats.units, supporters: stats.supporters },
     hideNumbers: creator.hideNumbers,
     repo: repoInfo,

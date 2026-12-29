@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArticleCard } from "@/components/article-card";
 import { ArrowUpRight } from "@/components/icons";
 import { PageTitle } from "@/components/page-title";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { Button } from "@/components/ui/button";
+import { listPublicArticles } from "@/lib/articles";
 import { CATEGORIES, categoryOf, formatPostDate, type Post } from "@/lib/blog";
 import { cachedPosts } from "@/lib/blog-cache";
 import { appUrl } from "@/lib/config";
@@ -42,7 +45,8 @@ function PostMeta({ post }: { post: Post }) {
 }
 
 export default async function BlogIndexPage() {
-  const posts = await cachedPosts();
+  // The guides are worth showing even when the articles can't be read.
+  const [posts, { articles }] = await Promise.all([cachedPosts(), listPublicArticles(1, 3).catch(() => ({ articles: [] }))]);
   const featured = posts.find((post) => post.featured) ?? posts[0];
   const base = appUrl();
   const jsonLd = {
@@ -104,6 +108,23 @@ export default async function BlogIndexPage() {
         )}
 
         <div className="mt-16 space-y-16 md:mt-24 md:space-y-24">
+          <section id="creators" aria-labelledby="creators-title" className="scroll-mt-8 border-t border-line pt-8">
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <div>
+                <h2 id="creators-title" className="font-display text-3xl font-semibold tracking-heading">Articles by creators</h2>
+                <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted">What developers learned building their own projects.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {articles.length > 0 && <Button look="secondary" size="sm" href="/blog/creators">All articles</Button>}
+                <Button look="secondary" size="sm" href="/dashboard/articles">Write an article</Button>
+              </div>
+            </div>
+            {articles.length > 0 && (
+              <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {articles.map((article) => <li key={article.id} className="min-w-0"><ArticleCard article={article} /></li>)}
+              </ul>
+            )}
+          </section>
           {CATEGORIES.map((category) => {
             const inCategory = posts.filter((post) => post.category === category.slug);
             if (inCategory.length === 0) return null;

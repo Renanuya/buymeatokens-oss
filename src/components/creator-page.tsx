@@ -42,6 +42,8 @@ export type CreatorPageModel = {
   goal: { units: number; reached: number; period: GoalPeriod } | null;
   lifetimeFreeAt: number | null;
   contributor: boolean;
+  /** Their latest published articles. One is enough for the Writer badge. */
+  articles: { slug: string; title: string; summary: string }[];
   stats: { units: number; supporters: number };
   /** The creator hides the supporter count and every token amount, the goal's progress included. */
   hideNumbers: boolean;
@@ -162,7 +164,7 @@ export function CreatorPageBody({
                 )}
               </div>
               <div className="mt-2.5 empty:hidden">
-                <CreatorBadges lifetimeFreeAt={page.lifetimeFreeAt} contributor={page.contributor} />
+                <CreatorBadges lifetimeFreeAt={page.lifetimeFreeAt} contributor={page.contributor} writer={page.articles.length > 0} />
               </div>
             </div>
             {action && <div className="col-start-2 sm:col-start-3 sm:self-start">{action}</div>}
@@ -206,6 +208,21 @@ export function CreatorPageBody({
               <SocialLinks socials={page.socials} appear={Boolean(edit)} />
             </Section>
           ) : null,
+        )}
+
+        {page.articles.length > 0 && reveal(
+          <Section title="Articles">
+            <ul className="space-y-4">
+              {page.articles.map((article) => (
+                <li key={article.slug}>
+                  <Link href={`/blog/creators/${article.slug}`} className="card card-inset group block transition hover:border-ink/25">
+                    <h3 className="text-lg font-semibold leading-snug group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 wrap-anywhere">{article.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted wrap-anywhere">{article.summary}</p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>,
         )}
 
         {reveal(

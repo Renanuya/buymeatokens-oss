@@ -16,6 +16,7 @@ import { Reveal } from "@/components/reveal";
 import { ShareButtons } from "@/components/share-buttons";
 import { planState } from "@/lib/billing";
 import { appUrl } from "@/lib/config";
+import { articlesBy } from "@/lib/articles";
 import { isContributor } from "@/lib/contributors";
 import { isSeededDemoCreator } from "@/lib/demo-seed";
 import { earningsHistory, getStats, goalReached as progressOf, listRecentPaid } from "@/lib/donations";
@@ -48,7 +49,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const mode = user.stripeMode ?? "live";
   const hasGoal = user.goalUnits !== null && user.goalStartedAt !== null;
-  const [stats, recent, goalReached, history, contributor, visitors, repoNotices] = await Promise.all([
+  const [stats, recent, goalReached, history, contributor, visitors, repoNotices, articles] = await Promise.all([
     getStats(user.id, mode),
     listRecentPaid(user.id, null, RECENT_SHOWN),
     progressOf(user),
@@ -56,6 +57,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     isContributor(isSeededDemoCreator(user) ? null : user.login),
     visitorsSince(user.id, Date.now() - 29 * 86_400_000).catch(() => null),
     listRepoNotices(user).catch(() => []),
+    articlesBy(user.id).catch(() => []),
   ]);
   const setupDone = user.setupDoneAt !== null;
   const stepsDone = setupProgress(user);
@@ -101,7 +103,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <p className="eyebrow">Overview</p>
           <h1 className="display mt-2 text-[clamp(2.25rem,4vw,3.25rem)] [overflow-wrap:anywhere]">Hey {firstName}.</h1>
           <div className="mt-3 empty:hidden">
-            <CreatorBadges lifetimeFreeAt={user.lifetimeFreeGrantedAt} contributor={contributor} />
+            <CreatorBadges lifetimeFreeAt={user.lifetimeFreeGrantedAt} contributor={contributor} writer={articles.length > 0} />
           </div>
         </div>
       </Reveal>

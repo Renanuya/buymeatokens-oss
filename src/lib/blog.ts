@@ -1,5 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { slugify } from "./slug";
+
+export { slugify };
 
 // The bundled Markdown preserves the original articles for the one-time database import.
 
@@ -50,18 +53,6 @@ function isPostDate(value: string): boolean {
   if (!DATE_RE.test(value) || value.startsWith("0000")) return false;
   const date = new Date(`${value}T00:00:00.000Z`);
   return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value;
-}
-
-/** Heading anchors. The Markdown renderer and the table of contents both use this, so they always match. */
-export function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/&/g, " and ")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/[\s-]+/g, "-");
 }
 
 /** Plain text of an inline Markdown heading: `code`, **bold** and [links](/x) lose their syntax. */
@@ -126,6 +117,10 @@ function countWords(markdown: string): number {
   return prose.split(/\s+/).filter(Boolean).length;
 }
 
+const minutesFor = (words: number) => Math.max(1, Math.round(words / 230));
+
+export const readingMinutes = (markdown: string) => minutesFor(countWords(markdown));
+
 function extractHeadings(markdown: string): Heading[] {
   const withoutCode = markdown.replace(/```[\s\S]*?```/g, "");
   const headings: Heading[] = [];
@@ -170,7 +165,7 @@ export function withPostMetrics(content: PostContent): Post {
   return {
     ...content,
     words,
-    readingMinutes: Math.max(1, Math.round(words / 230)),
+    readingMinutes: minutesFor(words),
     headings: extractHeadings(content.body),
     faqs: extractFaqs(content.body),
   };
