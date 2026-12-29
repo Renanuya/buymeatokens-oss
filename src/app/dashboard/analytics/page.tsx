@@ -214,10 +214,17 @@ function SourceRow({ row, max, index }: { row: SourceStats; max: number; index: 
           {label}
         </span>
       </div>
-      <span className="text-right text-sm font-semibold tabular-nums">{count(row.visitors)}</span>
-      <span className="hidden text-right text-sm tabular-nums text-muted sm:block">{count(row.starts)}</span>
+      <span className="text-right text-sm font-semibold tabular-nums">
+        {count(row.visitors)}
+        <span className="sr-only"> {row.visitors === 1 ? "visitor" : "visitors"}</span>
+      </span>
+      <span className="hidden text-right text-sm tabular-nums text-muted sm:block">
+        {count(row.starts)}
+        <span className="sr-only"> started</span>
+      </span>
       <span className="text-right text-sm tabular-nums text-muted" title={row.cents > 0 ? formatUsd(row.cents) : undefined}>
         {row.supported > 0 ? <span className="font-semibold text-accent-text">{count(row.supported)}</span> : 0}
+        <span className="sr-only"> supported</span>
       </span>
     </li>
   );
@@ -242,7 +249,7 @@ function Sources({ sources, pageUrl, emptyTitle }: { sources: SourceStats[]; pag
         </EmptyState>
       ) : (
         <>
-          <div className={`${COLUMNS} mt-5 border-b border-line pb-2`}>
+          <div aria-hidden className={`${COLUMNS} mt-5 border-b border-line pb-2`}>
             <span className="px-1.5 text-xs font-medium text-muted sm:px-2">Source</span>
             <span className={head}>Visitors</span>
             <span className={`${head} hidden sm:block`}>Started</span>
