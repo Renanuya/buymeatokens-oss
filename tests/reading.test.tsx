@@ -14,8 +14,8 @@ vi.mock("../src/lib/blog-store", () => ({
 }));
 
 import AboutPage from "../src/app/about/page";
-import BlogPostPage from "../src/app/blog/[slug]/page";
-import BlogIndexPage from "../src/app/blog/page";
+import BlogPostPage, { generateMetadata as postMetadata } from "../src/app/blog/[slug]/page";
+import BlogIndexPage, { metadata as blogMetadata } from "../src/app/blog/page";
 import { BlogMarkdown } from "../src/components/blog-markdown";
 import { CATEGORIES, parsePost } from "../src/lib/blog";
 import { USDC_PAUSED_REASON } from "../src/lib/usdc-status";
@@ -31,6 +31,16 @@ describe("the blog's list", () => {
     const page = html(await BlogIndexPage());
     const labels = [...page.matchAll(/<p class="eyebrow">([^<]*)<\/p><h2/g)].map((match) => match[1]);
     expect(labels).toEqual(["1 guide", "2 guides"]);
+  });
+});
+
+describe("a post's metadata", () => {
+  it("points feed readers to the same feed as the blog's list, and keeps the post's own address", async () => {
+    store.posts = [post("a", CATEGORIES[0].slug)];
+    const { alternates } = await postMetadata({ params: Promise.resolve({ slug: "a" }) });
+    expect(alternates?.canonical).toBe("/blog/a");
+    expect(alternates?.types).toEqual({ "application/rss+xml": [{ url: "/blog/rss.xml", title: "buymeatokens blog" }] });
+    expect(alternates?.types).toEqual(blogMetadata.alternates?.types);
   });
 });
 
