@@ -437,4 +437,36 @@ describe("the Analytics tab", () => {
     expect(await title("7d")).toBe("in the last 7 days");
     expect(await title("30d")).toBeUndefined();
   });
+
+  it("labels source row counts for screen readers and hides the visual heading row", async () => {
+    mocks.viewerId = "maker";
+    for (const ip of ["b1", "b2", "b3"]) await visit("view", ip, classifyVisit({ ref: "badge" }));
+    await visit("start", "b1", classifyVisit({ ref: "badge" }));
+    await paid("p1", "maker", NOW, 1500, "badge");
+    // Fill the first eight rows so the source with no visits lands under Show more.
+    for (let i = 1; i <= 6; i++) {
+      await visit("view", `s${i}a`, classifyVisit({ ref: `s${i}` }));
+      await visit("view", `s${i}b`, classifyVisit({ ref: `s${i}` }));
+    }
+    await visit("view", "g1", classifyVisit({ ref: "github" }));
+    await paid("p2", "maker", NOW, 500, "tag:extra");
+
+    const html = renderToStaticMarkup(await AnalyticsPage({ searchParams: Promise.resolve({ range: "7d" }) }));
+    expect(html).toMatch(/<div[^>]*aria-hidden="true"[^>]*><span[^>]*>Source<\/span>/);
+
+    const rows = html.match(/<li\b[^>]*>[\s\S]*?<\/li>/g) ?? [];
+    const badge = rows.find((row) => row.includes("README badge"));
+    expect(badge).toContain('3<span class="sr-only"> visitors</span>');
+    expect(badge).toContain('1<span class="sr-only"> started</span>');
+    expect(badge).toContain('1</span><span class="sr-only"> supported</span>');
+
+    const github = rows.find((row) => row.includes("GitHub"));
+    expect(github).toContain('1<span class="sr-only"> visitor</span>');
+    expect(github).toContain('0<span class="sr-only"> supported</span>');
+
+    const more = html.split("Show 1 more")[1]?.split("</details>")[0];
+    expect(more).toContain('0<span class="sr-only"> visitors</span>');
+    expect(more).toContain('0<span class="sr-only"> started</span>');
+    expect(more).toContain('1</span><span class="sr-only"> supported</span>');
+  });
 });
