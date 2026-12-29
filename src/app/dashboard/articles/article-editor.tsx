@@ -8,7 +8,7 @@ import { Field, Input, Textarea } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
 import { ARTICLE_BODY_MAX, ARTICLE_BODY_MIN, ARTICLE_SUMMARY_MAX, ARTICLE_TITLE_MAX, type ArticleText as Text } from "@/lib/article-rules";
 import { saveArticleAction } from "./actions";
-import { ArticleText } from "./article-text";
+import { ArticleText } from "@/components/article-text";
 
 const count = (n: number) => n.toLocaleString("en-US");
 

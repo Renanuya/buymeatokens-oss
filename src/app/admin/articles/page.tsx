@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ArticleText } from "@/components/article-text";
 import { Avatar } from "@/components/avatar";
-import { BlogMarkdown } from "@/components/blog-markdown";
 import { SolidGlyph } from "@/components/glyph";
 import { Button } from "@/components/ui/button";
-import { Card, CardHead } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { isAdmin } from "@/lib/access";
 import { REVIEW_STATUSES, articleCounts, listArticlesForReview, type AuthoredArticle, type ReviewStatus } from "@/lib/articles";
 import { readingMinutes } from "@/lib/blog";
@@ -12,6 +12,7 @@ import { first } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
 import { AdminPage, ViewTabs } from "../admin-page";
 import { BackToList, ListDetail, ListRow } from "../list-detail";
+import { PersonBox } from "../person-box";
 import { Pager } from "../pager";
 import { Nothing } from "../section-card";
 import { When } from "../when";
@@ -41,20 +42,11 @@ function ArticleDetail({ article, listHref }: { article: AuthoredArticle; listHr
   return (
     <Card as="section" inset="standard" aria-label={article.title}>
       <BackToList href={listHref}>All articles</BackToList>
-      <div className="wrap-anywhere"><CardHead title={article.title} /></div>
-      <p className="mt-2 leading-relaxed text-muted wrap-anywhere">{article.summary}</p>
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-line p-4">
-        <Avatar name={author.name} url={author.avatarUrl} className="size-10 text-sm" />
-        <div className="min-w-0 flex-1 basis-40">
-          <p className="font-semibold wrap-anywhere">{author.name}</p>
-          <p className="text-sm text-muted wrap-anywhere">{author.projectName || `/${author.username}`} · {readingMinutes(article.body)} min read</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {status === "published" && <Button look="secondary" size="sm" href={`/blog/creators/${article.slug}`} target="_blank"><SolidGlyph name="external-link" className="size-3.5" />Open</Button>}
-          <Button look="secondary" size="sm" href={`/admin/creators/${encodeURIComponent(author.id)}`}>Creator</Button>
-        </div>
-      </div>
-      <div className="mt-6 wrap-anywhere"><BlogMarkdown byCreator>{article.body}</BlogMarkdown></div>
+      <ArticleText title={article.title} summary={article.summary} body={article.body} />
+      <PersonBox name={author.name} avatarUrl={author.avatarUrl} line={`${author.projectName || `/${author.username}`} · ${readingMinutes(article.body)} min read`}>
+        {status === "published" && <Button look="secondary" size="sm" href={`/blog/creators/${article.slug}`} target="_blank"><SolidGlyph name="external-link" className="size-3.5" />Open</Button>}
+        <Button look="secondary" size="sm" href={`/admin/creators/${encodeURIComponent(author.id)}`}>Creator</Button>
+      </PersonBox>
       {status === "returned" ? (
         <div className="mt-5 border-t border-line pt-5 text-sm">
           <p className="font-semibold">Your note to the author</p>

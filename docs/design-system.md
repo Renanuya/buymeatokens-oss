@@ -29,9 +29,11 @@ have hand-written versions; moving them over is a good first contribution (see [
 | A card | `Card`, with `CardHead` for its title row | `ui/card` | `rounded-2xl border border-line bg-surface p-5` |
 | A dialog | `Dialog` | `ui/dialog` | your own scroll lock or Escape key |
 | A status dot, a small tag | `Status`, `Pill` | `ui/status` | `size-2.5 rounded-full bg-emerald-500` |
+| Something a creator earned, beside their name | `Badge` | `ui/badge` | your own pill with an icon |
 | An icon on a lilac tile | `IconTile` | `ui/icon-tile` | |
 | A list with nothing in it | `EmptyState` | `empty-state` | |
-| A page's heading | `PageTitle` | `page-title` | |
+| A page's heading | `PageTitle`, or `CompactTitle` on a narrow dashboard page | `page-title` | |
+| The way back to a list | `BackLink` | `ui/text-link` | an arrow beside a `TextLink` |
 | Roadmap, Directory or Leaderboard | `BrowsePage` with a short title and description, then the controls and results | `page-title` | |
 | A card, a section, the header or the body of something to read | `PostCard`, `BlogSection`, `PostHeader`, `PostBody` | `blog-parts` | a second blog layout |
 | An error, or "Saved" | `Message`, `FormMessage` | `form-message` | red text or a red box |
@@ -46,6 +48,7 @@ Each file has a short comment on when to use what. These choices are always writ
 | `IconTile` | `size`: `sm` or `lg`, and `tone`: `soft` or `strong` |
 | `IconButton`, `Switch`, `Segmented`, `TabLinks`, `SwatchPicker` | `label`, for screen readers |
 | `Status`, `Pill` | `state`: `on`, `warning` or `off`; `tone`: `accent` or `quiet` |
+| `Badge` | `tone`: `foil` (early supporter), `night` (contributor) or `lilac`, and `icon`, a `SolidGlyph` name |
 
 `className` is for **layout only**: margin, width, placement. If you want to change a colour, height, padding or font size,
 you probably want another choice from the table. Three parts differ: `Dialog` takes its width there, `CopyIconButton`'s

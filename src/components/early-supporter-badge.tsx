@@ -1,51 +1,20 @@
-import Link from "next/link";
-import { SolidGlyph } from "./glyph";
-
-/** The shape every badge shares; each adds its own colors. */
-const BADGE =
-  "inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 font-sans text-xs font-semibold tracking-normal";
+import { Badge } from "./ui/badge";
 
 export function EarlySupporterBadge({ grantedAt }: { grantedAt: number | null }) {
   if (grantedAt === null) return null;
-
-  return (
-    <Link
-      href="/about#lifetime-free"
-      title="Joined as a creator during early access. Lifetime free access."
-      className={`early-supporter-badge ${BADGE}`}
-    >
-      <SolidGlyph name="award" className="size-4 shrink-0" />
-      <span>Early supporter</span>
-    </Link>
-  );
+  return <Badge tone="foil" icon="award" href="/about#lifetime-free" title="Joined as a creator during early access. Lifetime free access.">Early supporter</Badge>;
 }
 
 /** For creators who helped build buymeatokens with commits to the open-source repo. */
 export function ContributorBadge({ show }: { show: boolean }) {
   if (!show) return null;
-  return (
-    <span
-      title="Helped build buymeatokens with code in the open-source repo."
-      className={`contributor-badge cursor-default ${BADGE}`}
-    >
-      <SolidGlyph name="commit" className="size-4 shrink-0" />
-      <span>Contributor</span>
-    </span>
-  );
+  return <Badge tone="night" icon="commit" title="Helped build buymeatokens with code in the open-source repo.">Contributor</Badge>;
 }
 
-/** For creators with at least one published article (src/lib/articles.ts). In the site's lilac, like the icon tiles. */
+/** For creators with at least one published article (src/lib/articles.ts). */
 export function WriterBadge({ show }: { show: boolean }) {
   if (!show) return null;
-  return (
-    <span
-      title="Shares what they learned in articles on buymeatokens."
-      className={`cursor-default bg-lilac text-ink ${BADGE}`}
-    >
-      <SolidGlyph name="pencil" className="size-4 shrink-0" />
-      <span>Writer</span>
-    </span>
-  );
+  return <Badge tone="lilac" icon="pencil" title="Shares what they learned in articles on buymeatokens.">Writer</Badge>;
 }
 
 /** Every badge a creator has earned, in one row. Early supporter first; later badges follow. */

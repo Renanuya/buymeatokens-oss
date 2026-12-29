@@ -17,11 +17,12 @@ export function textOf(node: ReactNode): string {
 
 /**
  * Renders a blog post. Raw HTML and pictures in the Markdown are ignored. `byCreator` is for articles we didn't write:
- * their links pass no ranking to other sites, always open in a new tab and are never prefetched.
+ * their links pass no ranking to other sites, always open in a new tab and are never prefetched. `compact` is for
+ * a text inside a card.
  */
-export function BlogMarkdown({ children, byCreator = false }: { children: string; byCreator?: boolean }) {
+export function BlogMarkdown({ children, byCreator = false, compact = false }: { children: string; byCreator?: boolean; compact?: boolean }) {
   return (
-    <div className="blog-prose">
+    <div className={compact ? "blog-prose blog-prose-compact" : "blog-prose"}>
       <Markdown
         skipHtml
         remarkPlugins={[remarkGfm]}

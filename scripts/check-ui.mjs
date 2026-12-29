@@ -93,7 +93,6 @@ export const ALLOWED = [
   { file: "src/components/submit-button.tsx", rules: ["raw-button"], reason: "the shared submit button itself" },
   { file: "src/components/flippable-token.tsx", rules: ["raw-button"], reason: "the coin people flip, not a normal button" },
   { file: "src/app/ataturk/signature-intro.tsx", rules: ["raw-button"], reason: "part of that page's own artwork" },
-  { file: "src/components/early-supporter-badge.tsx", rules: ["hand-written-pill"], reason: "a badge with its own foil design" },
   { file: "src/app/dashboard/account-menu.tsx", rules: ["hand-written-pill"], reason: "the picture and name that open the account menu" },
   { file: "src/app/dashboard/analytics/visits-card.tsx", rules: ["raw-button"], reason: "the bars of a chart" },
   { file: "src/components/start-cta.tsx", rules: ["hand-written-pill"], reason: "one-off pieces of the landing page" },

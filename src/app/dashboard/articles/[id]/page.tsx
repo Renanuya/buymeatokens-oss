@@ -11,7 +11,7 @@ import { DeleteRow, TakeBackRow } from "../article-controls";
 import { ArticleEditor } from "../article-editor";
 import { ArticlePage } from "../article-page";
 import { ArticleStatus } from "../article-status";
-import { ArticleText } from "../article-text";
+import { ArticleText } from "@/components/article-text";
 
 export const metadata: Metadata = { title: "Article" };
 

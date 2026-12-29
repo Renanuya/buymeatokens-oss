@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SolidGlyph } from "@/components/glyph";
 import { Card, CardHead } from "@/components/ui/card";
-import { TextLink } from "@/components/ui/text-link";
+import { BackLink, TextLink } from "@/components/ui/text-link";
 import { isAdmin } from "@/lib/access";
 import { getCurrentUser } from "@/lib/session";
 import { Nothing, SectionCard } from "../../section-card";
@@ -20,7 +19,7 @@ export default async function CreatorAdminPage({ params }: { params: Promise<{ i
   if (!data) notFound();
   return (
     <main className="wrap py-8 md:py-10">
-      <TextLink look="quiet" href="/admin/creators" className="inline-flex items-center gap-2"><SolidGlyph name="arrow-left" className="size-3" />Creators</TextLink>
+      <BackLink href="/admin/creators">Creators</BackLink>
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <CreatorHead data={data} heading="h1" />
         <CreatorActions data={data} />

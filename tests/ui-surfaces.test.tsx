@@ -17,6 +17,7 @@ vi.mock("react-dom", async (importOriginal) => ({
 
 import { EmptyState } from "../src/components/empty-state";
 import { PageTitle } from "../src/components/page-title";
+import { Badge } from "../src/components/ui/badge";
 import { Card, CardHead } from "../src/components/ui/card";
 import { Dialog } from "../src/components/ui/dialog";
 import { IconTile } from "../src/components/ui/icon-tile";
@@ -56,6 +57,18 @@ describe("Status, Pill and IconTile", () => {
     expect(html(<Pill tone="quiet">-2 pts</Pill>)).toContain("bg-tile text-muted");
     expect(html(<IconTile size="sm" tone="soft" />)).toContain("size-9 rounded-[10px] bg-lilac-soft text-accent-text");
     expect(html(<IconTile size="lg" tone="strong" />)).toContain("size-12 rounded-[14px] bg-lilac text-ink");
+  });
+});
+
+describe("Badge", () => {
+  it("has one shape and icon size for every tone, and is a link only with an address", () => {
+    const shape = /class="inline-flex items-center gap-1\.5 rounded-full border border-transparent px-2\.5 py-1 text-xs font-semibold whitespace-nowrap /;
+    for (const tone of ["foil", "night", "lilac"] as const) {
+      const badge = html(<Badge tone={tone} icon="pencil">Writer</Badge>);
+      expect(badge).toMatch(shape);
+      expect(badge).toMatch(/^<span .*<svg [^>]*\bsize-3 /);
+    }
+    expect(html(<Badge tone="foil" icon="award" href="/about">Early supporter</Badge>)).toMatch(/^<a .*href="\/about"/);
   });
 });
 

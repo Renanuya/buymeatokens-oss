@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EmptyState } from "@/components/empty-state";
 import { Message } from "@/components/form-message";
+import { CompactTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { listOwnArticles } from "@/lib/articles";
@@ -21,13 +22,9 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
         <Message tone="success" role="status" className="mb-6">Sent. We read every article before it goes online, and you&apos;ll see the answer here.</Message>
       )}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h1 className="font-display text-title font-semibold leading-tight tracking-heading">Articles</h1>
+        <CompactTitle title="Articles">{writer ? "The Writer badge is on your page." : "Your first published article earns you the Writer badge."}</CompactTitle>
         {articles.length > 0 && <Button look="primary" size="sm" href="/dashboard/articles/new">Write an article</Button>}
       </div>
-      <p className="mt-1 text-lead text-muted">
-        Share what you learned building your project.{" "}
-        {writer ? "The Writer badge is on your page." : "Your first published article earns you the Writer badge."}
-      </p>
       {articles.length === 0 ? (
         <EmptyState title="Write your first article" hint="A decision that paid off, a mistake that cost you a week, how you got your first users.">
           <Button look="primary" size="md" href="/dashboard/articles/new">Write an article</Button>

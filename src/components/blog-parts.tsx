@@ -7,9 +7,9 @@ import type { Heading } from "@/lib/blog";
 /** Something to read, as a card: a guide or a creator's article. `children` is the line at its foot. */
 export function PostCard({ href, eyebrow, title, description, children }: { href: string; eyebrow?: string; title: string; description: string; children?: ReactNode }) {
   return (
-    <Link href={href} className="card group flex h-full flex-col p-6 transition hover:border-ink/25 sm:p-7">
+    <Link href={href} className="card card-inset group flex h-full flex-col transition hover:border-ink/25">
       {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
-      <h3 className="font-display text-xl font-semibold leading-snug tracking-tight wrap-anywhere group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">{title}</h3>
+      <h3 className="font-display text-xl font-semibold leading-snug tracking-heading wrap-anywhere group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">{title}</h3>
       <p className="mt-3 flex-1 text-sm leading-relaxed text-muted wrap-anywhere">{description}</p>
       {children && <p className="mt-5 text-xs font-medium text-muted wrap-anywhere">{children}</p>}
     </Link>

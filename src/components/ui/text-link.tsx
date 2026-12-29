@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
+import { SolidGlyph } from "@/components/glyph";
 
 export type AnchorProps = Omit<ComponentProps<"a">, "href"> & { href: string; scroll?: boolean };
 
@@ -30,6 +31,15 @@ export type TextLinkLook = keyof typeof LOOKS;
 /** A link that reads as text. `className` is for layout only (margin, placement, wrapping). */
 export function TextLink({ look, className, ...props }: AnchorProps & { look: TextLinkLook }) {
   return <Anchor className={className ? `${LOOKS[look]} ${className}` : LOOKS[look]} {...props} />;
+}
+
+/** The way back to the list a page belongs to, above its title. */
+export function BackLink({ href, className = "", children }: { href: string; className?: string; children: string }) {
+  return (
+    <TextLink look="quiet" href={href} className={`inline-flex items-center gap-2 ${className}`.trimEnd()}>
+      <SolidGlyph name="arrow-left" className="size-3" />{children}
+    </TextLink>
+  );
 }
 
 /** A button that reads as a link: "Undo", "Log out", "Try again". Same looks as TextLink; `className` is for layout only. */

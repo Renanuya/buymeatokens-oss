@@ -15,6 +15,16 @@ export function PageTitle({ eyebrow, title, children }: { eyebrow?: string; titl
   );
 }
 
+/** The title of a narrow dashboard page (Payments, Articles, Account), with one line under it. */
+export function CompactTitle({ title, children }: { title: string; children?: ReactNode }) {
+  return (
+    <div>
+      <h1 className="font-display text-title font-semibold leading-tight tracking-heading">{title}</h1>
+      {children && <div className="mt-1 text-lead text-muted">{children}</div>}
+    </div>
+  );
+}
+
 /** Common reading width and control position for the roadmap, project directory and leaderboard. */
 export function BrowsePage({ title, description, children }: { title: string; description: ReactNode; children: ReactNode }) {
   return (
