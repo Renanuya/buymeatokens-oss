@@ -67,7 +67,9 @@ export function shortName(displayName: string): string {
 /** 950 -> "950", 14235 -> "14.2k", 1200000 -> "1.2m". */
 export function compactNumber(n: number): string {
   if (n < 1000) return String(n);
-  if (n < 1_000_000) return `${(n / 1000).toFixed(n < 10_000 ? 1 : 0).replace(/\.0$/, "")}k`;
+  if (n < 10_000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+  const thousands = Math.round(n / 1000);
+  if (thousands < 1000) return `${thousands}k`;
   return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}m`;
 }
 
