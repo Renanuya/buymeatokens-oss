@@ -44,17 +44,19 @@ async function withTab(work: (send: Send) => Promise<void>) {
       socket.onopen = resolve;
       socket.onerror = reject;
     });
-    const waiting = new Map<number, (message: { result?: unknown; error?: { message: string } }) => void>();
-    socket.onmessage = ({ data }) => {
-      const message = JSON.parse(String(data));
-      waiting.get(message.id)?.(message);
-      waiting.delete(message.id);
-    };
-    let id = 0;
+    let lastId = 0;
     let sessionId: string | undefined;
     const send: Send = (method, params = {}) =>
       new Promise((resolve, reject) => {
-        waiting.set(++id, ({ result, error }) => (error ? reject(new Error(`${method}: ${error.message}`)) : resolve(result as never)));
+        const id = ++lastId;
+        const answer = ({ data }: MessageEvent) => {
+          const message = JSON.parse(String(data));
+          if (message.id !== id) return;
+          socket.removeEventListener("message", answer);
+          if (message.error) reject(new Error(`${method}: ${message.error.message}`));
+          else resolve(message.result);
+        };
+        socket.addEventListener("message", answer);
         socket.send(JSON.stringify({ id, method, params, sessionId }));
       });
     const { targetId } = await send<{ targetId: string }>("Target.createTarget", { url: "about:blank" });
@@ -68,9 +70,16 @@ async function withTab(work: (send: Send) => Promise<void>) {
   }
 }
 
-/** Runs code in the page and returns what it returns. */
-async function run<T>(send: Send, code: string): Promise<T> {
-  const { result, exceptionDetails } = await send<{ result: { value: T }; exceptionDetails?: { text: string } }>("Runtime.evaluate", { expression: `(async () => { ${code} })()`, awaitPromise: true, returnByValue: true });
+/** Runs a function's body in the page, with `values` as its `values`, and returns what it returns. */
+async function run<T>(send: Send, body: string, values: Record<string, string> = {}): Promise<T> {
+  const page = await send<{ result: { objectId: string } }>("Runtime.evaluate", { expression: "globalThis" });
+  const { result, exceptionDetails } = await send<{ result: { value: T }; exceptionDetails?: { text: string } }>("Runtime.callFunctionOn", {
+    objectId: page.result.objectId,
+    functionDeclaration: `async function (values) { ${body} }`,
+    arguments: [{ value: values }],
+    awaitPromise: true,
+    returnByValue: true,
+  });
   if (exceptionDetails) throw new Error(exceptionDetails.text);
   return result.value;
 }
@@ -122,13 +131,13 @@ async function buttons(send: Send) {
         );
         // A picture is a whole number of pixels wide, so the button is too.
         const width = await run<number>(send, `
-          document.documentElement.dataset.theme = ${JSON.stringify(theme)};
+          document.documentElement.dataset.theme = values.theme;
           document.documentElement.style.background = document.body.style.background = "none";
-          document.body.innerHTML = ${JSON.stringify(html)};
+          document.body.innerHTML = values.html;
           await document.fonts.ready;
           const button = document.querySelector("span");
           button.style.width = Math.ceil(button.getBoundingClientRect().width) + "px";
-          return button.offsetWidth;`);
+          return button.offsetWidth;`, { theme, html });
         const name = `.github/assets/readme/button-${file}${phone ? "-phone" : ""}-${theme}.webp`;
         writeFileSync(join(root, name), await sharp(await picture(send, { width, height: HEIGHT })).webp({ lossless: true }).toBuffer());
         console.log(`${name} ${width}x${HEIGHT}`);
