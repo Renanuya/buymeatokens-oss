@@ -11,6 +11,7 @@ import { devLoginEnabled, githubConfigured } from "@/lib/config";
 import { DEMO_DASHBOARD_LOGIN, DEMO_SETUP_LOGIN, sampleDemoEnabled } from "@/lib/demo-seed";
 import { first, messageFor } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Log in", robots: { index: false, follow: true } };
 export const dynamic = "force-dynamic";
@@ -92,21 +93,21 @@ export default async function LoginPage({
             <form action="/api/auth/dev" method="post" className="space-y-3 rounded-2xl border border-dashed border-ink/20 p-4">
               <p className="eyebrow">Development login</p>
               <input name="name" placeholder="any-name" defaultValue="demo" className="field font-mono" />
-              <button type="submit" className="btn-line w-full">
+              <Button look="secondary" type="submit" className="w-full">
                 Continue without GitHub
-              </button>
+              </Button>
             </form>
           )}
 
           {sampleDemoEnabled() && (
             <form action="/api/auth/dev" method="post" className="space-y-3 rounded-2xl border border-dashed border-ink/20 p-4">
               <p className="eyebrow">Sample data</p>
-              <button type="submit" name="sample" value={DEMO_DASHBOARD_LOGIN} className="btn-line w-full">
+              <Button look="secondary" type="submit" name="sample" value={DEMO_DASHBOARD_LOGIN} className="w-full">
                 Open sample dashboard
-              </button>
-              <button type="submit" name="sample" value={DEMO_SETUP_LOGIN} className="btn-line w-full">
+              </Button>
+              <Button look="secondary" type="submit" name="sample" value={DEMO_SETUP_LOGIN} className="w-full">
                 Try guided setup
-              </button>
+              </Button>
             </form>
           )}
         </div>

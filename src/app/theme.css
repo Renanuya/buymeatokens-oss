@@ -156,8 +156,8 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
    an edge. */
 .support-card-surface {
   @variant dark-theme {
-    border-color: #1f1f1f;
-    background-color: #111111;
+    border-color: var(--color-line);
+    background-color: var(--color-surface);
   }
 }
 /* The homepage demo sits on a card of its own, so it is one step lighter. */
@@ -198,13 +198,13 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
 }
 .support-card-pay {
   @variant dark-theme {
-    background-color: #fff;
-    color: #000000;
+    background-color: var(--color-action);
+    color: var(--color-on-action);
   }
 }
 .support-card-pay:not(:disabled):hover {
   @variant dark-theme {
-    background-color: #e4e4e4;
+    background-color: var(--color-action-hover);
   }
 }
 

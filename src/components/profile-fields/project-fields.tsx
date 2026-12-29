@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SolidGlyph } from "@/components/glyph";
-import { MESSAGE_ACTION, Message } from "@/components/form-message";
+import { Message } from "@/components/form-message";
 import { CheckDot } from "@/components/icons";
 import { SocialIcon } from "@/components/social-icons";
 import { Input, InputGroup } from "@/components/ui/field";
 import type { RepoSuggestion } from "@/lib/github";
 import { PROJECT_REPOS_ERROR, type RepoSearchResult } from "@/lib/repo-search";
 import { PROJECT_NAME_MAX_LENGTH, normalizeProjectUrl, projectNameFromUrl } from "@/lib/profile";
+import { Chip } from "@/components/ui/chip";
+import { TextButton } from "@/components/ui/text-link";
 
 export type ProjectValue = { url: string; name: string };
 
@@ -111,9 +113,9 @@ export function ProjectFields({
               {result.error === PROJECT_REPOS_ERROR && (
                 <>
                   {" "}
-                  <button type="button" onClick={() => setRetry((value) => value + 1)} className={MESSAGE_ACTION}>
+                  <TextButton look="inline" type="button" onClick={() => setRetry((value) => value + 1)}>
                     Try again
-                  </button>{" "}
+                  </TextButton>{" "}
                   or paste a link.
                 </>
               )}
@@ -161,7 +163,7 @@ export function ProjectFields({
                       {r.stars.toLocaleString("en-US")}
                     </span>
                   )}
-                  <CheckDot on={active} className="size-[18px]" />
+                  <CheckDot on={active} className="size-4.5" />
                 </label>
               );
             })}
@@ -207,17 +209,17 @@ export function ProjectFields({
               Project name
             </label>
             {offer && (
-              <button
+              <Chip
                 type="button"
                 title={`Use ${offer}`}
                 onClick={() => {
                   setNameTouched(true);
                   update({ url, name: offer });
                 }}
-                className="-my-0.5 inline-flex h-6 min-w-0 items-center rounded-full border border-line bg-paper px-2 text-[13px] font-medium text-ink transition hover:border-selected-edge hover:bg-lilac-soft"
+                className="-my-1.5 min-w-0"
               >
                 <span className="truncate">{offer}</span>
-              </button>
+              </Chip>
             )}
           </div>
           <input

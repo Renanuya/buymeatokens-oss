@@ -69,7 +69,7 @@ export function ConsentFields({ onChange, autoFocus = false, documents }: {
               href={HREF[part.link]}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-ink underline underline-offset-2 hover:text-link-hover"
+              className="link-inline"
             >
               {copy.links[LABEL[part.link]]}
             </a>

@@ -29,13 +29,13 @@ function total(buckets: Bucket[]) {
 function Change({ current, previous }: { current: number; previous: number }) {
   if (current === 0 && previous === 0) return null;
   if (previous === 0) {
-    return <span className="rounded-full bg-fuel/20 px-2 py-0.5 text-[11px] font-semibold text-fuel-text">New</span>;
+    return <span className="rounded-full bg-fuel/20 px-2 py-0.5 text-2xs font-semibold text-fuel-text">New</span>;
   }
   const pct = Math.round(((current - previous) / previous) * 100);
   const up = pct >= 0;
   return (
     <span
-      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${up ? "bg-fuel/20 text-fuel-text" : "bg-white/10 text-white/70"}`}
+      className={`rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums ${up ? "bg-fuel/20 text-fuel-text" : "bg-white/10 text-white/70"}`}
     >
       {up ? "+" : ""}
       {pct}%
@@ -46,7 +46,7 @@ function Change({ current, previous }: { current: number; previous: number }) {
 function Figure({ value, label }: { value: string; label: string }) {
   return (
     <div>
-      <p className="font-display text-xl font-semibold leading-none tracking-[-0.03em] tabular-nums">{value}</p>
+      <p className="font-display text-xl font-semibold leading-none tracking-heading tabular-nums">{value}</p>
       <p className="mt-1.5 text-xs text-white/55">{label}</p>
     </div>
   );
@@ -96,7 +96,7 @@ export function EarningsCard({
   ];
 
   return (
-    <div className="card-inset relative flex-1 overflow-hidden rounded-[18px] bg-night text-white lg:flex lg:flex-col">
+    <div className="card-inset relative flex-1 overflow-hidden rounded-panel bg-night text-white lg:flex lg:flex-col">
       <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-32 size-[420px] rounded-full border border-white/[0.06]" />
       <div aria-hidden className="pointer-events-none absolute -bottom-56 -left-10 size-[420px] rounded-full border border-white/[0.04]" />
 
@@ -129,7 +129,7 @@ export function EarningsCard({
           shorter date makes room for them. */}
       <div className="relative mt-5 flex flex-col gap-x-8 gap-y-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="display text-[clamp(2.75rem,5vw,4rem)] tabular-nums">{formatUsd(shown.cents)}</p>
+          <p className="display text-heading tabular-nums">{formatUsd(shown.cents)}</p>
           <p className="mt-2 flex items-center gap-2 text-sm text-white/55">
             {at === null ? (
               <>
@@ -150,7 +150,7 @@ export function EarningsCard({
       <div className="relative mt-6 lg:mt-4 lg:flex lg:flex-1 lg:flex-col">
         <div
           key={range}
-          className="flex h-28 items-end gap-1 lg:h-auto lg:min-h-16 lg:flex-1 max-[360px]:gap-0.5"
+          className="flex h-28 items-end gap-1 lg:h-auto lg:min-h-16 lg:flex-1 max-xs:gap-0.5"
           role="group"
           aria-label={`Money received per ${range === "30d" ? "day" : "month"}`}
           aria-describedby={current.cents === 0 ? emptyId : undefined}
@@ -173,10 +173,10 @@ export function EarningsCard({
               onBlur={() => setFocused(null)}
               aria-label={name(b)}
               title={name(b)}
-              className="group flex h-full flex-1 cursor-default items-end rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuel"
+              className="group flex h-full flex-1 cursor-default items-end rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuel"
             >
               <span
-                className={`bar-grow block w-full rounded-[4px] transition-colors ${
+                className={`bar-grow block w-full rounded-sm transition-colors ${
                   b.cents > 0
                     ? at === i
                       ? "bg-white"
@@ -193,7 +193,7 @@ export function EarningsCard({
             </button>
           ))}
         </div>
-        <div aria-hidden className="mt-2 flex gap-1 text-[10px] font-medium text-chart-label max-[360px]:gap-0.5 max-[360px]:text-[9px]">
+        <div aria-hidden className="mt-2 flex gap-1 text-2xs font-medium text-chart-label max-xs:gap-0.5 max-xs:text-[9px]">
           {range === "12m" ? (
             <ChartAxis labels={buckets.map((b) => monthShort(b.start))} />
           ) : (
@@ -209,7 +209,7 @@ export function EarningsCard({
         {summary.map((s) => (
           <div key={s.label}>
             <dt className="text-xs text-white/50">{s.label}</dt>
-            <dd className="mt-1 font-display text-lg font-semibold tracking-[-0.03em] tabular-nums">{formatUsd(s.cents)}</dd>
+            <dd className="mt-1 font-display text-lg font-semibold tracking-heading tabular-nums">{formatUsd(s.cents)}</dd>
           </div>
         ))}
       </dl>

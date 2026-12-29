@@ -25,7 +25,7 @@ export function Card({
 export function CardHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <h2 className="font-display text-xl font-semibold tracking-[-0.03em]">{title}</h2>
+      <h2 className="font-display text-xl font-semibold tracking-heading">{title}</h2>
       {children}
     </div>
   );

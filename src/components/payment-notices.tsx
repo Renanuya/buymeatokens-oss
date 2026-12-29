@@ -24,7 +24,7 @@ export function CreatorPaymentNotice({ className = "" }: { className?: string })
 /** Next to the pay button on a creator's page. */
 export function SupporterPaymentNotice({ className = "" }: { className?: string }) {
   return (
-    <p className={`text-balance text-center text-[12px] leading-relaxed text-muted ${className}`}>
+    <p className={`text-balance text-center text-xs leading-relaxed text-muted ${className}`}>
       {legalCopy().supporterPaymentNotice}
     </p>
   );
@@ -35,7 +35,7 @@ export function UsdcNetworkWarning({ className = "" }: { className?: string }) {
   return (
     <p
       role="note"
-      className={`flex items-start gap-2 rounded-lg border border-warning-border bg-warning-surface px-3 py-2.5 text-[12px] leading-relaxed text-warning-strong ${className}`}
+      className={`flex items-start gap-2 rounded-lg border border-warning-border bg-warning-surface px-3 py-2.5 text-xs leading-relaxed text-warning-strong ${className}`}
     >
       <SolidGlyph name="info" className="mt-px size-3.5 shrink-0 text-warning-icon" />
       <span>{legalCopy().usdcNetworkWarning}</span>

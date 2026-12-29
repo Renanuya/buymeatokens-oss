@@ -36,7 +36,7 @@ export function DirectoryCard({ initial, ready, categories, languages, onChange 
       <div className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-ink">List my project in the directory</p>
-          <p className="mt-0.5 text-[13px] leading-snug text-muted">
+          <p className="mt-0.5 text-note leading-snug text-muted">
             Let people find your project in the public directory. On by default; you can unlist it any time.
           </p>
         </div>

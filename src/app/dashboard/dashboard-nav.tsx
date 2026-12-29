@@ -52,7 +52,7 @@ export function HeaderTabs({ label, items, inline, oneRow = "lg" }: { label: str
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`group -mb-px flex items-center whitespace-nowrap border-b-2 text-[13px] font-semibold outline-none transition ${
+            className={`group -mb-px flex items-center whitespace-nowrap border-b-2 text-note font-semibold outline-none transition ${
               inline ? "" : "py-3.5"
             } ${active ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"}`}
           >

@@ -260,6 +260,6 @@ describe("payment card in the dark theme", () => {
   });
 
   it.each(["support-form", "usdc-pay"])("gives the pay button of %s the same look", (file) => {
-    expect(readFileSync(`src/app/[username]/${file}.tsx`, "utf8")).toContain('"support-card-pay btn-iris ');
+    expect(readFileSync(`src/app/[username]/${file}.tsx`, "utf8")).toMatch(/look="brand" size="xl"[\s\S]*"support-card-pay |"support-card-pay [\s\S]*look="brand" size="xl"/);
   });
 });

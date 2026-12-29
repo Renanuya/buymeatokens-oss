@@ -119,7 +119,7 @@ body {
      Standard card: .card (16px corners) with .card-inset (20px, 24px from sm). Compact card: .card with
      .card-compact. Field: .field (12px corners). Dialog: .dialog-card (20px corners). */
   .card {
-    @apply rounded-2xl border border-line bg-surface;
+    @apply rounded-panel border border-line bg-surface;
   }
   .card-inset {
     @apply p-5 sm:p-6;
@@ -202,11 +202,12 @@ body {
   .btn-md {
     @apply min-h-11 px-5 py-1;
   }
+  /* On the narrowest phones the big ones give up some padding, so a label with an icon stays on one line. */
   .btn-lg {
-    @apply min-h-12;
+    @apply min-h-12 max-xs:px-4;
   }
   .btn-xl {
-    @apply min-h-13;
+    @apply min-h-13 max-xs:px-4;
   }
   .link-arrow {
     @apply inline-flex items-center gap-1 border-b border-ink pb-0.5 text-sm font-semibold text-ink transition hover:opacity-70;
@@ -738,8 +739,8 @@ html[data-auth="in"] .auth-in { display: contents; }
   font-weight: 600;
   color: var(--color-ink);
 }
-.legal-prose h2 { margin: 2.2em 0 0.6em; font-size: 1.4em; line-height: 1.2; letter-spacing: -0.03em; }
-.legal-prose h3 { margin: 1.6em 0 0.5em; font-size: 1.12em; line-height: 1.3; letter-spacing: -0.02em; }
+.legal-prose h2 { margin: 2.2em 0 0.6em; font-size: 1.4em; line-height: 1.2; letter-spacing: var(--tracking-heading); }
+.legal-prose h3 { margin: 1.6em 0 0.5em; font-size: 1.12em; line-height: 1.3; letter-spacing: var(--tracking-heading); }
 .legal-prose strong { font-weight: 600; color: var(--color-ink); }
 .legal-prose a { color: var(--color-iris-ink); text-decoration: underline; text-underline-offset: 3px; }
 .legal-prose :is(ul, ol) { margin: 1em 0; padding-left: 1.35em; }
@@ -748,7 +749,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 .legal-prose li { margin: 0.45em 0; padding-left: 0.2em; }
 .legal-prose li::marker { color: var(--color-list-marker); }
 .legal-prose hr { margin: 2.2em 0; border-color: var(--color-line); }
-.legal-table { margin: 1.4em 0; overflow-x: auto; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-surface); }
+.legal-table { margin: 1.4em 0; overflow-x: auto; border: 1px solid var(--color-line); border-radius: var(--radius-panel); background: var(--color-surface); }
 .legal-table table { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.5; }
 .legal-table :is(th, td) { padding: 0.65em 0.9em; text-align: left; vertical-align: top; }
 .legal-table th { background: var(--color-tile); font-weight: 600; color: var(--color-ink); white-space: nowrap; }

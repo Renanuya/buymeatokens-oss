@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { ArrowUpRight } from "@/components/icons";
 import { SETUP_STEPS, isSetupSlug, stepIndex } from "@/lib/setup";
+import { TextLink } from "@/components/ui/text-link";
 
 function currentSlug(pathname: string) {
   return pathname.split("/")[2] ?? "";
@@ -21,9 +21,9 @@ function progressOf(pathname: string): number {
 export function HeaderLink() {
   const done = currentSlug(usePathname()) === "done";
   return (
-    <Link href="/dashboard" className="link-arrow whitespace-nowrap">
+    <TextLink look="arrow" href="/dashboard" className="whitespace-nowrap">
       {done ? "Dashboard" : "Finish later"} <ArrowUpRight className="size-3" />
-    </Link>
+    </TextLink>
   );
 }
 
@@ -85,7 +85,7 @@ export function SetupCard({ children }: { children: ReactNode }) {
         className="absolute inset-x-0 top-0 z-10 h-[3px] bg-ink/[0.06]"
       >
         <div
-          className="h-full rounded-r-full bg-chart-fill transition-[width] duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)]"
+          className="h-full rounded-r-full bg-chart-fill transition-[width] duration-700 ease-out"
           style={{ width: `${progress * 100}%` }}
         />
       </div>

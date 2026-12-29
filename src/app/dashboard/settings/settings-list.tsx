@@ -7,6 +7,8 @@ import { formatTokens } from "@/lib/format";
 import { DirectoryCard } from "./directory-card";
 import { HandleCard } from "./handle-card";
 import { SupportNumbersCard } from "./support-numbers-card";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Card } from "@/components/ui/card";
 
 type Address = {
   host: string;
@@ -29,9 +31,9 @@ const isRowId = (value: string): value is RowId => (ROW_IDS as readonly string[]
 
 function Tile({ icon }: { icon: SolidGlyphName }) {
   return (
-    <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-lilac text-ink">
+    <IconTile size="sm" tone="strong">
       <SolidGlyph name={icon} className="size-4" />
-    </span>
+    </IconTile>
   );
 }
 
@@ -80,9 +82,9 @@ function Row({
         <Tile icon={icon} />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold leading-5 text-ink">{title}</span>
-          <span className="mt-0.5 block truncate text-[13px] leading-5 text-ink/70">{summary}</span>
+          <span className="mt-0.5 block truncate text-note leading-5 text-ink/70">{summary}</span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-accent-text transition group-hover:brightness-90 dark-theme:group-hover:underline dark-theme:group-hover:brightness-100">
+        <span className="inline-flex shrink-0 items-center gap-1 text-note font-semibold text-accent-text transition group-hover:brightness-90 dark-theme:group-hover:underline dark-theme:group-hover:brightness-100">
           {open ? "Close" : "Edit"}
           <SolidGlyph name="chevron-down" className={`size-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
         </span>
@@ -122,7 +124,7 @@ export function PageSettings({ address, directory, supportNumbers }: { address: 
   const toggle = (id: RowId) => () => setOpen((current) => (current === id ? null : id));
 
   return (
-    <div className="card divide-y divide-line overflow-hidden">
+    <Card inset="none" className="divide-y divide-line overflow-hidden">
       <Row id="address" icon="home" title="Page address" summary={`${address.host}/${address.current}`} open={open === "address"} onToggle={toggle("address")}>
         {() => <HandleCard {...address} />}
       </Row>
@@ -146,6 +148,6 @@ export function PageSettings({ address, directory, supportNumbers }: { address: 
       >
         {() => <SupportNumbersCard initial={numbersShown} onChange={setNumbersShown} />}
       </Row>
-    </div>
+    </Card>
   );
 }

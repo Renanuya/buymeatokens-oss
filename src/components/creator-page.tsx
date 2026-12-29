@@ -17,6 +17,8 @@ import { shortName } from "@/lib/format";
 import type { RepoStats } from "@/lib/github";
 import { tokenUseItems, type GoalPeriod } from "@/lib/profile";
 import type { Socials } from "@/lib/socials";
+import { Card } from "@/components/ui/card";
+import { IconTile } from "@/components/ui/icon-tile";
 
 export type PageSupporter = {
   id: string;
@@ -70,7 +72,7 @@ function nameSize(name: string) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-[28px]">{title}</h2>
+      <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-title">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -116,7 +118,7 @@ export function CreatorPageBody({
     </Name>
   );
   const avatar = (
-    <Avatar name={page.name} url={page.avatarUrl} className="size-20 rounded-[20px]! text-2xl max-[360px]:size-16 max-[360px]:rounded-2xl! max-[360px]:text-xl sm:size-32 sm:rounded-[26px]! sm:text-[32px]" />
+    <Avatar name={page.name} url={page.avatarUrl} className="size-20 rounded-dialog! text-2xl max-xs:size-16 max-xs:rounded-2xl! max-xs:text-xl sm:size-32 sm:rounded-[26px]! sm:text-[32px]" />
   );
 
   // Not in the editor or its preview, where following a link would drop unsaved changes.
@@ -210,10 +212,10 @@ export function CreatorPageBody({
 
         {reveal(
           <section id="supporters" className="scroll-mt-8">
-            <h2 className="text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]">
+            <h2 className="text-2xl font-semibold leading-tight tracking-tight sm:text-title">
               Supporters{totals.supporters > 0 && <span className="text-muted"> {totals.supporters}</span>}
             </h2>
-            <div className="card-inset mt-4 rounded-[18px] border border-line bg-surface">
+            <Card inset="standard" className="mt-4">
               {/* No reveal of its own on the page: it shows with the supporters card around it. */}
               {(edit ?? ((_part: EditablePart, content: ReactNode | null) => content))(
                 "thank-you",
@@ -233,9 +235,9 @@ export function CreatorPageBody({
               )}
               {page.supporters.length === 0 ? (
                 <div className={`flex items-center gap-4 rounded-2xl bg-tile p-5 ${page.thankYou || edit ? "mt-5" : ""}`}>
-                  <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-lilac text-ink">
+                  <IconTile size="lg" tone="strong">
                     <SolidGlyph name="heart" className="size-5" />
-                  </span>
+                  </IconTile>
                   <div>
                     <p className="font-semibold">Support {firstName}&apos;s work</p>
                     <p className="mt-0.5 text-sm text-muted">Help pay for the AI tokens behind it.</p>
@@ -275,7 +277,7 @@ export function CreatorPageBody({
                   </Link>
                 </div>
               )}
-            </div>
+            </Card>
           </section>,
         )}
       </div>

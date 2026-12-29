@@ -45,8 +45,8 @@ export const HERO_SLOGAN = "You ship the code. They cover the AI tokens.";
 /** The headline's size. The loading screen's coin uses it too, so it lands on the headline at the right size. */
 export const HERO_TITLE_SIZE = "text-[clamp(2.6rem,13.5vw,4.5rem)] sm:text-[clamp(2rem,min(7.4vw,12svh),6.75rem)]";
 
-const LABEL = "text-[14px] font-medium leading-none text-muted";
-const VALUE = "font-display text-[17px] font-semibold leading-none tracking-[-0.03em] text-ink";
+const LABEL = "text-sm font-medium leading-none text-muted";
+const VALUE = "font-display text-base font-semibold leading-none tracking-heading text-ink";
 
 /**
  * The homepage hero, on the page's own background: one big line in the middle, the button and the creators who already have a page, and
@@ -70,7 +70,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
               </div>
             </Piece>
             <Piece className="mb-5 max-lg:hidden" depth={0.8} rotate={4} delay={200} decorative={false}>
-              <div className="flex items-center gap-1 text-[14px]">
+              <div className="flex items-center gap-1 text-sm">
                 <Link href="/ataturk" className="group inline-flex min-h-10 items-center gap-2.5 rounded-lg pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                   <span className="grid size-8 place-items-center rounded-lg bg-tile text-ink">
                     <SolidGlyph name="link" className="size-3.5" />
@@ -122,7 +122,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
                 {SUPPORT_BUNDLES.map((n) => (
                   <span
                     key={n}
-                    className={`${bundleTile("preview", n === SUPPORT_BUNDLES[1])} w-14 text-sm font-semibold tracking-[-0.02em] text-ink`}
+                    className={`${bundleTile("preview", n === SUPPORT_BUNDLES[1])} w-14 text-sm font-semibold tracking-heading text-ink`}
                   >
                     {n}M
                   </span>

@@ -15,6 +15,7 @@ import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { reportVisit, visitContext } from "@/lib/visit-client";
 import { startCheckout, startPaypal } from "./actions";
 import { UsdcPay } from "./usdc-pay";
+import { Button } from "@/components/ui/button";
 
 type Method = "card" | "paypal" | "usdc";
 /** One more digit than the largest amount has, so a number that is too big can still be typed and gets its error. */
@@ -85,15 +86,15 @@ export function SupportForm({
     (fields.namedItem("visit_referrer") as HTMLInputElement).value = visit.referrer;
     reportVisit(username, "start");
   };
-  const payClass = "support-card-pay btn-iris group mt-5 w-full py-4 text-lead";
+  const payClass = "support-card-pay group mt-5 w-full";
   const arrow = <SolidGlyph name="arrow-up-right" className="size-4 shrink-0 transition-transform duration-300 group-enabled:group-hover:-translate-y-0.5 group-enabled:group-hover:translate-x-0.5" />;
 
   return (
-    <div className="support-card-surface card-inset rounded-[18px] border border-line bg-surface shadow-[0_30px_70px_-40px_rgba(28,28,30,0.45)]">
+    <div className="card card-inset support-card-surface shadow-dialog">
       <div className="flex items-center gap-3.5">
         <Avatar name={displayName} url={avatarUrl} className="size-11 text-sm" />
         <div className="min-w-0">
-          <p className="text-balance font-display text-xl font-semibold leading-tight tracking-[-0.035em] [overflow-wrap:anywhere]">
+          <p className="text-balance font-display text-xl font-semibold leading-tight tracking-heading [overflow-wrap:anywhere]">
             Buy {firstName} some AI tokens
           </p>
           <p className="mt-0.5 text-sm text-muted">1M AI tokens = {formatUsd(TOKEN_PRICE_CENTS)}</p>
@@ -115,7 +116,7 @@ export function SupportForm({
               }}
               className={bundleTile("regular", active)}
             >
-              <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{n}M</span>
+              <span className="font-display text-lg font-semibold leading-none tracking-heading text-ink">{n}M</span>
               <span className={`mt-1 text-sm font-medium ${active ? "text-selected-text" : "text-muted"}`}>
                 {formatUsd(supportCents(n))}
               </span>
@@ -125,7 +126,7 @@ export function SupportForm({
         <label
           className={`${bundleTile("regular", Boolean(custom), amountError)} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dashed has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}
         >
-          <span className="flex max-w-full items-baseline justify-center font-display text-lg font-semibold leading-none tracking-[-0.04em] max-[360px]:text-base">
+          <span className="flex max-w-full items-baseline justify-center font-display text-lg font-semibold leading-none tracking-heading max-xs:text-base">
             {/* The same text, unseen, makes the field exactly as wide as what is typed. */}
             <span className="relative min-w-0 overflow-hidden">
               <span aria-hidden className={`invisible whitespace-pre ${custom ? "pr-px" : "font-sans text-sm tracking-normal"}`}>
@@ -186,7 +187,7 @@ export function SupportForm({
             placeholder={`Say something nice to ${firstName}`}
             className="support-card-field field resize-none placeholder:text-muted"
           />
-          <span className="mt-1 block text-right text-[11px] tabular-nums text-muted">
+          <span className="mt-1 block text-right text-2xs tabular-nums text-muted">
             {message.length}/{SUPPORT_MESSAGE_MAX}
           </span>
         </div>
@@ -246,18 +247,18 @@ export function SupportForm({
 
       {preview && !disabledReason ? (
         <>
-          <button type="button" disabled title="Payments are off in the preview" className={payClass}>
+          <Button look="brand" size="xl" type="button" disabled title="Payments are off in the preview" className={payClass}>
             {method === "paypal" && units !== null ? `Pay ${formatUsd(amountCents)} with PayPal` : supportLabel} {arrow}
-          </button>
+          </Button>
           <SecureNote>
             Straight to {firstName}&apos;s {method === "paypal" ? "PayPal" : method === "usdc" ? "wallet" : "Stripe"}.
           </SecureNote>
         </>
       ) : disabledReason ? (
         <>
-          <button type="button" disabled className={payClass}>
+          <Button look="brand" size="xl" type="button" disabled className={payClass}>
             {supportLabel} {arrow}
-          </button>
+          </Button>
           {/* The note under the payment methods already says it. */}
           {disabledReason !== USDC_PAUSED_REASON && (
             <p className="mt-3 text-center text-sm font-medium text-ink/70">{disabledReason}</p>
@@ -276,7 +277,7 @@ export function SupportForm({
       ) : method === "paypal" ? (
         <form action={startPaypal} onSubmit={onPay}>
           {hidden}
-          <SubmitButton pendingText="Opening PayPal…" disabled={amountError} className={payClass}>
+          <SubmitButton look="brand" size="xl" pendingText="Opening PayPal…" disabled={amountError} className={payClass}>
             {units === null ? "Pay with PayPal" : `Pay ${formatUsd(amountCents)} with PayPal`} {arrow}
           </SubmitButton>
           <SecureNote>Straight to {firstName}&apos;s PayPal, by balance or card.</SecureNote>
@@ -284,7 +285,7 @@ export function SupportForm({
       ) : (
         <form action={startCheckout} onSubmit={onPay}>
           {hidden}
-          <SubmitButton pendingText="Opening secure checkout…" disabled={amountError} className={payClass}>
+          <SubmitButton look="brand" size="xl" pendingText="Opening secure checkout…" disabled={amountError} className={payClass}>
             {supportLabel} {arrow}
           </SubmitButton>
           <SecureNote>Card payment, straight to {firstName}&apos;s Stripe.</SecureNote>

@@ -131,7 +131,7 @@ function Funnel({ totals, converted, previous, previousConverted }: {
         )}
       </CardHead>
       <p className="mt-4 flex items-baseline gap-3">
-        <span className="font-display text-5xl font-semibold tracking-[-0.05em] tabular-nums">
+        <span className="font-display text-5xl font-semibold tracking-heading tabular-nums">
           {rate === null ? "–" : percent(converted, totals.visitors)}
         </span>
         <span className="text-sm text-muted">of visitors supported you</span>
@@ -150,7 +150,7 @@ function Funnel({ totals, converted, previous, previousConverted }: {
               {i > 0 && totals.visitors > 0 && (
                 <span className="w-9 text-right text-xs tabular-nums text-muted">{percent(step.reached, totals.visitors)}</span>
               )}
-              <span className="min-w-12 whitespace-nowrap text-right font-display text-lg font-semibold tracking-[-0.03em] tabular-nums">
+              <span className="min-w-12 whitespace-nowrap text-right font-display text-lg font-semibold tracking-heading tabular-nums">
                 {count(step.value)}
               </span>
             </div>
@@ -210,7 +210,7 @@ function SourceRow({ row, max, index }: { row: SourceStats; max: number; index: 
         <span className="relative">
           <SourceIcon source={row.source} />
         </span>
-        <span className="relative min-w-0 truncate text-[13px] font-semibold sm:text-sm" title={label}>
+        <span className="relative min-w-0 truncate text-note font-semibold sm:text-sm" title={label}>
           {label}
         </span>
       </div>

@@ -88,7 +88,7 @@ export function HandleCard({
             </InputGroup>
             <div id="new-username-status" aria-live="polite" className="mt-2 min-h-5">
               {!value ? (
-                <p className="text-[13px] leading-5 text-muted">Letters, numbers and dashes.</p>
+                <p className="text-note leading-5 text-muted">Letters, numbers and dashes.</p>
               ) : (
                 <AvailabilityLine status={status} retry={retry} inputId="new-username" />
               )}
@@ -110,7 +110,7 @@ export function HandleCard({
             </label>
             <FormMessage state={answer} className="mt-2" />
           </div>
-          <SubmitButton disabled={!confirmed || !status || status.failed || !status.available} pendingText="Changing…" className="btn-dark">
+          <SubmitButton disabled={!confirmed || !status || status.failed || !status.available} pendingText="Changing…" look="primary">
             Change address
           </SubmitButton>
         </form>

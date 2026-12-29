@@ -19,8 +19,6 @@ const lost = (error: unknown): ThreadResult => {
 
 export type ThreadCreator = { name: string; avatarUrl: string | null };
 
-const action = "inline-flex min-h-8 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition disabled:opacity-50";
-
 /**
  * The creator's like and reply under a supporter's message. Visitors see them; the creator (`owner`) also gets the
  * buttons to like, reply, edit and remove, saved straight away.
@@ -100,30 +98,32 @@ export function SupportThread({
       <div className="support-thread-lead flow-root">
         {owner ? (
           <div className="-ml-3 mt-2 flex flex-wrap items-center gap-1">
-            <button
+            <Button
+              look="ghost"
+              size="xs"
               type="button"
               onClick={toggleLike}
               aria-pressed={liked}
               disabled={pending}
-              className={`${action} ${liked ? "text-accent-text hover:bg-lilac-soft dark-theme:text-fuel-text" : "text-muted hover:bg-tile hover:text-ink"}`}
             >
-              <span key={String(liked)} className={liked ? "setup-pop" : ""}>
+              <span key={String(liked)} className={liked ? "setup-pop text-accent-text dark-theme:text-fuel-text" : ""}>
                 <SolidGlyph name="heart" className="size-4" />
               </span>
               {liked ? "Liked" : "Like"}
-            </button>
+            </Button>
             {!reply && !editing && (
-              <button
+              <Button
+                look="ghost"
+                size="xs"
                 type="button"
                 onClick={() => {
                   setDraft("");
                   setEditing(true);
                 }}
-                className={`${action} text-muted hover:bg-tile hover:text-ink`}
               >
                 <SolidGlyph name="reply" className="size-4" />
                 Reply
-              </button>
+              </Button>
             )}
           </div>
         ) : null}
@@ -157,13 +157,13 @@ export function SupportThread({
               </span>
               {/* Kept together, so on a narrow screen Cancel and Reply move to the next line as a pair. */}
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => setEditing(false)} className={`${action} text-muted hover:bg-tile hover:text-ink`}>
+                <Button look="ghost" size="xs" type="button" onClick={() => setEditing(false)}>
                   Cancel
-                </button>
-                <button type="submit" disabled={pending || !draft.trim()} className="btn-dark min-h-8 gap-2 px-4 py-1.5 text-sm">
+                </Button>
+                <Button look="primary" size="xs" type="submit" disabled={pending || !draft.trim()}>
                   {pending && <Spinner className="size-3" />}
                   {reply ? "Save" : "Reply"}
-                </button>
+                </Button>
               </div>
             </div>
           </form>
@@ -200,25 +200,27 @@ export function SupportThread({
           )}
           {owner && !asking && (
             <div className="-ml-3 mt-1 flex flex-wrap items-center gap-1">
-              <button
+              <Button
+                look="ghost"
+                size="xs"
                 type="button"
                 onClick={() => {
                   setDraft(reply);
                   setEditing(true);
                 }}
-                className={`${action} text-muted hover:bg-tile hover:text-ink`}
               >
                 Edit
-              </button>
-              <button
+              </Button>
+              <Button
+                look="ghost"
+                size="xs"
                 ref={deleteButton}
                 type="button"
                 disabled={pending}
                 onClick={() => setAsking(true)}
-                className={`${action} text-muted hover:bg-danger-surface hover:text-danger-text`}
               >
                 Delete
-              </button>
+              </Button>
             </div>
           )}
         </div>

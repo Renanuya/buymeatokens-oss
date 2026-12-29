@@ -24,10 +24,10 @@ export function SocialLinks({ socials, className = "", appear = false, narrow = 
             href={s.url}
             target="_blank"
             rel="me noopener noreferrer nofollow"
-            className="group flex items-center gap-3 rounded-xl border border-button-edge bg-surface p-2.5 pr-3.5 transition duration-200 hover:border-button-hover-edge hover:shadow-[0_12px_24px_-18px_rgba(28,28,30,0.5)]"
+            className="group flex items-center gap-3 rounded-xl border border-button-edge bg-surface p-2.5 pr-3.5 transition duration-200 hover:border-button-hover-edge hover:shadow-card"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-tile text-ink transition duration-200 group-hover:bg-action group-hover:text-on-action">
-              <SocialIcon network={s.key} className="size-[18px]" />
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-tile text-ink transition duration-200 group-hover:bg-action group-hover:text-on-action">
+              <SocialIcon network={s.key} className="size-4.5" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold leading-5">{s.label}</span>
@@ -48,7 +48,7 @@ function RepoStat({ icon, value, label }: { icon: SolidGlyphName; value: string;
         <SolidGlyph name={icon} className="size-3.5" />
         {label}
       </p>
-      <p className="mt-2 font-display text-2xl font-semibold leading-none tracking-[-0.035em] tabular-nums">{value}</p>
+      <p className="mt-2 font-display text-2xl font-semibold leading-none tracking-heading tabular-nums">{value}</p>
     </div>
   );
 }
@@ -71,15 +71,15 @@ export function ProjectCard({
       href={url}
       target="_blank"
       rel="noopener noreferrer nofollow"
-      className={`group block rounded-[18px] border border-line bg-surface p-5 transition duration-300 hover:border-ink/20 hover:shadow-[0_24px_50px_-34px_rgba(28,28,30,0.45)] sm:p-6 ${className}`}
+      className={`card card-inset group block transition duration-300 hover:border-button-hover-edge hover:shadow-card ${className}`}
     >
       <div className="flex items-center gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-action text-on-action">
-          {isGithub ? <GitHubIcon className="size-[22px]" /> : <LinkIcon className="size-[22px]" />}
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-action text-on-action">
+          {isGithub ? <GitHubIcon className="size-5.5" /> : <LinkIcon className="size-5.5" />}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-xs font-medium text-muted">Building</span>
-          <span className="mt-0.5 block truncate font-display text-xl font-semibold tracking-[-0.03em]">
+          <span className="mt-0.5 block truncate font-display text-xl font-semibold tracking-heading">
             {name || displayUrl(url)}
           </span>
         </span>
@@ -87,7 +87,7 @@ export function ProjectCard({
           <ArrowUpRight className="size-3.5" />
         </span>
       </div>
-      {stats?.description && <p className="mt-4 text-[15px] leading-relaxed text-ink/75">{stats.description}</p>}
+      {stats?.description && <p className="mt-4 text-lead leading-relaxed text-ink/75">{stats.description}</p>}
       {stats && (
         // Four in a row only when the card itself is wide enough for the longest label on one line.
         <div className="@container mt-5 border-t border-line pt-5">
@@ -133,7 +133,7 @@ export function TokenUse({ text, className = "" }: { text: string; className?: s
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-lilac text-ink">
             <TokenUseMark icon={icon} />
           </span>
-          <span className="min-w-0 break-words text-[15px] leading-snug text-ink/85 [overflow-wrap:anywhere]">{line}</span>
+          <span className="min-w-0 break-words text-lead leading-snug text-ink/85 [overflow-wrap:anywhere]">{line}</span>
         </li>
       ))}
     </ul>
@@ -160,7 +160,7 @@ export function GoalProgress({
   const percent = goalPercent(reached, goal);
   const done = reached >= goal;
   return (
-    <div className={`relative overflow-hidden rounded-[18px] bg-night p-5 text-white sm:p-6 ${className}`}>
+    <div className={`relative overflow-hidden rounded-panel bg-night p-5 text-white sm:p-6 ${className}`}>
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-48 rounded-full border border-white/[0.06]" />
       <div className="relative flex items-center justify-between gap-3">
         <p className="eyebrow flex items-center gap-2 text-white/60">
@@ -169,7 +169,7 @@ export function GoalProgress({
         </p>
         <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-fuel-text">{percent}%</span>
       </div>
-      <p className="relative mt-4 font-display text-[28px] font-semibold leading-none tracking-[-0.04em] tabular-nums">
+      <p className="relative mt-4 font-display text-title font-semibold leading-none tracking-heading tabular-nums">
         {formatTokens(reached)} <span className="text-goal-total">/ {formatTokens(goal)}</span>
       </p>
       <div
@@ -203,7 +203,7 @@ export function GoalProgress({
  */
 export function RestingGoal({ action }: { action: ReactNode }) {
   return (
-    <div className="relative overflow-hidden rounded-[18px] bg-night p-5 text-white sm:p-6">
+    <div className="relative overflow-hidden rounded-panel bg-night p-5 text-white sm:p-6">
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-48 rounded-full border border-white/[0.06]" />
       <div className="relative flex items-center justify-between gap-3">
         <p className="eyebrow flex items-center gap-2 text-white/60">
@@ -212,7 +212,7 @@ export function RestingGoal({ action }: { action: ReactNode }) {
         </p>
         {action}
       </div>
-      <p className="relative mt-4 font-display text-[28px] font-semibold leading-none tracking-[-0.04em] text-white/45">No token goal set</p>
+      <p className="relative mt-4 font-display text-title font-semibold leading-none tracking-heading text-white/45">No token goal set</p>
       <div aria-hidden className="relative mt-4 h-2 rounded-full bg-white/10" />
       <p className="relative mt-3 text-xs text-white/55">Pick an amount, once or every month.</p>
     </div>
@@ -222,12 +222,12 @@ export function RestingGoal({ action }: { action: ReactNode }) {
 // Initials tiles in the site's colors, picked by name so the same supporter always gets the same one.
 const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-on-fuel dark-theme:bg-primary-hover dark-theme:text-white", "bg-action text-on-action", "bg-primary text-on-primary", "bg-lilac-soft text-accent-text"];
 
-export function SupporterAvatar({ name, className = "size-10 text-[13px]" }: { name: string; className?: string }) {
+export function SupporterAvatar({ name, className = "size-10 text-note" }: { name: string; className?: string }) {
   let hash = 0;
   for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
   const color = name ? TILE_COLORS[hash % TILE_COLORS.length] : "bg-tile text-muted";
   return (
-    <span aria-hidden className={`grid shrink-0 place-items-center rounded-xl font-bold tracking-[-0.02em] ${color} ${className}`}>
+    <span aria-hidden className={`grid shrink-0 place-items-center rounded-xl font-bold tracking-heading ${color} ${className}`}>
       {name ? initials(name) : <SolidGlyph name="heart" className="size-4" />}
     </span>
   );
@@ -276,12 +276,12 @@ export function SupportItem({
       <SupporterAvatar name={name} />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
-          <p className="min-w-0 text-[15px] leading-snug [overflow-wrap:anywhere]">
+          <p className="min-w-0 text-lead leading-snug [overflow-wrap:anywhere]">
             <span className="font-semibold">{name || "Someone"}</span>{" "}
             <span className="text-muted">bought</span>{" "}
             <span className="font-semibold text-accent-text">{units === null ? "" : `${formatTokens(units)} `}AI tokens</span>
             {test && (
-              <span className="ml-2 rounded-full bg-lilac-soft px-2 py-0.5 align-middle text-[11px] font-semibold text-accent-text">test</span>
+              <span className="ml-2 rounded-full bg-lilac-soft px-2 py-0.5 align-middle text-2xs font-semibold text-accent-text">test</span>
             )}
           </p>
           {amountCents !== undefined ? (
@@ -300,7 +300,7 @@ export function SupportItem({
         {message && (
           <p
             className={`support-message mt-2 w-fit max-w-full break-words rounded-2xl rounded-tl-md bg-tile leading-relaxed text-ink/85 [overflow-wrap:anywhere] ${
-              compact ? "px-3 py-2 text-sm" : "px-3.5 py-2.5 text-[15px]"
+              compact ? "px-3 py-2 text-sm" : "px-3.5 py-2.5 text-lead"
             }`}
           >
             {message}

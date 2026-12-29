@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-const SIZES = { sm: "size-9 rounded-[10px]", lg: "size-12 rounded-[14px]" } as const;
+const SIZES = { sm: "size-9 rounded-lg", lg: "size-12 rounded-xl" } as const;
 const TONES = { soft: "bg-lilac-soft text-accent-text", strong: "bg-lilac text-ink" } as const;
 
 /**

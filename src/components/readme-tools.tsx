@@ -6,6 +6,7 @@ import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
 import { nextTabIndex } from "@/lib/tab-keys";
 import { WallBuilder } from "@/components/wall-builder";
 import { WebsiteBuilder } from "@/components/website-builder";
+import { sectionOption } from "@/components/ui/tab-links";
 
 type Tab = "badge" | "wall" | "website";
 
@@ -62,7 +63,7 @@ export function ReadmeTools({
 
   return (
     <div className="mt-3 flex flex-1 flex-col">
-      <div role="tablist" aria-label="Ways to get found" onKeyDown={onKeyDown} className="flex gap-5 border-b border-line">
+      <div role="tablist" aria-label="Ways to get found" onKeyDown={onKeyDown} className="flex border-b border-line">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -73,9 +74,7 @@ export function ReadmeTools({
             aria-controls={`readme-panel-${t.key}`}
             tabIndex={tab === t.key ? 0 : -1}
             onClick={() => setTab(t.key)}
-            className={`-mb-px min-h-9 border-b-2 pb-2.5 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
-              tab === t.key ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"
-            }`}
+            className={sectionOption(tab === t.key)}
           >
             {t.label}
           </button>

@@ -17,7 +17,7 @@ import { RestingThankYou, ThankYouField } from "@/components/profile-fields/than
 import { TokenUseField } from "@/components/profile-fields/token-use-field";
 import { ReadmeQuickAdd } from "@/components/readme-quick-add";
 import { useReadmeCheck } from "@/components/use-readme-check";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { shortName } from "@/lib/format";
 import type { RepoStats, RepoSuggestion } from "@/lib/github";
 import { draftPage, keptName, nameBase, pageShowsSave, settleSave, type PageDraft, type SavedChanges } from "@/lib/page-draft";
@@ -154,14 +154,10 @@ type AddButtonProps = { id: string; onClick: () => void; "aria-expanded": boolea
 function AddUnder({ label, ...button }: AddButtonProps) {
   return (
     <div className="mt-3 flex justify-end">
-      <button
-        type="button"
-        {...button}
-        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-focus bg-surface px-3.5 text-[13px] font-semibold text-accent-text outline-none transition hover:border-iris focus-visible:border-iris"
-      >
+      <Button look="secondary" size="sm" type="button" {...button}>
         <SolidGlyph name="plus" className="size-3" />
         Add<span className="sr-only"> {label}</span>
-      </button>
+      </Button>
     </div>
   );
 }
@@ -169,14 +165,10 @@ function AddUnder({ label, ...button }: AddButtonProps) {
 /** Add on the empty goal card, where its percent shows once there's a goal: the same height, so nothing moves. */
 function AddOnCard({ label, ...button }: AddButtonProps) {
   return (
-    <button
-      type="button"
-      {...button}
-      className="relative inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-ink outline-none transition hover:bg-lilac focus-visible:ring-2 focus-visible:ring-fuel"
-    >
+    <Button look="on-dark" size="xs" type="button" {...button} className="relative -my-1">
       <SolidGlyph name="plus" className="size-2.5" />
       Add<span className="sr-only"> {label}</span>
-    </button>
+    </Button>
   );
 }
 
@@ -185,7 +177,7 @@ function AddOnCard({ label, ...button }: AddButtonProps) {
  * shows with the outline on hover or keyboard focus; on touch screens, which can't hover, it stays, quietly.
  */
 const EDIT_CHIP =
-  "z-10 inline-flex h-7 items-center gap-1.5 rounded-full border border-focus/25 bg-surface px-2.5 text-[12px] font-semibold text-accent-text shadow-[0_4px_12px_-6px_rgba(28,28,30,0.25)] transition-[opacity,border-color] duration-200 hover:border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/part:opacity-100 [@media(hover:hover)]:group-focus-visible/part:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/part:opacity-100";
+  "z-10 inline-flex h-7 items-center gap-1.5 rounded-full border border-focus/25 bg-surface px-2.5 text-xs font-semibold text-accent-text shadow-raised transition-[opacity,border-color] duration-200 hover:border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/part:opacity-100 [@media(hover:hover)]:group-focus-visible/part:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/part:opacity-100";
 
 /**
  * A part of the page as the editor shows it, in the brand's iris. Filled: the part inside a dashed outline with room
@@ -332,7 +324,7 @@ function EditFrame({
       onClick={(e) => {
         if (!(e.target as Element).closest("button")) startEdit();
       }}
-      className={`relative isolate cursor-pointer before:pointer-events-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[16px] before:border-[1.5px] before:border-dashed before:border-focus/25 before:transition before:content-[''] hover:before:border-focus/60 has-[:focus-visible]:before:border-solid has-[:focus-visible]:before:border-focus ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-[20px]"}`}
+      className={`relative isolate cursor-pointer before:pointer-events-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-2xl before:border-[1.5px] before:border-dashed before:border-focus/25 before:transition before:content-[''] hover:before:border-focus/60 has-[:focus-visible]:before:border-solid has-[:focus-visible]:before:border-focus ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-dialog"}`}
     >
       {emptyLook({ id: `edit-${part}`, onClick: startEdit, "aria-expanded": editing, label: TITLES[part].toLowerCase() })}
     </div>
@@ -345,17 +337,17 @@ function EditFrame({
       aria-expanded={editing}
       // The dashed box is drawn where the part's outline will be (12px out, 24px on wider screens), so the
       // title is already where the part's own heading goes: filling the part moves nothing.
-      className={`group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-[16px] before:border-[1.5px] before:border-dashed before:border-focus/25 before:transition before:content-[''] hover:before:border-focus/60 hover:before:bg-lilac-soft/30 focus-visible:before:border-solid focus-visible:before:border-focus ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-[20px]"}`}
+      className={`group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-2xl before:border-[1.5px] before:border-dashed before:border-focus/25 before:transition before:content-[''] hover:before:border-focus/60 hover:before:bg-lilac-soft/30 focus-visible:before:border-solid focus-visible:before:border-focus ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-dialog"}`}
     >
       <span className="min-w-0 flex-1">
         <span
-          className="block text-2xl font-semibold leading-tight tracking-tight text-ink/75 sm:text-[28px]"
+          className="block text-2xl font-semibold leading-tight tracking-tight text-ink/75 sm:text-title"
         >
           {title.text}
         </span>
         <span className="mt-1.5 block text-sm leading-5 text-muted">{HINTS[part]}</span>
       </span>
-      <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-focus bg-surface px-3.5 text-[13px] font-semibold text-accent-text transition group-hover:border-iris">
+      <span className={`${buttonClass("secondary", "sm")} shrink-0 group-hover:border-button-hover-edge`}>
         <SolidGlyph name="plus" className="size-3" />
         Add
       </span>
@@ -371,7 +363,7 @@ function EditFrame({
       onClick={(e) => {
         if (idle && !(e.target as Element).closest("a, button, input, textarea, select, label")) startEdit();
       }}
-      className={`group/part relative scroll-mt-28 scroll-mb-32 before:pointer-events-none before:absolute before:-inset-[12px] before:rounded-[16px] before:transition-colors before:duration-300 before:content-[''] ${inCard ? "mb-3" : "sm:before:-inset-[24px] sm:before:rounded-[20px]"} ${outline}`}
+      className={`group/part relative scroll-mt-28 scroll-mb-32 before:pointer-events-none before:absolute before:-inset-[12px] before:rounded-2xl before:transition-colors before:duration-300 before:content-[''] ${inCard ? "mb-3" : "sm:before:-inset-[24px] sm:before:rounded-dialog"} ${outline}`}
     >
       <Smooth>
         {inline ? (
@@ -392,7 +384,7 @@ function EditFrame({
               (editing ? (
                 // Open but still empty: the part's heading where it will be, faint until something's typed under it.
                 title.real ? (
-                  <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink/35 sm:text-[28px]">{title.text}</h2>
+                  <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink/35 sm:text-title">{title.text}</h2>
                 ) : null
               ) : (
                 emptyBox
@@ -561,7 +553,7 @@ export function NameEditor({ saved, current, content, onDraft }: { saved: string
             }
           }}
           title="Click to change your name"
-          className="group/part relative inline-block max-w-full cursor-pointer rounded-[2px] text-left outline outline-[1.5px] outline-offset-[10px] outline-transparent transition-[outline-color] duration-300 hover:outline-focus/30 focus-visible:outline-2 focus-visible:outline-focus"
+          className="group/part relative inline-block max-w-full cursor-pointer rounded-xs text-left outline outline-[1.5px] outline-offset-[10px] outline-transparent transition-[outline-color] duration-300 hover:outline-focus/30 focus-visible:outline-2 focus-visible:outline-focus"
         >
           {content}
           <span className="sr-only">Change your display name</span>
@@ -575,7 +567,7 @@ export function NameEditor({ saved, current, content, onDraft }: { saved: string
   }
   return (
     <div id="name" className="scroll-mt-28 pb-3">
-      <div className="relative inline-block max-w-full rounded-[2px] outline-2 outline-offset-[10px] outline outline-focus">
+      <div className="relative inline-block max-w-full rounded-xs outline-2 outline-offset-[10px] outline outline-focus">
         {/* The field wraps exactly like the unseen copy of the name behind it, which gives the box its size and ends in the
             page's period. The period takes no width of its own, only the room both keep for it on the right. */}
         <h2 className="display relative pr-[0.24em] text-[clamp(2rem,3vw,3rem)] [overflow-wrap:anywhere]">
@@ -813,14 +805,14 @@ function SaveBar({
   return (
     <div
       inert={!shown}
-      className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))] transition-[transform,opacity] duration-[450ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] sm:px-6 ${
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))] transition-[transform,opacity] duration-[450ms] ease-out sm:px-6 ${
         shown ? "translate-y-0 opacity-100" : "translate-y-[calc(100%+1.5rem)] opacity-0"
       }`}
     >
       <div
         role="region"
         aria-label="Unsaved changes"
-        className="pointer-events-auto flex w-full max-w-[600px] flex-wrap items-center gap-x-3 gap-y-1 rounded-[22px] border border-line bg-raised p-2 shadow-[0_24px_60px_-22px_rgba(28,28,30,0.45)] sm:flex-nowrap"
+        className="pointer-events-auto flex w-full max-w-[600px] flex-wrap items-center gap-x-3 gap-y-1 rounded-dialog border border-line bg-raised p-2 shadow-menu sm:flex-nowrap"
       >
         {/* On a phone the plain label gives way to the buttons; a result or a problem gets a line of its own. */}
         <div aria-live="polite" className={`min-w-0 flex-1 px-3 ${said ? "max-sm:basis-full max-sm:pt-2" : "max-sm:hidden"} ${done ? "py-3" : ""}`}>
@@ -829,7 +821,7 @@ function SaveBar({
           ) : note ? (
             <Message>{note}</Message>
           ) : (
-            <p className="flex items-center gap-2.5 text-[13px] font-medium leading-5 text-ink">
+            <p className="flex items-center gap-2.5 text-note font-medium leading-5 text-ink">
               <span className="size-2 shrink-0 rounded-full bg-primary" />
               {previewing ? "Previewing your page" : "Unsaved changes"}
             </p>
@@ -838,16 +830,11 @@ function SaveBar({
         {!done && (
           <div className="ml-auto flex items-center gap-1.5">
             {!previewing && (
-              <button
-                type="button"
-                onClick={onDiscard}
-                disabled={saving}
-                className="inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-tile hover:text-ink disabled:opacity-40"
-              >
+              <Button look="ghost" size="md" type="button" onClick={onDiscard} disabled={saving}>
                 Discard
-              </button>
+              </Button>
             )}
-            <button type="button" onClick={() => onPreview(!previewing)} disabled={saving} aria-pressed={previewing} className="btn-line h-11 px-4 py-0">
+            <Button look="secondary" size="md" type="button" onClick={() => onPreview(!previewing)} disabled={saving} aria-pressed={previewing}>
               {previewing ? (
                 <>
                   <SolidGlyph name="pencil" className="size-3.5" />
@@ -856,7 +843,7 @@ function SaveBar({
               ) : (
                 "Preview"
               )}
-            </button>
+            </Button>
             {/* Disabled only while it saves, so it stays solid behind the spinner instead of fading. */}
             <Button look="primary" size="md" type="button" onClick={onSave} disabled={saving} className="min-w-[5.5rem] disabled:cursor-wait disabled:opacity-100">
               {saving ? <Spinner className="size-4" /> : "Save"}

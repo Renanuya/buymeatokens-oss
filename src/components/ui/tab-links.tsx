@@ -7,8 +7,9 @@ export const trackOption = (picked: boolean) =>
     picked ? "bg-action text-on-action shadow-raised" : "text-muted hover:bg-tile hover:text-ink"
   }`;
 
+/** Shared with the tabs that switch panels in place (readme-tools.tsx). */
 // Equal columns keep a period or stage under the pointer when its page changes.
-const sectionOption = (picked: boolean) =>
+export const sectionOption = (picked: boolean) =>
   `inline-flex min-h-11 min-w-0 items-center justify-center border-b-2 px-1 py-2 text-center text-sm font-semibold transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:min-w-28 sm:px-4 big-text:flex-auto ${
     picked ? "border-selected-edge text-selected-text" : "border-transparent text-muted hover:border-button-hover-edge hover:text-ink"
   }`;

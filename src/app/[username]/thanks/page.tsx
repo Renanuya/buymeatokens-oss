@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { ArrowUpRight, TokenTile } from "@/components/icons";
@@ -10,6 +9,7 @@ import { redirectOldHandle } from "@/lib/handle-redirect";
 import { syncDonation } from "@/lib/reconcile";
 import { reportError } from "@/lib/ops";
 import { getUserByUsername } from "@/lib/users";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   params: Promise<{ username: string }>;
@@ -51,7 +51,7 @@ export default async function ThanksPage({ params, searchParams }: Props) {
       <AppHeader />
       <main className="wrap flex flex-1 flex-col justify-center py-20">
         <p className="eyebrow">{paid ? "Payment complete" : pending ? "Processing" : "buymeatokens"}</p>
-        <h1 className="display mt-6 text-[clamp(3.25rem,8.2vw,7.5rem)]">
+        <h1 className="display mt-6 text-display">
           {paid ? (
             <>
               Thank you.
@@ -81,10 +81,10 @@ export default async function ThanksPage({ params, searchParams }: Props) {
               : "We couldn't find a completed payment for this visit."}
         </p>
         <div className="mt-10">
-          <Link href={`/${creator.username}`} className="btn-dark max-w-full gap-6 py-4 pl-6 pr-5 sm:gap-10">
+          <Button look="primary" size="xl" href={`/${creator.username}`} className="max-w-full">
             <span className="min-w-0 [overflow-wrap:anywhere]">Back to {name}</span>
             <ArrowUpRight className="size-3.5 shrink-0" />
-          </Link>
+          </Button>
         </div>
       </main>
       <LegalFooter />

@@ -43,7 +43,7 @@ export function Dialog({
         event.preventDefault();
         onClose();
       }}
-      className={`dialog-card m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-hidden p-0 text-ink shadow-xl backdrop:bg-scrim/45 backdrop:backdrop-blur-[2px] open:flex open:flex-col ${className}`.trimEnd()}
+      className={`dialog-card m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-hidden p-0 text-ink shadow-dialog backdrop:bg-scrim/45 backdrop:backdrop-blur-[2px] open:flex open:flex-col ${className}`.trimEnd()}
     />,
     document.body,
   );

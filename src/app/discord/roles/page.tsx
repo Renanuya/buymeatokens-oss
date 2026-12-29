@@ -158,15 +158,16 @@ function ActionLink({ action, primary }: { action: Action; primary?: boolean }) 
   // Discord and GitHub are other sites; the GitHub sign-in is ours and stays in this tab.
   const external = action.href.startsWith("https://");
   return (
-    <a
+    <Button
+      look={primary ? "primary" : "secondary"}
       href={action.href}
       {...(external ? { rel: "noopener" } : {})}
-      className={`${primary ? "btn-dark" : "btn-line"} h-12 w-full gap-2.5 py-0 sm:w-auto`}
+      className="w-full sm:w-auto"
     >
-      {action.mark === "discord" && <SocialIcon network="discord" className="size-[18px] shrink-0" />}
-      {action.mark === "github" && <GitHubIcon className="size-[18px] shrink-0" />}
+      {action.mark === "discord" && <SocialIcon network="discord" className="size-4.5 shrink-0" />}
+      {action.mark === "github" && <GitHubIcon className="size-4.5 shrink-0" />}
       {action.label}
-    </a>
+    </Button>
   );
 }
 
@@ -182,17 +183,17 @@ export default async function DiscordRolesPage({ searchParams }: Props) {
       <main className="flex flex-1 items-start justify-center px-4 pb-10 pt-6 sm:items-center sm:px-6 sm:pb-16 sm:pt-10">
         <section
           aria-labelledby="outcome-title"
-          className="w-full max-w-[520px] rounded-[20px] border border-line bg-surface shadow-[0_30px_70px_-40px_rgba(28,28,30,0.35)]"
+          className="w-full max-w-[520px] form-card"
         >
           <div className="stagger flex flex-col items-center px-5 pb-6 pt-9 text-center sm:px-10 sm:pb-9 sm:pt-12">
             <OutcomeIcon icon={outcome.icon} tone={outcome.tone} />
             <h1
               id="outcome-title"
-              className="mt-6 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.035em] text-balance sm:text-[28px]"
+              className="mt-6 font-display text-title font-semibold leading-[1.15] tracking-heading text-balance"
             >
               {outcome.title}
             </h1>
-            <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted text-pretty sm:text-[15px]">{outcome.body}</p>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted text-pretty sm:text-lead">{outcome.body}</p>
             <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:justify-center">
               {"ticket" in outcome ? (
                 <form action="/api/discord/verify" method="post" className="w-full sm:w-auto">

@@ -67,7 +67,7 @@ export function DescriptionField({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-[28px]">{heading}</h2>
+        <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-title">{heading}</h2>
         <div className="flex flex-wrap items-center gap-1.5">
           <div role="toolbar" aria-label="Formatting" className="flex items-center">
             {MARKDOWN_TOOLS.map((tool, i) => (
@@ -79,7 +79,7 @@ export function DescriptionField({
                   aria-label={tool.name}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => format(tool)}
-                  className="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-tile-active hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]"
+                  className="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-tile-active hover:text-ink hover:shadow-raised"
                 >
                   <SolidGlyph name={tool.icon} className="size-4" />
                 </button>

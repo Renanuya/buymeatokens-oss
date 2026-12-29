@@ -7,7 +7,7 @@ import { CopyIconButton } from "@/components/ui/copy-button";
 // Moved to ui/copy-button as CopyIconButton; kept here for older imports.
 export { CopyIconButton as CopyButton } from "@/components/ui/copy-button";
 
-const fieldIcon = "size-9 rounded-lg text-ink/60 hover:bg-tile-active hover:text-ink hover:shadow-[0_1px_3px_rgba(28,28,30,0.12)]";
+const fieldIcon = "size-9 rounded-lg text-ink/60 hover:bg-tile-active hover:text-ink hover:shadow-raised";
 
 /**
  * An address on one line, as two elements: what every link shares, then what makes this one different. When there is

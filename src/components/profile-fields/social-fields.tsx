@@ -46,7 +46,7 @@ export function SocialFields({
             {(control) => (
               <InputGroup title={n.label} invalid={Boolean(error)} className="overflow-hidden">
                 <span
-                  className={`grid w-11 shrink-0 place-items-center self-stretch border-r transition max-[360px]:w-9 ${
+                  className={`grid w-11 shrink-0 place-items-center self-stretch border-r transition max-xs:w-9 ${
                     filled ? "border-iris/25 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-muted"
                   }`}
                 >
@@ -54,7 +54,7 @@ export function SocialFields({
                 </span>
                 {n.prefix && (
                   // In the size of the field beside it, which is 16px on phones and touch screens (see globals.css).
-                  <span className="select-none whitespace-nowrap pl-3 text-sm text-muted max-md:text-base pointer-coarse:text-base max-[360px]:pl-2">
+                  <span className="select-none whitespace-nowrap pl-3 text-sm text-muted max-md:text-base pointer-coarse:text-base max-xs:pl-2">
                     {n.prefix}
                   </span>
                 )}
@@ -79,7 +79,7 @@ export function SocialFields({
                     onValueChange?.(socialsFromDraft(next));
                   }}
                   onBlur={() => setChecked((c) => ({ ...c, [n.key]: true }))}
-                  className={`w-full min-w-0 bg-transparent py-2.5 pr-3.5 text-sm text-ink outline-none placeholder:text-placeholder max-[360px]:pr-1.5 ${n.prefix ? "" : "pl-3"}`}
+                  className={`w-full min-w-0 bg-transparent py-2.5 pr-3.5 text-sm text-ink outline-none placeholder:text-placeholder max-xs:pr-1.5 ${n.prefix ? "" : "pl-3"}`}
                 />
               </InputGroup>
             )}

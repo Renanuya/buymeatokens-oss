@@ -9,10 +9,6 @@ const TONES = {
   success: { icon: "check", iconClass: "text-accent-text", textClass: "text-ink" },
 } as const satisfies Record<string, { icon: SolidGlyphName; iconClass: string; textClass: string }>;
 
-/** An action inside a message, such as "Try again". */
-export const MESSAGE_ACTION =
-  "rounded-sm font-semibold text-ink underline decoration-ink/30 underline-offset-2 transition hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
-
 /**
  * The site's one way to show an error or a result: a small filled icon and the text, with no box around it. Errors are
  * red, results iris. The icon stays on the first line when the text wraps.
@@ -44,7 +40,7 @@ export function Message({
       id={id}
       role={role}
       aria-atomic={role ? true : undefined}
-      className={`${styles.feedback} flex items-start gap-2 text-[13px] leading-5 ${look.textClass} ${className}`}
+      className={`${styles.feedback} flex items-start gap-2 text-note leading-5 ${look.textClass} ${className}`}
     >
       <SolidGlyph name={look.icon} className={`mt-0.5 size-4 shrink-0 ${look.iconClass}`} />
       <div className="min-w-0">{children}</div>

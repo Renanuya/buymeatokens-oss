@@ -2,7 +2,7 @@
 
 import { unstable_rethrow } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { CopyButton } from "@/components/copy-field";
+import { CopyIconButton } from "@/components/ui/copy-button";
 import { Message } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -79,7 +79,7 @@ export function AlertsCard({ enabled }: { enabled: boolean }) {
         <div>
           <div className="flex h-12 min-w-0 items-center gap-2.5 rounded-xl border border-line bg-paper pl-3.5 pr-1.5 text-sm">
             <span className="min-w-0 flex-1 truncate font-mono text-xs">{url}</span>
-            <CopyButton value={url} label="Copy URL" className="size-9 rounded-lg text-ink/60 hover:bg-tile-active hover:text-ink" />
+            <CopyIconButton value={url} label="Copy URL" className="size-9 rounded-lg text-ink/60 hover:bg-tile-active hover:text-ink" />
           </div>
           <p className="mt-2 text-xs text-muted">Copy it now: it can&apos;t be shown again.</p>
         </div>
@@ -91,21 +91,21 @@ export function AlertsCard({ enabled }: { enabled: boolean }) {
         <div ref={buttons} className="flex flex-wrap gap-2">
           {enabled ? (
             <>
-              <button type="button" disabled={pending} onClick={() => setQuestion("regenerate")} className="btn-line">
+              <Button look="secondary" type="button" disabled={pending} onClick={() => setQuestion("regenerate")}>
                 Regenerate
-              </button>
-              <button type="button" disabled={pending} onClick={() => setQuestion("disable")} className="btn-line">
+              </Button>
+              <Button look="secondary" type="button" disabled={pending} onClick={() => setQuestion("disable")}>
                 Disable
-              </button>
+              </Button>
               {/* No options, like the URL the creator gets, so the preview is what viewers see. */}
-              <a href="/alerts/preview?test=1" target="_blank" rel="noopener noreferrer" className="btn-line">
+              <Button look="secondary" href="/alerts/preview?test=1" target="_blank" rel="noopener noreferrer">
                 Preview a test alert
-              </a>
+              </Button>
             </>
           ) : (
-            <button type="button" disabled={pending} onClick={make} className="btn-dark">
+            <Button look="primary" type="button" disabled={pending} onClick={make}>
               Turn on
-            </button>
+            </Button>
           )}
         </div>
         {failed && <Message role="alert" className="mt-2">Not saved. Try again.</Message>}

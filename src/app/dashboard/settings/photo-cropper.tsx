@@ -5,6 +5,8 @@ import { Message } from "@/components/form-message";
 import { SolidGlyph, Spinner } from "@/components/glyph";
 import { Dialog } from "@/components/ui/dialog";
 import { MAX_PHOTO_ZOOM, clampOffset, clampZoom, photoScale, visibleSquare, zoomOffset } from "@/lib/photo-crop";
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 
 /** The longest side a profile photo is kept at; it shows at 128px, so this stays sharp on any screen. */
 const OUTPUT_SIZE = 512;
@@ -130,7 +132,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-hint`}
       onClose={onCancel}
-      className="max-w-[400px] rounded-[24px] wide-short:max-w-[40rem]"
+      className="max-w-[400px] wide-short:max-w-[40rem]"
     >
       {/*
         Short and wide (a phone on its side, a zoomed laptop): the photo sits beside its title and zoom, so all of it
@@ -215,15 +217,15 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
           </div>
         </div>
         <div className="mt-5 flex items-center gap-3 wide-short:col-start-2">
-          <button
+          <IconButton
+            shape="round"
             type="button"
             onClick={() => zoomTo(place.zoom - 0.25)}
             disabled={!image || place.zoom <= 1}
-            aria-label="Zoom out"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-ink/60 transition hover:bg-tile hover:text-ink disabled:opacity-35"
+            label="Zoom out"
           >
             <SolidGlyph name="minus" className="size-3.5" />
-          </button>
+          </IconButton>
           <input
             type="range"
             min={1}
@@ -235,15 +237,15 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
             onChange={(e) => zoomTo(Number(e.target.value))}
             className="h-1.5 w-full cursor-pointer accent-primary dark-theme:accent-ink"
           />
-          <button
+          <IconButton
+            shape="round"
             type="button"
             onClick={() => zoomTo(place.zoom + 0.25)}
             disabled={!image || place.zoom >= MAX_PHOTO_ZOOM}
-            aria-label="Zoom in"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-ink/60 transition hover:bg-tile hover:text-ink disabled:opacity-35"
+            label="Zoom in"
           >
             <SolidGlyph name="plus" className="size-3.5" />
-          </button>
+          </IconButton>
         </div>
         {failed && (
           <Message role="alert" className="mt-4 wide-short:col-start-2">
@@ -252,21 +254,17 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
         )}
       </div>
       <div className="rise-in flex shrink-0 items-center justify-end gap-2 px-5 pb-5 pt-6 sm:px-6 sm:pb-6 wide-short:pb-4 wide-short:pt-2 wide-short:sm:pb-4">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold text-muted transition hover:bg-tile hover:text-ink"
-        >
+        <Button look="ghost" size="md" type="button" onClick={onCancel}>
           Cancel
-        </button>
-        <button type="button" onClick={use} disabled={!image || busy || failed} className="btn-iris h-11 min-w-[8rem] py-0">
+        </Button>
+        <Button look="brand" size="md" type="button" onClick={use} disabled={!image || busy || failed} className="min-w-32">
           {busy ? <Spinner className="size-4" /> : (
             <>
               <SolidGlyph name="check" className="size-3.5" />
               Use photo
             </>
           )}
-        </button>
+        </Button>
       </div>
     </Dialog>
   );

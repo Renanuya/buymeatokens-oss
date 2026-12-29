@@ -28,6 +28,6 @@ export function IconButton({
   shape?: keyof typeof SHAPES;
   tone?: keyof typeof TONES;
 }) {
-  const classes = `grid ${SIZES[size]} shrink-0 place-items-center ${SHAPES[shape]} ${TONES[tone]} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`;
+  const classes = `grid ${SIZES[size]} shrink-0 place-items-center ${SHAPES[shape]} ${TONES[tone]} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-40`;
   return <button type={type} aria-label={label} className={className ? `${classes} ${className}` : classes} {...props} />;
 }

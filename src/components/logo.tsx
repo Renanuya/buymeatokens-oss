@@ -9,7 +9,7 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} className="inline-flex shrink-0 items-center gap-2 font-display text-[17px] font-bold tracking-[-0.035em] text-ink">
+    <Link href={href} className="inline-flex shrink-0 items-center gap-2 font-display text-[17px] font-bold tracking-heading text-ink">
       <LogoMark />
       <span>buymeatokens</span>
     </Link>

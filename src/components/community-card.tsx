@@ -30,14 +30,14 @@ export function CommunityCard({
   const [primary, ...more] = links;
   return (
     <article
-      className={`flex flex-col gap-6 rounded-[18px] bg-night p-6 text-white sm:p-8 md:flex-row md:items-center md:gap-8 md:p-10 ${className}`}
+      className={`flex flex-col gap-6 rounded-panel bg-night p-6 text-white sm:p-8 md:flex-row md:items-center md:gap-8 md:p-10 ${className}`}
     >
       <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/10 text-fuel">
         {icon ?? <SocialIcon network="discord" className="size-6" />}
       </span>
       <div className="min-w-0 flex-1">
         <p className="eyebrow text-white/50">{eyebrow}</p>
-        <h3 className="mt-2 font-display text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">{title}</h3>
+        <h3 className="mt-2 font-display text-2xl font-semibold tracking-heading sm:text-3xl">{title}</h3>
         <p className="mt-2 max-w-2xl leading-relaxed text-white/65">{text}</p>
       </div>
       {primary && (

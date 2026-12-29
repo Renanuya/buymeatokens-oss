@@ -75,9 +75,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             }}
             supportNumbers={{ shown: !user.hideNumbers, supporters: stats.supporters, units: stats.units }}
           />
-          <p className="text-[13px] text-muted">
+          <p className="text-note text-muted">
             Your payment history and deleting your account are under{" "}
-            <Link href="/dashboard/account" className="font-semibold text-ink underline underline-offset-4">
+            <Link href="/dashboard/account" className="link-inline">
               Account
             </Link>
             .

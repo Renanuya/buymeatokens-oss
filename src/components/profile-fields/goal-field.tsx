@@ -6,10 +6,11 @@ import { formatTokens, formatUsd } from "@/lib/format";
 import { supportCents } from "@/lib/pricing";
 import { GOAL_MAX_UNITS, GOAL_PERIODS, type GoalPeriod, parseGoalUnits } from "@/lib/profile";
 import { bundleTile } from "@/components/support-controls";
+import { TextButton } from "@/components/ui/text-link";
 
 /** One of a row of equal options (prices, goals): lilac-soft with an iris edge when picked, like the amounts above it. */
 const tile = (active: boolean) =>
-  `support-card-tile ${active ? "support-card-tile-selected" : ""} grid h-12 min-w-0 place-items-center rounded-xl border text-[15px] font-semibold tabular-nums transition duration-200 ${
+  `support-card-tile ${active ? "support-card-tile-selected" : ""} grid h-12 min-w-0 place-items-center rounded-xl border text-lead font-semibold tabular-nums transition duration-200 ${
     active
       ? "choice-selected text-ink"
       : "border-field-edge bg-surface text-ink/65 hover:border-field-hover-edge hover:text-ink"
@@ -103,13 +104,13 @@ export function GoalField({
             const active = mode === "preset" && units === preset;
             return (
               <button key={preset} type="button" aria-pressed={active} onClick={() => choose("preset", String(preset))} className={bundleTile("regular", active)}>
-                <span className="font-display text-lg font-semibold leading-none tracking-[-0.04em] text-ink">{formatTokens(preset)}</span>
+                <span className="font-display text-lg font-semibold leading-none tracking-heading text-ink">{formatTokens(preset)}</span>
                 <span className={`mt-1 text-sm font-medium ${active ? "text-selected-text" : "text-muted"}`}>{formatUsd(supportCents(preset))}</span>
               </button>
             );
           })}
           <label className={`${bundleTile("regular", isCustom, Boolean(problem))} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dashed has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
-            <span className="flex items-baseline justify-center font-display text-lg font-semibold leading-none tracking-[-0.04em] max-[360px]:text-base">
+            <span className="flex items-baseline justify-center font-display text-lg font-semibold leading-none tracking-heading max-xs:text-base">
               {/* As wide and as tall as its own text, which stands unseen behind the field. */}
               <span className="relative">
                 <span aria-hidden className="invisible whitespace-pre">
@@ -178,16 +179,16 @@ export function GoalField({
         </div>
       )}
       {enabled && (
-        <button
+        <TextButton
+          look="quiet"
           type="button"
           onClick={() => {
             choose("none", "");
             onRemove?.();
           }}
-          className="text-[13px] font-semibold text-muted underline decoration-ink/20 underline-offset-4 transition hover:text-ink hover:decoration-ink"
         >
           Remove goal
-        </button>
+        </TextButton>
       )}
     </div>
   );

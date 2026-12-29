@@ -25,7 +25,7 @@ export function Avatar({
   return (
     <span
       aria-hidden
-      className={`inline-grid shrink-0 place-items-center rounded-xl bg-lilac font-bold tracking-[-0.04em] text-ink ${className}`}
+      className={`inline-grid shrink-0 place-items-center rounded-xl bg-lilac font-bold tracking-heading text-ink ${className}`}
     >
       {initials(name || "?")}
     </span>

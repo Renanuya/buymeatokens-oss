@@ -5,6 +5,7 @@ import { MobileMenu } from "./mobile-menu";
 import { SignedInHint } from "./signed-in";
 import { SignedInSwitch } from "./signed-in-switch";
 import { SiteNav } from "./site-nav";
+import { Button } from "@/components/ui/button";
 
 const LINKS = [
   { href: "/roadmap", label: "Roadmap" },
@@ -13,8 +14,7 @@ const LINKS = [
   { href: "/blog", label: "Blog" },
 ];
 
-const CTA =
-  "btn-dark hidden gap-2.5 whitespace-nowrap py-2 pl-4 pr-3 text-[12px] min-[25rem]:inline-flex md:gap-4 md:py-2.5 md:pl-5 md:pr-4 md:text-[13px]";
+const CTA = "hidden whitespace-nowrap min-[25rem]:inline-flex";
 
 // Use the same text-relative breakpoints in the bar and menu, including when the browser enlarges text.
 const WITH_BUTTON = "min-[25rem]:hidden";
@@ -24,7 +24,7 @@ const WITH_LOG_IN = "md:hidden";
 export function SiteHeader() {
   return (
     <header className="border-b border-line print:hidden">
-      <div className="wrap relative flex h-[68px] items-center justify-between gap-3 md:h-[84px] md:gap-6 big-text:px-2">
+      <div className="wrap relative flex h-17 items-center justify-between gap-3 md:h-21 md:gap-6 big-text:px-2">
         <Logo />
         <div className="flex items-center gap-3 md:gap-10">
           <SiteNav links={LINKS} />
@@ -32,13 +32,13 @@ export function SiteHeader() {
             <SignedInSwitch
               signedOut={
                 <>
-                  <Link href="/login" className="hidden whitespace-nowrap text-[13px] font-medium transition hover:opacity-60 md:block">
+                  <Link href="/login" className="hidden whitespace-nowrap text-note font-medium transition hover:opacity-60 md:block">
                     Log in
                   </Link>
-                  <Link href="/apply" className={CTA}>
+                  <Button look="primary" size="sm" href="/apply" className={CTA}>
                     <span className="sm:hidden">Create page</span>
                     <span className="hidden sm:inline">Create your page</span> <ArrowUpRight className="size-3" />
-                  </Link>
+                  </Button>
                   <MobileMenu
                     links={[
                       ...LINKS,
@@ -50,9 +50,9 @@ export function SiteHeader() {
               }
               signedIn={
                 <>
-                  <Link href="/dashboard" className={CTA}>
+                  <Button look="primary" size="sm" href="/dashboard" className={CTA}>
                     Dashboard <ArrowUpRight className="size-3" />
-                  </Link>
+                  </Button>
                   <MobileMenu links={[...LINKS, { href: "/dashboard", label: "Dashboard", className: WITH_BUTTON }]} />
                 </>
               }

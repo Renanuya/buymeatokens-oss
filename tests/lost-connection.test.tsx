@@ -22,6 +22,7 @@ vi.mock("../src/app/dashboard/support-actions", () => ({ likeSupportAction: acti
 vi.mock("../src/app/dashboard/actions", () => ({ enableAlertsAction: actions.enable, disableAlertsAction: actions.disable }));
 
 const { SupportThread } = await import("../src/components/support-thread");
+const { Button } = await import("../src/components/ui/button");
 const { AlertsCard, AlertsQuestion } = await import("../src/app/dashboard/alerts-card");
 
 type Props = Record<string, any>;
@@ -42,7 +43,7 @@ const draw = (component: () => ReactNode) => {
   const all = walk(component());
   return {
     all,
-    button: (text: string) => all.find((e) => e.type === "button" && [e.props.children].flat().includes(text))!.props,
+    button: (text: string) => all.find((e) => (e.type === "button" || e.type === Button) && [e.props.children].flat().includes(text))!.props,
     error: all.find((e) => e.props.role === "alert")?.props.children,
   };
 };
@@ -126,6 +127,6 @@ describe("Stream alerts", () => {
   });
 
   it("previews the alert as viewers see it, without the options that are off", () => {
-    expect(card(true).all.find((e) => e.type === "a")!.props.href).toBe("/alerts/preview?test=1");
+    expect(card(true).all.find((e) => e.type === Button && e.props.href)!.props.href).toBe("/alerts/preview?test=1");
   });
 });

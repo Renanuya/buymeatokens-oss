@@ -21,7 +21,7 @@ import { faqJsonLd, homepageJsonLd, jsonLdScript, organizationJsonLd, softwareJs
 /** `a` is the answer as plain text, for search engines; `rich` shows the same words with links. */
 type Faq = { q: string; a: string; rich?: ReactNode };
 
-const ANSWER_LINK = "font-medium text-ink underline underline-offset-4";
+const ANSWER_LINK = "link-inline";
 
 // Two columns of the same length: keep the number of questions even.
 const homeFaqs = (copy: ReturnType<typeof accessCopy>): Faq[] => [
@@ -107,9 +107,9 @@ export default async function Home() {
 
         <section className="wrap flex min-h-svh flex-col justify-center py-12 md:py-16">
           <div className="mb-8 md:mb-12">
-            <RevealLines className="display text-[clamp(2.5rem,5vw,4.5rem)]" lines={["See it in action."]} />
+            <RevealLines className="display text-heading" lines={["See it in action."]} />
           </div>
-          <div className="relative overflow-clip rounded-[18px] bg-night px-[clamp(1rem,calc(1rem+(100vw-360px)/3),1.5rem)] py-12 text-white sm:px-12 md:px-20 md:py-16">
+          <div className="relative overflow-clip rounded-panel bg-night px-[clamp(1rem,calc(1rem+(100vw-360px)/3),1.5rem)] py-12 text-white sm:px-12 md:px-20 md:py-16">
             <div
               aria-hidden
               className="pointer-events-none absolute -bottom-72 -left-52 size-[560px] rounded-full border border-white/[0.06]"
@@ -137,7 +137,7 @@ export default async function Home() {
                   />
                 </div>
                 <Reveal delay={300}>
-                  <p className="max-w-md text-[15px] leading-relaxed text-white/60">
+                  <p className="max-w-md text-lead leading-relaxed text-white/60">
                     Meet the simplest way to thank the developers who make your tools possible.{" "}
                     <span className="font-semibold text-white">Every payment goes straight to them.</span>
                   </p>
@@ -156,9 +156,9 @@ export default async function Home() {
             the middle and an answer only pushes down what is below it. */}
         <section id="faq" className="wrap min-h-svh scroll-mt-0 pb-16 pt-[max(4rem,calc(50svh-20.25rem))] md:pb-24 md:pt-[max(6rem,calc(50svh-17.75rem))] lg:pt-[max(6rem,calc(50svh-15.25rem))]">
           <div>
-            <RevealLines className="display text-[clamp(2.25rem,9vw,2.75rem)] md:text-[clamp(2.5rem,5vw,4.5rem)]" lines={["Questions & answers"]} />
+            <RevealLines className="display text-[clamp(2.25rem,9vw,2.75rem)] md:text-heading" lines={["Questions & answers"]} />
             <Reveal delay={150}>
-              <p className="mt-4 max-w-md text-[15px] leading-relaxed text-muted md:text-base">
+              <p className="mt-4 max-w-md text-lead leading-relaxed text-muted md:text-base">
                 Everything you need to know before putting your link out into the world.
               </p>
             </Reveal>
@@ -168,7 +168,7 @@ export default async function Home() {
               <div key={c} className={c === 0 ? "border-line md:border-b" : "border-b border-line"}>
                 {column.map((faq) => (
                   <details key={faq.q} name="home-faq" className="faq-item group border-t border-line">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-3.5 text-lead font-semibold leading-snug tracking-[-0.01em] text-ink transition-colors hover:text-link-hover focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:py-4.5 md:text-base md:leading-snug md:max-lg:min-h-20 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-3.5 text-lead font-semibold leading-snug text-ink transition-colors hover:text-link-hover focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:py-4.5 md:text-base md:leading-snug md:max-lg:min-h-20 [&::-webkit-details-marker]:hidden">
                       {faq.q}
                       <SolidGlyph name="plus" className="size-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45 group-open:text-ink" />
                     </summary>
@@ -184,7 +184,7 @@ export default async function Home() {
         <div className="min-h-[calc(100svh+4rem)] pb-16 pt-16 md:min-h-[calc(100svh+6rem)] md:pt-24">
         {guides.length > 0 && (
           <section id="guides" className="wrap scroll-mt-6">
-            <RevealLines className="display text-[clamp(2.5rem,5vw,4.5rem)]" lines={["Fewer tokens.", "Same work."]} />
+            <RevealLines className="display text-heading" lines={["Fewer tokens.", "Same work."]} />
             {/* Three columns from md; on phones the posts are a swipe row, so the section still fits one screen. */}
             <ul className="-mx-6 mt-8 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:-mx-10 sm:scroll-px-10 sm:px-10 md:mx-0 md:mt-10 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
               {guides.map((post, index) => (
@@ -192,7 +192,7 @@ export default async function Home() {
                   <Reveal delay={index * 120} className="h-full">
                     <Link href={`/blog/${post.slug}`} className="card group flex h-full flex-col p-6 transition hover:border-ink/25 sm:p-7">
                       <p className="eyebrow">{categoryOf(post).name}</p>
-                      <h3 className="mt-4 font-display text-2xl font-semibold leading-snug tracking-[-0.03em] group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
+                      <h3 className="mt-4 font-display text-2xl font-semibold leading-snug tracking-heading group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
                         {post.title}
                       </h3>
                       <p className="mt-4 flex-1 text-sm leading-relaxed text-muted">{post.description}</p>

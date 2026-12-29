@@ -16,8 +16,8 @@ const PLACES: { tag: string; label: string; icon: ReactNode }[] = [
   { tag: "newsletter", label: "Newsletter", icon: <SolidGlyph name="at-sign" className="size-4" /> },
 ];
 
-const row = "flex h-[60px] items-center gap-3 rounded-xl border px-3";
-const tile = "grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-surface text-ink";
+const row = "flex h-15 items-center gap-3 rounded-xl border px-3";
+const tile = "grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink";
 const copy = "size-9 rounded-lg border border-button-edge bg-surface hover:border-button-hover-edge";
 
 /** A ready link for each place the creator posts their page. Visits through it show up under that place's name. */

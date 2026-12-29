@@ -3,8 +3,9 @@
 Every button, field, card and dialog on the site should come from one shared place. Then a change is made once, and
 screens can't drift apart.
 
-**Before you write a class for something people see, look it up here.** If it's in the table, use it. Older screens still
-have hand-written versions; moving them over is a good first contribution (see [Move an old one over](#move-an-old-one-over)).
+**Before you write a class for something people see, look it up here.** If it's in the table, use it. Only the blog still
+has hand-written versions (see [Move an old one over](#move-an-old-one-over)), and a few things are
+[different on purpose](#what-stays-different).
 
 ## Which part to use
 
@@ -167,6 +168,17 @@ After:
    pull request instead of adding classes to undo it.
 3. Run `npm run check:ui -- --update`, then `npm run check:typography`, `npm run typecheck` and `npm test`.
 4. Open the pull request with before and after screenshots at both widths.
+
+## What stays different
+
+`ALLOWED` in `scripts/check-ui.mjs` lists each of these with its reason. Adding one needs a maintainer's yes.
+
+- **Other brands:** the colours of PayPal, Stripe, USDC, Base, Discord and YouTube, and GitHub's page in a README preview.
+- **The coin and the logo,** with the loading screen.
+- **README badges:** creators pick their colours, and the badges are already in other people's READMEs.
+- **Creator badges** with their foil design.
+- **The homepage's artwork:** the hero, its big button, and the shadow and cursor of the payment demo. Also the Atatürk page.
+- **Chart bars and choice tiles,** which are buttons but look like data or a picture.
 
 ## When something is missing
 

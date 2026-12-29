@@ -12,6 +12,8 @@ import { BASE, MICRO_PER_CENT, txUrl } from "@/lib/usdc";
 import { reportVisit, visitContext } from "@/lib/visit-client";
 import { confirmUsdcPayment, type UsdcResult } from "./actions";
 import { forgetPending, getPending, IDLE, payOrCheck, subscribePending } from "./usdc-flow";
+import { Button } from "@/components/ui/button";
+import { TextButton } from "@/components/ui/text-link";
 
 type Eip1193 = { request(args: { method: string; params?: unknown[] }): Promise<unknown> };
 
@@ -136,7 +138,7 @@ export function UsdcPay({
 
   return (
     <div className="mt-5 space-y-4">
-      <button type="button" onClick={payWithWallet} disabled={busy || (amount === null && !sent)} className="support-card-pay btn-iris w-full py-4 text-[15px]">
+      <Button look="brand" size="xl" type="button" onClick={payWithWallet} disabled={busy || (amount === null && !sent)} className="support-card-pay w-full">
         {status ??
           (sending
             ? "Confirm in your wallet…"
@@ -146,18 +148,18 @@ export function UsdcPay({
                 ? "Pay with wallet"
                 : `Pay ${amount} USDC with wallet`)}{" "}
         {!busy && !sent && <ArrowUpRight />}
-      </button>
+      </Button>
       {sent && (
-        <p className="text-[13px] text-muted">
+        <p className="text-note text-muted">
           Your transfer was sent and is waiting for confirmation. Check status looks at it again; it won&apos;t open your
           wallet.{" "}
-          <a href={txUrl(sent)} target="_blank" rel="noreferrer" className="font-semibold text-ink underline underline-offset-2">
+          <a href={txUrl(sent)} target="_blank" rel="noreferrer" className="link-inline">
             View on Basescan
           </a>
           . If it shows the transfer failed, you can{" "}
-          <button type="button" onClick={forgetSent} disabled={busy} className="font-semibold text-ink underline underline-offset-2">
+          <TextButton look="inline" type="button" onClick={forgetSent} disabled={busy}>
             start a new payment
-          </button>
+          </TextButton>
           .
         </p>
       )}
@@ -180,7 +182,7 @@ export function UsdcPay({
             <dt className="text-xs text-muted">{copy.usdcAddressLabel}</dt>
             {/* On narrow screens the copy button drops below, so the address isn't squeezed into a thin column. */}
             <dd className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="min-w-[min(100%,24ch)] flex-1 break-all font-mono text-[12px] text-ink">{address}</span>
+              <span className="min-w-[min(100%,24ch)] flex-1 break-all font-mono text-xs text-ink">{address}</span>
               <CopyButton value={address} label="Copy address" />
             </dd>
           </div>
@@ -209,18 +211,18 @@ export function UsdcPay({
               placeholder="0x…"
               spellCheck={false}
               autoComplete="off"
-              className="support-card-field field min-w-0 flex-1 font-mono text-[13px]"
+              className="support-card-field field min-w-0 flex-1 font-mono text-note"
             />
-            <button type="submit" disabled={busy || !hash} className="btn-line shrink-0 px-4 py-2.5 text-xs">
+            <Button look="secondary" size="md" type="submit" disabled={busy || !hash} className="shrink-0">
               Confirm
-            </button>
+            </Button>
           </div>
         </form>
         {result && (
           <Message tone={result.ok ? "success" : "error"} role={result.ok ? "status" : "alert"} className="mt-2">
             {result.message}{" "}
             {result.hash && result.ok && (
-              <a href={txUrl(result.hash)} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">
+              <a href={txUrl(result.hash)} target="_blank" rel="noreferrer" className="link-inline">
                 View on Basescan
               </a>
             )}

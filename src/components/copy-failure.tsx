@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { MESSAGE_ACTION, Message } from "@/components/form-message";
+import { Message } from "@/components/form-message";
 import { SolidGlyph } from "@/components/glyph";
 import { IconButton } from "@/components/ui/icon-button";
+import { TextButton } from "@/components/ui/text-link";
 
 /** Clipboard feedback lives above clipped previews and transformed cards, including on narrow screens. */
 export function CopyFailure({ onRetry, onDismiss, triggerRef }: {
@@ -37,12 +38,12 @@ export function CopyFailure({ onRetry, onDismiss, triggerRef }: {
 
   return createPortal(
     <div ref={notice} role="alert" aria-atomic="true"
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[100] mx-auto flex max-w-sm items-start gap-2 rounded-2xl border border-line bg-raised py-2.5 pl-4 pr-2 text-left shadow-[0_12px_44px_rgba(28,28,30,0.14)] sm:left-auto sm:right-6 sm:bottom-6 sm:mx-0 sm:w-96">
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-sm items-start gap-2 rounded-2xl border border-line bg-raised py-2.5 pl-4 pr-2 text-left shadow-menu sm:left-auto sm:right-6 sm:bottom-6 sm:mx-0 sm:w-96">
       <Message className="flex-1 py-1.5">
         Couldn&apos;t copy.{" "}
-        <button type="button" onClick={() => { triggerRef.current?.focus(); onRetry(); }} className={MESSAGE_ACTION}>
+        <TextButton look="inline" type="button" onClick={() => { triggerRef.current?.focus(); onRetry(); }}>
           Try again
-        </button>{" "}
+        </TextButton>{" "}
         or copy the text by hand.
       </Message>
       <IconButton label="Dismiss copy error" size="sm" onClick={() => { triggerRef.current?.focus(); onDismiss(); }}>

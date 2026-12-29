@@ -31,6 +31,7 @@ vi.mock("../src/components/readme-quick-add", () => ({ ReadmeQuickAdd: () => nul
 vi.mock("../src/components/use-readme-check", () => ({ useReadmeCheck: () => [null, () => {}] }));
 
 const { Field, InputGroup } = await import("../src/components/ui/field");
+const { TextButton } = await import("../src/components/ui/text-link");
 const { Message } = await import("../src/components/form-message");
 const { GoalField } = await import("../src/components/profile-fields/goal-field");
 const { SocialFields } = await import("../src/components/profile-fields/social-fields");
@@ -85,7 +86,7 @@ describe("the token goal while Other is being typed in", () => {
       hooks.effects[0]();
       return field.setCustomValidity.mock.lastCall![0] as string;
     };
-    const button = (label: string) => render().find((e) => e.type === "button" && text(e) === label);
+    const button = (label: string) => render().find((e) => (e.type === "button" || e.type === TextButton) && text(e) === label);
     return { onValueChange, onRemove, render, other, type, validity, button };
   }
 

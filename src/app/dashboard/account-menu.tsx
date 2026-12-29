@@ -80,14 +80,14 @@ export function AccountMenu({
           open ? "border-button-hover-edge" : "border-button-edge hover:border-button-hover-edge"
         }`}
       >
-        <Avatar name={name} url={avatarUrl} className="size-8 rounded-full! text-[11px]" />
-        <span className="hidden max-w-[9rem] truncate text-[13px] font-semibold sm:block lg:hidden xl:block">{name}</span>
+        <Avatar name={name} url={avatarUrl} className="size-8 rounded-full! text-2xs" />
+        <span className="hidden max-w-[9rem] truncate text-note font-semibold sm:block lg:hidden xl:block">{name}</span>
         <SolidGlyph name="chevron-down" className={`size-3.5 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
       <div
         id={panelId}
         inert={!open}
-        className={`absolute right-0 top-[calc(100%+8px)] z-30 w-64 origin-top-right rounded-2xl border border-line bg-raised p-1.5 shadow-[0_24px_50px_-20px_rgba(28,28,30,0.35)] transition duration-150 ${
+        className={`absolute right-0 top-[calc(100%+8px)] z-30 w-64 origin-top-right rounded-2xl border border-line bg-raised p-1.5 shadow-menu transition duration-150 ${
           open ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"
         }`}
       >

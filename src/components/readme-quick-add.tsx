@@ -2,13 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { startReadmeBadgeAction } from "@/app/readme-badge-actions";
-import { MESSAGE_ACTION, Message } from "@/components/form-message";
+import { Message } from "@/components/form-message";
 import { GitHubIcon } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import type { BadgeStyle, BadgeTheme } from "@/lib/badge-options";
 import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
 import { noticeFor, type ReadmeCheck } from "@/lib/readme-check";
+import { TextLink } from "@/components/ui/text-link";
 
 /** How the last "Add to README" went, as the site's usual message, with a link to the commit or pull request. */
 export function ReadmeBadgeMessage({ notice, className = "mt-2" }: { notice: ReadmeBadgeNotice; className?: string }) {
@@ -18,9 +19,9 @@ export function ReadmeBadgeMessage({ notice, className = "mt-2" }: { notice: Rea
       {notice.link && (
         <>
           {" "}
-          <a href={notice.link.href} target="_blank" rel="noreferrer" className={MESSAGE_ACTION}>
+          <TextLink look="inline" href={notice.link.href} target="_blank" rel="noreferrer">
             {notice.link.label}
-          </a>
+          </TextLink>
         </>
       )}
     </Message>

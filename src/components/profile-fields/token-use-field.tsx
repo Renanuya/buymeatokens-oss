@@ -16,6 +16,8 @@ import {
   tokenUseLineProblem,
   tokenUseText,
 } from "@/lib/profile";
+import { Chip } from "@/components/ui/chip";
+import { Button } from "@/components/ui/button";
 
 const TOKEN_IDEAS = [
   "Claude Code for refactors",
@@ -204,15 +206,9 @@ export function TokenUseField({
                     </span>
                   )}
                   {(r.text || rows.length > 1) && (
-                    <button
-                      type="button"
-                      onClick={() => remove(i)}
-                      aria-label={`Remove line ${i + 1}`}
-                      title="Remove"
-                      className="mr-1.5 grid size-8 shrink-0 place-items-center rounded-lg text-muted transition hover:bg-tile hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
-                    >
+                    <IconButton size="sm" className="mr-1.5" label={`Remove line ${i + 1}`} title="Remove" onClick={() => remove(i)}>
                       <SolidGlyph name="x" className="size-3" />
-                    </button>
+                    </IconButton>
                   )}
                 </InputGroup>
                 {picking === r.key && (
@@ -237,14 +233,16 @@ export function TokenUseField({
           })}
         </ol>
         {rows.length < TOKEN_USE_MAX_ITEMS && (
-          <button
+          <Button
+            look="secondary"
+            size="md"
             type="button"
             onClick={() => insertAfter(rows.length - 1, [""])}
-            className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-iris/30 dark-theme:border-focus/45 text-sm font-semibold text-ink/70 transition hover:border-selected-edge hover:bg-lilac-soft/50 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="mt-2 w-full"
           >
             <SolidGlyph name="plus" className="size-3 text-accent-text" />
             Add a line
-          </button>
+          </Button>
         )}
         {over > 0 && (
           <Message className="mt-2">
@@ -259,22 +257,18 @@ export function TokenUseField({
           {TOKEN_IDEAS.map((idea) => {
             const added = has(idea);
             return (
-              <button
+              <Chip
                 key={idea}
                 type="button"
                 disabled={added || full}
                 onClick={() => addIdea(idea)}
-                className={`inline-flex items-center gap-1.5 rounded-full border py-1.5 pl-2 pr-3 text-xs font-medium transition duration-200 ${
-                  added
-                    ? "cursor-default choice-selected text-ink"
-                    : "border-button-edge bg-surface text-ink/70 hover:border-button-hover-edge hover:text-ink disabled:cursor-default disabled:opacity-45 disabled:hover:border-button-edge disabled:hover:text-ink/70"
-                }`}
+                picked={added}
               >
                 <span className={`grid size-4 place-items-center rounded-full ${added ? "bg-primary text-on-primary" : "bg-tile text-ink"}`}>
                   <SolidGlyph name={added ? "check" : "plus"} className="size-2.5" />
                 </span>
                 {idea}
-              </button>
+              </Chip>
             );
           })}
         </div>

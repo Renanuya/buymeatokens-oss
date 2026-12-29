@@ -5,7 +5,7 @@ import { SolidGlyph } from "./glyph";
 import { SignedInSwitch } from "./signed-in-switch";
 
 const BUTTON =
-  "btn-dark w-full justify-between gap-3 px-5 py-5 text-[15px] shadow-[0_24px_60px_-30px_rgba(28,28,30,0.8)] max-[360px]:justify-center sm:w-auto sm:gap-8 sm:pl-7 sm:pr-6";
+  "btn-dark w-full justify-between gap-3 px-5 py-5 text-lead shadow-[0_24px_60px_-30px_rgba(28,28,30,0.8)] max-xs:justify-center sm:w-auto sm:gap-8 sm:pl-7 sm:pr-6";
 
 export type CreatorChip = { username: string; displayName: string; avatarUrl: string | null };
 
@@ -21,13 +21,13 @@ export function StartButton() {
             <span className="sm:hidden">Continue with GitHub</span>
             <span className="hidden sm:inline">Create your page with GitHub</span>
           </span>
-          <SolidGlyph name="arrow-up-right" className="size-3.5 shrink-0 max-[360px]:hidden" />
+          <SolidGlyph name="arrow-up-right" className="size-3.5 shrink-0 max-xs:hidden" />
         </a>
       }
       signedIn={
         <Link href="/dashboard" className={BUTTON}>
           <span>Go to your dashboard</span>
-          <SolidGlyph name="arrow-up-right" className="size-3.5 shrink-0 max-[360px]:hidden" />
+          <SolidGlyph name="arrow-up-right" className="size-3.5 shrink-0 max-xs:hidden" />
         </Link>
       }
     />
@@ -76,7 +76,7 @@ function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; cl
           // eslint-disable-next-line @next/next/no-html-link-for-pages -- a route that leads to GitHub, not a page
           <a
             href="/api/auth/github"
-            className={`${OVERLAP} relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-selected-edge bg-lilac-soft pl-3.5 pr-4 text-[14px] font-semibold tracking-[-0.01em] text-iris-ink ring-[3px] ring-paper transition-colors hover:border-iris-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus`}
+            className={`${OVERLAP} relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-selected-edge bg-lilac-soft pl-3.5 pr-4 text-sm font-semibold text-iris-ink ring-[3px] ring-paper transition-colors hover:border-iris-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus`}
           >
             <SolidGlyph name="plus" className="size-3.5" />
             Next spot is yours

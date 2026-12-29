@@ -13,6 +13,7 @@ import { githubConfigured } from "@/lib/config";
 import { currentReferrer } from "@/lib/referral";
 import { getCurrentUser } from "@/lib/session";
 import type { User } from "@/lib/users";
+import { TextLink } from "@/components/ui/text-link";
 
 export const metadata: Metadata = {
   title: "Create your page",
@@ -25,7 +26,7 @@ function InvitedBy({ referrer }: { referrer: User | null }) {
   if (!referrer) return null;
   return (
     <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-iris/25 bg-lilac-soft py-1.5 pl-1.5 pr-4 text-sm">
-      <Avatar name={referrer.displayName || referrer.username || "?"} url={referrer.avatarUrl} className="size-7 rounded-full! text-[10px]" />
+      <Avatar name={referrer.displayName || referrer.username || "?"} url={referrer.avatarUrl} className="size-7 rounded-full! text-2xs" />
       <span>
         <span className="font-semibold">{referrer.displayName || referrer.username}</span> invited you.
       </span>
@@ -45,9 +46,9 @@ export default async function ApplyPage() {
   return (
     <div className="flex min-h-dvh flex-col">
       <AppHeader>
-        <Link href="/login" className="link-arrow whitespace-nowrap">
+        <TextLink look="arrow" href="/login" className="whitespace-nowrap">
           <span className="hidden sm:inline">Have a page?</span> Log in <ArrowUpRight className="size-3" />
-        </Link>
+        </TextLink>
       </AppHeader>
       {/* One column on phones, with the card before the offer. From md the offer sits under the introduction, and the
           two are centred together beside the card by the empty rows around them. */}
@@ -73,7 +74,7 @@ export default async function ApplyPage() {
         </div>
         <p className="mt-6 max-w-md text-sm leading-relaxed text-muted md:row-start-3 md:mt-5">
           {copy.offer}{" "}
-          <Link href="/about#lifetime-free" className="text-ink underline underline-offset-4">Read the commitment</Link>.
+          <Link href="/about#lifetime-free" className="link-inline">Read the commitment</Link>.
         </p>
       </main>
       <LegalFooter />

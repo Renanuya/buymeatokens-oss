@@ -24,6 +24,7 @@ import type { SetupSlug } from "@/lib/setup";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import paymentStyles from "@/components/payment-feedback.module.css";
 import { advanceStepAction, checkUsernameAction, claimUsernameAction, fillFromAgentAction, saveProjectAction } from "./actions";
+import { Button } from "@/components/ui/button";
 
 /** Shared by every step: where the step sits in the flow, and whether the creator is editing a finished setup. */
 export type StepNav = { back: string | null; finished: boolean };
@@ -66,7 +67,7 @@ function StepFooter({
           title="Back"
           className="group grid size-12 shrink-0 place-items-center rounded-full border border-button-edge bg-surface text-ink transition hover:border-button-hover-edge"
         >
-          <SolidGlyph name="arrow-left" className="size-[18px] transition-transform duration-300 group-hover:-translate-x-0.5" />
+          <SolidGlyph name="arrow-left" className="size-4.5 transition-transform duration-300 group-hover:-translate-x-0.5" />
         </Link>
       )}
       <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2 big-text:flex-wrap big-text:justify-end">
@@ -78,22 +79,24 @@ function StepFooter({
           </button>
         )}
         {skip && (
-          <button
+          <Button
+            look="ghost"
             type="submit"
             formAction={advanceStepAction}
             formNoValidate
             disabled={pending}
             onClick={() => setSkipping(true)}
-            className="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-muted transition hover:bg-tile hover:text-ink disabled:opacity-50 max-[360px]:px-2.5 sm:px-5"
+            className="whitespace-nowrap"
           >
             {pending && skipping && <Spinner className="size-3.5" />}
             {skip}
-          </button>
+          </Button>
         )}
-        <button
+        <Button
+          look={quiet ? "secondary" : "primary"}
           type="submit"
           disabled={pending || disabled}
-          className={`group whitespace-nowrap max-xs:gap-2 max-xs:px-5 sm:min-w-[9.5rem] big-text:whitespace-normal big-text:px-3 ${quiet ? "btn-line min-h-12 py-0" : "btn-dark"}`}
+          className="group whitespace-nowrap sm:min-w-38 big-text:whitespace-normal"
         >
           {pending && !skipping ? (
             <>
@@ -108,7 +111,7 @@ function StepFooter({
               />
             </>
           )}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -361,7 +364,7 @@ export function PaymentsStep({
   const body: Record<Method, ReactNode> = {
     paypal: (
       <>
-        <p className="text-[13px] leading-relaxed text-muted">
+        <p className="text-note leading-relaxed text-muted">
           Paid straight into your PayPal. Turn on <span className="font-semibold text-ink">PayPal account optional</span>{" "}
           under Website payments so people can pay by card without a PayPal account.
         </p>
@@ -369,10 +372,10 @@ export function PaymentsStep({
       </>
     ),
     usdc: USDC_PAUSED ? (
-      <p className="text-[13px] leading-relaxed text-muted">{USDC_PAUSED_REASON}</p>
+      <p className="text-note leading-relaxed text-muted">{USDC_PAUSED_REASON}</p>
     ) : (
       <>
-        <p className="text-[13px] leading-relaxed text-muted">
+        <p className="text-note leading-relaxed text-muted">
           USDC lands in your wallet. Use one you control (MetaMask, Coinbase Wallet, Rabby, Phantom), or an exchange
           address that accepts USDC on Base.
         </p>
@@ -402,7 +405,7 @@ export function PaymentsStep({
               key={key}
               className={`rounded-2xl border bg-surface transition duration-300 has-[>button:focus-visible]:outline-2 has-[>button:focus-visible]:outline-offset-2 has-[>button:focus-visible]:outline-focus ${
                 isOpen
-                  ? "border-button-edge shadow-[0_18px_40px_-28px_rgba(28,28,30,0.45)]"
+                  ? "border-button-edge shadow-card"
                   : on
                     ? "border-selected-edge"
                     : "border-field-edge hover:border-field-hover-edge"
@@ -425,7 +428,7 @@ export function PaymentsStep({
                   <PaymentMark method={key} className={`size-5 ${inactive ? "text-muted" : info.color}`} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={`block text-[15px] font-semibold leading-5 ${inactive ? "text-muted" : ""}`}>{info.title}</span>
+                  <span className={`block text-lead font-semibold leading-5 ${inactive ? "text-muted" : ""}`}>{info.title}</span>
                   <span className="mt-0.5 block text-xs text-muted wrap-anywhere">
                     {on ? (
                       <>
@@ -446,7 +449,7 @@ export function PaymentsStep({
                 ) : testing ? (
                   <Status state="warning" className="mx-1.25" />
                 ) : (
-                  <span className="hidden rounded-full bg-tile px-2.5 py-1 text-[11px] font-semibold text-muted sm:inline">
+                  <span className="hidden rounded-full bg-tile px-2.5 py-1 text-2xs font-semibold text-muted sm:inline">
                     {inactive ? "Inactive" : info.time}
                   </span>
                 )}

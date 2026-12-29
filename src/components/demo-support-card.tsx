@@ -46,7 +46,7 @@ function Cursor({ at, visible, pressed }: { at: Point; visible: boolean; pressed
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute left-0 top-0 z-20 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.45,0,0.2,1)]"
+      className="pointer-events-none absolute left-0 top-0 z-20 transition-[transform,opacity] duration-700 ease-in-out"
       style={{ transform: `translate(${at.x}px, ${at.y}px)`, opacity: visible ? 1 : 0 }}
     >
       {pressed && <span className="absolute -left-3 -top-3 size-6 animate-ping rounded-full bg-focus/40" />}
@@ -301,7 +301,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
         ref={cardRef}
         onPointerDown={takeOver}
         onFocusCapture={takeOver}
-        className="support-card-surface relative rounded-[18px] border border-line bg-surface p-[clamp(1rem,calc(1rem+(100vw-360px)/6),1.25rem)] text-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)]"
+        className="card support-card-surface relative p-[clamp(1rem,calc(1rem+(100vw-360px)/6),1.25rem)] text-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)]"
       >
         <div className="flex items-center gap-3">
           <Image
@@ -312,7 +312,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
             className="size-9 rounded-lg bg-lilac object-cover"
           />
           <div className="min-w-0">
-            <p className="text-balance font-display text-lg font-semibold leading-tight tracking-[-0.03em]">
+            <p className="text-balance font-display text-lg font-semibold leading-tight tracking-heading">
               Buy renanuya some AI tokens
             </p>
             <p className="mt-0.5 text-sm text-muted">1M AI tokens = ${PRICE}</p>
@@ -337,7 +337,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
                 }}
                 className={bundleTile("compact", active)}
               >
-                <span className="font-display text-base font-semibold leading-none tracking-[-0.04em] text-ink">{n}M</span>
+                <span className="font-display text-base font-semibold leading-none tracking-heading text-ink">{n}M</span>
                 <span className={`mt-1 text-sm font-medium leading-none ${active ? "text-selected-text" : "text-muted"}`}>${n * PRICE}</span>
               </button>
             );

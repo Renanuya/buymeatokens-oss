@@ -12,6 +12,7 @@ import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { hasLivePaymentMethod, hasPaymentMethod } from "@/lib/users";
 import { StepBody, StepHead } from "../step-head";
+import { IconTile } from "@/components/ui/icon-tile";
 
 export const metadata: Metadata = { title: "Your page is ready", robots: { index: false, follow: false } };
 
@@ -29,13 +30,13 @@ export default async function SetupDonePage({ searchParams }: Props) {
     return (
       <StepBody>
         <div className="flex flex-col items-center text-center">
-          <span className="setup-pop grid size-12 place-items-center rounded-[14px] bg-lilac text-ink">
+          <IconTile size="lg" tone="strong" className="setup-pop">
             <SolidGlyph name="info" className="size-6" />
-          </span>
-          <h1 className="mt-6 font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.04em] sm:text-[32px]">
+          </IconTile>
+          <h1 className="mt-6 font-display text-title font-semibold leading-[1.1] tracking-heading">
             Your page is a preview.
           </h1>
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-[15px]">
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-lead">
             {hasPaymentMethod(user)
               ? "Payments are in test mode, so no real money comes in yet."
               : "Connect a payment method to start receiving support."}

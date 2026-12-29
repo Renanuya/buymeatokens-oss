@@ -32,6 +32,7 @@ import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { USDC_PAUSED } from "@/lib/usdc-status";
 import { getUserById, hasPaymentMethod } from "@/lib/users";
+import { Button } from "@/components/ui/button";
 
 const DASHBOARD_SYNC_BUDGET_MS = 3_000;
 const RECENT_SHOWN = 5;
@@ -107,7 +108,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </Reveal>
 
       {!setupDone && (
-        <Reveal className="flex flex-col gap-6 card-inset rounded-[18px] bg-lilac md:flex-row md:items-center md:justify-between">
+        <Reveal className="flex flex-col gap-6 card-inset rounded-panel bg-lilac md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
             <p className="eyebrow flex items-center gap-2 text-ink/70">
               <span className="size-1.5 rounded-full bg-primary" />
@@ -131,7 +132,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       )}
 
       {setupDone && !hasPaymentMethod(user) && (
-        <Reveal className="flex flex-col gap-6 card-inset rounded-[18px] bg-night text-white md:flex-row md:items-center md:justify-between">
+        <Reveal className="flex flex-col gap-6 card-inset rounded-panel bg-night text-white md:flex-row md:items-center md:justify-between">
           <div>
             <p className="eyebrow flex items-center gap-2 text-white/60">
               <span className="size-1.5 rounded-full bg-fuel" />
@@ -168,7 +169,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <div className="card card-inset">
               <CardHead title="Token goal">
                 {hasGoal && (
-                  <Link href="/dashboard/settings#goal" className="text-[13px] font-semibold text-muted transition hover:text-ink">
+                  <Link href="/dashboard/settings#goal" className="text-note font-semibold text-muted transition hover:text-ink">
                     Edit
                   </Link>
                 )}
@@ -176,10 +177,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               {/* Both states share one layout, so the card keeps its height and the Your page card below doesn't
                   stretch into an empty block when there is no goal. */}
               {hasGoal ? (
-                <div className="mt-5 flex items-center gap-5 max-[360px]:gap-3.5 big-text:flex-col big-text:items-start">
+                <div className="mt-5 flex items-center gap-5 max-xs:gap-3.5 big-text:flex-col big-text:items-start">
                   <GoalRing percent={goalPercent(goalReached, user.goalUnits!)} />
                   <div className="min-w-0">
-                    <p className="font-display text-2xl font-semibold tracking-[-0.03em] tabular-nums">
+                    <p className="font-display text-2xl font-semibold tracking-heading tabular-nums">
                       {formatTokens(goalReached)} <span className="text-muted">/ {formatTokens(user.goalUnits!)}</span>
                     </p>
                     <p className="mt-1 text-sm text-muted">
@@ -193,18 +194,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   </div>
                 </div>
               ) : (
-                <div className="mt-5 flex items-center gap-5 max-[360px]:gap-3.5">
+                <div className="mt-5 flex items-center gap-5 max-xs:gap-3.5">
                   <GoalRing percent={null} />
                   <div className="min-w-0">
-                    <p className="font-display text-2xl font-semibold tracking-[-0.03em] max-[360px]:text-xl">No goal yet</p>
+                    <p className="font-display text-2xl font-semibold tracking-heading max-xs:text-xl">No goal yet</p>
                     <p className="mt-1 text-sm text-muted">A goal adds a progress bar to your page.</p>
-                    <Link
-                      href="/dashboard/settings#goal"
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-ink transition hover:text-link-hover"
-                    >
+                    <Button look="secondary" size="xs" href="/dashboard/settings#goal" className="mt-3">
                       Set a goal
                       <SolidGlyph name="arrow-right" className="size-3.5" />
-                    </Link>
+                    </Button>
                   </div>
                 </div>
               )}
@@ -214,7 +212,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <div className="card card-inset h-full">
               <CardHead title="Your page">
                 {visitors !== null && (
-                  <Link href="/dashboard/analytics" className="text-[13px] font-semibold text-muted transition hover:text-ink">
+                  <Link href="/dashboard/analytics" className="text-note font-semibold text-muted transition hover:text-ink">
                     {visitors.toLocaleString("en-US")} {visitors === 1 ? "visitor" : "visitors"} · 30 days
                   </Link>
                 )}
@@ -233,7 +231,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <Reveal delay={120} className="lg:col-span-7">
           <div className={`card card-inset flex flex-col ${shortList ? "h-full" : ""}`}>
             <CardHead title="Recent support" id="recent-support">
-              <Link href={`/${username}#supporters`} className="link-arrow text-[13px]">
+              <Link href={`/${username}#supporters`} className="link-arrow text-note">
                 See on your page <ArrowUpRight className="size-3" />
               </Link>
             </CardHead>
@@ -277,7 +275,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <Reveal delay={210}>
             <div className="card card-inset">
               <CardHead title="Payments">
-                <Link href="/dashboard/stripe" className="text-[13px] font-semibold text-muted transition hover:text-ink">
+                <Link href="/dashboard/stripe" className="text-note font-semibold text-muted transition hover:text-ink">
                   Manage
                 </Link>
               </CardHead>
@@ -287,7 +285,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   const row = "flex items-center gap-3 rounded-xl border border-line px-3 py-2.5";
                   const about = (
                     <>
-                      <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-surface">
+                      <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-surface">
                         <PaymentMark method={m.method} className={`size-4 ${m.color}`} />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -301,7 +299,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       {m.detail && !paused ? (
                         <div className={row}>
                           {about}
-                          <CheckDot on className="size-[18px]" />
+                          <CheckDot on className="size-4.5" />
                         </div>
                       ) : (
                         <Link href={`/dashboard/stripe#${m.method}`} className={`${row} group transition hover:border-button-hover-edge`}>
@@ -341,7 +339,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 function CardHead({ title, id, children }: { title: string; id?: string; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <h2 id={id} className="scroll-mt-8 font-display text-xl font-semibold tracking-[-0.03em]">
+      <h2 id={id} className="scroll-mt-8 font-display text-xl font-semibold tracking-heading">
         {title}
       </h2>
       {children}
@@ -358,7 +356,7 @@ const ringArc = (percent: number) => (percent >= 100 ? 100 : Math.max(0.1, Math.
 /** A progress ring in iris, filling in on load. Without a goal (`null`) it is the empty track with the goal mark. */
 function GoalRing({ percent }: { percent: number | null }) {
   return (
-    <div className="relative size-28 shrink-0 max-[360px]:size-24">
+    <div className="relative size-28 shrink-0 max-xs:size-24">
       <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
         <circle cx="60" cy="60" r="50" fill="none" strokeWidth="11" className="stroke-ink/[0.07]" />
         {percent !== null && percent > 0 && (
@@ -381,7 +379,7 @@ function GoalRing({ percent }: { percent: number | null }) {
           <SolidGlyph name="goal" className="size-7" />
         </span>
       ) : (
-        <p className="absolute inset-0 grid place-items-center font-display text-2xl font-semibold tracking-[-0.04em] tabular-nums">
+        <p className="absolute inset-0 grid place-items-center font-display text-2xl font-semibold tracking-heading tabular-nums">
           {percent}%
         </p>
       )}
