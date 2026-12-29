@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { keepInPlace } from "@/app/dashboard/stripe/keep-in-place";
@@ -9,29 +8,34 @@ import { StripeKeyForm } from "@/app/dashboard/stripe/stripe-key-form";
 import { UsdcAddressForm } from "@/app/dashboard/stripe/usdc-form";
 import { AgentFillFields, useAgentFill } from "@/components/agent-fill";
 import { ConsentFields, type ConsentDocuments } from "@/components/consent-fields";
-import { FormMessage, type ActionState } from "@/components/form-message";
+import { LinkText } from "@/components/copy-field";
+import { FormMessage, Message, type ActionState } from "@/components/form-message";
 import { CreatorPaymentNotice } from "@/components/payment-notices";
 import { AvailabilityLine, useAvailabilityCheck } from "@/components/use-availability-check";
 import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { PaymentMark, SolidGlyph, Spinner } from "@/components/glyph";
 import { CheckDot } from "@/components/icons";
 import { ProjectFields } from "@/components/profile-fields/project-fields";
+import { FIELD_PREFIX } from "@/components/profile-fields/shared";
 import { Chip } from "@/components/ui/chip";
-import { Status } from "@/components/ui/status";
+import { choiceClass, Field, Input, InputGroup } from "@/components/ui/field";
+import { IconButton } from "@/components/ui/icon-button";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Pill, Status } from "@/components/ui/status";
 import type { KnownProject, PageDetails } from "@/lib/agent-fill";
 import type { RepoSuggestion } from "@/lib/github";
 import type { SetupSlug } from "@/lib/setup";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import paymentStyles from "@/components/payment-feedback.module.css";
 import { advanceStepAction, checkUsernameAction, claimUsernameAction, fillFromAgentAction, saveProjectAction } from "./actions";
-import { Button } from "@/components/ui/button";
+import { Button, Working } from "@/components/ui/button";
 
 /** Shared by every step: where the step sits in the flow, and whether the creator is editing a finished setup. */
 export type StepNav = { back: string | null; finished: boolean };
 
 /**
- * The same bar under every step: a round back button on the left; "skip" and the main button on the right.
- * All three are 48px tall, the height of the site's btn-dark.
+ * The same bar under every step: a round back button on the left; "skip" and the main button on the right, all 44px
+ * tall. When they don't fit on one line, the main button takes one of its own, above the other two.
  */
 function StepFooter({
   step,
@@ -58,19 +62,15 @@ function StepFooter({
   const label = nav.finished ? (step === "payments" ? "Done" : "Save") : submitLabel;
   const skip = nav.finished ? undefined : skipLabel;
   return (
-    <div className="mt-8 flex items-center gap-3 border-t border-line pt-6 big-text:flex-wrap">
+    <div className="mt-8 flex flex-wrap-reverse items-center gap-x-2 gap-y-3 border-t border-line pt-6">
       <input type="hidden" name="step" value={step} />
-      {nav.back && (
-        <Link
-          href={nav.back}
-          aria-label="Back"
-          title="Back"
-          className="group grid size-12 shrink-0 place-items-center rounded-full border border-button-edge bg-surface text-ink transition hover:border-button-hover-edge"
-        >
-          <SolidGlyph name="arrow-left" className="size-4.5 transition-transform duration-300 group-hover:-translate-x-0.5" />
-        </Link>
-      )}
-      <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2 big-text:flex-wrap big-text:justify-end">
+      {/* This part takes nearly all the free room, so the main button only grows on a line of its own. */}
+      <div className="flex grow-999 items-center justify-between gap-2">
+        {nav.back && (
+          <IconButton href={nav.back} label="Back" title="Back" size="xl" shape="round" tone="outline" className="group">
+            <SolidGlyph name="arrow-left" className="size-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
+          </IconButton>
+        )}
         {skip && (
           // Enter in a field presses the form's first submit button. This unseen copy of the main button comes before
           // Skip, so Enter checks and saves the step; only a click on Skip skips it.
@@ -81,38 +81,46 @@ function StepFooter({
         {skip && (
           <Button
             look="ghost"
+            size="md"
             type="submit"
             formAction={advanceStepAction}
             formNoValidate
             disabled={pending}
             onClick={() => setSkipping(true)}
-            className="whitespace-nowrap"
+            className="ml-auto"
           >
-            {pending && skipping && <Spinner className="size-3.5" />}
-            {skip}
+            {/* The spinner takes the word's place: beside it, the row would no longer fit on a phone and jump. */}
+            {pending && skipping ? (
+              <>
+                <Spinner />
+                <span className="sr-only">{skip}</span>
+              </>
+            ) : (
+              skip
+            )}
           </Button>
         )}
-        <Button
-          look={quiet ? "secondary" : "primary"}
-          type="submit"
-          disabled={pending || disabled}
-          className="group whitespace-nowrap sm:min-w-38 big-text:whitespace-normal"
-        >
-          {pending && !skipping ? (
-            <>
-              <Spinner /> Saving
-            </>
-          ) : (
-            <>
-              {label}
-              <SolidGlyph
-                name={nav.finished ? "check" : "arrow-right"}
-                className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
-              />
-            </>
-          )}
-        </Button>
       </div>
+      <Button
+        look={quiet ? "secondary" : "primary"}
+        size="md"
+        type="submit"
+        disabled={pending || disabled}
+        aria-busy={(pending && !skipping) || undefined}
+        className="group grow sm:min-w-38"
+      >
+        {pending && !skipping ? (
+          <Working size="md">Saving</Working>
+        ) : (
+          <>
+            {label}
+            <SolidGlyph
+              name={nav.finished ? "check" : "arrow-right"}
+              className="size-4 transition-transform duration-300 group-hover:translate-x-0.5"
+            />
+          </>
+        )}
+      </Button>
     </div>
   );
 }
@@ -155,7 +163,7 @@ export function NameStep({
     <form action={action} onInput={onInput} className="stagger mt-8 space-y-6">
       <div>
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-          <label htmlFor="username" className="text-sm font-medium text-ink">
+          <label htmlFor="username" className="label mb-0">
             Your link
           </label>
           {!claimed && suggestions.length > 0 && (
@@ -177,24 +185,21 @@ export function NameStep({
           )}
         </div>
         {claimed ? (
-          <div className="flex items-center gap-3 rounded-xl border border-line bg-paper px-3.5 py-2.5 text-sm">
+          <div className="flex h-11 items-center gap-2 rounded-xl border border-line bg-paper px-3.5 text-sm">
             <SolidGlyph name="lock" className="size-4 shrink-0 text-muted" />
-            <span className="min-w-0 flex-1 truncate">
+            <LinkText className="flex-1">
               <span className="text-muted">{host}/</span>
               <span className="font-semibold text-ink">{claimed}</span>
-            </span>
-            <span className="inline-flex shrink-0 items-center gap-1.5 font-sans text-xs font-semibold text-ink">
+            </LinkText>
+            <span className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-ink">
               <CheckDot on /> Yours
             </span>
           </div>
         ) : (
           <>
-            <div
-              className={`flex items-center gap-2 rounded-xl border bg-surface px-3.5 py-2.5 text-sm transition focus-within:ring-4 max-xs:flex-wrap max-xs:gap-y-0 ${
-                taken ? "border-danger-edge focus-within:border-danger-focus focus-within:ring-danger-ring" : "border-field-edge focus-within:border-focus focus-within:ring-focus/15"
-              }`}
-            >
-              <span className="select-none whitespace-nowrap text-muted max-xs:basis-full max-xs:wrap-anywhere max-xs:whitespace-normal max-xs:text-xs">{host}/</span>
+            {/* On the narrowest phones the site's address goes on a line of its own, above what's typed. */}
+            <InputGroup invalid={taken} className="gap-x-2 px-3.5 max-xs:flex-wrap max-xs:py-2">
+              <span className={`text-muted max-xs:basis-full max-xs:wrap-anywhere max-xs:whitespace-normal ${FIELD_PREFIX}`}>{host}/</span>
               {/* Links are saved in small letters, so the field shows what's typed that way. */}
               <input
                 ref={usernameInput}
@@ -211,13 +216,13 @@ export function NameStep({
                 spellCheck={false}
                 aria-describedby="username-status"
                 aria-invalid={taken || undefined}
-                className="-ml-2 w-full min-w-0 bg-transparent font-semibold lowercase text-ink outline-none placeholder:font-normal placeholder:text-placeholder max-xs:ml-0 max-xs:w-0 max-xs:flex-1"
+                className="-ml-2 w-full min-w-0 self-stretch bg-transparent text-sm font-semibold lowercase max-md:text-base pointer-coarse:text-base text-ink outline-none placeholder:font-normal placeholder:text-placeholder max-xs:ml-0 max-xs:w-0 max-xs:flex-1"
               />
               {/* The line under the field says how the check went; the field only shows that it's checking. */}
               <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
-                {value && !status ? <Spinner className="size-3.5 text-muted" /> : null}
+                {value && !status ? <Spinner className="size-4 text-muted" /> : null}
               </span>
-            </div>
+            </InputGroup>
             <div id="username-status" aria-live="polite" className={value ? "mt-2" : "sr-only"}>
               {value ? <AvailabilityLine status={status} retry={retry} inputId="username" /> : null}
             </div>
@@ -227,21 +232,11 @@ export function NameStep({
       {/* The answer sits 8px under the form's last field, like every message. */}
       <div>
         <div className="space-y-6">
-          <div>
-            <label htmlFor="displayName" className="label">
-              Display name
-            </label>
-            <input
-              id="displayName"
-              name="displayName"
-              required
-              maxLength={60}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="field"
-            />
-            <p className="mt-2 text-xs text-muted">Your name or your project&apos;s. You can change it later.</p>
-          </div>
+          <Field id="displayName" label="Display name" hint="Your name or your project's. You can change it later.">
+            {(control) => (
+              <Input {...control} name="displayName" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+            )}
+          </Field>
           {!claimed && legalDocuments && <ConsentFields documents={legalDocuments} onChange={setConsentReady} />}
         </div>
         <FormMessage state={state} className="mt-2" />
@@ -403,13 +398,8 @@ export function PaymentsStep({
           return (
             <div
               key={key}
-              className={`rounded-2xl border bg-surface transition duration-300 has-[>button:focus-visible]:outline-2 has-[>button:focus-visible]:outline-offset-2 has-[>button:focus-visible]:outline-focus ${
-                isOpen
-                  ? "border-button-edge shadow-card"
-                  : on
-                    ? "border-selected-edge"
-                    : "border-field-edge hover:border-field-hover-edge"
-              }`}
+              // Lilac once people can pay with it, but not while it's open: the form in it stays on the card's own colour.
+              className={`has-[>button:focus-visible]:outline-2 has-[>button:focus-visible]:outline-offset-2 has-[>button:focus-visible]:outline-focus ${choiceClass(on && !isOpen)}`}
             >
               <button
                 type="button"
@@ -422,13 +412,13 @@ export function PaymentsStep({
                   if (!isOpen) setOpens((count) => ({ ...count, [key]: count[key] + 1 }));
                   setOpen(isOpen ? null : key);
                 }}
-                className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left outline-none"
+                className="flex w-full items-center gap-3 px-4 py-3.5 text-left outline-none"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-surface">
-                  <PaymentMark method={key} className={`size-5 ${inactive ? "text-muted" : info.color}`} />
-                </span>
+                <IconTile size="sm" tone="quiet">
+                  <PaymentMark method={key} className={`size-4 ${inactive ? "text-muted" : info.color}`} />
+                </IconTile>
                 <span className="min-w-0 flex-1">
-                  <span className={`block text-lead font-semibold leading-5 ${inactive ? "text-muted" : ""}`}>{info.title}</span>
+                  <span className={`block text-sm font-semibold leading-5 ${inactive ? "text-muted" : ""}`}>{info.title}</span>
                   <span className="mt-0.5 block text-xs text-muted wrap-anywhere">
                     {on ? (
                       <>
@@ -445,17 +435,17 @@ export function PaymentsStep({
                   </span>
                 </span>
                 {on ? (
-                  <CheckDot on className="setup-pop size-5" />
+                  <CheckDot on className="setup-pop size-4" />
                 ) : testing ? (
-                  <Status state="warning" className="mx-1.25" />
+                  <Status state="warning" className="mx-0.75" />
                 ) : (
-                  <span className="hidden rounded-full bg-tile px-2.5 py-1 text-2xs font-semibold text-muted sm:inline">
+                  <Pill tone="quiet" className="max-sm:hidden">
                     {inactive ? "Inactive" : info.time}
-                  </span>
+                  </Pill>
                 )}
                 <SolidGlyph
                   name="chevron-down"
-                  className={`size-4 shrink-0 text-muted transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+                  className={`size-3 shrink-0 text-muted transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
                 />
               </button>
               <div id={`method-${key}`} className={`expand ${paymentStyles.panel}`} data-open={isOpen ? "" : undefined} inert={!isOpen}>
@@ -472,10 +462,9 @@ export function PaymentsStep({
         {/* Folds away once people can pay, instead of vanishing in one frame. */}
         <div className={`expand ${paymentStyles.panel}`} data-open={anyConnected ? undefined : ""} aria-hidden={anyConnected || undefined}>
           <div>
-            <p className="mt-5 flex items-start gap-2.5 text-xs leading-relaxed text-muted">
-              <SolidGlyph name="info" className="mt-px size-4 shrink-0" />
+            <Message tone="info" className="mt-5">
               You can do this later. Your page goes up either way, but nobody can pay you until a method is connected.
-            </p>
+            </Message>
           </div>
         </div>
         <StepFooter step="payments" nav={nav} submitLabel={anyConnected ? "Finish" : "Skip for now"} quiet={!anyConnected} />

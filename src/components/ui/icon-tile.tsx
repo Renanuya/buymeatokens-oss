@@ -1,11 +1,16 @@
 import type { ComponentProps } from "react";
 
 const SIZES = { sm: "size-9 rounded-lg", lg: "size-12 rounded-xl" } as const;
-const TONES = { soft: "bg-lilac-soft text-accent-text", strong: "bg-lilac text-ink" } as const;
+const TONES = {
+  soft: "bg-lilac-soft text-accent-text",
+  strong: "bg-lilac text-ink",
+  /** Gray, for something that is off or missing. */
+  quiet: "bg-tile text-muted",
+} as const;
 
 /**
- * The lilac square behind an icon: "sm" (36px) in a row of text, "lg" (48px) on its own. The icon is the child, a
- * filled `SolidGlyph` in new work. Decorative, so screen readers skip it. `className` is for layout only.
+ * The square behind an icon: "sm" (36px) in a row of text, with a 16px icon, or "lg" (48px) on its own, with a 20px
+ * one. The icon is the child, a `SolidGlyph`. Decorative, so screen readers skip it. `className` is for layout only.
  */
 export function IconTile({
   size,

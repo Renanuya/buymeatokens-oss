@@ -36,7 +36,7 @@ export function TabLinks({
   const section = variant === "section";
   const layout = section
     ? `grid auto-cols-fr grid-flow-col border-b border-line sm:flex ${items.length % 2 === 0 ? "big-text:grid-flow-row big-text:grid-cols-2" : "big-text:flex big-text:flex-wrap"}`
-    : `flex w-fit max-w-full flex-wrap rounded-3xl ${TRACK}`;
+    : `flex w-fit max-w-full flex-wrap rounded-panel sm:rounded-full ${TRACK}`;
   const option = section ? sectionOption : trackOption;
   return (
     <nav aria-label={label} className={`${layout}${className ? ` ${className}` : ""}`}>

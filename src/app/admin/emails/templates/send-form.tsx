@@ -13,8 +13,8 @@ export function TestSendForm({ userId, testTo, kind }: { userId: string; testTo:
     <form action={action}>
       <input type="hidden" name="userId" value={userId} />
       <input type="hidden" name="kind" value={kind} />
-      <SubmitButton pendingText="Sending…" look="secondary" size="md">Send me a test</SubmitButton>
-      <p className="mt-2 text-sm text-muted wrap-anywhere">Goes to {testTo}, once per template and design.</p>
+      <SubmitButton pendingText="Sending…" look="secondary" size="sm">Send me a test</SubmitButton>
+      <p className="hint wrap-anywhere">Goes to {testTo}, once per template and design.</p>
       <FormMessage state={state} className="mt-2" />
     </form>
   );

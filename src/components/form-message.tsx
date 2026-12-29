@@ -7,11 +7,14 @@ export type ActionState = { error?: string; message?: string };
 const TONES = {
   error: { icon: "alert", iconClass: "text-danger-icon", textClass: "text-danger-text" },
   success: { icon: "check", iconClass: "text-accent-text", textClass: "text-ink" },
+  info: { icon: "info", iconClass: "text-muted", textClass: "text-muted" },
+  warning: { icon: "alert", iconClass: "text-warning-icon", textClass: "text-warning-text" },
 } as const satisfies Record<string, { icon: SolidGlyphName; iconClass: string; textClass: string }>;
 
 /**
- * The site's one way to show an error or a result: a small filled icon and the text, with no box around it. Errors are
- * red, results iris. The icon stays on the first line when the text wraps.
+ * The site's one way to show an error, a result or a short note: a small filled icon and the text, with no box around
+ * it. Errors are red, results iris, notes gray, and a
+ * warning (money can get lost) amber. A note that needs a box of its own is a Notice. The icon stays on the first line when the text wraps.
  *
  * Where it goes, everywhere:
  * - Under a field, a row of fields or a form: 8px below it (className="mt-2"), as wide as the form, and the last child

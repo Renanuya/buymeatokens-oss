@@ -134,7 +134,7 @@ describe("the token goal while Other is being typed in", () => {
   it("shows the focus on the whole Other tile, and gives the reset options the amounts' look in both themes", () => {
     const all = goal().render();
     const tile = all.find((e) => e.type === "label")!;
-    expect(tile.props.className).toContain("has-[:focus-visible]:outline-focus");
+    expect(tile.props.className).toContain("has-[input:focus]:border-focus has-[input:focus]:ring-4");
     const resets = all.filter((e) => e.type === "button" && ["Monthly", "Never"].includes(text(e)));
     expect(resets.map((e) => [text(e), /\bsupport-card-tile\b/.test(e.props.className), e.props.className.includes("support-card-tile-selected")]).sort()).toEqual([
       ["Monthly", true, true],

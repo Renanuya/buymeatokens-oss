@@ -5,8 +5,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { likeSupportAction, replyToSupportAction, type ThreadResult } from "@/app/dashboard/support-actions";
 import { Message } from "@/components/form-message";
-import { SolidGlyph, Spinner } from "@/components/glyph";
-import { Button } from "@/components/ui/button";
+import { SolidGlyph } from "@/components/glyph";
+import { Button, Working } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/field";
 import { timeAgo } from "@/lib/format";
 
 const REPLY_MAX = 500;
@@ -106,8 +107,8 @@ export function SupportThread({
               aria-pressed={liked}
               disabled={pending}
             >
-              <span key={String(liked)} className={liked ? "setup-pop text-accent-text dark-theme:text-fuel-text" : ""}>
-                <SolidGlyph name="heart" className="size-4" />
+              <span key={String(liked)} className={liked ? "setup-pop" : ""}>
+                <SolidGlyph name="heart" className="size-3" />
               </span>
               {liked ? "Liked" : "Like"}
             </Button>
@@ -121,7 +122,7 @@ export function SupportThread({
                   setEditing(true);
                 }}
               >
-                <SolidGlyph name="reply" className="size-4" />
+                <SolidGlyph name="reply" className="size-3" />
                 Reply
               </Button>
             )}
@@ -136,7 +137,7 @@ export function SupportThread({
               if (draft.trim()) save(draft);
             }}
           >
-            <textarea
+            <Textarea
               autoFocus
               rows={2}
               maxLength={REPLY_MAX}
@@ -148,7 +149,7 @@ export function SupportThread({
               }}
               placeholder={`Reply to ${supporterName || "your supporter"}…`}
               aria-label="Your reply"
-              className="field resize-none text-sm"
+              className="resize-none"
             />
             <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
               <span className="mr-auto text-xs tabular-nums text-muted">
@@ -160,9 +161,8 @@ export function SupportThread({
                 <Button look="ghost" size="xs" type="button" onClick={() => setEditing(false)}>
                   Cancel
                 </Button>
-                <Button look="primary" size="xs" type="submit" disabled={pending || !draft.trim()}>
-                  {pending && <Spinner className="size-3" />}
-                  {reply ? "Save" : "Reply"}
+                <Button look="primary" size="xs" type="submit" disabled={pending || !draft.trim()} aria-busy={pending || undefined}>
+                  {pending ? <Working size="xs">{reply ? "Save" : "Reply"}</Working> : reply ? "Save" : "Reply"}
                 </Button>
               </div>
             </div>
@@ -173,10 +173,10 @@ export function SupportThread({
       {reply && !editing && (
         <div data-support-reply role="group" aria-label={`Reply from ${creator.name} to ${supporterName || "supporter"}`} className="support-reply rise-in mt-3 min-w-0 pl-5">
           <p className="support-reply-meta flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm leading-5">
-            <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{creator.name}</span>
+            <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{creator.name}</span>
             {repliedAt && <span className="text-xs text-muted" suppressHydrationWarning>{timeAgo(repliedAt)}</span>}
           </p>
-          <p className="support-reply-message mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-ink/85 [overflow-wrap:anywhere]">
+          <p className="support-reply-message mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-prose [overflow-wrap:anywhere]">
             {reply}
           </p>
           {owner && asking && (
@@ -189,9 +189,8 @@ export function SupportThread({
               className="mt-2 flex flex-wrap items-center gap-2"
             >
               <span className="mr-1 text-sm text-ink">Delete this reply?</span>
-              <Button look="danger" size="xs" type="button" disabled={pending} onClick={() => save("")}>
-                {pending && <Spinner className="size-3" />}
-                Delete
+              <Button look="danger" size="xs" type="button" disabled={pending} aria-busy={pending || undefined} onClick={() => save("")}>
+                {pending ? <Working size="xs">Delete</Working> : "Delete"}
               </Button>
               <Button look="ghost" size="xs" type="button" autoFocus disabled={pending} onClick={keepReply}>
                 Cancel

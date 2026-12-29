@@ -1,3 +1,5 @@
+import { Status } from "@/components/ui/status";
+import { TextLink } from "@/components/ui/text-link";
 import { timeAgo } from "@/lib/format";
 import type { CreatorReadmeSummary } from "@/lib/readme-status";
 
@@ -11,8 +13,11 @@ export function CreatorReadmeStatus({ check, setupDoneAt }: { check: CreatorRead
     : check?.phase === "recent" ? "Checking recent repositories" : "Check queued";
   return (
     <div className="space-y-1 text-sm">
-      <p className="font-semibold">{label}</p>
-      {check?.matchedRepo && <a href={`https://github.com/${check.matchedRepo}`} target="_blank" rel="noreferrer" className="block break-all text-accent-text hover:underline">{check.matchedRepo}</a>}
+      <p className="flex items-center gap-2">
+        <Status state={check?.status === "integrated" ? "on" : check?.status === "check_failed" ? "warning" : "off"} />
+        {label}
+      </p>
+      {check?.matchedRepo && <TextLink look="inline" href={`https://github.com/${check.matchedRepo}`} target="_blank" rel="noreferrer" className="block break-all">{check.matchedRepo}</TextLink>}
       {check?.completedAt !== null && check?.completedAt !== undefined && <p className="text-muted">Checked {timeAgo(check.completedAt)}</p>}
     </div>
   );

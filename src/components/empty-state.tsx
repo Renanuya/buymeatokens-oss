@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Card } from "./ui/card";
+import { Heading } from "./ui/heading";
 import { IconTile } from "./ui/icon-tile";
 
 type Props = {
@@ -15,21 +17,21 @@ type Props = {
 export function EmptyState({ title, hint, children, variant = "card", icon }: Props) {
   if (variant === "inline") {
     return (
-      <div className="mt-6 flex grow flex-col items-center justify-center rounded-2xl border border-dashed border-line px-3 py-10 text-center sm:px-6">
+      <div className="mt-6 flex grow flex-col items-center justify-center rounded-xl border border-dashed border-line px-3 py-10 text-center sm:px-6">
         <IconTile size="lg" tone="strong">
           {icon}
         </IconTile>
         <p className="mt-4 font-semibold">{title}</p>
-        <p className="mt-1 max-w-xs text-sm text-muted">{hint}</p>
+        <p className="mt-2 max-w-xs text-sm text-muted">{hint}</p>
         {children}
       </div>
     );
   }
   return (
-    <div className="card mt-8 p-8 text-center sm:p-12">
-      <p className="font-display text-xl font-semibold tracking-heading">{title}</p>
+    <Card inset="none" className="mt-6 p-8 text-center sm:p-12">
+      <Heading as="p" size="card">{title}</Heading>
       <p className="mt-2 text-sm text-muted">{hint}</p>
       <div className="mt-5 flex justify-center">{children}</div>
-    </div>
+    </Card>
   );
 }

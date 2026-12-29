@@ -29,7 +29,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
           <DashboardNav inline />
           <div className="ml-auto flex items-center gap-2.5">
             <Button look="secondary" size="sm" href={`/${user.username}`} className="hidden sm:inline-flex">
-              View my page <ArrowUpRight className="size-3" />
+              View my page <ArrowUpRight />
             </Button>
             <AccountMenu
               name={user.displayName || user.username!}

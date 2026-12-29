@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
+import { Heading } from "@/components/ui/heading";
+import { IconButton } from "@/components/ui/icon-button";
 import { BIO_MAX_LENGTH } from "@/lib/profile";
 import { AiDraftButton, AiDraftNote, useAiDraft, type AiDraftSource } from "./ai-draft";
 import { Counter, useGrowingTextarea } from "./shared";
@@ -67,22 +69,22 @@ export function DescriptionField({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-title">{heading}</h2>
+        <Heading size="section">{heading}</Heading>
         <div className="flex flex-wrap items-center gap-1.5">
           <div role="toolbar" aria-label="Formatting" className="flex items-center">
             {MARKDOWN_TOOLS.map((tool, i) => (
               <span key={tool.name} className="flex items-center">
                 {(i === 2 || i === 3) && <span aria-hidden className="mx-1 h-4 w-px bg-line" />}
-                <button
-                  type="button"
+                <IconButton
+                  size="sm"
+                  tone="inset"
                   title={tool.shortcut ? `${tool.name} (Ctrl+${tool.shortcut.toUpperCase()})` : tool.name}
-                  aria-label={tool.name}
+                  label={tool.name}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => format(tool)}
-                  className="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-tile-active hover:text-ink hover:shadow-raised"
                 >
-                  <SolidGlyph name={tool.icon} className="size-4" />
-                </button>
+                  <SolidGlyph name={tool.icon} />
+                </IconButton>
               </span>
             ))}
           </div>
@@ -117,7 +119,7 @@ export function DescriptionField({
           }}
           aria-describedby={ai.error || ai.drafted ? "bio-help bio-count" : "bio-count"}
           placeholder={placeholder}
-          className={`block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-lg leading-relaxed text-ink/85 outline-none placeholder:text-placeholder ${
+          className={`block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-lg leading-relaxed text-prose outline-none placeholder:text-placeholder ${
             ai.status === "reading" ? "ai-sheen" : ""
           }`}
         />

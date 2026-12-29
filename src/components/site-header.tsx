@@ -32,12 +32,12 @@ export function SiteHeader() {
             <SignedInSwitch
               signedOut={
                 <>
-                  <Link href="/login" className="hidden whitespace-nowrap text-note font-medium transition hover:opacity-60 md:block">
+                  <Link href="/login" className="hidden whitespace-nowrap text-note font-medium transition hover:text-link-hover md:block">
                     Log in
                   </Link>
                   <Button look="primary" size="sm" href="/apply" className={CTA}>
                     <span className="sm:hidden">Create page</span>
-                    <span className="hidden sm:inline">Create your page</span> <ArrowUpRight className="size-3" />
+                    <span className="hidden sm:inline">Create your page</span> <ArrowUpRight />
                   </Button>
                   <MobileMenu
                     links={[
@@ -51,7 +51,7 @@ export function SiteHeader() {
               signedIn={
                 <>
                   <Button look="primary" size="sm" href="/dashboard" className={CTA}>
-                    Dashboard <ArrowUpRight className="size-3" />
+                    Dashboard <ArrowUpRight />
                   </Button>
                   <MobileMenu links={[...LINKS, { href: "/dashboard", label: "Dashboard", className: WITH_BUTTON }]} />
                 </>

@@ -13,11 +13,11 @@ export function GithubSignInButton({
 }) {
   return (
     <Button look="primary" size="xl" href={href} className={className}>
-      <span className="inline-flex items-center gap-3 max-xs:gap-2">
+      <span className="inline-flex items-center gap-2">
         <GitHubIcon />
         {label}
       </span>
-      <ArrowUpRight className="size-3.5 max-xs:hidden" />
+      <ArrowUpRight className="size-3 shrink-0 max-xs:hidden" />
     </Button>
   );
 }

@@ -42,7 +42,7 @@ export function HeaderTabs({ label, items, inline, oneRow = "lg" }: { label: str
       className={
         inline
           ? `hidden gap-7 self-stretch ${oneRow === "xl" ? "xl:flex" : "lg:flex"}`
-          : `wrap flex gap-4 overflow-x-auto overflow-y-hidden border-t border-line sm:gap-7 ${oneRow === "xl" ? "xl:hidden" : "lg:hidden"}`
+          : `wrap flex gap-3 overflow-x-auto overflow-y-hidden border-t border-line sm:gap-7 ${oneRow === "xl" ? "xl:hidden" : "lg:hidden"}`
       }
     >
       {items.map((item) => {
@@ -52,12 +52,12 @@ export function HeaderTabs({ label, items, inline, oneRow = "lg" }: { label: str
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`group -mb-px flex items-center whitespace-nowrap border-b-2 text-note font-semibold outline-none transition ${
+            className={`group -mb-px flex items-center whitespace-nowrap border-b-2 text-sm font-semibold outline-none transition ${
               inline ? "" : "py-3.5"
-            } ${active ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"}`}
+            } ${active ? "border-selected-edge text-selected-text" : "border-transparent text-muted hover:text-ink"}`}
           >
             {/* The ring is on the text: around the whole tab, the scrolling row would cut it off. */}
-            <span className="rounded-sm outline-offset-4 outline-focus group-focus-visible:outline-2">{item.label}</span>
+            <span className="rounded-lg outline-offset-4 outline-focus group-focus-visible:outline-2">{item.label}</span>
             {Boolean(item.count) && <Pill tone="accent" className="ml-1.5">{item.count!.toLocaleString("en-US")}</Pill>}
           </Link>
         );

@@ -6,6 +6,8 @@ import { CopyFailure } from "@/components/copy-failure";
 import { SolidGlyph } from "@/components/glyph";
 import { copyToClipboard } from "@/lib/clipboard";
 import type { BadgeCopyKind } from "@/lib/creator-activity";
+import { buttonClass, type ButtonSize } from "./button";
+import { iconButtonClass, type IconButtonLook } from "./icon-button";
 
 type CopyOptions = {
   /** The text that goes to the clipboard. */
@@ -71,12 +73,11 @@ export function useCopy({ value, badgeStyle, resetAfter }: CopyOptions & { reset
 }
 
 /** A copy button with a text label, which reads "Copied" for a moment. */
-export function CopyButton({ value, label = "Copy", badgeStyle, ...props }: CopyOptions & { label?: string } & Omit<ComponentProps<"button">, Owned | "className">) {
+export function CopyButton({ value, label = "Copy", badgeStyle, size = "sm", ...props }: CopyOptions & { label?: string; size?: ButtonSize } & Omit<ComponentProps<"button">, Owned | "className">) {
   const { copied, trigger, feedback } = useCopy({ value, badgeStyle, resetAfter: 1500 });
   return (
     <span className="inline-flex shrink-0">
-      <button {...props} {...trigger}
-        className="btn-line btn-sm">
+      <button {...props} {...trigger} className={buttonClass("secondary", size)}>
         {copied ? "Copied" : label}
       </button>
       {feedback}
@@ -85,19 +86,20 @@ export function CopyButton({ value, label = "Copy", badgeStyle, ...props }: Copy
 }
 
 /**
- * A square copy button: the copy icon flips to a check for a moment. The label is for the tooltip and screen
- * readers. Same height as a field. Unlike elsewhere in ui/, `className` replaces the default size, border and colours:
- * the button also sits inside fields and previews that need their own.
+ * An IconButton that copies: its icon flips to a check for a moment. The label is for the tooltip and screen readers.
+ * On its own it is as high as the field beside it; inside a field or a preview, give it a smaller `size` and a `tone`.
  */
 export function CopyIconButton({
   value,
   label = "Copy",
   badgeStyle,
-  className = "size-[42px] rounded-xl border border-button-edge bg-surface hover:border-button-hover-edge",
+  size = "xl",
+  shape,
+  tone = "outline",
   ...props
 }: CopyOptions & {
   label?: string;
-} & Omit<ComponentProps<"button">, Owned | "title" | "aria-label">) {
+} & IconButtonLook & Omit<ComponentProps<"button">, Owned | "title" | "aria-label" | "className">) {
   const { copied, failed, trigger, feedback } = useCopy({ value, badgeStyle, resetAfter: 1600 });
   const name = copied ? "Copied" : failed ? "Copy failed. Try again." : label;
   return (
@@ -107,7 +109,7 @@ export function CopyIconButton({
         {...trigger}
         title={name}
         aria-label={name}
-        className={`relative grid shrink-0 place-items-center text-ink transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${copied ? "text-accent-text!" : ""} ${className}`}
+        className={`relative ${iconButtonClass({ size, shape, tone })} ${copied ? "text-accent-text!" : ""}`.trimEnd()}
       >
         <SolidGlyph
           name="copy"

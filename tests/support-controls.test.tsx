@@ -21,7 +21,7 @@ describe("support payment controls", () => {
       expect(bundleTile(size, true)).toContain("choice-selected");
       expect(bundleTile(size, false)).not.toContain("choice-selected");
       for (const picked of [true, false]) {
-        expect(bundleTile(size, picked)).toContain("focus-visible:outline-dashed focus-visible:outline-offset-2");
+        expect(bundleTile(size, picked)).toContain("focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus");
       }
     }
   });

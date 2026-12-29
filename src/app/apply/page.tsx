@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { LegalFooter } from "@/components/legal-footer";
@@ -13,6 +12,7 @@ import { githubConfigured } from "@/lib/config";
 import { currentReferrer } from "@/lib/referral";
 import { getCurrentUser } from "@/lib/session";
 import type { User } from "@/lib/users";
+import { Card } from "@/components/ui/card";
 import { TextLink } from "@/components/ui/text-link";
 
 export const metadata: Metadata = {
@@ -25,8 +25,8 @@ export const dynamic = "force-dynamic";
 function InvitedBy({ referrer }: { referrer: User | null }) {
   if (!referrer) return null;
   return (
-    <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-iris/25 bg-lilac-soft py-1.5 pl-1.5 pr-4 text-sm">
-      <Avatar name={referrer.displayName || referrer.username || "?"} url={referrer.avatarUrl} className="size-7 rounded-full! text-2xs" />
+    <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-line bg-lilac-soft py-1.5 pl-1.5 pr-4 text-sm">
+      <Avatar name={referrer.displayName || referrer.username || "?"} url={referrer.avatarUrl} size="xs" round />
       <span>
         <span className="font-semibold">{referrer.displayName || referrer.username}</span> invited you.
       </span>
@@ -47,7 +47,7 @@ export default async function ApplyPage() {
     <div className="flex min-h-dvh flex-col">
       <AppHeader>
         <TextLink look="arrow" href="/login" className="whitespace-nowrap">
-          <span className="hidden sm:inline">Have a page?</span> Log in <ArrowUpRight className="size-3" />
+          <span className="hidden sm:inline">Have a page?</span> Log in <ArrowUpRight />
         </TextLink>
       </AppHeader>
       {/* One column on phones, with the card before the offer. From md the offer sits under the introduction, and the
@@ -56,25 +56,25 @@ export default async function ApplyPage() {
         <div className="md:row-start-2">
           <InvitedBy referrer={referrer} />
           <p className="eyebrow">{copy.label}</p>
-          <h1 className="display mt-4 text-display md:mt-6">
+          <h1 className="display mt-4 text-display">
             Create your
             <br />
             page.
           </h1>
-          <p className="mt-4 max-w-md text-lg leading-relaxed text-ink/75 md:mt-6">
+          <p className="mt-4 max-w-md text-lg leading-relaxed text-prose md:mt-6">
             People buy you AI tokens, the money goes straight to you. No platform fee. Setup takes about three minutes.
           </p>
         </div>
-        <div className="card mt-6 space-y-5 p-6 sm:p-8 md:col-start-2 md:row-span-full md:mt-0 md:self-center">
+        <Card inset="standard" className="mt-6 space-y-5 md:col-start-2 md:row-span-full md:mt-0 md:self-center">
           <GithubSignInNote />
           <GithubSignInButton href={githubConfigured() ? "/api/auth/github" : "/login"} />
           <p className="text-sm leading-relaxed text-muted">
             Next, pick your page name and project, then choose how you get paid. The rest of your page can wait.
           </p>
-        </div>
+        </Card>
         <p className="mt-6 max-w-md text-sm leading-relaxed text-muted md:row-start-3 md:mt-5">
           {copy.offer}{" "}
-          <Link href="/about#lifetime-free" className="link-inline">Read the commitment</Link>.
+          <TextLink look="inline" href="/about#lifetime-free">Read the commitment</TextLink>.
         </p>
       </main>
       <LegalFooter />

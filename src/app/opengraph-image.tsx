@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { CoinMark } from "@/components/coin-mark";
+import { CoinMark, PREVIEW_PADDING, PreviewLogo } from "@/components/coin-mark";
 import { PALETTE } from "@/lib/palette";
 
 // The link preview (Instagram, X, iMessage, Discord...). Without it, apps grab the first photo on the page,
@@ -11,7 +11,7 @@ export const alt = "buymeatokens: You ship the code. They cover the AI tokens.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const { ink: INK, iris: IRIS, muted: MUTED, surface: SURFACE } = PALETTE.light;
+const { "accent-text": ACCENT, ink: INK, iris: IRIS, muted: MUTED, paper: PAPER } = PALETTE.light;
 
 export default async function Image() {
   const [bold, semibold] = await Promise.all([
@@ -28,18 +28,15 @@ export default async function Image() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: SURFACE,
-          padding: "64px 72px",
+          background: PAPER,
+          padding: PREVIEW_PADDING,
           fontFamily: "Inter Tight",
           color: INK,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <CoinMark size={64} />
-          <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: "-1.4px" }}>buymeatokens</div>
-        </div>
+        <PreviewLogo />
 
-        <div style={{ display: "flex", flexDirection: "column", fontSize: 84, fontWeight: 700, letterSpacing: "-4px", lineHeight: 1 }}>
+        <div style={{ display: "flex", flexDirection: "column", fontSize: 84, fontWeight: 700, letterSpacing: "-0.045em", lineHeight: 1 }}>
           <div style={{ whiteSpace: "nowrap" }}>You ship the code.</div>
           <div style={{ display: "flex", alignItems: "center", marginTop: 8 }}>
             <div style={{ whiteSpace: "nowrap", flexShrink: 0 }}>They cover the</div>
@@ -50,8 +47,8 @@ export default async function Image() {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 28, fontWeight: 600 }}>
-          <div style={{ color: MUTED, letterSpacing: "-0.4px" }}>A support page for developers who build with AI.</div>
-          <div style={{ display: "flex", color: IRIS, letterSpacing: "-0.4px" }}>buymeatokens.com</div>
+          <div style={{ color: MUTED }}>A support page for developers who build with AI.</div>
+          <div style={{ display: "flex", color: ACCENT }}>buymeatokens.com</div>
         </div>
       </div>
     ),

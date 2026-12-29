@@ -70,32 +70,36 @@ export function Field({
   );
 }
 
-/** A one-line text field. It turns red with `aria-invalid`, which Field sets. */
+/** A one-line text field, 44px high like the button beside it. It turns red with `aria-invalid`, which Field sets. */
 export function Input({ className, ...props }: ComponentProps<"input">) {
   if (props.type === "search") {
     return (
       <div className="relative">
         <SolidGlyph name="search" className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted big-text:hidden" />
-        <input {...props} className={join("field field-filter pl-10 big-text:pl-3.5", className)} />
+        <input {...props} className={join("field field-fixed field-filter pl-10 big-text:pl-3.5", className)} />
       </div>
     );
   }
-  return <input {...props} className={join("field", className)} />;
+  return <input {...props} className={join("field field-fixed", className)} />;
 }
 
 /** A field for several lines. It can be dragged taller, never wider (the browser reset sets that). */
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
-  return <textarea {...props} className={join("field", className)} />;
+  return <textarea {...props} className={join("field block", className)} />;
 }
 
 /**
- * The edge around an input with something fixed beside it (an icon, a "$", a domain). The input inside is a plain
- * <input> with no edge of its own, not <Input>. `invalid` only draws the edge red: the input still needs aria-invalid.
+ * The edge around an input with something fixed beside it (an icon, a "$", a domain), 44px high. The input inside is a
+ * plain <input> with no edge of its own, not <Input>. `invalid` only draws the edge red: the input still needs aria-invalid.
  */
 export function InputGroup({ invalid = false, className, ...props }: ComponentProps<"div"> & { invalid?: boolean }) {
   // The styles look for the attribute, whatever its value, so it has to be absent when the field is fine.
   return <div {...props} data-invalid={invalid || undefined} className={join("field-group", className)} />;
 }
+
+/** The box around something to pick: a checkbox, an amount, a document to accept. It turns lilac once picked. */
+export const choiceClass = (picked: boolean) =>
+  `rounded-xl border transition ${picked ? "choice-selected" : "border-field-edge bg-surface hover:border-field-hover-edge"}`;
 
 /** A checkbox in a bordered box that turns lilac when ticked; the whole box is clickable. `children` is its label. */
 export function Checkbox({
@@ -105,11 +109,7 @@ export function Checkbox({
 }: Omit<ComponentProps<"input">, "type" | "className" | "checked" | "defaultChecked"> & { checked: boolean }) {
   return (
     <label
-      className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 text-note leading-relaxed transition ${
-        checked
-          ? "choice-selected text-ink"
-          : "border-field-edge bg-surface text-ink/80 hover:border-field-hover-edge"
-      }`}
+      className={`flex cursor-pointer items-start gap-3 px-3.5 py-3 text-sm leading-5 ${choiceClass(checked)}`}
     >
       <input type="checkbox" {...props} checked={checked} className="mt-0.5 size-4 shrink-0 cursor-pointer accent-primary" />
       <span className="min-w-0">{children}</span>

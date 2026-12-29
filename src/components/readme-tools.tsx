@@ -63,7 +63,7 @@ export function ReadmeTools({
 
   return (
     <div className="mt-3 flex flex-1 flex-col">
-      <div role="tablist" aria-label="Ways to get found" onKeyDown={onKeyDown} className="flex border-b border-line">
+      <div role="tablist" aria-label="Ways to get found" onKeyDown={onKeyDown} className="flex border-b border-line max-sm:*:flex-auto">
         {TABS.map((t) => (
           <button
             key={t.key}

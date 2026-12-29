@@ -6,6 +6,7 @@ import { Message } from "@/components/form-message";
 import { GitHubIcon } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import type { BadgeStyle, BadgeTheme } from "@/lib/badge-options";
 import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
 import { noticeFor, type ReadmeCheck } from "@/lib/readme-check";
@@ -54,7 +55,7 @@ export function ReadmeAddButton({
       <input type="hidden" name="back" value={back} />
       <input type="hidden" name="repo" value={repo} />
       <SubmitButton pendingText="Opening GitHub…" look="secondary" size="md" className="shrink-0 max-sm:w-full">
-        <GitHubIcon className="size-4" />
+        <GitHubIcon />
         Add to README
       </SubmitButton>
     </form>
@@ -97,7 +98,7 @@ export function ReadmeQuickAdd({
   }, [adding, unsaved, saving, onAdding]);
   return (
     <div id="readme-badge" ref={box} className="scroll-mt-28">
-      <div className="flex min-h-18 flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-line bg-surface px-4 py-3.5">
+      <Card inset="compact" className="flex flex-wrap items-center gap-x-4 gap-y-3">
         {/* eslint-disable-next-line @next/next/no-img-element -- the live badge, served by this site */}
         <img src={badgeSrc} alt="Your support badge" className="h-7 w-auto shrink-0" />
         {settled ? (
@@ -109,7 +110,7 @@ export function ReadmeQuickAdd({
             </p>
             {unsaved || saving ? (
               <Button look="secondary" size="md" type="button" onClick={onSaveAndAdd} disabled={saving} className="shrink-0 max-sm:w-full">
-                <GitHubIcon className="size-4" />
+                <GitHubIcon />
                 {saving ? "Saving…" : "Save and add"}
               </Button>
             ) : (
@@ -117,7 +118,7 @@ export function ReadmeQuickAdd({
             )}
           </>
         )}
-      </div>
+      </Card>
       {notice && !settled && <ReadmeBadgeMessage notice={notice} />}
     </div>
   );

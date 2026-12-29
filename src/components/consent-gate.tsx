@@ -9,6 +9,7 @@ import { legalCopy } from "@/lib/legal/copy";
 import { ConsentFields } from "./consent-fields";
 import { FormMessage, type ActionState } from "./form-message";
 import { SubmitButton } from "./submit-button";
+import { Heading } from "@/components/ui/heading";
 import { TextButton, TextLink } from "@/components/ui/text-link";
 
 // The account page stays reachable so a creator who doesn't accept can still download their data or delete
@@ -58,12 +59,10 @@ function ConsentDialog() {
         aria-modal="true"
         aria-labelledby="consent-title"
         aria-describedby="consent-body"
-        className="rise-in dialog-card mt-auto w-full max-w-[540px] shrink-0 p-6 shadow-dialog sm:my-auto sm:p-8"
+        className="rise-in dialog-card mt-auto w-full max-w-[540px] shrink-0 p-5 shadow-dialog sm:my-auto sm:p-6"
       >
         <p className="eyebrow">{copy.eyebrow}</p>
-        <h2 id="consent-title" className="mt-3 font-display text-title font-semibold leading-[1.15] tracking-heading">
-          {copy.title}
-        </h2>
+        <Heading id="consent-title" size="section" className="mt-3">{copy.title}</Heading>
         <p id="consent-body" className="mt-2 text-sm leading-relaxed text-muted">
           {copy.body}
         </p>

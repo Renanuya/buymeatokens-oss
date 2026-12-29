@@ -94,11 +94,11 @@ export function AiDraftButton({ ai, onStart }: { ai: AiDraft; onStart?: () => vo
       className="group min-w-32 shrink-0 justify-center"
     >
       {ai.status === "reading" ? (
-        <Spinner className="size-3.5" />
+        <Spinner className="size-3" />
       ) : (
         <SolidGlyph
           name="sparkles"
-          className={`size-3.5 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110 ${ai.status === "writing" ? "animate-pulse" : ""}`}
+          className={`size-3 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110 ${ai.status === "writing" ? "animate-pulse" : ""}`}
         />
       )}
       <span aria-live="polite">

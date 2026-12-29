@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { PostCard } from "@/components/blog-parts";
 import { CommunityCard } from "@/components/community-card";
 import { DemoSupportCard } from "@/components/demo-support-card";
 import { Preloader } from "@/components/preloader";
 import { Reveal, RevealLines } from "@/components/reveal";
 import { SolidGlyph } from "@/components/glyph";
+import { ArrowUpRight } from "@/components/icons";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { HERO_TITLE_SIZE, HomeHero } from "@/components/home-hero";
+import { NightLabel, NightRing } from "@/components/ui/card";
+import { TextLink } from "@/components/ui/text-link";
 import { listRecentCreators } from "@/lib/recent-creators";
 import { accessCopy } from "@/lib/access-copy";
 import { renderBadge } from "@/lib/badge";
@@ -20,8 +23,6 @@ import { faqJsonLd, homepageJsonLd, jsonLdScript, organizationJsonLd, softwareJs
 
 /** `a` is the answer as plain text, for search engines; `rich` shows the same words with links. */
 type Faq = { q: string; a: string; rich?: ReactNode };
-
-const ANSWER_LINK = "link-inline";
 
 // Two columns of the same length: keep the number of questions even.
 const homeFaqs = (copy: ReturnType<typeof accessCopy>): Faq[] => [
@@ -67,13 +68,13 @@ const homeFaqs = (copy: ReturnType<typeof accessCopy>): Faq[] => [
     rich: (
       <>
         Read{" "}
-        <Link href="/about" className={ANSWER_LINK}>
+        <TextLink look="inline" href="/about">
           About &amp; transparency
-        </Link>{" "}
+        </TextLink>{" "}
         for how buymeatokens works and where payments go, or{" "}
-        <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={ANSWER_LINK}>
+        <TextLink look="inline" href={DISCORD_URL} target="_blank" rel="noreferrer">
           ask the community on Discord
-        </a>
+        </TextLink>
         .
       </>
     ),
@@ -109,24 +110,18 @@ export default async function Home() {
           <div className="mb-8 md:mb-12">
             <RevealLines className="display text-heading" lines={["See it in action."]} />
           </div>
-          <div className="relative overflow-clip rounded-panel bg-night px-[clamp(1rem,calc(1rem+(100vw-360px)/3),1.5rem)] py-12 text-white sm:px-12 md:px-20 md:py-16">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -bottom-72 -left-52 size-[560px] rounded-full border border-white/[0.06]"
-            />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -bottom-96 -left-24 size-[560px] rounded-full border border-white/[0.04]"
-            />
+          <div className="relative overflow-clip rounded-panel bg-night px-[clamp(1rem,calc(1rem+(100vw-360px)/3),1.5rem)] py-12 sm:px-12 md:px-20 md:py-16">
+            {/* on-night sits on the rings and the text, not on the panel: the demo card beside them follows the page's theme. */}
+            <div className="on-night">
+              <NightRing className="-bottom-72 -left-52 size-140" />
+              <NightRing className="-bottom-96 -left-24 size-140" />
+            </div>
             <div className="relative grid grid-cols-1 gap-14 lg:grid-cols-2 lg:items-stretch lg:gap-16">
-              <div className="flex flex-col justify-between gap-12">
+              <div className="on-night flex flex-col justify-between gap-12">
                 <div>
-                  <p className="eyebrow flex items-center gap-2 text-white/60">
-                    <span className="size-1.5 rounded-full bg-fuel dark-theme:bg-muted" />
-                    The support experience
-                  </p>
+                  <NightLabel>The support experience</NightLabel>
                   <RevealLines
-                    className="display mt-8 text-[clamp(2.75rem,6vw,5.75rem)]"
+                    className="display mt-8 text-display"
                     lines={[
                       "Good work",
                       "deserves",
@@ -137,9 +132,9 @@ export default async function Home() {
                   />
                 </div>
                 <Reveal delay={300}>
-                  <p className="max-w-md text-lead leading-relaxed text-white/60">
+                  <p className="max-w-md text-lead leading-relaxed text-prose">
                     Meet the simplest way to thank the developers who make your tools possible.{" "}
-                    <span className="font-semibold text-white">Every payment goes straight to them.</span>
+                    <span className="font-semibold text-ink">Every payment goes straight to them.</span>
                   </p>
                 </Reveal>
               </div>
@@ -156,9 +151,9 @@ export default async function Home() {
             the middle and an answer only pushes down what is below it. */}
         <section id="faq" className="wrap min-h-svh scroll-mt-0 pb-16 pt-[max(4rem,calc(50svh-20.25rem))] md:pb-24 md:pt-[max(6rem,calc(50svh-17.75rem))] lg:pt-[max(6rem,calc(50svh-15.25rem))]">
           <div>
-            <RevealLines className="display text-[clamp(2.25rem,9vw,2.75rem)] md:text-heading" lines={["Questions & answers"]} />
+            <RevealLines className="display text-4xl md:text-heading" lines={["Questions & answers"]} />
             <Reveal delay={150}>
-              <p className="mt-4 max-w-md text-lead leading-relaxed text-muted md:text-base">
+              <p className="mt-4 max-w-md text-lead leading-relaxed text-prose md:text-base">
                 Everything you need to know before putting your link out into the world.
               </p>
             </Reveal>
@@ -168,11 +163,11 @@ export default async function Home() {
               <div key={c} className={c === 0 ? "border-line md:border-b" : "border-b border-line"}>
                 {column.map((faq) => (
                   <details key={faq.q} name="home-faq" className="faq-item group border-t border-line">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-3.5 text-lead font-semibold leading-snug text-ink transition-colors hover:text-link-hover focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:py-4.5 md:text-base md:leading-snug md:max-lg:min-h-20 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-3.5 text-lead font-semibold leading-snug text-ink transition-colors hover:text-link-hover focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:py-4.5 md:text-base md:leading-snug md:max-lg:min-h-20 [&::-webkit-details-marker]:hidden">
                       {faq.q}
                       <SolidGlyph name="plus" className="size-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45 group-open:text-ink" />
                     </summary>
-                    <p className="pb-5 text-lead leading-relaxed text-muted">{faq.rich ?? faq.a}</p>
+                    <p className="pb-5 text-lead leading-relaxed text-prose">{faq.rich ?? faq.a}</p>
                   </details>
                 ))}
               </div>
@@ -190,22 +185,15 @@ export default async function Home() {
               {guides.map((post, index) => (
                 <li key={post.slug} className="w-[84%] min-w-0 shrink-0 snap-start sm:w-[60%] md:w-auto">
                   <Reveal delay={index * 120} className="h-full">
-                    <Link href={`/blog/${post.slug}`} className="card group flex h-full flex-col p-6 transition hover:border-ink/25 sm:p-7">
-                      <p className="eyebrow">{categoryOf(post).name}</p>
-                      <h3 className="mt-4 font-display text-2xl font-semibold leading-snug tracking-heading group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
-                        {post.title}
-                      </h3>
-                      <p className="mt-4 flex-1 text-sm leading-relaxed text-muted">{post.description}</p>
-                      <p className="mt-5 text-xs font-medium text-muted">{post.readingMinutes} min read</p>
-                    </Link>
+                    <PostCard href={`/blog/${post.slug}`} eyebrow={categoryOf(post).name} title={post.title} description={post.description}>{post.readingMinutes} min read</PostCard>
                   </Reveal>
                 </li>
               ))}
             </ul>
             <div className="mt-4 flex justify-end">
-              <Link href="/blog" className="link-arrow">
-                All guides <SolidGlyph name="arrow-up-right" className="size-3" />
-              </Link>
+              <TextLink look="arrow" href="/blog">
+                All guides <ArrowUpRight />
+              </TextLink>
             </div>
           </section>
         )}

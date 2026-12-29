@@ -66,7 +66,7 @@ export function DiscordWebhookForm({ hint }: { hint: string | null }) {
                   autoComplete="off"
                   spellCheck={false}
                   placeholder="https://discord.com/api/webhooks/…"
-                  className="field-fixed min-w-0 font-mono sm:flex-1"
+                  className="min-w-0 font-mono sm:flex-1"
                 />
                 <SubmitButton look={hint ? "secondary" : "primary"} size="md" pendingText="Checking…">
                   {hint ? "Replace" : "Connect"}

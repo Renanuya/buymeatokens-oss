@@ -23,6 +23,7 @@ vi.mock("../src/app/dashboard/actions", () => ({ enableAlertsAction: actions.ena
 
 const { SupportThread } = await import("../src/components/support-thread");
 const { Button } = await import("../src/components/ui/button");
+const { Textarea } = await import("../src/components/ui/field");
 const { AlertsCard, AlertsQuestion } = await import("../src/app/dashboard/alerts-card");
 
 type Props = Record<string, any>;
@@ -82,7 +83,7 @@ describe("a like or a reply without a connection", () => {
   it("keeps the half-written reply open", async () => {
     actions.reply.mockRejectedValue(new TypeError("Failed to fetch"));
     thread().button("Reply").onClick();
-    const field = () => thread().all.find((e) => e.type === "textarea");
+    const field = () => thread().all.find((e) => e.type === Textarea);
     field()!.props.onChange({ target: { value: "Thank you" } });
     thread().all.find((e) => e.type === "form")!.props.onSubmit({ preventDefault() {} });
     await settle();

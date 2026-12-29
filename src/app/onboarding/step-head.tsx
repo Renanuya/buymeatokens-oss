@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
+import { CompactTitle } from "@/components/page-title";
 import { IconTile } from "@/components/ui/icon-tile";
 
 /** The top of every setup card: the step's icon on a lilac tile (it pops in), a title and one line. */
@@ -10,8 +11,7 @@ export function StepHead({ icon, title, intro }: { icon: SolidGlyphName; title: 
         <SolidGlyph name={icon} className="size-5" />
       </IconTile>
       <div className="min-w-0">
-        <h1 className="font-display text-title font-semibold leading-[1.15] tracking-heading">{title}</h1>
-        <p className="mt-1 text-sm leading-relaxed text-muted sm:text-lead">{intro}</p>
+        <CompactTitle title={title}>{intro}</CompactTitle>
       </div>
     </div>
   );

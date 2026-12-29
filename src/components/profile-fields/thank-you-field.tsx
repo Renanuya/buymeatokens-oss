@@ -9,13 +9,13 @@ import { Counter, useGrowingTextarea } from "./shared";
 const THANK_YOU_PLACEHOLDER = "Thank you for fueling this. Every token goes straight into the project.";
 
 const THANK_YOU_TEXT =
-  "mt-2 block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-sm leading-relaxed text-ink/85 outline-none placeholder:text-placeholder [overflow-wrap:anywhere]";
+  "mt-2 block min-h-[1.625em] w-full resize-none overflow-hidden bg-transparent p-0 text-sm leading-relaxed text-prose outline-none placeholder:text-placeholder [overflow-wrap:anywhere]";
 
 /** The pinned note as supporters see it: the creator's photo and name on it, then its text. */
 function ThankYouCard({ name, firstName, avatarUrl, children }: { name: string; firstName: string; avatarUrl: string | null; children: ReactNode }) {
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-field-edge bg-lilac-soft/50 p-4 sm:p-5">
-      <Avatar name={name} url={avatarUrl} className="size-10 shrink-0 rounded-xl! text-sm" />
+    <div className="flex items-start gap-3 rounded-xl bg-lilac-soft p-4">
+      <Avatar name={name} url={avatarUrl} size="sm" />
       <div className="min-w-0 flex-1">
         <p className="flex items-start gap-2 text-sm font-semibold leading-5 text-ink">
           <SolidGlyph name="pin" className="mt-0.5 size-4 shrink-0 text-muted" />

@@ -1,9 +1,11 @@
 "use client";
 
 import { useId, useState } from "react";
+import { Card, NightLabel, NightRing } from "@/components/ui/card";
 import type { AnalyticsRange, FunnelTotals, VisitBucket } from "@/lib/page-visits";
 import { ChartAxis, isLabelledDay } from "../chart-axis";
 import { moveBarFocus } from "../chart-keys";
+import { BAR, barClass, Change, Figure } from "../night-chart";
 
 // Dates are UTC on both server and browser, so the labels render the same in both.
 const dayLabel = (ms: number) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -13,33 +15,6 @@ const monthShort = (ms: number) => new Date(ms).toLocaleDateString("en-US", { mo
 const count = (n: number) => n.toLocaleString("en-US");
 
 const RANGE_TEXT: Record<AnalyticsRange, string> = { "7d": "Last 7 days", "30d": "Last 30 days", "12m": "Last 12 months" };
-
-/** "+12%" against the range before, on the night card. */
-export function Change({ current, previous }: { current: number; previous: number }) {
-  if (current === 0 && previous === 0) return null;
-  if (previous === 0) {
-    return <span className="rounded-full bg-fuel/20 px-2 py-0.5 text-2xs font-semibold text-fuel-text">New</span>;
-  }
-  const pct = Math.round(((current - previous) / previous) * 100);
-  const up = pct >= 0;
-  return (
-    <span
-      className={`rounded-full px-2 py-0.5 text-2xs font-semibold tabular-nums ${up ? "bg-fuel/20 text-fuel-text" : "bg-white/10 text-white/70"}`}
-    >
-      {up ? "+" : ""}
-      {pct}%
-    </span>
-  );
-}
-
-function Figure({ value, label }: { value: string; label: string }) {
-  return (
-    <div>
-      <p className="font-display text-xl font-semibold leading-none tracking-heading tabular-nums">{value}</p>
-      <p className="mt-1.5 text-xs text-white/55">{label}</p>
-    </div>
-  );
-}
 
 /**
  * Night card like the Earnings card: visitors per day (or month) as bars, compared with the range before.
@@ -78,23 +53,20 @@ export function VisitsCard({
       );
 
   return (
-    <div className="card-inset relative h-full overflow-hidden rounded-panel bg-night text-white">
-      <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-32 size-[420px] rounded-full border border-white/[0.06]" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-56 -left-10 size-[420px] rounded-full border border-white/[0.04]" />
+    <Card inset="standard" tone="night" className="h-full lg:flex lg:flex-col">
+      <NightRing className="-bottom-40 -left-32 size-105" />
+      <NightRing className="-bottom-56 -left-10 size-105" />
 
-      <p className="eyebrow relative flex items-center gap-2 text-white/60">
-        <span className="size-1.5 rounded-full bg-fuel" />
-        Visitors
-      </p>
+      <NightLabel>Visitors</NightLabel>
 
       {/* On phones the figures always have their own row: beside the amount, the bars would jump when a picked bar's
           shorter date makes room for them. */}
       <div className="relative mt-5 flex flex-col gap-x-8 gap-y-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="display text-heading tabular-nums">{count(shown.visitors)}</p>
-          <p className="mt-2 flex items-center gap-2 text-sm text-white/55">
+          <p className="mt-2 flex items-center gap-2 text-sm text-muted">
             {picked ? (
-              <span className="font-semibold text-white">{label(picked)}</span>
+              <span className="font-semibold text-ink">{label(picked)}</span>
             ) : (
               <>
                 {RANGE_TEXT[range]}
@@ -109,10 +81,10 @@ export function VisitsCard({
         </div>
       </div>
 
-      <div className="relative mt-6">
+      <div className="relative mt-6 lg:flex lg:flex-1 lg:flex-col">
         <div
           key={range}
-          className="flex h-32 items-end gap-1 max-xs:gap-0.5"
+          className="flex h-32 items-end gap-1 lg:h-auto lg:min-h-32 lg:flex-1 max-xs:gap-0.5"
           role="group"
           aria-label={`Visitors per ${monthly ? "month" : "day"}`}
           aria-describedby={totals.visitors === 0 ? emptyId : undefined}
@@ -135,18 +107,10 @@ export function VisitsCard({
               onBlur={() => setFocused(null)}
               aria-label={name(b)}
               title={name(b)}
-              className="group flex h-full flex-1 cursor-default items-end rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuel"
+              className={BAR}
             >
               <span
-                className={`bar-grow block w-full rounded-sm transition-colors ${
-                  b.visitors > 0
-                    ? at === i
-                      ? "bg-white"
-                      : "bg-fuel group-hover:bg-white"
-                    : at === i
-                      ? "bg-white/30"
-                      : "bg-white/10"
-                }`}
+                className={barClass({ filled: b.visitors > 0, picked: at === i })}
                 style={{
                   height: b.visitors > 0 ? `${Math.max(6, (b.visitors / max) * 100)}%` : "4px",
                   animationDelay: `${120 + i * (buckets.length > 12 ? 14 : 35)}ms`,
@@ -155,13 +119,13 @@ export function VisitsCard({
             </button>
           ))}
         </div>
-        <div aria-hidden className="mt-2 flex gap-1 text-2xs font-medium text-chart-label max-xs:gap-0.5 max-xs:text-[9px]">
-          <ChartAxis labels={axis} edges={range === "30d"} />
+        <div aria-hidden className="mt-2 flex gap-1 text-2xs font-medium text-muted max-xs:gap-0.5">
+          <ChartAxis labels={axis} edges={range === "30d"} sparse={monthly} />
         </div>
         {totals.visitors === 0 && (
-          <p id={emptyId} className="absolute inset-x-0 top-10 text-center text-sm text-chart-label">No visits in this range yet</p>
+          <p id={emptyId} className="absolute inset-x-0 top-10 text-center text-sm text-muted">No visits in this range yet</p>
         )}
       </div>
-    </div>
+    </Card>
   );
 }

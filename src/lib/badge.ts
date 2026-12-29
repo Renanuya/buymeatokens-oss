@@ -3,6 +3,7 @@ import { BADGE_BACKGROUNDS, TEST_MARK, type BadgeStyle, type BadgeTheme } from "
 import { COIN_COLORS, flatCoin } from "./coin";
 import { formatTokens } from "./format";
 import * as fa from "./font-awesome";
+import { PALETTE } from "./palette";
 
 export { TEST_MARK };
 export type { BadgeStyle, BadgeTheme };
@@ -10,14 +11,9 @@ export type { BadgeStyle, BadgeTheme };
 // README badges. Text is drawn as Inter Tight outlines, so the badge looks the same on GitHub, npm and
 // everywhere else (SVGs shown as images can't load web fonts).
 
-export const INK = BADGE_BACKGROUNDS.dark;
-export const LILAC = BADGE_BACKGROUNDS.lilac;
-export const LILAC_SOFT = BADGE_BACKGROUNDS.mist;
-export const IRIS = BADGE_BACKGROUNDS.iris;
-export const IRIS_INK = "#4858cf";
-export const PAPER = BADGE_BACKGROUNDS.paper;
-export const SLATE = BADGE_BACKGROUNDS.slate;
-export const WHITE = BADGE_BACKGROUNDS.light;
+const { dark: INK, light: WHITE, iris: IRIS, lilac: LILAC, paper: PAPER, slate: SLATE, mist: MIST } = BADGE_BACKGROUNDS;
+/** The count's text, and its box on mist. Not accent-text, which is a shade darker: these badges are in READMEs already. */
+const IRIS_DEEP = PALETTE.light["primary-hover"];
 
 /**
  * Colour sets. `bg`/`fg` are the badge and its label; `chip`/`chipInk` the
@@ -25,12 +21,12 @@ export const WHITE = BADGE_BACKGROUNDS.light;
  */
 export const THEMES = {
   dark: { bg: INK, fg: WHITE, chip: LILAC, chipInk: INK, edge: WHITE, edgeOpacity: 0.14 },
-  light: { bg: WHITE, fg: INK, chip: LILAC_SOFT, chipInk: IRIS_INK, edge: INK, edgeOpacity: 0.14 },
-  iris: { bg: IRIS, fg: WHITE, chip: WHITE, chipInk: IRIS_INK, edge: WHITE, edgeOpacity: 0.2 },
+  light: { bg: WHITE, fg: INK, chip: MIST, chipInk: IRIS_DEEP, edge: INK, edgeOpacity: 0.14 },
+  iris: { bg: IRIS, fg: WHITE, chip: WHITE, chipInk: IRIS_DEEP, edge: WHITE, edgeOpacity: 0.2 },
   lilac: { bg: LILAC, fg: INK, chip: INK, chipInk: WHITE, edge: INK, edgeOpacity: 0.1 },
-  paper: { bg: PAPER, fg: INK, chip: WHITE, chipInk: IRIS_INK, edge: INK, edgeOpacity: 0.12 },
+  paper: { bg: PAPER, fg: INK, chip: WHITE, chipInk: IRIS_DEEP, edge: INK, edgeOpacity: 0.12 },
   slate: { bg: SLATE, fg: WHITE, chip: WHITE, chipInk: INK, edge: WHITE, edgeOpacity: 0.16 },
-  mist: { bg: LILAC_SOFT, fg: INK, chip: IRIS_INK, chipInk: WHITE, edge: IRIS, edgeOpacity: 0.2 },
+  mist: { bg: MIST, fg: INK, chip: IRIS_DEEP, chipInk: WHITE, edge: IRIS, edgeOpacity: 0.2 },
 } as const satisfies Record<BadgeTheme, unknown>;
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" };

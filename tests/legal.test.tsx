@@ -199,7 +199,7 @@ describe("the layout of the legal pages", () => {
 
   it("keeps the sections' existing addresses and links to each of them from its heading", () => {
     for (const [i, id] of [[0, "1-what-buymeatokens-is"], [0, "10-changes-and-contact"], [1, "2-what-we-collect"], [2, "who-pays-tax-on-support"]] as const) {
-      expect(pages[i].html).toMatch(new RegExp(`<h2 id="${id}">[^<]+</h2><a href="#${id}"`));
+      expect(pages[i].html).toMatch(new RegExp(`<h2 id="${id}">[^<]+</h2><a [^>]*href="#${id}"`));
     }
   });
 

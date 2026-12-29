@@ -18,6 +18,7 @@ import {
 } from "@/lib/profile";
 import { Chip } from "@/components/ui/chip";
 import { Button } from "@/components/ui/button";
+import { Counter, fieldSlot } from "./shared";
 
 const TOKEN_IDEAS = [
   "Claude Code for refactors",
@@ -113,7 +114,7 @@ export function TokenUseField({
   return (
     <div className="space-y-5">
       <div>
-        <div className="mb-2 flex items-baseline justify-between gap-4">
+        <div className="mb-1.5 flex items-baseline justify-between gap-4">
           <p id={`${id}-label`} className="label mb-0">
             What will the tokens pay for?
           </p>
@@ -126,14 +127,11 @@ export function TokenUseField({
             const length = Array.from(r.text.trim()).length;
             const problem = tokenUseLineProblem(r.text) ?? (i >= TOKEN_USE_MAX_ITEMS ? `Your page shows up to ${TOKEN_USE_MAX_ITEMS} lines here. Remove this one or another.` : null);
             const errorId = `${id}-${r.key}-error`;
+            const filled = Boolean(r.text.trim()) && !problem;
             return (
               <li key={r.key} className="rise-in">
                 <InputGroup invalid={Boolean(problem)} className="overflow-hidden">
-                  <span
-                    className={`grid w-11 shrink-0 place-items-center self-stretch border-r transition ${
-                      r.text.trim() && !problem ? "border-iris/25 bg-lilac-soft text-ink" : "border-line bg-paper/70"
-                    }`}
-                  >
+                  <span className={fieldSlot(filled)}>
                     <IconButton
                       ref={(node) => {
                         if (node) iconButtons.current.set(r.key, node);
@@ -142,11 +140,12 @@ export function TokenUseField({
                       label={`Icon for line ${i + 1}: ${tokenUseIconLabel(r.icon)}`}
                       title="Change the icon"
                       size="sm"
+                      tone="inset"
                       aria-expanded={picking === r.key}
                       aria-controls={picking === r.key ? `${id}-${r.key}-icons` : undefined}
                       onClick={() => setPicking((current) => (current === r.key ? null : r.key))}
                     >
-                      <TokenUseMark key={r.icon ?? "default"} icon={r.icon} className="fade-in size-4" />
+                      <TokenUseMark key={r.icon ?? "default"} icon={r.icon} className={`fade-in size-4 ${filled ? "text-ink" : ""}`} />
                     </IconButton>
                   </span>
                   <input
@@ -195,19 +194,16 @@ export function TokenUseField({
                       // The message under the box says what's wrong; no browser bubble on top of it.
                       e.preventDefault();
                     }}
-                    className="w-full min-w-0 bg-transparent py-2.5 pl-3 pr-2 text-sm text-ink outline-none placeholder:text-placeholder"
+                    className="w-full min-w-0 self-stretch bg-transparent pl-3 pr-2 text-sm text-ink outline-none placeholder:text-placeholder"
                   />
                   {length >= TOKEN_USE_ITEM_MAX_LENGTH - 20 && (
-                    <span
-                      aria-hidden
-                      className={`shrink-0 pr-1 text-xs tabular-nums ${length > TOKEN_USE_ITEM_MAX_LENGTH ? "font-semibold text-danger-icon" : "text-muted"}`}
-                    >
-                      {length}/{TOKEN_USE_ITEM_MAX_LENGTH}
-                    </span>
+                    <div aria-hidden className="shrink-0 pr-1 text-xs text-muted">
+                      <Counter length={length} max={TOKEN_USE_ITEM_MAX_LENGTH} />
+                    </div>
                   )}
                   {(r.text || rows.length > 1) && (
                     <IconButton size="sm" className="mr-1.5" label={`Remove line ${i + 1}`} title="Remove" onClick={() => remove(i)}>
-                      <SolidGlyph name="x" className="size-3" />
+                      <SolidGlyph name="x" />
                     </IconButton>
                   )}
                 </InputGroup>
@@ -240,7 +236,7 @@ export function TokenUseField({
             onClick={() => insertAfter(rows.length - 1, [""])}
             className="mt-2 w-full"
           >
-            <SolidGlyph name="plus" className="size-3 text-accent-text" />
+            <SolidGlyph name="plus" className="size-3" />
             Add a line
           </Button>
         )}
@@ -252,7 +248,7 @@ export function TokenUseField({
         <input type="hidden" name="tokenUse" value={value} />
       </div>
       <div>
-        <p className="mb-2.5 text-xs font-medium text-muted">Need ideas? Tap to add one.</p>
+        <p className="label">Need ideas? Tap to add one.</p>
         <div className="flex flex-wrap gap-2">
           {TOKEN_IDEAS.map((idea) => {
             const added = has(idea);
@@ -264,9 +260,7 @@ export function TokenUseField({
                 onClick={() => addIdea(idea)}
                 picked={added}
               >
-                <span className={`grid size-4 place-items-center rounded-full ${added ? "bg-primary text-on-primary" : "bg-tile text-ink"}`}>
-                  <SolidGlyph name={added ? "check" : "plus"} className="size-2.5" />
-                </span>
+                <SolidGlyph name={added ? "check" : "plus"} className="size-3 shrink-0" />
                 {idea}
               </Chip>
             );

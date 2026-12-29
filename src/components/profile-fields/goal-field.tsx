@@ -8,14 +8,6 @@ import { GOAL_MAX_UNITS, GOAL_PERIODS, type GoalPeriod, parseGoalUnits } from "@
 import { bundleTile } from "@/components/support-controls";
 import { TextButton } from "@/components/ui/text-link";
 
-/** One of a row of equal options (prices, goals): lilac-soft with an iris edge when picked, like the amounts above it. */
-const tile = (active: boolean) =>
-  `support-card-tile ${active ? "support-card-tile-selected" : ""} grid h-12 min-w-0 place-items-center rounded-xl border text-lead font-semibold tabular-nums transition duration-200 ${
-    active
-      ? "choice-selected text-ink"
-      : "border-field-edge bg-surface text-ink/65 hover:border-field-hover-edge hover:text-ink"
-  }`;
-
 /** The goal amounts offered as tiles, like the support card's; any other amount goes in Other. */
 const GOAL_TILES = [10, 25, 50] as const;
 
@@ -109,7 +101,7 @@ export function GoalField({
               </button>
             );
           })}
-          <label className={`${bundleTile("regular", isCustom, Boolean(problem))} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dashed has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
+          <label className={`${bundleTile("regular", isCustom, Boolean(problem))} cursor-text`}>
             <span className="flex items-baseline justify-center font-display text-lg font-semibold leading-none tracking-heading max-xs:text-base">
               {/* As wide and as tall as its own text, which stands unseen behind the field. */}
               <span className="relative">
@@ -147,7 +139,7 @@ export function GoalField({
             {error}
           </Message>
         ) : (
-          <p className="mt-2 text-xs text-muted">In millions of AI tokens. Pick one or type your own.</p>
+          <p className="hint">In millions of AI tokens. Pick one or type your own.</p>
         )}
       </div>
       {enabled && (
@@ -165,13 +157,13 @@ export function GoalField({
                   setPeriod(p);
                   onPeriodChange?.(p);
                 }}
-                className={tile(period === p)}
+                className={bundleTile("compact", period === p)}
               >
-                {p === "monthly" ? "Monthly" : "Never"}
+                <span className="text-sm font-semibold">{p === "monthly" ? "Monthly" : "Never"}</span>
               </button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-muted">
+          <p className="hint">
             {period === "monthly"
               ? "Counts support confirmed this calendar month (UTC), then starts over on the 1st."
               : "Counts all support from the day you set it."}

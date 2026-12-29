@@ -38,7 +38,7 @@ export function CopyFailure({ onRetry, onDismiss, triggerRef }: {
 
   return createPortal(
     <div ref={notice} role="alert" aria-atomic="true"
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-sm items-start gap-2 rounded-2xl border border-line bg-raised py-2.5 pl-4 pr-2 text-left shadow-menu sm:left-auto sm:right-6 sm:bottom-6 sm:mx-0 sm:w-96">
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-sm items-start gap-2 rounded-panel border border-line bg-raised py-2.5 pl-4 pr-2 text-left shadow-menu sm:left-auto sm:right-6 sm:bottom-6 sm:mx-0 sm:w-96">
       <Message className="flex-1 py-1.5">
         Couldn&apos;t copy.{" "}
         <TextButton look="inline" type="button" onClick={() => { triggerRef.current?.focus(); onRetry(); }}>
@@ -47,7 +47,7 @@ export function CopyFailure({ onRetry, onDismiss, triggerRef }: {
         or copy the text by hand.
       </Message>
       <IconButton label="Dismiss copy error" size="sm" onClick={() => { triggerRef.current?.focus(); onDismiss(); }}>
-        <SolidGlyph name="x" className="size-3" />
+        <SolidGlyph name="x" />
       </IconButton>
     </div>, document.body,
   );

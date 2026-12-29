@@ -64,9 +64,12 @@ this thank you is for you too.
 
 ### Changed
 
-- **Every screen takes its look from the design system.** Text sizes, corners, shadows, buttons, links and icon tiles that
-  were written by hand now use the shared parts and steps ([design-system.md](design-system.md)). Most screens move by a
-  few pixels at most. The blog follows separately.
+- **Everything takes its look from the design system.** Text sizes, corners, shadows, icons, buttons, fields, menus, badges
+  and notices that were written by hand now use the shared parts and steps ([design-system.md](design-system.md)), on every
+  screen, the blog included, and in the emails, the website button, the supporter wall and link previews. Icons are 12, 16
+  or 20px and long text has its own colour. Most things move by a few pixels at most. `npm run check:ui` now also sees icon
+  sizes, faded colours, off-scale sizes and CSS files, and has no leftovers to look past.
+- **The Edit chip no longer covers a creator's name on phones** when it has dots or accents on its capitals.
 - **The logo is the token coin.** The coin from the homepage headline replaces the `</>` mark on the site, the site icon,
   the website button, link previews and emails. README badges and the supporter wall have a flat version of it, and badges
   already in a README change by themselves. It is drawn in one place, `src/lib/coin.ts`; `npm run logo` writes the files

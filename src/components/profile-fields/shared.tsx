@@ -6,7 +6,14 @@
 
 import { useLayoutEffect, useRef } from "react";
 
-export function Counter({ id, length, max }: { id: string; length: number; max: number }) {
+/** The fixed text in front of what's typed, in the size of the field beside it: 16px on phones and touch screens (globals.css). */
+export const FIELD_PREFIX = "select-none whitespace-nowrap text-sm max-md:text-base pointer-coarse:text-base";
+
+/** The slot at the start of a field that holds its icon, from edge to edge. It turns lilac once the field is filled in. */
+export const fieldSlot = (filled: boolean) =>
+  `grid w-11 shrink-0 place-items-center self-stretch border-r border-line transition ${filled ? "bg-lilac-soft text-ink" : "bg-paper text-muted"}`;
+
+export function Counter({ id, length, max }: { id?: string; length: number; max: number }) {
   const look = length > max ? "font-semibold text-danger-text" : length === max ? "font-semibold text-accent-text" : "";
   return (
     <p id={id} className={`shrink-0 tabular-nums ${look}`}>

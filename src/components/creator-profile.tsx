@@ -1,11 +1,17 @@
 // Pieces of a creator's public page, some shared with the dashboard. No hooks, so they render on the server.
 
 import type { ReactNode } from "react";
+import { avatarClass, type AvatarSize } from "@/components/avatar";
 import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import { ArrowUpRight, GitHubIcon, LinkIcon } from "@/components/icons";
 import { SocialIcon } from "@/components/social-icons";
 import { SupportThread, type ThreadCreator } from "@/components/support-thread";
 import { TokenUseMark } from "@/components/token-use-icon";
+import { Card, NightLabel, NightRing } from "@/components/ui/card";
+import { Heading } from "@/components/ui/heading";
+import { IconTile } from "@/components/ui/icon-tile";
+import { ProgressBar } from "@/components/ui/progress-bar";
+import { Pill } from "@/components/ui/status";
 import { compactNumber, formatTokens, formatUsd, initials, shortName, timeAgo } from "@/lib/format";
 import type { RepoStats } from "@/lib/github";
 import { displayUrl, githubRepo, tokenUseEntries, type GoalPeriod } from "@/lib/profile";
@@ -24,16 +30,16 @@ export function SocialLinks({ socials, className = "", appear = false, narrow = 
             href={s.url}
             target="_blank"
             rel="me noopener noreferrer nofollow"
-            className="group flex items-center gap-3 rounded-xl border border-button-edge bg-surface p-2.5 pr-3.5 transition duration-200 hover:border-button-hover-edge hover:shadow-card"
+            className="card card-compact group flex items-center gap-3 transition duration-300 hover:border-button-hover-edge hover:shadow-card"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-tile text-ink transition duration-200 group-hover:bg-action group-hover:text-on-action">
-              <SocialIcon network={s.key} className="size-4.5" />
-            </span>
+            <IconTile size="sm" tone="strong">
+              <SocialIcon network={s.key} />
+            </IconTile>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold leading-5">{s.label}</span>
               <span className="block truncate text-xs text-muted">{s.detail ?? displayUrl(s.url)}</span>
             </span>
-            <ArrowUpRight className="size-3.5 shrink-0 text-secondary-icon transition group-hover:text-ink" />
+            <ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-ink" />
           </a>
         </li>
       ))}
@@ -43,9 +49,9 @@ export function SocialLinks({ socials, className = "", appear = false, narrow = 
 
 function RepoStat({ icon, value, label }: { icon: SolidGlyphName; value: string; label: string }) {
   return (
-    <div className="@xl:px-5 @xl:first:pl-0">
-      <p className="flex items-center gap-1.5 text-xs text-muted">
-        <SolidGlyph name={icon} className="size-3.5" />
+    <div className="@xl:px-4 @xl:first:pl-0">
+      <p className="eyebrow flex items-center gap-2">
+        <SolidGlyph name={icon} className="size-4 shrink-0" />
         {label}
       </p>
       <p className="mt-2 font-display text-2xl font-semibold leading-none tracking-heading tabular-nums">{value}</p>
@@ -74,20 +80,16 @@ export function ProjectCard({
       className={`card card-inset group block transition duration-300 hover:border-button-hover-edge hover:shadow-card ${className}`}
     >
       <div className="flex items-center gap-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-action text-on-action">
-          {isGithub ? <GitHubIcon className="size-5.5" /> : <LinkIcon className="size-5.5" />}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-xs font-medium text-muted">Building</span>
-          <span className="mt-0.5 block truncate font-display text-xl font-semibold tracking-heading">
-            {name || displayUrl(url)}
-          </span>
-        </span>
-        <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink/60 transition duration-300 group-hover:border-ink group-hover:bg-action group-hover:text-on-action">
-          <ArrowUpRight className="size-3.5" />
-        </span>
+        <IconTile size="lg" tone="strong">
+          {isGithub ? <GitHubIcon className="size-5" /> : <LinkIcon className="size-5" />}
+        </IconTile>
+        <div className="min-w-0 flex-1">
+          <p className="eyebrow">Building</p>
+          <Heading as="p" size="card" className="mt-0.5 truncate">{name || displayUrl(url)}</Heading>
+        </div>
+        <ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-ink" />
       </div>
-      {stats?.description && <p className="mt-4 text-lead leading-relaxed text-ink/75">{stats.description}</p>}
+      {stats?.description && <p className="mt-4 text-lead leading-relaxed text-prose">{stats.description}</p>}
       {stats && (
         // Four in a row only when the card itself is wide enough for the longest label on one line.
         <div className="@container mt-5 border-t border-line pt-5">
@@ -107,13 +109,13 @@ export function ProjectCard({
         <span className="truncate">{stats?.fullName ? `github.com/${stats.fullName}` : displayUrl(url)}</span>
         {stats?.language && (
           <span className="inline-flex items-center gap-1.5">
-            <SolidGlyph name="code" className="size-3.5" />
+            <SolidGlyph name="code" className="size-3 shrink-0" />
             {stats.language}
           </span>
         )}
         {stats?.pushedAt && (
           <span className="inline-flex items-center gap-1.5">
-            <SolidGlyph name="clock" className="size-3.5" />
+            <SolidGlyph name="clock" className="size-3 shrink-0" />
             Updated {timeAgo(stats.pushedAt)}
           </span>
         )}
@@ -129,11 +131,13 @@ export function TokenUse({ text, className = "" }: { text: string; className?: s
   return (
     <ul className={`grid grid-cols-1 gap-2 ${className}`}>
       {lines.map(({ text: line, icon }, i) => (
-        <li key={i} className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-3">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-lilac text-ink">
-            <TokenUseMark icon={icon} />
-          </span>
-          <span className="min-w-0 break-words text-lead leading-snug text-ink/85 [overflow-wrap:anywhere]">{line}</span>
+        <li key={i}>
+          <Card inset="compact" className="flex h-full items-center gap-3">
+            <IconTile size="sm" tone="strong">
+              <TokenUseMark icon={icon} />
+            </IconTile>
+            <span className="min-w-0 break-words text-lead leading-snug text-prose [overflow-wrap:anywhere]">{line}</span>
+          </Card>
         </li>
       ))}
     </ul>
@@ -145,7 +149,11 @@ export function goalPercent(reached: number, goal: number): number {
   return Math.min(100, Math.floor((reached / goal) * 100));
 }
 
-/** Dark card with a fuel-colored bar, like the landing page's night sections. */
+/** The name of the goal card and what stands at its end. One height for the percent and an empty card's Add, so it fills in place. */
+const GOAL_HEAD = "relative flex min-h-6 items-center justify-between gap-3";
+const GOAL_RING = "-right-16 -top-20 size-48";
+
+/** How far the goal is: a night card with a bar. */
 export function GoalProgress({
   reached,
   goal,
@@ -160,40 +168,35 @@ export function GoalProgress({
   const percent = goalPercent(reached, goal);
   const done = reached >= goal;
   return (
-    <div className={`relative overflow-hidden rounded-panel bg-night p-5 text-white sm:p-6 ${className}`}>
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-48 rounded-full border border-white/[0.06]" />
-      <div className="relative flex items-center justify-between gap-3">
-        <p className="eyebrow flex items-center gap-2 text-white/60">
-          <span className="size-1.5 rounded-full bg-fuel" />
+    <Card tone="night" inset="standard" className={className}>
+      <NightRing className={GOAL_RING} />
+      <div className={GOAL_HEAD}>
+        <NightLabel>
           Token goal{period === "monthly" && " · this month"}
-        </p>
-        <span className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-fuel-text">{percent}%</span>
+        </NightLabel>
+        <Pill tone="accent">{percent}%</Pill>
       </div>
       <p className="relative mt-4 font-display text-title font-semibold leading-none tracking-heading tabular-nums">
-        {formatTokens(reached)} <span className="text-goal-total">/ {formatTokens(goal)}</span>
+        {formatTokens(reached)} <span className="text-muted">/ {formatTokens(goal)}</span>
       </p>
-      <div
+      <ProgressBar
+        percent={reached > 0 ? Math.max(3, percent) : 0}
         role="progressbar"
         aria-label="Token goal"
         aria-valuemin={0}
         aria-valuemax={goal}
         aria-valuenow={Math.min(reached, goal)}
         aria-valuetext={`${formatTokens(reached)} of ${formatTokens(goal)} tokens`}
-        className="relative mt-4 h-2 overflow-hidden rounded-full bg-white/10"
-      >
-        <div
-          className="h-full rounded-full bg-fuel shadow-[0_0_16px_color-mix(in_srgb,var(--color-fuel)_70%,transparent)] transition-[width] duration-700"
-          style={{ width: `${reached > 0 ? Math.max(3, percent) : 0}%` }}
-        />
-      </div>
-      <p className="relative mt-3 text-xs text-white/55">
+        className="relative mt-4"
+      />
+      <p className="relative mt-3 text-xs text-muted">
         {done ? (
-          <span className="font-semibold text-fuel-text">Goal reached. Thank you, everyone!</span>
+          <span className="font-semibold text-accent-text">Goal reached. Thank you, everyone!</span>
         ) : (
           `${formatTokens(Math.max(0, goal - reached))} AI tokens to go${period === "monthly" ? " this month" : ""}`
         )}
       </p>
-    </div>
+    </Card>
   );
 }
 
@@ -203,32 +206,30 @@ export function GoalProgress({
  */
 export function RestingGoal({ action }: { action: ReactNode }) {
   return (
-    <div className="relative overflow-hidden rounded-panel bg-night p-5 text-white sm:p-6">
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-48 rounded-full border border-white/[0.06]" />
-      <div className="relative flex items-center justify-between gap-3">
-        <p className="eyebrow flex items-center gap-2 text-white/60">
-          <span className="size-1.5 rounded-full bg-white/30" />
-          Token goal
-        </p>
-        {action}
+    <Card tone="night" inset="standard">
+      <NightRing className={GOAL_RING} />
+      <div className={GOAL_HEAD}>
+        <NightLabel on={false}>Token goal</NightLabel>
+        <div className="-my-1">{action}</div>
       </div>
-      <p className="relative mt-4 font-display text-title font-semibold leading-none tracking-heading text-white/45">No token goal set</p>
-      <div aria-hidden className="relative mt-4 h-2 rounded-full bg-white/10" />
-      <p className="relative mt-3 text-xs text-white/55">Pick an amount, once or every month.</p>
-    </div>
+      <p className="relative mt-4 font-display text-title font-semibold leading-none tracking-heading text-muted">No token goal set</p>
+      <ProgressBar percent={0} aria-hidden className="relative mt-4" />
+      <p className="relative mt-3 text-xs text-muted">Pick an amount, once or every month.</p>
+    </Card>
   );
 }
 
 // Initials tiles in the site's colors, picked by name so the same supporter always gets the same one.
-const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-on-fuel dark-theme:bg-primary-hover dark-theme:text-white", "bg-action text-on-action", "bg-primary text-on-primary", "bg-lilac-soft text-accent-text"];
+const TILE_COLORS = ["bg-lilac text-ink", "bg-fuel text-on-fuel", "bg-action text-on-action", "bg-primary text-on-primary", "bg-lilac-soft text-accent-text"];
 
-export function SupporterAvatar({ name, className = "size-10 text-note" }: { name: string; className?: string }) {
+/** A supporter has no picture: an avatar's size and corners, in a colour of their own. */
+export function SupporterAvatar({ name, size = "sm" }: { name: string; size?: AvatarSize }) {
   let hash = 0;
   for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
   const color = name ? TILE_COLORS[hash % TILE_COLORS.length] : "bg-tile text-muted";
   return (
-    <span aria-hidden className={`grid shrink-0 place-items-center rounded-xl font-bold tracking-heading ${color} ${className}`}>
-      {name ? initials(name) : <SolidGlyph name="heart" className="size-4" />}
+    <span aria-hidden className={`grid place-items-center font-bold tracking-heading ${avatarClass(size)} ${color}`}>
+      {name ? initials(name) : <SolidGlyph name="heart" />}
     </span>
   );
 }
@@ -236,7 +237,7 @@ export function SupporterAvatar({ name, className = "size-10 text-note" }: { nam
 function SupportReaction({ creatorName, className = "" }: { creatorName: string; className?: string }) {
   const label = `Liked by ${shortName(creatorName) || creatorName}`;
   return (
-    <span role="img" aria-label={label} title={label} className={`inline-grid size-5 shrink-0 place-items-center rounded-full border border-line bg-surface text-accent-text dark-theme:text-fuel-text ${className}`}>
+    <span role="img" aria-label={label} title={label} className={`inline-grid size-5 shrink-0 place-items-center rounded-full border border-line bg-surface text-selected-text ${className}`}>
       <SolidGlyph name="heart" className="size-3" />
     </span>
   );
@@ -279,9 +280,9 @@ export function SupportItem({
           <p className="min-w-0 text-lead leading-snug [overflow-wrap:anywhere]">
             <span className="font-semibold">{name || "Someone"}</span>{" "}
             <span className="text-muted">bought</span>{" "}
-            <span className="font-semibold text-accent-text">{units === null ? "" : `${formatTokens(units)} `}AI tokens</span>
+            <span className={`font-semibold text-accent-text ${test ? "mr-2" : ""}`}>{units === null ? "" : `${formatTokens(units)} `}AI tokens</span>
             {test && (
-              <span className="ml-2 rounded-full bg-lilac-soft px-2 py-0.5 align-middle text-2xs font-semibold text-accent-text">test</span>
+              <Pill tone="accent" className="align-middle">test</Pill>
             )}
           </p>
           {amountCents !== undefined ? (
@@ -299,12 +300,12 @@ export function SupportItem({
         </div>
         {message && (
           <p
-            className={`support-message mt-2 w-fit max-w-full break-words rounded-2xl rounded-tl-md bg-tile leading-relaxed text-ink/85 [overflow-wrap:anywhere] ${
+            className={`support-message mt-2 w-fit max-w-full break-words rounded-panel rounded-tl-lg bg-tile leading-relaxed text-prose [overflow-wrap:anywhere] ${
               compact ? "px-3 py-2 text-sm" : "px-3.5 py-2.5 text-lead"
             }`}
           >
             {message}
-            {thread?.liked && !thread.owner && <SupportReaction creatorName={thread.creator.name} className="absolute -bottom-1 -right-1" />}
+            {thread?.liked && !thread.owner && <SupportReaction creatorName={thread.creator.name} className="absolute -bottom-1 -right-2" />}
           </p>
         )}
         {thread && <SupportThread supporterName={name} {...thread} />}

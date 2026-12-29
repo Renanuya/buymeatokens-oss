@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { AgentFill } from "@/components/agent-fill";
 import { CreatorPageBody, EDITABLE_PARTS, type CreatorPageModel, type EditablePart } from "@/components/creator-page";
@@ -18,6 +17,10 @@ import { TokenUseField } from "@/components/profile-fields/token-use-field";
 import { ReadmeQuickAdd } from "@/components/readme-quick-add";
 import { useReadmeCheck } from "@/components/use-readme-check";
 import { Button, buttonClass } from "@/components/ui/button";
+import { Heading, headingClass } from "@/components/ui/heading";
+import { IconButton } from "@/components/ui/icon-button";
+import { Status } from "@/components/ui/status";
+import { TextLink } from "@/components/ui/text-link";
 import { shortName } from "@/lib/format";
 import type { RepoStats, RepoSuggestion } from "@/lib/github";
 import { draftPage, keptName, nameBase, pageShowsSave, settleSave, type PageDraft, type SavedChanges } from "@/lib/page-draft";
@@ -162,11 +165,11 @@ function AddUnder({ label, ...button }: AddButtonProps) {
   );
 }
 
-/** Add on the empty goal card, where its percent shows once there's a goal: the same height, so nothing moves. */
+/** Add on the empty goal card, where its percent shows once there's a goal. */
 function AddOnCard({ label, ...button }: AddButtonProps) {
   return (
-    <Button look="on-dark" size="xs" type="button" {...button} className="relative -my-1">
-      <SolidGlyph name="plus" className="size-2.5" />
+    <Button look="primary" size="xs" type="button" {...button}>
+      <SolidGlyph name="plus" className="size-3" />
       Add<span className="sr-only"> {label}</span>
     </Button>
   );
@@ -177,13 +180,20 @@ function AddOnCard({ label, ...button }: AddButtonProps) {
  * shows with the outline on hover or keyboard focus; on touch screens, which can't hover, it stays, quietly.
  */
 const EDIT_CHIP =
-  "z-10 inline-flex h-7 items-center gap-1.5 rounded-full border border-focus/25 bg-surface px-2.5 text-xs font-semibold text-accent-text shadow-raised transition-[opacity,border-color] duration-200 hover:border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/part:opacity-100 [@media(hover:hover)]:group-focus-visible/part:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/part:opacity-100";
+  "z-10 duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/part:opacity-100 [@media(hover:hover)]:group-focus-visible/part:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/part:opacity-100";
 
 /**
- * A part of the page as the editor shows it, in the brand's iris. Filled: the part inside a dashed outline with room
- * around it, and a pencil on its corner. Empty: a dashed box with the part's title at its real size, what goes there,
- * and Add. Open: the part as it will look, live, with its fields folding open under it. Fields with unsaved changes
- * stay in the page (folded away) until they're saved or discarded, so nothing typed is lost by closing a part.
+ * The dashed box of an empty part, on the line where the part's outline will be (12px out; the caller adds the 24px of
+ * wider screens). Gray at rest; iris under the pointer, like every part's outline.
+ */
+const EMPTY_BOX =
+  "before:absolute before:-inset-3 before:-z-10 before:rounded-panel before:border before:border-dashed before:border-button-edge before:transition before:content-[''] hover:before:border-focus";
+
+/**
+ * A part of the page as the editor shows it, in the brand's iris. Filled: the part, with an outline and room around it
+ * under the pointer, and a pencil on its corner. Empty: a dashed box with the part's title at its real size, what goes
+ * there, and Add. Open: the part as it will look, live, with its fields folding open under it. Fields with unsaved
+ * changes stay in the page (folded away) until they're saved or discarded, so nothing typed is lost by closing a part.
  */
 function EditFrame({
   part,
@@ -316,7 +326,7 @@ function EditFrame({
   const outline = editing
     ? "before:border-2 before:border-focus"
     : idle
-      ? "cursor-pointer before:border-[1.5px] before:border-transparent hover:before:border-focus/30 has-[:focus-visible]:before:border-focus/40"
+      ? "cursor-pointer before:border before:border-transparent hover:before:border-focus has-[:focus-visible]:before:border-focus"
       : "before:border-0";
   const emptyBox = emptyLook ? (
     // The part as it will stand, empty: a click anywhere on it adds it, like its Add.
@@ -324,7 +334,7 @@ function EditFrame({
       onClick={(e) => {
         if (!(e.target as Element).closest("button")) startEdit();
       }}
-      className={`relative isolate cursor-pointer before:pointer-events-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-2xl before:border-[1.5px] before:border-dashed before:border-focus/25 before:transition before:content-[''] hover:before:border-focus/60 has-[:focus-visible]:before:border-solid has-[:focus-visible]:before:border-focus ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-dialog"}`}
+      className={`relative isolate cursor-pointer before:pointer-events-none ${EMPTY_BOX} has-[:focus-visible]:before:border-solid has-[:focus-visible]:before:border-focus ${inCard ? "" : "sm:before:-inset-6 sm:before:rounded-dialog"}`}
     >
       {emptyLook({ id: `edit-${part}`, onClick: startEdit, "aria-expanded": editing, label: TITLES[part].toLowerCase() })}
     </div>
@@ -337,14 +347,10 @@ function EditFrame({
       aria-expanded={editing}
       // The dashed box is drawn where the part's outline will be (12px out, 24px on wider screens), so the
       // title is already where the part's own heading goes: filling the part moves nothing.
-      className={`group relative isolate flex w-full items-center gap-5 text-left outline-none before:absolute before:-inset-[13.5px] before:-z-10 before:rounded-2xl before:border-[1.5px] before:border-dashed before:border-focus/25 before:transition before:content-[''] hover:before:border-focus/60 hover:before:bg-lilac-soft/30 focus-visible:before:border-solid focus-visible:before:border-focus ${inCard ? "" : "sm:before:-inset-[25.5px] sm:before:rounded-dialog"}`}
+      className={`group relative isolate flex w-full items-center gap-5 text-left outline-none ${EMPTY_BOX} focus-visible:before:border-solid focus-visible:before:border-focus ${inCard ? "" : "sm:before:-inset-6 sm:before:rounded-dialog"}`}
     >
       <span className="min-w-0 flex-1">
-        <span
-          className="block text-2xl font-semibold leading-tight tracking-tight text-ink/75 sm:text-title"
-        >
-          {title.text}
-        </span>
+        <span className={`block text-muted ${headingClass("section")}`}>{title.text}</span>
         <span className="mt-1.5 block text-sm leading-5 text-muted">{HINTS[part]}</span>
       </span>
       <span className={`${buttonClass("secondary", "sm")} shrink-0 group-hover:border-button-hover-edge`}>
@@ -363,7 +369,7 @@ function EditFrame({
       onClick={(e) => {
         if (idle && !(e.target as Element).closest("a, button, input, textarea, select, label")) startEdit();
       }}
-      className={`group/part relative scroll-mt-28 scroll-mb-32 before:pointer-events-none before:absolute before:-inset-[12px] before:rounded-2xl before:transition-colors before:duration-300 before:content-[''] ${inCard ? "mb-3" : "sm:before:-inset-[24px] sm:before:rounded-dialog"} ${outline}`}
+      className={`group/part relative scroll-mt-28 scroll-mb-32 before:pointer-events-none before:absolute before:-inset-3 before:rounded-panel before:transition-colors before:duration-300 before:content-[''] ${inCard ? "mb-5" : "sm:before:-inset-6 sm:before:rounded-dialog"} ${outline}`}
     >
       <Smooth>
         {inline ? (
@@ -384,7 +390,7 @@ function EditFrame({
               (editing ? (
                 // Open but still empty: the part's heading where it will be, faint until something's typed under it.
                 title.real ? (
-                  <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink/35 sm:text-title">{title.text}</h2>
+                  <Heading size="section" className="text-muted">{title.text}</Heading>
                 ) : null
               ) : (
                 emptyBox
@@ -393,18 +399,20 @@ function EditFrame({
         )}
       </Smooth>
       {idle && (
-        <button
+        <Button
+          look="secondary"
+          size="xs"
           type="button"
           id={`edit-${part}`}
           onClick={startEdit}
           aria-label={`Edit ${TITLES[part].toLowerCase()}`}
           // On the outline's straight top line, clear of its rounded corner; on the thank-you note's own top edge, clear
           // of the name in it.
-          className={`absolute ${EDIT_CHIP} ${inCard ? "-top-3.5 right-4" : "-top-[27px] right-5 sm:-top-[39px] sm:right-6"}`}
+          className={`absolute ${EDIT_CHIP} ${inCard ? "-top-4 right-4" : "-top-7 right-5 sm:-top-10 sm:right-6"}`}
         >
           <SolidGlyph name="pencil" className="size-3" />
           Edit
-        </button>
+        </Button>
       )}
       {!inline && (
         <div className={`expand ${styles.panel}`} data-open={editing ? "" : undefined} inert={!editing}>
@@ -412,9 +420,9 @@ function EditFrame({
           <div className="-mx-1 px-1">
             {live && (
               // Under the part as it will look (or its faint heading), after a hairline.
-              <div className={content || title.real ? "mt-6 border-t border-iris/15 pt-6 sm:mt-8 sm:pt-8" : ""}>
+              <div className={content || title.real ? "mt-6 border-t border-line pt-6 sm:mt-8 sm:pt-8" : ""}>
                 {children}
-                {after && <div className="mt-6 border-t border-line pt-5">{after}</div>}
+                {after && <div className="mt-6 border-t border-line pt-6">{after}</div>}
               </div>
             )}
           </div>
@@ -490,12 +498,11 @@ function PartForm({
       </div>
       <div ref={footer} className={`flex items-center justify-end gap-2 ${rises ? "rise-in" : ""}`}>
         {changed && (
-          // Closer sides than the size's own, so its text stays near Done.
-          <Button look="ghost" size="md" type="button" onClick={onUndo} className="px-4">
+          <Button look="ghost" size="md" type="button" onClick={onUndo}>
             Undo changes
           </Button>
         )}
-        <Button look="primary" size="md" type="submit" className="min-w-[6.5rem]">
+        <Button look="primary" size="md" type="submit" className="min-w-26">
           Done
         </Button>
       </div>
@@ -553,11 +560,12 @@ export function NameEditor({ saved, current, content, onDraft }: { saved: string
             }
           }}
           title="Click to change your name"
-          className="group/part relative inline-block max-w-full cursor-pointer rounded-xs text-left outline outline-[1.5px] outline-offset-[10px] outline-transparent transition-[outline-color] duration-300 hover:outline-focus/30 focus-visible:outline-2 focus-visible:outline-focus"
+          className="group/part relative inline-block max-w-full cursor-pointer rounded-lg text-left outline outline-offset-10 outline-transparent transition-[outline-color] duration-300 hover:outline-focus focus-visible:outline-2 focus-visible:outline-focus"
         >
           {content}
           <span className="sr-only">Change your display name</span>
-          <span aria-hidden className={`absolute -top-[25px] right-3.5 ${EDIT_CHIP}`}>
+          {/* A line higher on phones, where it always shows: it would cover the dots and accents of capitals. */}
+          <span aria-hidden className={`absolute -top-9 right-3.5 md:-top-7 ${buttonClass("secondary", "xs")} ${EDIT_CHIP}`}>
             <SolidGlyph name="pencil" className="size-3" />
             Edit
           </span>
@@ -567,7 +575,7 @@ export function NameEditor({ saved, current, content, onDraft }: { saved: string
   }
   return (
     <div id="name" className="scroll-mt-28 pb-3">
-      <div className="relative inline-block max-w-full rounded-xs outline-2 outline-offset-[10px] outline outline-focus">
+      <div className="relative inline-block max-w-full rounded-lg outline-2 outline-offset-10 outline outline-focus">
         {/* The field wraps exactly like the unseen copy of the name behind it, which gives the box its size and ends in the
             page's period. The period takes no width of its own, only the room both keep for it on the right. */}
         <h2 className="display relative pr-[0.24em] text-[clamp(2rem,3vw,3rem)] [overflow-wrap:anywhere]">
@@ -606,7 +614,7 @@ export function NameEditor({ saved, current, content, onDraft }: { saved: string
         </h2>
         {/* On the outline's top line, where the Edit label was, so nothing on the page moves. Not on touch screens, which
             have neither key. */}
-        <p className="absolute -top-[21px] left-0 hidden whitespace-nowrap bg-paper px-2 text-xs leading-5 text-muted [@media(hover:hover)]:block">
+        <p className="absolute -top-5.25 left-0 hidden whitespace-nowrap bg-paper px-2 text-xs leading-5 text-muted [@media(hover:hover)]:block">
           Enter to finish, Esc to undo.
         </p>
       </div>
@@ -641,17 +649,18 @@ function AvatarEditor({
     <div id="avatar" className="relative flex shrink-0 scroll-mt-28 items-center self-stretch">
       <div className="relative">
         {content}
-        <button
-          type="button"
+        <IconButton
+          tone="outline"
+          shape="round"
           id="edit-avatar"
           onClick={() => picker.current?.click()}
           disabled={saving}
-          aria-label="Change your photo"
+          label="Change your photo"
           title="Change your photo"
-          className="absolute -bottom-2 -right-2 grid size-9 place-items-center rounded-full bg-primary text-on-primary shadow-[0_8px_20px_-8px_rgba(91,108,242,0.8)] ring-4 ring-paper transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+          className="absolute -bottom-2 -right-2"
         >
-          <SolidGlyph name="camera" className="size-4" />
-        </button>
+          <SolidGlyph name="camera" />
+        </IconButton>
       </div>
       <input
         ref={picker}
@@ -805,14 +814,14 @@ function SaveBar({
   return (
     <div
       inert={!shown}
-      className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))] transition-[transform,opacity] duration-[450ms] ease-out sm:px-6 ${
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[max(1rem,env(safe-area-inset-bottom))] transition-[transform,opacity] duration-450 ease-out sm:px-6 ${
         shown ? "translate-y-0 opacity-100" : "translate-y-[calc(100%+1.5rem)] opacity-0"
       }`}
     >
       <div
         role="region"
         aria-label="Unsaved changes"
-        className="pointer-events-auto flex w-full max-w-[600px] flex-wrap items-center gap-x-3 gap-y-1 rounded-dialog border border-line bg-raised p-2 shadow-menu sm:flex-nowrap"
+        className="pointer-events-auto flex w-full max-w-150 flex-wrap items-center gap-x-3 gap-y-1 rounded-dialog border border-line bg-raised p-2 shadow-menu sm:flex-nowrap"
       >
         {/* On a phone the plain label gives way to the buttons; a result or a problem gets a line of its own. */}
         <div aria-live="polite" className={`min-w-0 flex-1 px-3 ${said ? "max-sm:basis-full max-sm:pt-2" : "max-sm:hidden"} ${done ? "py-3" : ""}`}>
@@ -821,8 +830,8 @@ function SaveBar({
           ) : note ? (
             <Message>{note}</Message>
           ) : (
-            <p className="flex items-center gap-2.5 text-note font-medium leading-5 text-ink">
-              <span className="size-2 shrink-0 rounded-full bg-primary" />
+            <p className="flex items-center gap-2 text-note font-medium leading-5 text-ink">
+              <Status state="warning" />
               {previewing ? "Previewing your page" : "Unsaved changes"}
             </p>
           )}
@@ -837,16 +846,15 @@ function SaveBar({
             <Button look="secondary" size="md" type="button" onClick={() => onPreview(!previewing)} disabled={saving} aria-pressed={previewing}>
               {previewing ? (
                 <>
-                  <SolidGlyph name="pencil" className="size-3.5" />
+                  <SolidGlyph name="pencil" />
                   Back to editing
                 </>
               ) : (
                 "Preview"
               )}
             </Button>
-            {/* Disabled only while it saves, so it stays solid behind the spinner instead of fading. */}
-            <Button look="primary" size="md" type="button" onClick={onSave} disabled={saving} className="min-w-[5.5rem] disabled:cursor-wait disabled:opacity-100">
-              {saving ? <Spinner className="size-4" /> : "Save"}
+            <Button look="primary" size="md" type="button" onClick={onSave} disabled={saving} aria-busy={saving || undefined} className="min-w-22">
+              {saving ? <Spinner /> : "Save"}
             </Button>
           </div>
         )}
@@ -1276,7 +1284,7 @@ export function PageEditor({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-3 text-note text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-3 text-sm text-muted">
         <p className="min-w-0 truncate font-semibold text-ink">{address}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {/* About the saved project, so it shows once there is one. It saves at once, so it waits until what's typed on the
@@ -1293,9 +1301,9 @@ export function PageEditor({
               }}
             />
           )}
-          <Link href={href} target="_blank" className="link-arrow text-note">
-            Open your page <ArrowUpRight className="size-3" />
-          </Link>
+          <TextLink look="arrow" href={href} target="_blank">
+            Open your page <ArrowUpRight />
+          </TextLink>
         </div>
       </div>
       {/* The editor stays in the page while previewing (hidden), so nothing typed is lost by looking. */}

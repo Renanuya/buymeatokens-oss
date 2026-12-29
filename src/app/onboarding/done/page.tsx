@@ -12,7 +12,6 @@ import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { hasLivePaymentMethod, hasPaymentMethod } from "@/lib/users";
 import { StepBody, StepHead } from "../step-head";
-import { IconTile } from "@/components/ui/icon-tile";
 
 export const metadata: Metadata = { title: "Your page is ready", robots: { index: false, follow: false } };
 
@@ -29,24 +28,20 @@ export default async function SetupDonePage({ searchParams }: Props) {
   if (!hasLivePaymentMethod(user)) {
     return (
       <StepBody>
-        <div className="flex flex-col items-center text-center">
-          <IconTile size="lg" tone="strong" className="setup-pop">
-            <SolidGlyph name="info" className="size-6" />
-          </IconTile>
-          <h1 className="mt-6 font-display text-title font-semibold leading-[1.1] tracking-heading">
-            Your page is a preview.
-          </h1>
-          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted sm:text-lead">
-            {hasPaymentMethod(user)
+        <StepHead
+          icon="info"
+          title="Your page is a preview."
+          intro={
+            hasPaymentMethod(user)
               ? "Payments are in test mode, so no real money comes in yet."
-              : "Connect a payment method to start receiving support."}
-          </p>
-        </div>
-        <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:grid sm:grid-cols-2">
-          <Button look="secondary" href={`/${user.username}`}>
+              : "Connect a payment method to start receiving support."
+          }
+        />
+        <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:grid sm:grid-cols-2">
+          <Button look="secondary" size="md" href={`/${user.username}`}>
             Preview page
           </Button>
-          <Button look="primary" href="/dashboard/stripe">
+          <Button look="primary" size="md" href="/dashboard/stripe">
             Set up payments
           </Button>
         </div>
@@ -63,7 +58,7 @@ export default async function SetupDonePage({ searchParams }: Props) {
       <StepHead icon="check" title="Your page is live." intro="Share your link or add a badge to your README." />
 
       <div className="mt-8">
-        <h2 className="mb-2 text-base font-semibold">Your link</h2>
+        <h2 className="mb-3 text-base font-semibold">Your link</h2>
         <LinkField href={pageUrl}>
           <span className="text-muted">{host}/</span>
           <span className="font-semibold text-ink">{user.username}</span>
@@ -72,7 +67,7 @@ export default async function SetupDonePage({ searchParams }: Props) {
       </div>
 
       <div id="readme-badge" className="mt-6 scroll-mt-24 border-t border-line pt-6">
-        <h2 className="mb-4 text-base font-semibold">README badge</h2>
+        <h2 className="mb-3 text-base font-semibold">README badge</h2>
         <BadgeBuilder
           username={user.username!}
           base={base}
@@ -84,10 +79,10 @@ export default async function SetupDonePage({ searchParams }: Props) {
       </div>
 
       <div className="mt-6 flex flex-col-reverse gap-3 border-t border-line pt-6 sm:grid sm:grid-cols-2">
-        <Button look="secondary" href="/dashboard/settings">
+        <Button look="secondary" size="md" href="/dashboard/settings">
           Customize page
         </Button>
-        <Button look="primary" href={`/${user.username}`} className="group">
+        <Button look="primary" size="md" href={`/${user.username}`} className="group">
           Open page
           <SolidGlyph name="arrow-up-right" className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </Button>

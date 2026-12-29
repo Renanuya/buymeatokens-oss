@@ -17,7 +17,7 @@ describe("what counts as hand-written", () => {
     ["raw-button", '<button type="button">Go</button>'],
     ["hand-written-pill", '<Link href="/" className="rounded-full border border-line px-4">Go</Link>'],
     ["hand-written-pill", '<a className={`rounded-full px-4 ${on ? "bg-action" : "bg-tile"}`}>Go</a>'],
-    ["hand-written-card", '<div className="mt-4 rounded-2xl border border-line bg-surface p-5" />'],
+    ["hand-written-card", '<div className="mt-4 rounded-dialog border border-line bg-surface p-5" />'],
     ["hand-written-card", '<div className="rounded-panel border border-line bg-surface" />'],
     ["arbitrary-text-size", '<p className="sm:text-[13px]" />'],
     ["arbitrary-text-size", '<p className="[font-size:13px]" />'],
@@ -25,6 +25,17 @@ describe("what counts as hand-written", () => {
     ["arbitrary-color", '<p className="hover:!bg-[rgb(0_0_0/50%)]" />'],
     ["palette-color", '<p className="bg-emerald-500/20" />'],
     ["palette-color", '<p className="dark-theme:border-t-red-300" />'],
+    ["arbitrary-color", 'const x = "#5b6cf2";'],
+    ["faded-color", '<p className="text-white" />'],
+    ["faded-color", '<p className="hover:bg-black/40" />'],
+    ["faded-color", '<p className="text-ink/75" />'],
+    ["off-scale", '<p className="text-3xl" />'],
+    ["off-scale", '<p className="sm:rounded-2xl" />'],
+    ["off-scale", '<p className="rounded" />'],
+    ["off-scale", '<p className="shadow-lg" />'],
+    ["off-scale", '<p className="tracking-tight" />'],
+    ["icon-size", '<SolidGlyph name="x" className="size-3.5" />'],
+    ["icon-size", '<ArrowUpRight className={`${wide ? "size-6" : "size-4"} shrink-0`} />'],
     ["arbitrary-radius", '<p className="[&>li:first-child>a]:rounded-t-[14px]" />'],
     ["arbitrary-shadow", '<p className="shadow-[0_1px_3px_rgba(28,28,30,0.12)]" />'],
     ["arbitrary-tracking", '<p className="tracking-[-0.03em]" />'],
@@ -37,7 +48,10 @@ describe("what counts as hand-written", () => {
   it.each([
     ["shared classes with layout", '<Link className="btn-dark btn-md mt-4 w-full gap-2 self-start">Go</Link>'],
     ["layout in brackets", '<p className="grid-cols-[1fr_auto] w-[calc(100%-2rem)] max-w-[40rem] border-[1.5px] leading-[1.1]" />'],
-    ["tokens", '<p className="text-note tracking-heading rounded-panel shadow-raised bg-dot-on text-white z-10" />'],
+    ["tokens", '<p className="text-note tracking-heading rounded-panel shadow-raised bg-dot-on text-on-primary z-10" />'],
+    ["the site's own steps", '<p className="text-2xl/tight sm:text-title rounded-t-xl shadow-none tracking-normal ring-focus/15 bg-scrim/45 w-1/2" />'],
+    ["icons of 12, 16 and 20px", '<><SolidGlyph className="size-3 sm:size-4" /><Spinner className="size-5" /><img className="size-14" /></>'],
+    ["words that are also classes", 'const x = "a rounded shadow", y = "issue #847";'],
     ["a round picture", '<img className="rounded-full border border-line" />'],
     ["a pill that isn't a control", '<span className="rounded-full bg-tile px-3">New</span>'],
     ["a generated class name", "const x = `h-${size} bg-${tone}`;"],
@@ -85,8 +99,9 @@ describe("what counts as hand-written", () => {
   it("allows the listed exceptions, by exact value where one is given", () => {
     const source = '<p className="bg-[#0052ff] bg-[#0052fe]" />';
     expect(uiUses(source, "src/app/[username]/usdc-pay.tsx").map((use) => use.value)).toEqual(["bg-[#0052fe]"]);
-    expect(rules(source, "src/app/[username]/opengraph-image.tsx")).toEqual([]);
     expect(rules(source, "src/app/admin/emails/page.tsx")).toHaveLength(2);
+    expect(rules(source, "src/lib/palette.ts")).toHaveLength(2);
+    expect(rules('const x = "#5b6cf2";', "src/lib/palette.ts")).toEqual([]);
     for (const entry of ALLOWED) {
       expect(entry.reason).toBeTruthy();
       for (const rule of entry.rules) expect(RULES).toHaveProperty(rule);
@@ -99,6 +114,27 @@ describe("what counts as hand-written", () => {
     expect(rules("<p>\n<button />\n<button />\n</p>", file)).toEqual(["raw-button"]);
     // Every file starts its own count.
     expect(rules("<button />", file)).toEqual([]);
+  });
+});
+
+describe("CSS files", () => {
+  const css = (source, file = "src/components/a.module.css") => rules(source, file);
+
+  it("finds values that belong in the theme", () => {
+    expect(css(`
+      .a { color: #fff; border: 1px solid rgb(0 0 0 / 10%); font-size: 13px; }
+      .b { border-radius: 14px; box-shadow: 0 1px 2px var(--color-ink); letter-spacing: -0.02em }
+    `)).toEqual(["arbitrary-color", "arbitrary-color", "arbitrary-text-size", "arbitrary-radius", "arbitrary-shadow", "arbitrary-tracking"]);
+  });
+
+  it("allows tokens, relative sizes and comments, and leaves the theme itself out", () => {
+    expect(css(`
+      /* color: #fff; */
+      .a { color: var(--color-ink); font-size: var(--text-sm); border-radius: var(--radius-xl); box-shadow: var(--shadow-card); }
+      .b { font-size: 0.85em; border-radius: 50%; letter-spacing: normal; box-shadow: none; background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+    `)).toEqual([]);
+    expect(css(".a { color: #fff; }", "src/app/theme.css")).toEqual([]);
+    expect(uiUses(".a {\n  color: #fff;\n}", "src/a.css")).toEqual([{ rule: "arbitrary-color", line: 2, value: "color: #fff" }]);
   });
 });
 

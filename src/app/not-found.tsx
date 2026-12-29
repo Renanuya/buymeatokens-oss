@@ -12,15 +12,15 @@ export default function NotFound() {
       <AppHeader />
       <main className="wrap flex flex-1 flex-col justify-center py-20">
         <p className="eyebrow">404</p>
-        <h1 className="display mt-6 text-display">
+        <h1 className="display mt-4 text-display">
           Nothing
           <br />
           here yet.
         </h1>
-        <p className="mt-8 max-w-md text-lg leading-relaxed text-ink/75">
+        <p className="mt-6 max-w-md text-lg leading-relaxed text-prose">
           This page doesn&apos;t exist, or the creator hasn&apos;t set it up yet.
         </p>
-        <div className="mt-10 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           <Button look="primary" size="xl" href="/">
             Back home <ArrowUpRight />
           </Button>

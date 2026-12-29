@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { Message } from "@/components/form-message";
 import { PaymentMark, SolidGlyph } from "@/components/glyph";
+import { ArrowUpRight } from "@/components/icons";
 import { PlatformFee } from "@/components/platform-fee";
 import { SupporterPaymentNotice } from "@/components/payment-notices";
 import { SubmitButton } from "@/components/submit-button";
@@ -16,6 +16,11 @@ import { reportVisit, visitContext } from "@/lib/visit-client";
 import { startCheckout, startPaypal } from "./actions";
 import { UsdcPay } from "./usdc-pay";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, Input, Textarea } from "@/components/ui/field";
+import { Heading } from "@/components/ui/heading";
+import { TRACK } from "@/components/ui/tab-links";
+import { TextLink } from "@/components/ui/text-link";
 
 type Method = "card" | "paypal" | "usdc";
 /** One more digit than the largest amount has, so a number that is too big can still be typed and gets its error. */
@@ -86,17 +91,17 @@ export function SupportForm({
     (fields.namedItem("visit_referrer") as HTMLInputElement).value = visit.referrer;
     reportVisit(username, "start");
   };
-  const payClass = "support-card-pay group mt-5 w-full";
-  const arrow = <SolidGlyph name="arrow-up-right" className="size-4 shrink-0 transition-transform duration-300 group-enabled:group-hover:-translate-y-0.5 group-enabled:group-hover:translate-x-0.5" />;
+  const payClass = "group mt-5 w-full";
+  const arrow = <ArrowUpRight className="size-3 shrink-0 transition-transform duration-300 group-enabled:group-hover:-translate-y-0.5 group-enabled:group-hover:translate-x-0.5" />;
 
   return (
-    <div className="card card-inset support-card-surface shadow-dialog">
-      <div className="flex items-center gap-3.5">
-        <Avatar name={displayName} url={avatarUrl} className="size-11 text-sm" />
+    <Card inset="standard" className="shadow-dialog">
+      <div className="flex items-center gap-3">
+        <Avatar name={displayName} url={avatarUrl} size="md" />
         <div className="min-w-0">
-          <p className="text-balance font-display text-xl font-semibold leading-tight tracking-heading [overflow-wrap:anywhere]">
+          <Heading as="p" size="card" className="text-balance [overflow-wrap:anywhere]">
             Buy {firstName} some AI tokens
-          </p>
+          </Heading>
           <p className="mt-0.5 text-sm text-muted">1M AI tokens = {formatUsd(TOKEN_PRICE_CENTS)}</p>
         </div>
       </div>
@@ -124,12 +129,12 @@ export function SupportForm({
           );
         })}
         <label
-          className={`${bundleTile("regular", Boolean(custom), amountError)} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dashed has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}
+          className={`${bundleTile("regular", Boolean(custom), amountError)} cursor-text`}
         >
           <span className="flex max-w-full items-baseline justify-center font-display text-lg font-semibold leading-none tracking-heading max-xs:text-base">
-            {/* The same text, unseen, makes the field exactly as wide as what is typed. */}
+            {/* What is typed shows here, on one line with its "M"; the field over it is exactly as wide and shows its caret. */}
             <span className="relative min-w-0 overflow-hidden">
-              <span aria-hidden className={`invisible whitespace-pre ${custom ? "pr-px" : "font-sans text-sm tracking-normal"}`}>
+              <span aria-hidden className={`whitespace-pre ${custom ? "pr-px text-ink" : "invisible font-sans text-sm tracking-normal"}`}>
                 {custom || "Other"}
               </span>
               <input
@@ -141,7 +146,7 @@ export function SupportForm({
                 aria-invalid={amountError}
                 aria-describedby={amountError ? errorId : undefined}
                 onChange={(e) => setCustom(e.target.value)}
-                className="absolute inset-0 size-full bg-transparent text-center text-ink outline-none placeholder:font-sans placeholder:text-sm placeholder:font-semibold placeholder:tracking-normal placeholder:text-muted"
+                className="absolute inset-0 size-full bg-transparent text-center text-transparent caret-ink outline-none placeholder:font-sans placeholder:text-sm placeholder:font-semibold placeholder:tracking-normal placeholder:text-muted"
               />
             </span>
             {custom && "M"}
@@ -159,45 +164,44 @@ export function SupportForm({
         )}
       </div>
 
-      <div className="mt-5 space-y-2.5">
-        <div>
-          <label htmlFor={`${fieldId}name`} className="label">
-            Your name
-          </label>
-          <input
-            id={`${fieldId}name`}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={SUPPORTER_NAME_MAX}
-            aria-describedby={audienceId}
-            className="support-card-field field"
-          />
-        </div>
-        <div>
-          <label htmlFor={`${fieldId}message`} className="label">
-            Message
-          </label>
-          <textarea
-            id={`${fieldId}message`}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            maxLength={SUPPORT_MESSAGE_MAX}
-            aria-describedby={audienceId}
-            rows={3}
-            placeholder={`Say something nice to ${firstName}`}
-            className="support-card-field field resize-none placeholder:text-muted"
-          />
-          <span className="mt-1 block text-right text-2xs tabular-nums text-muted">
-            {message.length}/{SUPPORT_MESSAGE_MAX}
-          </span>
-        </div>
+      <div className="mt-5 space-y-4">
+        <Field id={`${fieldId}name`} label="Your name">
+          {(control) => (
+            <Input
+              {...control}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={SUPPORTER_NAME_MAX}
+              aria-describedby={audienceId}
+            />
+          )}
+        </Field>
+        <Field id={`${fieldId}message`} label="Message">
+          {(control) => (
+            <>
+              <Textarea
+                {...control}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                maxLength={SUPPORT_MESSAGE_MAX}
+                aria-describedby={audienceId}
+                rows={3}
+                placeholder={`Say something nice to ${firstName}`}
+                className="resize-none"
+              />
+              <span className="mt-2 block text-right text-xs tabular-nums text-muted">
+                {message.length}/{SUPPORT_MESSAGE_MAX}
+              </span>
+            </>
+          )}
+        </Field>
         <p id={audienceId} className="text-sm leading-relaxed text-muted">
           Your name and message are public on this page. {firstName} can also share them on stream and in community
           notifications, and your name in a README. Leave the name empty to appear as “Someone”.{" "}
           {/* A new tab, so a half-written message isn't lost. */}
-          <Link href="/privacy" target="_blank" className="underline underline-offset-2 hover:text-ink">
+          <TextLink look="inline" href="/privacy" target="_blank">
             Privacy Policy
-          </Link>
+          </TextLink>
         </p>
       </div>
 
@@ -205,13 +209,13 @@ export function SupportForm({
         <div
           role="radiogroup"
           aria-label="Payment method"
-          className="support-card-methods mt-5 grid gap-1 rounded-full bg-paper p-1 big-text:grid-cols-1! big-text:rounded-3xl"
+          className={`mt-5 grid gap-1 rounded-full ${TRACK} big-text:grid-cols-1! big-text:rounded-panel`}
           style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}
         >
           {shown.map((m) => (
             <label
               key={m}
-              className={`relative ${METHOD_CHOICE} transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dashed has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
+              className={`relative ${METHOD_CHOICE} transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
                 m === "usdc" && usdcPaused
                   ? METHOD_OFF
                   : method === m
@@ -239,10 +243,9 @@ export function SupportForm({
         </div>
       )}
       {usdcPaused && (
-        <p id={pausedId} className="mt-2.5 flex items-start gap-2 text-sm leading-5 text-muted">
-          <SolidGlyph name="info" className="mt-0.5 size-4 shrink-0" />
-          <span>{USDC_PAUSED_REASON}</span>
-        </p>
+        <Message tone="info" id={pausedId} className="mt-2">
+          {USDC_PAUSED_REASON}
+        </Message>
       )}
 
       {preview && !disabledReason ? (
@@ -261,7 +264,7 @@ export function SupportForm({
           </Button>
           {/* The note under the payment methods already says it. */}
           {disabledReason !== USDC_PAUSED_REASON && (
-            <p className="mt-3 text-center text-sm font-medium text-ink/70">{disabledReason}</p>
+            <p className="mt-3 text-balance text-center text-sm leading-5 text-muted">{disabledReason}</p>
           )}
         </>
       ) : method === "usdc" && usdcAddress ? (
@@ -291,7 +294,7 @@ export function SupportForm({
           <SecureNote>Card payment, straight to {firstName}&apos;s Stripe.</SecureNote>
         </form>
       )}
-    </div>
+    </Card>
   );
 }
 

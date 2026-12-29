@@ -6,7 +6,8 @@ import { legalCopy, templateParts } from "@/lib/legal/copy";
 import type { LegalDocumentKind } from "@/lib/legal/documents";
 import { SolidGlyph } from "./glyph";
 import { LegalReviewDialog } from "./legal-review-dialog";
-import { Checkbox } from "./ui/field";
+import { ArrowUpRight } from "./icons";
+import { Checkbox, choiceClass } from "./ui/field";
 
 export type ConsentDocuments = Record<LegalDocumentKind, ReactNode>;
 
@@ -39,12 +40,12 @@ export function ConsentFields({ onChange, autoFocus = false, documents }: {
           {(["terms", "privacy"] as const).map((kind) => {
             const accepted = kind === "terms" ? terms : privacy;
             return (
-              <button key={kind} type="button" onClick={() => setReviewing(kind)} aria-haspopup="dialog" className={`flex w-full flex-wrap items-center justify-between gap-x-1.5 gap-y-1 rounded-xl border px-3.5 py-3 text-left text-sm transition max-xs:flex-col max-xs:items-start ${accepted ? "choice-selected" : "border-field-edge hover:border-field-hover-edge"}`}>
+              <button key={kind} type="button" onClick={() => setReviewing(kind)} aria-haspopup="dialog" className={`flex w-full flex-wrap items-center justify-between gap-x-1.5 gap-y-1 px-3.5 py-3 text-left text-sm leading-5 max-xs:flex-col max-xs:items-start ${choiceClass(accepted)}`}>
                 <span className="font-semibold">{copy.links[LABEL[kind]]}</span>
                 {/* Reserve the same space for both labels so the next choice stays in place. */}
                 <span className="grid min-w-0 max-w-full wrap-anywhere text-muted">
                   <span aria-hidden={accepted} className="col-start-1 row-start-1 flex items-center gap-1.5 aria-hidden:invisible">
-                    Read and accept <SolidGlyph name="arrow-up-right" className="size-4 shrink-0" />
+                    Read and accept <ArrowUpRight />
                   </span>
                   <span aria-hidden={!accepted} className="col-start-1 row-start-1 flex items-center gap-1.5 xs:justify-end aria-hidden:invisible">
                     Accepted <SolidGlyph name="check" className="size-4 shrink-0 text-accent-text" />

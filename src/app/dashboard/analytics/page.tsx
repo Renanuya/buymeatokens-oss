@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
 import { EmptyState } from "@/components/empty-state";
 import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import { LogoMark } from "@/components/logo";
+import { PageTitle } from "@/components/page-title";
 import { Reveal } from "@/components/reveal";
 import { ShareButtons } from "@/components/share-buttons";
+import { buttonClass } from "@/components/ui/button";
 import { Card, CardHead } from "@/components/ui/card";
 import { IconTile } from "@/components/ui/icon-tile";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { Pill } from "@/components/ui/status";
 import { TabLinks } from "@/components/ui/tab-links";
 import { appUrl } from "@/lib/config";
@@ -46,8 +48,7 @@ export default async function AnalyticsPage({ searchParams }: Props) {
     <div className="space-y-4">
       <Reveal className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <p className="eyebrow">Analytics</p>
-          <h1 className="display mt-2 text-[clamp(2.25rem,4vw,3.25rem)]">Who visits your page.</h1>
+          <PageTitle title="Who visits your page." />
         </div>
         <TabLinks
           label="Range"
@@ -91,17 +92,8 @@ export default async function AnalyticsPage({ searchParams }: Props) {
   );
 }
 
-/** A thin track with an iris fill that grows in from the left. */
-function Bar({ share, delay = 0, className = "h-2 bg-tile" }: { share: number; delay?: number; className?: string }) {
-  return (
-    <span aria-hidden className={`block overflow-hidden rounded-full ${className}`}>
-      <span
-        className="bar-grow-x block h-full rounded-full bg-chart-fill"
-        style={{ width: `${Math.min(100, Math.max(share > 0 ? 2 : 0, share * 100))}%`, animationDelay: `${delay}ms` } as CSSProperties}
-      />
-    </span>
-  );
-}
+/** How much of a bar to fill. Anything above nothing shows as at least a dot. */
+const barPercent = (share: number) => Math.min(100, Math.max(share > 0 ? 2 : 0, share * 100));
 
 /** Visitors, then the ones who pressed a support button, then the ones whose payment came through. */
 function Funnel({ totals, converted, previous, previousConverted }: {
@@ -131,7 +123,7 @@ function Funnel({ totals, converted, previous, previousConverted }: {
         )}
       </CardHead>
       <p className="mt-4 flex items-baseline gap-3">
-        <span className="font-display text-5xl font-semibold tracking-heading tabular-nums">
+        <span className="display text-heading tabular-nums">
           {rate === null ? "–" : percent(converted, totals.visitors)}
         </span>
         <span className="text-sm text-muted">of visitors supported you</span>
@@ -141,7 +133,7 @@ function Funnel({ totals, converted, previous, previousConverted }: {
           <li key={step.label}>
             <div className="flex items-center gap-3">
               <IconTile size="sm" tone="soft">
-                <SolidGlyph name={step.icon} className="size-4" />
+                <SolidGlyph name={step.icon} />
               </IconTile>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold leading-5">{step.label}</span>
@@ -154,7 +146,7 @@ function Funnel({ totals, converted, previous, previousConverted }: {
                 {count(step.value)}
               </span>
             </div>
-            <Bar share={totals.visitors > 0 ? step.reached / totals.visitors : 0} delay={200 + i * 120} className="ml-12 mt-2 h-1.5 bg-tile" />
+            <ProgressBar aria-hidden percent={barPercent(totals.visitors > 0 ? step.reached / totals.visitors : 0)} className="ml-12 mt-2" />
           </li>
         ))}
       </ol>
@@ -188,9 +180,9 @@ const sourceIcons: Record<Exclude<SourceKey, "buymeatokens">, SolidGlyphName> = 
 
 function SourceIcon({ source }: { source: SourceKey }) {
   return (
-    <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg border border-line bg-surface text-ink sm:size-8">
+    <IconTile size="sm" tone="strong">
       {source === "buymeatokens" ? <LogoMark className="size-4" /> : <SolidGlyph name={sourceIcons[source]} />}
-    </span>
+    </IconTile>
   );
 }
 
@@ -249,7 +241,7 @@ function Sources({ sources, pageUrl, emptyTitle }: { sources: SourceStats[]; pag
         </EmptyState>
       ) : (
         <>
-          <div aria-hidden className={`${COLUMNS} mt-5 border-b border-line pb-2`}>
+          <div aria-hidden className={`${COLUMNS} mt-4 border-b border-line pb-2`}>
             <span className="px-1.5 text-xs font-medium text-muted sm:px-2">Source</span>
             <span className={head}>Visitors</span>
             <span className={`${head} hidden sm:block`}>Started</span>
@@ -262,10 +254,10 @@ function Sources({ sources, pageUrl, emptyTitle }: { sources: SourceStats[]; pag
           </ul>
           {more.length > 0 && (
             <details className="group">
-              <summary className="mt-1 flex cursor-pointer list-none items-center gap-1.5 px-2 py-2 text-sm font-semibold text-muted transition hover:text-ink [&::-webkit-details-marker]:hidden">
+              <summary className={`${buttonClass("secondary", "sm")} mx-auto mt-4 flex w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
                 <span className="group-open:hidden">Show {more.length} more</span>
                 <span className="hidden group-open:inline">Show fewer</span>
-                <SolidGlyph name="chevron-down" className="size-4 transition group-open:rotate-180" />
+                <SolidGlyph name="chevron-down" className="size-3 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
               </summary>
               <ul>
                 {more.map((row, i) => (

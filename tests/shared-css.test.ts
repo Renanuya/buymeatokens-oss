@@ -34,7 +34,7 @@ function rule(selector: string) {
 }
 
 describe("shared button styles", () => {
-  it.each(["dark", "iris", "line", "ghost", "danger", "on-dark"])("draws a ring with a gap around a focused btn-%s", (look) => {
+  it.each(["dark", "iris", "line", "ghost", "danger"])("draws a ring with a gap around a focused btn-%s", (look) => {
     const button = rule(`.btn-${look}`);
     expect(button).toMatch(/&:focus-visible \{ outline-offset: 2px;/);
     expect(button).toMatch(/&:focus-visible \{ outline-color: var\(--color-focus\);/);

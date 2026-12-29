@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { SocialIcon } from "@/components/social-icons";
 import { Field, InputGroup } from "@/components/ui/field";
+import { FIELD_PREFIX, fieldSlot } from "./shared";
 import { SOCIAL_NETWORKS, normalizeSocial, socialInputValue, type SocialKey, type Socials } from "@/lib/socials";
 
 /** Raw text per network, as typed. */
@@ -45,19 +46,10 @@ export function SocialFields({
           <Field key={n.key} id={inputId} label={n.label} hideLabel error={error}>
             {(control) => (
               <InputGroup title={n.label} invalid={Boolean(error)} className="overflow-hidden">
-                <span
-                  className={`grid w-11 shrink-0 place-items-center self-stretch border-r transition max-xs:w-9 ${
-                    filled ? "border-iris/25 bg-lilac-soft text-ink" : "border-line bg-paper/70 text-muted"
-                  }`}
-                >
+                <span className={`${fieldSlot(filled)} max-xs:w-9`}>
                   <SocialIcon network={n.key} className="size-4" />
                 </span>
-                {n.prefix && (
-                  // In the size of the field beside it, which is 16px on phones and touch screens (see globals.css).
-                  <span className="select-none whitespace-nowrap pl-3 text-sm text-muted max-md:text-base pointer-coarse:text-base max-xs:pl-2">
-                    {n.prefix}
-                  </span>
-                )}
+                {n.prefix && <span className={`pl-3 text-muted max-xs:pl-2 ${FIELD_PREFIX}`}>{n.prefix}</span>}
                 <input
                   {...control}
                   // A wrong link holds back Done and Save, which show its message here, under the field.
@@ -79,7 +71,7 @@ export function SocialFields({
                     onValueChange?.(socialsFromDraft(next));
                   }}
                   onBlur={() => setChecked((c) => ({ ...c, [n.key]: true }))}
-                  className={`w-full min-w-0 bg-transparent py-2.5 pr-3.5 text-sm text-ink outline-none placeholder:text-placeholder max-xs:pr-1.5 ${n.prefix ? "" : "pl-3"}`}
+                  className={`w-full min-w-0 self-stretch bg-transparent pr-3.5 text-sm text-ink outline-none placeholder:text-placeholder max-xs:pr-1.5 ${n.prefix ? "" : "pl-3 max-xs:pl-2"}`}
                 />
               </InputGroup>
             )}
