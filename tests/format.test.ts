@@ -65,6 +65,12 @@ describe("compactNumber", () => {
     expect(compactNumber(1_200_000)).toBe("1.2m");
     expect(compactNumber(15_000_000)).toBe("15m");
   });
+
+  it("promotes values that round to a thousand thousands into millions", () => {
+    expect(compactNumber(999_499)).toBe("999k");
+    expect(compactNumber(999_500)).toBe("1m");
+    expect(compactNumber(999_999)).toBe("1m");
+  });
 });
 
 describe("shortName", () => {
