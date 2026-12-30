@@ -37,7 +37,7 @@ export function StripeKeyForm({ connected, submitLabel, onSaved, onActivity }: {
       </Field>
       <FormMessage state={state} id={feedbackId} className="mt-2" />
       <p id={safetyId} className="hint">
-        We only use the key to create and check checkouts. It&apos;s encrypted (AES-256-GCM), we only ever show its last four
+        We only use the key to create checkouts and check payments and refunds. It&apos;s encrypted (AES-256-GCM), we only ever show its last four
         characters, and you can revoke it in Stripe at any time. Secret keys (sk_) are refused.
       </p>
     </form>

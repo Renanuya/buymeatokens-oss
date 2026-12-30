@@ -33,7 +33,7 @@ export default async function PaymentsPage({ searchParams }: {
   return (
     <AdminPage
       title="Payments"
-      line={filters.state === "confirmed" || filters.state === "refunded" ? <><span className="font-semibold text-ink">{formatUsd(cents)}</span> after refunds. Refunds in Stripe aren&apos;t reported to us.</> : "Support to every creator, straight to their own accounts."}
+      line={filters.state === "confirmed" || filters.state === "refunded" ? <><span className="font-semibold text-ink">{formatUsd(cents)}</span> after refunds. Refunds in Stripe only show when the creator&apos;s key can read them.</> : "Support to every creator, straight to their own accounts."}
       actions={
         <form key={paymentsHref(filters)} action="/admin/payments" role="search" className="grid grid-cols-2 items-center gap-2 sm:flex">
           <div className="col-span-2 sm:w-60"><Input type="search" name="creator" defaultValue={filters.creator} maxLength={PAYMENT_QUERY_MAX} placeholder="Page address or login" aria-label="Creator" /></div>

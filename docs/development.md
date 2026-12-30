@@ -103,7 +103,7 @@ Open http://localhost:3000. The first request creates the tables.
    same), then open *Developers → API keys → Create restricted key*. Name the key `buymeatokens` and, if Stripe
    asks for a website, enter `http://localhost:3000` (your `APP_URL`). When Stripe asks "How will you be using this
    key?", pick **Providing this key to a third-party application**. Give it
-   **Checkout Sessions: Write** and leave everything else at **None**. Click **Create key**, copy the
+   **Checkout Sessions: Write** and **Charges and Refunds: Read**, and leave everything else at **None**. Click **Create key**, copy the
    `rk_test_…` key (Stripe shows it only once) and paste it in the app, not in `.env.local`: go to
    **Dashboard → Payments** (`http://localhost:3000/dashboard/stripe`) and paste it in the Stripe key field
    there. The key is stored encrypted in the database (see [payments.md](payments.md)); there is no Stripe

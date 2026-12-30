@@ -67,6 +67,11 @@ this thank you is for you too.
   out the reversed payments. *Recent support* says how much of a payment was refunded
   ([#253](https://github.com/Renanuya/buymeatokens-oss/issues/253)).
 
+- **Refunds made in Stripe come off the totals.** A refunded card payment now counts for what is left, or not at all, as
+  PayPal payments already did. The restricted key needs one more permission for it, *Charges and Refunds: Read*. Keys
+  without it keep working, and the Payments page says how to add it to the key you have
+  ([#253](https://github.com/Renanuya/buymeatokens-oss/issues/253)).
+
 ### Changed
 
 - **Stream alerts moved to the Account tab,** under *Notifications*. Both columns of the Overview now end at the same height.

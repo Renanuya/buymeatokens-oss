@@ -2,7 +2,7 @@ import { pruneCheckoutLimits } from "@/lib/checkout-limit";
 import { safeEqual } from "@/lib/crypto";
 import { pruneUnpaidDonations } from "@/lib/donations";
 import { pruneVisitorMarks } from "@/lib/page-visits";
-import { syncAll } from "@/lib/reconcile";
+import { syncAll, syncRefunds } from "@/lib/reconcile";
 import { pruneEndedSessions } from "@/lib/session";
 import { recheckUsdcPayments } from "@/lib/usdc-payments";
 import { pruneOpsEvents, reportError } from "@/lib/ops";
@@ -13,7 +13,7 @@ import { pruneWebhookDeliveries } from "@/lib/webhook-delivery";
 export const maxDuration = 60;
 
 /**
- * Confirms pending Stripe payments and re-checks USDC payments left open (RPC errors, not mined yet) whose supporters never returned to the thank-you page.
+ * Confirms pending Stripe payments, takes refunds made in Stripe off the totals, and re-checks USDC payments left open (RPC errors, not mined yet) whose supporters never returned to the thank-you page.
  * The existing daily Vercel Cron calls this with "Authorization: Bearer <CRON_SECRET>".
  * Creator onboarding emails use their own minute worker at /api/cron/emails.
  * It also deletes the page analytics' visitor marks from earlier days, in case no visit did that today, and operator
@@ -35,11 +35,13 @@ export async function GET(req: Request) {
   await pruneEndedSessions().catch((error) => reportError("[cron] prune ended sessions", error));
   await pruneReportTexts().catch((error) => reportError("[cron] prune report texts", error));
   // A Stripe outage must not use up the whole function; what's left is picked up on the next run or dashboard visit.
-  const stripe = await syncAll(AbortSignal.timeout(30_000));
+  const stripeBudget = AbortSignal.timeout(30_000);
+  const stripe = await syncAll(stripeBudget);
+  const refunds = await syncRefunds(null, stripeBudget).catch((error) => reportError("[cron] stripe refunds", error));
   // After Stripe, so slow RPCs can't starve the Stripe reconciliation, and with what is left of the function's time.
   const budgetMs = Math.max(0, Math.min(20_000, 50_000 - (Date.now() - started)));
   const usdc = await recheckUsdcPayments(Date.now(), 200, budgetMs).catch((error) => reportError("[cron] usdc recheck", error));
   // Last, so a large clean-up can't hold up confirming payments.
   await pruneUnpaidDonations().catch((error) => reportError("[cron] prune unpaid checkouts", error));
-  return Response.json({ ...stripe, usdc });
+  return Response.json({ ...stripe, refunds, usdc });
 }

@@ -22,7 +22,10 @@ type Method = (typeof METHODS)[number];
 const isMethod = (value: string): value is Method => (METHODS as readonly string[]).includes(value);
 
 /** What the page knows about a saved Stripe key. "unreadable": one is saved, but it can't be used. */
-export type StripeState = { mode: "live" | "test" | "unreadable"; last4: string | null } | null;
+export type StripeState = { mode: "live" | "test" | "unreadable"; last4: string | null; refundsUnread?: boolean } | null;
+
+const REFUNDS_UNREAD =
+  "Your key can't read refunds, so payments you refund in Stripe still count here. Edit the key in Stripe and set Charges and Refunds to Read. The key stays the same.";
 
 /** `detail` is a few words beside the button; `reason` is a sentence, so it gets the row's whole width. */
 type Look = { dot: "on" | "warning" | "off"; state: string; detail?: ReactNode; reason?: string };
@@ -35,7 +38,8 @@ function stripeLook(stripe: StripeState): Look {
   if (!stripe) return { dot: "off", state: "Off", detail: "Cards, Apple Pay, Google Pay and more" };
   if (stripe.mode === "unreadable") return { dot: "warning", state: "Needs a new key", detail: "We can't read your saved key" };
   const key = `Key ending in ${stripe.last4}`;
-  return stripe.mode === "live" ? { dot: "on", state: "On", detail: key } : { dot: "warning", state: "Test mode", detail: `Test cards only. ${key}` };
+  const reason = stripe.refundsUnread ? REFUNDS_UNREAD : undefined;
+  return stripe.mode === "live" ? { dot: "on", state: "On", detail: key, reason } : { dot: "warning", state: "Test mode", detail: `Test cards only. ${key}`, reason };
 }
 
 function usdcLook(address: string | null): Look {
@@ -164,7 +168,7 @@ function StripeSettings({ stripe, guide, onSaved, onActivity }: { stripe: Stripe
     <>
       {folded ? (
         <div className="space-y-2 text-note leading-relaxed text-muted">
-          <p>Use a restricted key with Checkout Sessions set to Write and everything else set to None.</p>
+          <p>Use a restricted key with Checkout Sessions set to Write, Charges and Refunds set to Read, and everything else set to None.</p>
           <details className="group">
             <summary className="link-quiet flex w-fit cursor-pointer list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden">
               How to create a new key

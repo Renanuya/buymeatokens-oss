@@ -3,10 +3,13 @@ import { Message } from "@/components/form-message";
 import { CompactTitle } from "@/components/page-title";
 import { TextLink } from "@/components/ui/text-link";
 import { first } from "@/lib/format";
+import { decrypt } from "@/lib/crypto";
 import { legalCopy } from "@/lib/legal/copy";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
 import { requireCreator } from "@/lib/session";
+import { canReadRefunds } from "@/lib/stripe";
 import { USDC_PAUSED } from "@/lib/usdc-status";
+import { setStripeRefundsDenied, type User } from "@/lib/users";
 import { PaymentMethods, type StripeState } from "./payment-methods";
 import { StripeGuide } from "./stripe-guide";
 
@@ -20,6 +23,18 @@ function summary(methods: string[], stripe: StripeState): string {
   return "Supporters can't pay you yet. Set up PayPal or Stripe to start.";
 }
 
+/** Whether the saved key can't read refunds. Asks again, so the note is gone once the creator has edited the key in Stripe. */
+async function refundsUnread(user: User): Promise<boolean> {
+  if (!user.stripeKeyEnc || user.stripeRefundsDeniedAt === null) return false;
+  try {
+    if (!(await canReadRefunds(decrypt(user.stripeKeyEnc), AbortSignal.timeout(3_000)))) return true;
+    await setStripeRefundsDenied(user.id, user.stripeKeyEnc, null);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 export default async function StripePage({
   searchParams,
 }: {
@@ -28,7 +43,7 @@ export default async function StripePage({
   const user = await requireCreator();
   const welcome = first((await searchParams).welcome) === "1";
   const last4 = storedStripeKeyLast4(user.stripeKeyEnc);
-  const stripe: StripeState = user.stripeKeyEnc ? { mode: (last4 && user.stripeMode) || "unreadable", last4 } : null;
+  const stripe: StripeState = user.stripeKeyEnc ? { mode: (last4 && user.stripeMode) || "unreadable", last4, refundsUnread: await refundsUnread(user) } : null;
   const methods = [
     user.paypalEmail && "PayPal",
     stripe?.mode === "live" && "Stripe",

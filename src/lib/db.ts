@@ -572,6 +572,12 @@ ALTER TABLE paypal_refunds ENABLE ROW LEVEL SECURITY;
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_checked_at BIGINT;
 ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_closed_at BIGINT;
 
+-- Refunds made in Stripe (src/lib/reconcile.ts). stripe_payment_intent is what a payment's refunds are looked up by;
+-- stripe_refunds_denied_at is when Stripe last said the creator's key may not read them, NULL when that isn't known.
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_payment_intent TEXT;
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS stripe_refund_checked_at BIGINT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_refunds_denied_at BIGINT;
+
 -- Checkouts started per client address and clock hour (src/lib/checkout-limit.ts). key is a keyed hash of the hour and
 -- the address, never the address itself. The daily cron deletes the rows of past hours.
 CREATE TABLE IF NOT EXISTS checkout_limits (

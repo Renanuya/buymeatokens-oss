@@ -11,7 +11,7 @@ Discord roles.
 | Type | When |
 |---|---|
 | `support.confirmed` | A payment becomes paid: Stripe (when we confirm it, which can lag by hours; see [emails.md](emails.md)), PayPal IPN, or a verified USDC transfer |
-| `support.reversed` | A PayPal payment is refunded or reversed in full. A partial refund sends no event |
+| `support.reversed` | A PayPal payment is refunded or reversed in full, or a Stripe payment is refunded in full (seen within a day, if the creator's key can read refunds). A partial refund sends no event, nor does a refund that fails later and is put back |
 | `webhook.test` | You press "Send test". Never sent for real payments |
 
 Test-mode Stripe payments are delivered too, with `"livemode": false`, so you can build and check an integration with

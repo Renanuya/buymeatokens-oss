@@ -25,6 +25,7 @@ const TEXTS: [prefix: string, text: AlertText][] = [
   ["[checkout]", { area: "payments", title: "A checkout couldn't be started", help: "The supporter was sent back to the creator's page without paying. The creator's Stripe key may no longer work." }],
   ["[thanks]", { area: "payments", title: "A payment couldn't be checked on the thank-you page", help: "Stripe didn't answer when the supporter came back. The payment is checked again later." }],
   ["[reconcile]", { area: "payments", title: "A Stripe payment couldn't be checked", help: `Stripe refused the check or didn't answer, for example because the creator's key was revoked. ${RETRIED}` }],
+  ["[stripe refunds]", { area: "payments", title: "A Stripe payment couldn't be checked for refunds", help: `Stripe refused the check or gave an answer we couldn't use, for example a refund in another currency. The payment keeps counting. ${RETRIED}` }],
   ["[dashboard sync]", { area: "payments", title: "A creator's payments couldn't be refreshed", help: "Their dashboard opened without the newest payments. They are checked again on the next visit." }],
   ["[stripe key]", { area: "payments", title: "A Stripe key couldn't be checked", help: "A creator tried to connect Stripe, Stripe couldn't be reached, and they were asked to try again." }],
   ["[paypal ipn] verify", { area: "payments", title: "PayPal couldn't confirm a notification", help: "PayPal's check couldn't be reached. PayPal was asked to send the notification again." }],
@@ -34,6 +35,7 @@ const TEXTS: [prefix: string, text: AlertText][] = [
   ["[paypal ipn] record", { area: "payments", title: "A PayPal payment couldn't be saved", help: "PayPal was asked to send it again. Check that it arrived.", link: PAYMENTS }],
   ["[paypal ipn]", { area: "payments", title: "A PayPal payment wasn't counted", help: "PayPal says money moved, but it doesn't match a support on the site. Compare the details below with PayPal.", link: PAYMENTS }],
   ["[usdc]", { area: "payments", title: "A USDC payment couldn't be checked", help: `The Base network didn't answer. ${RETRIED}` }],
+  ["[cron] stripe refunds", { area: "payments", title: "Stripe refunds couldn't be checked", help: RETRIED }],
   ["[cron] usdc recheck", { area: "payments", title: "USDC payments couldn't be rechecked", help: RETRIED }],
 
   ["[email] support email", { area: "emails", title: "A \"you got support\" email wasn't sent", help: "The creator still sees the payment in their dashboard.", link: { href: "/admin/emails?kind=support", label: "See support emails" } }],

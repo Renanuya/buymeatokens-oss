@@ -16,6 +16,9 @@ export type Donation = {
   amountCents: number;
   /** What a partial refund took off amountCents. */
   refundedCents: number;
+  stripePaymentIntent: string | null;
+  /** When Stripe was last asked about refunds of it. */
+  refundCheckedAt: number | null;
   currency: string;
   supporterName: string;
   message: string;
@@ -42,6 +45,8 @@ function mapDonation(r: Row): Donation {
     units: num(r.units) ?? 0,
     amountCents: num(r.amount_cents) ?? 0,
     refundedCents: num(r.refunded_cents) ?? 0,
+    stripePaymentIntent: str(r.stripe_payment_intent),
+    refundCheckedAt: num(r.stripe_refund_checked_at),
     currency: str(r.currency) ?? "usd",
     supporterName: str(r.supporter_name) ?? "",
     message: str(r.message) ?? "",
@@ -250,19 +255,85 @@ export async function attachSession(id: string, sessionId: string) {
 }
 
 /** Returns true only the first time a donation flips to paid. */
-export async function markPaid(id: string): Promise<boolean> {
+export async function markPaid(id: string, paymentIntent: string | null = null): Promise<boolean> {
   const now = Date.now();
   // One recovered after it expired counts from its checkout (at most 24h before the payment), not from today.
   const rs = await query(
     `WITH moved AS (
-       UPDATE donations SET status = 'paid', paid_at = CASE WHEN status = 'expired' THEN created_at ELSE ?::bigint END
+       UPDATE donations SET status = 'paid', paid_at = CASE WHEN status = 'expired' THEN created_at ELSE ?::bigint END,
+         stripe_payment_intent = ?
        WHERE id = ? AND status IN ('pending', 'expired')
        RETURNING ${SUPPORT_RETURNING}
      ), ${enqueueWebhooksCte("support.confirmed")}
      SELECT id FROM moved`,
-    [now, id, now],
+    [now, paymentIntent, id, now],
   );
   return rs.rows.length > 0;
+}
+
+/**
+ * Confirmed Stripe payments to ask about refunds, least recently asked first. Fully refunded ones too: a refund can
+ * still fail and leave the money with the creator. Payments of creators whose key may not read refunds are left out
+ * until `deniedBefore`, so they can't hold back the others. `creatorId = null` means all creators.
+ */
+export async function listRefundsDue(
+  creatorId: string | null,
+  { paidSince, checkedBefore, deniedBefore, limit }: { paidSince: number; checkedBefore: number; deniedBefore: number; limit: number },
+): Promise<Donation[]> {
+  const rs = await query(
+    `SELECT d.* FROM donations d JOIN users u ON u.id = d.creator_id
+     WHERE (?::text IS NULL OR d.creator_id = ?) AND d.method = 'stripe' AND d.stripe_session_id IS NOT NULL
+       AND (d.status = 'paid' OR (d.status = 'failed' AND d.paid_at IS NOT NULL))
+       AND COALESCE(d.paid_at, d.created_at) >= ? AND COALESCE(d.stripe_refund_checked_at, 0) < ?
+       AND u.stripe_key_enc IS NOT NULL AND u.stripe_mode = d.stripe_mode AND COALESCE(u.stripe_refunds_denied_at, 0) < ?
+     ORDER BY d.stripe_refund_checked_at ASC NULLS FIRST, d.created_at ASC LIMIT ?`,
+    [creatorId, creatorId, paidSince, checkedBefore, deniedBefore, limit],
+  );
+  return rs.rows.map(mapDonation);
+}
+
+/** Moves a payment's refund check from `from` to `to`. Only one of several requests that saw the same `from` gets true. */
+export async function claimRefundCheck(id: string, from: number | null, to: number | null): Promise<boolean> {
+  const rs = await query(
+    "UPDATE donations SET stripe_refund_checked_at = ? WHERE id = ? AND stripe_refund_checked_at IS NOT DISTINCT FROM ?::bigint",
+    [to, id, from],
+  );
+  return rs.rowsAffected > 0;
+}
+
+export async function setStripePaymentIntent(id: string, paymentIntent: string) {
+  await query("UPDATE donations SET stripe_payment_intent = ? WHERE id = ?", [paymentIntent, id]);
+}
+
+/**
+ * Sets how much of a Stripe payment went back in total, as Stripe reports it now, so asking again changes nothing and
+ * a refund that failed is undone. What it does to the support is the same as for PayPal (applyPaypalRefunds).
+ * `claim` is the caller's claimRefundCheck: an answer overtaken by a newer check is dropped.
+ */
+export async function setStripeRefunded(id: string, cents: number, claim: number) {
+  const sent = "(d.amount_cents + d.refunded_cents)";
+  const tokens = "(d.units + d.refunded_units)";
+  const left = `CASE WHEN r.back = 0 THEN ${tokens} ELSE GREATEST(1, ROUND(${tokens}::numeric * (${sent} - r.back) / ${sent}))::int END`;
+  const whole = `r.back >= ${sent}`;
+  await query(
+    `WITH before AS (SELECT id, status FROM donations WHERE id = ?),
+     updated AS (
+       UPDATE donations d SET
+         status = CASE WHEN ${whole} THEN 'failed' ELSE 'paid' END,
+         amount_cents = CASE WHEN ${whole} THEN d.amount_cents ELSE ${sent} - r.back END,
+         refunded_cents = CASE WHEN ${whole} THEN d.refunded_cents ELSE r.back END,
+         units = CASE WHEN ${whole} THEN d.units ELSE ${left} END,
+         refunded_units = CASE WHEN ${whole} THEN d.refunded_units ELSE ${tokens} - ${left} END
+       FROM before b, (SELECT ?::int AS back) r
+       WHERE d.id = b.id AND d.method = 'stripe' AND d.stripe_refund_checked_at = ?
+         AND (d.status = 'paid' OR (d.status = 'failed' AND d.paid_at IS NOT NULL))
+       RETURNING b.status AS was, d.status, ${SUPPORT_RETURNING.split(", ").map((c) => `d.${c}`).join(", ")}
+     ),
+     moved AS (SELECT * FROM updated WHERE status = 'failed' AND was = 'paid'),
+     ${enqueueWebhooksCte("support.reversed")}
+     SELECT id FROM moved`,
+    [id, Math.min(cents, WHOLE_PAYMENT), claim, Date.now()],
+  );
 }
 
 export async function markStatus(id: string, status: "expired" | "failed") {
