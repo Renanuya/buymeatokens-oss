@@ -4,85 +4,19 @@
 //   npx tsx scripts/build-pictures.ts preview   the page search engines show, of the sample creator in a fresh `npm run db:seed`
 // It needs Chrome: set CHROME to its path if `google-chrome` isn't it, and SITE if the site isn't on localhost:3000.
 // No new dependency: sharp ships with Next.js, and Chrome is driven through Node's own WebSocket.
-import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SolidGlyph, type SolidGlyphName } from "../src/components/glyph";
+import { openChrome, run, type Send } from "./lib/chrome";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const require = createRequire(import.meta.url);
 const sharp = createRequire(require.resolve("next/package.json"))("sharp");
 const site = process.env.SITE ?? "http://localhost:3000";
-
-type Send = <T = unknown>(method: string, params?: object) => Promise<T>;
-
-/** Opens one empty tab and hands over the function that talks to it. */
-async function withTab(work: (send: Send) => Promise<void>) {
-  const profile = mkdtempSync(join(tmpdir(), "pictures-"));
-  // Chrome won't start as root, as in a container, unless its sandbox is off. It only opens our own site here.
-  const asRoot = process.getuid?.() === 0 ? ["--no-sandbox"] : [];
-  const chrome = spawn(process.env.CHROME ?? "google-chrome", ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--hide-scrollbars", ...asRoot, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
-  const closed = new Promise((resolve) => chrome.once("close", resolve));
-  try {
-    const address = await new Promise<string>((resolve, reject) => {
-      let log = "";
-      chrome.stderr.on("data", (chunk) => {
-        log += chunk;
-        const found = log.match(/DevTools listening on (ws:\S+)/);
-        if (found) resolve(found[1]);
-      });
-      chrome.once("error", reject);
-      chrome.once("exit", () => reject(new Error(`Chrome stopped: ${log}`)));
-    });
-    const socket = new WebSocket(address);
-    await new Promise((resolve, reject) => {
-      socket.onopen = resolve;
-      socket.onerror = reject;
-    });
-    let lastId = 0;
-    let sessionId: string | undefined;
-    const send: Send = (method, params = {}) =>
-      new Promise((resolve, reject) => {
-        const id = ++lastId;
-        const answer = ({ data }: MessageEvent) => {
-          const message = JSON.parse(String(data));
-          if (message.id !== id) return;
-          socket.removeEventListener("message", answer);
-          if (message.error) reject(new Error(`${method}: ${message.error.message}`));
-          else resolve(message.result);
-        };
-        socket.addEventListener("message", answer);
-        socket.send(JSON.stringify({ id, method, params, sessionId }));
-      });
-    const { targetId } = await send<{ targetId: string }>("Target.createTarget", { url: "about:blank" });
-    sessionId = (await send<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true })).sessionId;
-    await work(send);
-    socket.close();
-  } finally {
-    chrome.kill();
-    await closed;
-    rmSync(profile, { recursive: true, force: true });
-  }
-}
-
-/** Runs a function's body in the page, with `values` as its `values`, and returns what it returns. */
-async function run<T>(send: Send, body: string, values: Record<string, string> = {}): Promise<T> {
-  const page = await send<{ result: { objectId: string } }>("Runtime.evaluate", { expression: "globalThis" });
-  const { result, exceptionDetails } = await send<{ result: { value: T }; exceptionDetails?: { text: string } }>("Runtime.callFunctionOn", {
-    objectId: page.result.objectId,
-    functionDeclaration: `async function (values) { ${body} }`,
-    arguments: [{ value: values }],
-    awaitPromise: true,
-    returnByValue: true,
-  });
-  if (exceptionDetails) throw new Error(exceptionDetails.text);
-  return result.value;
-}
 
 async function open(send: Send, path: string, screen: { width: number; height: number; deviceScaleFactor: number }) {
   await send("Emulation.setDeviceMetricsOverride", { ...screen, mobile: false });
@@ -162,7 +96,9 @@ async function preview(send: Send) {
 
 const work = { buttons, preview }[process.argv[2] ?? ""];
 if (!work) throw new Error("Say which pictures: buttons or preview.");
-withTab(work).catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+openChrome()
+  .then((chrome) => chrome.newTab().then(work).finally(chrome.close))
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
