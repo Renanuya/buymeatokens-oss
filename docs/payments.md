@@ -17,6 +17,10 @@ Provider and network fees still apply.
   We reject publishable (`pk_`) and secret (`sk_`) keys.
 - The key is stored encrypted with AES-256-GCM (`ENCRYPTION_KEY`) and is used only to create and read Checkout
   Sessions.
+- **Payment methods are the creator's choice.** We send no list, so Stripe offers what is on in the creator's Dashboard and
+  fits the supporter. Our prices are in US dollars: methods that need another currency, such as UPI, only show when
+  the creator also turns on [Adaptive Pricing](https://docs.stripe.com/payments/checkout/localize-prices/adaptive-pricing).
+  The session's amount stays in dollars.
 - **No webhooks.** We confirm payments by asking Stripe about pending sessions from three places: the thank-you
   page, the creator dashboard and the daily `/api/cron/reconcile` job.
 - A checkout still pending after 48 hours is marked `expired` by age. Until Stripe itself says it expired, the daily job
