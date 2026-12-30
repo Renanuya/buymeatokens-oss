@@ -178,7 +178,8 @@ function AddOnCard({ label, ...button }: AddButtonProps) {
 
 /**
  * The small "Edit" label of a part, sitting on the top line of its outline like a legend. Where there's a mouse it
- * shows with the outline on hover or keyboard focus; on touch screens, which can't hover, it stays, quietly.
+ * shows with the outline on hover or keyboard focus; on touch screens, which can't hover, both stay,
+ * quietly, so the label always has its line to sit on.
  */
 const EDIT_CHIP =
   "z-10 duration-200 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/part:opacity-100 [@media(hover:hover)]:group-focus-visible/part:opacity-100 [@media(hover:hover)]:group-has-[:focus-visible]/part:opacity-100";
@@ -320,14 +321,16 @@ function EditFrame({
     };
   }, [editing]);
 
-  // At rest a filled part is just the page; the outline comes with hover or focus, and holds while it's open.
+  // At rest a filled part is just the page; the outline comes with hover or focus, and holds while it's open. Touch
+  // screens show it at rest too, in gray, under the Edit label; not around the thank-you note, whose label sits on the
+  // note's own edge.
   const idle = Boolean(content) && !editing;
   // Drawn as a line of its own around the part (12px out, 24px on wider screens) with the cards' own corner: an outline
   // that far out would round its corners to 44px.
   const outline = editing
     ? "before:border-2 before:border-focus"
     : idle
-      ? "cursor-pointer before:border before:border-transparent hover:before:border-focus has-[:focus-visible]:before:border-focus"
+      ? `cursor-pointer before:border before:border-transparent hover:before:border-focus has-[:focus-visible]:before:border-focus ${inCard ? "" : "[@media(hover:none)]:not-has-[:focus-visible]:before:border-button-edge"}`
       : "before:border-0";
   const emptyBox = emptyLook ? (
     // The part as it will stand, empty: a click anywhere on it adds it, like its Add.
@@ -409,7 +412,7 @@ function EditFrame({
           aria-label={`Edit ${TITLES[part].toLowerCase()}`}
           // On the outline's straight top line, clear of its rounded corner; on the thank-you note's own top edge, clear
           // of the name in it.
-          className={`absolute ${EDIT_CHIP} ${inCard ? "-top-4 right-4" : "-top-7 right-5 sm:-top-10 sm:right-6"}`}
+          className={`absolute ${EDIT_CHIP} ${inCard ? "-top-4 right-4" : "-top-8 right-5 sm:-top-10 sm:right-6"}`}
         >
           <SolidGlyph name="pencil" className="size-3" />
           Edit
@@ -561,12 +564,12 @@ export function NameEditor({ saved, current, content, onDraft }: { saved: string
             }
           }}
           title="Click to change your name"
-          className="group/part relative inline-block max-w-full cursor-pointer rounded-lg text-left outline outline-offset-10 outline-transparent transition-[outline-color] duration-300 hover:outline-focus focus-visible:outline-2 focus-visible:outline-focus"
+          className="group/part relative inline-block max-w-full cursor-pointer rounded-lg text-left outline outline-offset-10 outline-transparent [@media(hover:none)]:not-focus-visible:outline-button-edge transition-[outline-color] duration-300 hover:outline-focus focus-visible:outline-2 focus-visible:outline-focus"
         >
           {content}
           <span className="sr-only">Change your display name</span>
-          {/* A line higher on phones, where it always shows: it would cover the dots and accents of capitals. */}
-          <span aria-hidden className={`absolute -top-9 right-3.5 md:-top-7 ${buttonClass("secondary", "xs")} ${EDIT_CHIP}`}>
+          {/* A little higher on touch screens, where it always shows: it would cover the dots and accents of capitals. */}
+          <span aria-hidden className={`absolute -top-7 right-3.5 [@media(hover:none)]:-top-9 ${buttonClass("secondary", "xs")} ${EDIT_CHIP}`}>
             <SolidGlyph name="pencil" className="size-3" />
             Edit
           </span>

@@ -116,6 +116,9 @@ this thank you is for you too.
 
 ### Fixed
 
+- **Edit buttons in the page editor sit on their part on phones.** Every part now shows its outline on touch screens, so
+  the button no longer floats above the name or hangs over the token goal's card
+  ([#547](https://github.com/Renanuya/buymeatokens-oss/issues/547)).
 - Picking anything in *Look*, such as a square or round photo, no longer moves and narrows the page being edited. A new photo
   is now placed in the shape picked for it, and the creator's small photos on the page follow that shape too.
 - **Pages that kept loading for minutes.** Opening a page that asks the database many things at once, such as the admin
