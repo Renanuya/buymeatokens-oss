@@ -225,6 +225,23 @@ export function discordCard(items: DiscordItem[], pageUrl: string, kind: Discord
   };
 }
 
+/** For the team's own channel: who sent an article for review and when. Not the title: nobody has read it yet. */
+export function reviewCard(articles: { author: string; submittedAt: number }[], reviewUrl: string) {
+  const button = linkButton(reviewUrl, "Review");
+  const more = articles.length - LISTED;
+  return {
+    components: [{ type: 17, components: [
+      textDisplay(`## ${articles.length === 1 ? "An article is" : `${articles.length} articles are`} waiting for review`),
+      divider(),
+      ...articles.slice(0, LISTED).map((a, i) => textDisplay(`${i + 1}\\. By **${discordText(a.author, NAME_MAX, ESCAPED_NAME_MAX)}**\n-# ${discordTime(a.submittedAt)}`)),
+      ...(more > 0 ? [textDisplay(`…and ${more} more`)] : []),
+      ...(button ? [button] : []),
+    ] }],
+    allowed_mentions: { parse: [] as string[] },
+    flags: IS_COMPONENTS_V2 | 4,
+  };
+}
+
 /** The made-up supporter in the test message, so the creator sees the real layout. */
 const TEST_ITEM: DiscordItem = { supporterName: "A supporter", message: "Thanks for building this!", units: 1, test: false };
 
@@ -244,7 +261,7 @@ export type DiscordOutcome =
   | { status: "sent" }
   /** Not posted. Try again after this many ms. */
   | { status: "rate_limited"; retryAfterMs: number }
-  /** The webhook was deleted or isn't ours to use (401, 403, 404), or the stored URL no longer validates. */
+  /** The webhook or channel was deleted or isn't ours to use (401, 403, 404), or the stored URL no longer validates. */
   | { status: "gone" }
   /** Not posted and not worth repeating: any other 4xx, or a redirect (never followed). */
   | { status: "rejected"; code: number }
@@ -270,18 +287,39 @@ export async function postToDiscord(rawUrl: string, payload: unknown, options: {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     }, options.components === true);
-    if (res.ok) return { status: "sent" };
-    if (res.status === 429) {
-      const body = await res.json().catch(() => null) as { retry_after?: unknown } | null;
-      const seconds = Number(body?.retry_after ?? res.headers.get("retry-after"));
-      return { status: "rate_limited", retryAfterMs: Math.min(Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 0, MAX_RETRY_AFTER_MS) };
-    }
-    if (res.status === 401 || res.status === 403 || res.status === 404) return { status: "gone" };
-    if (res.status >= 500) return { status: "unknown" };
-    return { status: "rejected", code: res.status };
+    return await outcomeOf(res);
   } catch {
     return { status: "unknown" };
   }
+}
+
+/** Posts a payload to a channel of the community server as the site's own bot (DISCORD_BOT_TOKEN). */
+export async function postAsBot(channelId: string, payload: unknown): Promise<DiscordOutcome> {
+  try {
+    const res = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` },
+      body: JSON.stringify(payload),
+      redirect: "manual",
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    return await outcomeOf(res);
+  } catch {
+    return { status: "unknown" };
+  }
+}
+
+async function outcomeOf(res: Response): Promise<DiscordOutcome> {
+  if (res.ok) return { status: "sent" };
+  if (res.status === 429) {
+    const body = await res.json().catch(() => null) as { retry_after?: unknown } | null;
+    const seconds = Number(body?.retry_after ?? res.headers.get("retry-after"));
+    return { status: "rate_limited", retryAfterMs: Math.min(Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 0, MAX_RETRY_AFTER_MS) };
+  }
+  if (res.status === 401 || res.status === 403 || res.status === 404) return { status: "gone" };
+  if (res.status >= 500) return { status: "unknown" };
+  return { status: "rejected", code: res.status };
 }
 
 export type VerifyResult = "ok" | "missing" | "unreachable";

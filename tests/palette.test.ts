@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { opsAlertEmail } from "../src/lib/ops";
+import { reviewEmail } from "../src/lib/article-notices";
 import { creatorEmail } from "../src/lib/creator-emails";
 import { usdcPausedEmail } from "../src/lib/usdc-pause-email";
 import { repoAddedEmail, repoOwnerEmail } from "../src/lib/repo-notices";
@@ -40,6 +41,7 @@ describe("colours outside the site's pages", () => {
     "repo owner": repoOwnerEmail({ ...repo, creator: "Linus", creatorUsername: "linus" }),
     "one support": supportEmail([support]),
     "more support": supportEmail([support, { ...support, id: "2" }]),
+    "article to review": reviewEmail([{ title: "One", author: "ada", submittedAt: 0 }, { title: "Two", author: "ada", submittedAt: 0 }]),
     "site alert": opsAlertEmail([problem, { ...problem, key: "2" }]),
   };
 

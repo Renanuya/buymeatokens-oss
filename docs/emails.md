@@ -52,6 +52,20 @@ again every ten minutes for a week. Emails wait five minutes, so a project picke
 - **An organization** has no account to tell, so only the creator is. A public member of it gets no notice at all.
 - Projects added before this shipped are not looked at.
 
+## Articles waiting for review
+
+When a creator sends an article for review, the minute worker tells the team (`src/lib/article-notices.ts`): an email to
+every account in `ADMIN_GITHUB_IDS` that has an address, and a message from the site's bot (`DISCORD_BOT_TOKEN`) in the
+channel `DISCORD_REVIEW_CHANNEL_ID`. The bot needs *View Channel* and *Send Messages* there.
+
+- Each admin and the channel get at most one message every ten minutes, with everything sent since the last one. An
+  article waits a minute first, so one taken back right away tells nobody.
+- An article that is sent again after changes is announced again.
+- The Discord message names the author, not the title: nobody has read the article yet.
+- Refused messages are tried three times: email after five minutes, Discord after an hour, so a missing permission can be
+  fixed in between. Unclear outcomes are never repeated. Both are site alerts.
+- Only with `EMAIL_LIVE_ENABLED=true`, so test sites and development post nothing.
+
 ## Support emails
 
 `src/lib/support-emails.ts` tells a creator about every confirmed payment, whichever way it was paid.
@@ -175,6 +189,7 @@ header bar and no card; Renan rejected both.
 - The welcome, the two reminders, the USDC notice and the repository notices are short notes from Renan (`noteFromRenan`): text with links in it, at most one
   button and "Renan, Founder, buymeatokens", sent as "Renan from buymeatokens" from the usual address. They ask for
   replies, so `EMAIL_REPLY_TO` has to reach Renan. Renan approved the wording; don't add to it.
+- The email about articles waiting for review goes to admins only: who sent what and when, and a link to the queue.
 - The support email is a notification from buymeatokens: the amount, who sent it, their message and the payment details.
 
 Site alerts, which only the operator gets, use a card layout (`renderEmail`). Both layouts use tables and inline styles
