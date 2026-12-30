@@ -11,7 +11,8 @@ import { RECOVERY_MS } from "./reconcile";
 //   unresolved          we stopped waiting without a final answer, so it may have been paid
 //   pending             not confirmed yet: a checkout is open, or a USDC transfer is still being checked
 //
-// What we aren't told doesn't show: refunds and disputes in Stripe, and PayPal reversals that were canceled later.
+// What we aren't told doesn't show: disputes in Stripe, refunds in Stripe when the creator's key can't read them or more
+// than 180 days after the payment, and PayPal reversals that were canceled later.
 //
 // Only the first three are payments. Anyone can open a checkout and leave, or submit any transaction, so the rest is
 // kept away from them. Unresolved ones are listed without the name that was typed, which was meant for a payment.
@@ -64,11 +65,13 @@ export const CONFIRMED_SQL = "(status = 'paid' OR (status = 'failed' AND paid_at
 /**
  * What confirmedState() reads, for a query on `donations`. A reversal only changes the status, so how much went back
  * comes from the refunds we recorded. They may not say: before partial refunds were tracked any refund took the whole
- * payment off without recording its amount, and PayPal's message can be unreadable (UNREAD_REFUND).
+ * payment off without recording its amount, and PayPal's message can be unreadable (UNREAD_REFUND). A Stripe payment is
+ * only reversed once Stripe says all of it went back.
  */
 export const STATE_COLUMNS = `status, amount_cents, refunded_cents,
-  (SELECT COALESCE(SUM(r.cents), 0) FROM paypal_refunds r WHERE r.parent_txn_id = donations.tx_hash
-     AND r.applied_at IS NOT NULL AND r.refund_txn_id NOT LIKE '${UNREAD_REFUND}%') AS recorded_refunds`;
+  CASE WHEN method = 'stripe' THEN amount_cents + refunded_cents ELSE
+    (SELECT COALESCE(SUM(r.cents), 0) FROM paypal_refunds r WHERE r.parent_txn_id = donations.tx_hash
+       AND r.applied_at IS NOT NULL AND r.refund_txn_id NOT LIKE '${UNREAD_REFUND}%') END AS recorded_refunds`;
 
 /** Where a confirmed `donations` row stands, what was sent and what went back. */
 export function confirmedState(row: Row): Pick<ConfirmedPayment, "state" | "sentCents" | "refundedCents"> {

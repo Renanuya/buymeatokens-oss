@@ -113,8 +113,8 @@ export default async function AccountPage() {
           <p>{copy.exportCoverage}</p>
           <p className="mt-3">
             Refunded and reversed payments stay in the file. For what you kept, subtract the refunded amounts and leave out the
-            reversed payments. We don&apos;t hear about refunds and disputes in Stripe, or about PayPal reversals that were canceled
-            later, so those payments don&apos;t change here.
+            reversed payments. Refunds in Stripe show within a day if your key can read them, up to 180 days after the payment. We
+            don&apos;t hear about disputes in Stripe, or about PayPal reversals that were canceled later.
           </p>
         </OpeningRow>
       </SettingsGroup>

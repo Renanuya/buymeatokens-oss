@@ -19,6 +19,8 @@ export type User = {
   avatarUrl: string | null;
   stripeKeyEnc: string | null;
   stripeMode: StripeMode | null;
+  /** When Stripe last said the saved key may not read refunds; null when it may, or when we haven't asked. */
+  stripeRefundsDeniedAt: number | null;
   usdcAddress: string | null;
   paypalEmail: string | null;
   lifetimeFreeGrantedAt: number | null;
@@ -79,6 +81,7 @@ function mapUser(r: Row): User {
     avatarUrl: str(r.avatar_url),
     stripeKeyEnc: str(r.stripe_key_enc),
     stripeMode: mode === "test" || mode === "live" ? mode : null,
+    stripeRefundsDeniedAt: num(r.stripe_refunds_denied_at),
     usdcAddress: str(r.usdc_address),
     paypalEmail: str(r.paypal_email),
     lifetimeFreeGrantedAt: num(r.lifetime_free_granted_at),
@@ -404,8 +407,13 @@ export async function updateProfile(id: string, profile: ProfileUpdate) {
   await run(`UPDATE users SET ${sets.join(", ")} WHERE id = ?`, [...args, id]);
 }
 
-export async function setStripeKey(id: string, encryptedKey: string | null, mode: StripeMode | null) {
-  await run("UPDATE users SET stripe_key_enc = ?, stripe_mode = ? WHERE id = ?", [encryptedKey, mode, id]);
+export async function setStripeKey(id: string, encryptedKey: string | null, mode: StripeMode | null, refundsDeniedAt: number | null = null) {
+  await run("UPDATE users SET stripe_key_enc = ?, stripe_mode = ?, stripe_refunds_denied_at = ? WHERE id = ?", [encryptedKey, mode, refundsDeniedAt, id]);
+}
+
+/** Notes whether the saved key may read refunds. `encryptedKey` is the key that was asked with: a newer one is left alone. */
+export async function setStripeRefundsDenied(id: string, encryptedKey: string, deniedAt: number | null) {
+  await run("UPDATE users SET stripe_refunds_denied_at = ? WHERE id = ? AND stripe_key_enc = ?", [deniedAt, id, encryptedKey]);
 }
 
 export async function setUsdcAddress(id: string, address: string | null) {

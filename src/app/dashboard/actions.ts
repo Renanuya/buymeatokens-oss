@@ -9,7 +9,7 @@ import { encrypt } from "@/lib/crypto";
 import { setListing } from "@/lib/directory";
 import { reportError } from "@/lib/ops";
 import { requireCreator } from "@/lib/session";
-import { StripeApiError, keyMode, verifyRestrictedKey } from "@/lib/stripe";
+import { StripeApiError, canReadRefunds, keyMode, verifyRestrictedKey } from "@/lib/stripe";
 import { BASE, isEvmAddress } from "@/lib/usdc";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { isEmail } from "@/lib/paypal";
@@ -174,7 +174,9 @@ export async function saveStripeKeyAction(_prev: ActionState, formData: FormData
     return { error: "We couldn't reach Stripe. Please try again." };
   }
 
-  await setStripeKey(user.id, encrypt(key), mode);
+  // Optional, so a key without it is still saved. If Stripe can't say now, the next refund check finds out.
+  const readsRefunds = await canReadRefunds(key).catch(() => true);
+  await setStripeKey(user.id, encrypt(key), mode, readsRefunds ? null : Date.now());
   refresh(user.username);
   return {
     message:

@@ -137,6 +137,7 @@ describe("what has to be said", () => {
       "Secret keys (sk_) are refused",
     ]) expect(words).toContain(expected);
     expect(words).toMatch(/Checkout Sessions Search for it in the permissions list Write/);
+    expect(words).toMatch(/Charges and Refunds So payments you refund stop counting Read/);
     expect(html).toContain('aria-label="Copy name"');
     expect(html).toContain('aria-label="Copy website"');
     expect(html).toMatch(/<input(?=[^>]*name="key")(?=[^>]*type="password")(?=[^>]*autoComplete="off")(?=[^>]*aria-describedby)[^>]*>/i);
@@ -145,9 +146,15 @@ describe("what has to be said", () => {
   it("folds the instructions away only for a live key", () => {
     const html = (mode: NonNullable<StripeState>["mode"]) => list({ initialOpen: "stripe", stripe: { mode, last4: "9876" } });
     expect(html("live")).toContain("<details");
-    expect(text(html("live"))).toContain("Checkout Sessions set to Write and everything else set to None");
+    expect(text(html("live"))).toContain("Checkout Sessions set to Write, Charges and Refunds set to Read, and everything else set to None");
     expect(html("test")).not.toContain("<details");
     expect(html("unreadable")).not.toContain("<details");
+  });
+
+  it("says when the key can't read refunds, with Stripe closed too", () => {
+    const words = (refundsUnread: boolean) => text(list({ stripe: { mode: "live", last4: "9876", refundsUnread } }));
+    expect(words(true)).toContain("set Charges and Refunds to Read. The key stays the same.");
+    expect(words(false)).not.toContain("The key stays the same.");
   });
 });
 

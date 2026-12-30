@@ -40,7 +40,7 @@ const homeFaqs = (copy: ReturnType<typeof accessCopy>): Faq[] => [
   },
   {
     q: "Where do the payments go?",
-    a: "Straight to the creator: PayPal to their PayPal account and card payments to their Stripe account. buymeatokens does not hold funds, so there is no payout schedule or minimum withdrawal; bank settlement timing depends on your payment provider. Stripe uses a restricted key with Checkout Sessions: Write and every other permission set to None, for creating and checking checkout sessions. You can revoke it at any time.",
+    a: "Straight to the creator: PayPal to their PayPal account and card payments to their Stripe account. buymeatokens does not hold funds, so there is no payout schedule or minimum withdrawal; bank settlement timing depends on your payment provider. Stripe uses a restricted key with Checkout Sessions: Write, Charges and Refunds: Read and every other permission set to None, for creating checkouts and checking payments and refunds. You can revoke it at any time.",
   },
   {
     q: "How much does buymeatokens take?",

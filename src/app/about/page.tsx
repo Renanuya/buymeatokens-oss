@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 const payments = [
-  { name: "Stripe", destination: "your Stripe account", detail: "Connect your own restricted API key with Checkout Sessions set to Write and all other permissions set to None. We use it to create and check checkout sessions, and you can revoke it in Stripe at any time." },
+  { name: "Stripe", destination: "your Stripe account", detail: "Connect your own restricted API key with Checkout Sessions set to Write, Charges and Refunds set to Read, and all other permissions set to None. We use it to create checkouts and check payments and refunds, and you can revoke it in Stripe at any time." },
   { name: "PayPal", destination: "your PayPal account", detail: "Supporters send their contribution directly to your PayPal account. buymeatokens tracks confirmed support without holding the money." },
   { name: "USDC on Base", destination: null, detail: USDC_PAUSED_REASON },
 ];

@@ -13,10 +13,11 @@ Provider and network fees still apply.
 
 ## Stripe
 
-- The creator creates a **restricted key** (`rk_live_…` / `rk_test_…`) with only **Checkout Sessions: Write**.
+- The creator creates a **restricted key** (`rk_live_…` / `rk_test_…`) with **Checkout Sessions: Write** and **Charges and
+  Refunds: Read**, and nothing else. The second is optional: a key without it is accepted.
   We reject publishable (`pk_`) and secret (`sk_`) keys.
 - The key is stored encrypted with AES-256-GCM (`ENCRYPTION_KEY`) and is used only to create and read Checkout
-  Sessions.
+  Sessions and to read refunds.
 - **Payment methods are the creator's choice.** We send no list, so Stripe offers what is on in the creator's Dashboard and
   fits the supporter. Our prices are in US dollars: methods that need another currency, such as UPI, only show when
   the creator also turns on [Adaptive Pricing](https://docs.stripe.com/payments/checkout/localize-prices/adaptive-pricing).
@@ -27,8 +28,14 @@ Provider and network fees still apply.
   asks about it again (at most once a day, for 30 days), and so does the thank-you page, so a payment made while
   confirmation was interrupted is still counted, dated at its checkout.
 - Pending checkouts are asked about least recently checked first, so ones that stay unpaid can't hold back the others.
-- **Refunds and disputes on card payments aren't recorded.** The restricted key can't read them; the payment keeps
-  counting.
+- **Refunds** are read from Stripe (`syncRefunds` in `src/lib/reconcile.ts`) by the daily job, at most once a day per
+  payment, and by the creator dashboard, at most once an hour, until 180 days after the payment. The refunded amount
+  comes off the support exactly as with PayPal. We store the total Stripe reports, not each refund, so asking again
+  changes nothing, and a refund that fails later is put back. We read refunds and not charges, which hold the
+  supporter's email and card details.
+- **A key without Charges and Refunds: Read** can't see them, and those payments keep counting. The Payments page then
+  says how to edit the key (`users.stripe_refunds_denied_at`); it keeps its value, so nothing has to be pasted again.
+- **Disputes aren't recorded.** They need another permission. A disputed payment keeps counting.
 - Test-mode payments show on the creator's page, dashboard, badge and wall while a test key is all they have (they are
   marked "Test"), and never mix with live ones. Once PayPal is connected too, the page takes real money: it shows and
   counts real support only, and its notice says that only cards are in test mode (`src/lib/page-mode.ts`).
@@ -117,7 +124,7 @@ has told us (`src/lib/payment-history.ts`). No state is stored; it follows from 
 | State | Meaning | In the data |
 |---|---|---|
 | Settled | Confirmed, and all of it counts | `paid` |
-| Partially refunded | Confirmed, then PayPal reported that part of it went back. The rest counts | `paid` with `refunded_cents` |
+| Partially refunded | Confirmed, then PayPal or Stripe reported that part of it went back. The rest counts | `paid` with `refunded_cents` |
 | Reversed | Confirmed, then refunded or reversed. It no longer counts | `failed` with a `paid_at` |
 | Unresolved | We stopped waiting without a final answer, so it may have been paid | `expired` without `stripe_closed_at`, for the 30 days we keep asking Stripe; expired `usdc_payments` we couldn't check |
 | Pending | Not confirmed yet: an open checkout, or a USDC transfer still being checked | `pending`; `usdc_payments` that are `sent` or `verifying` |
@@ -131,7 +138,8 @@ has told us (`src/lib/payment-history.ts`). No state is stored; it follows from 
 - **How much of a reversed payment went back isn't always known.** Before partial refunds were tracked, any refund took
   the whole payment off without recording its amount, and PayPal's message can be unreadable. The page says so, and the
   file leaves `refunded_amount` empty.
-- **What we aren't told doesn't show:** refunds and disputes in Stripe, and PayPal reversals that were canceled later.
+- **What we aren't told doesn't show:** disputes in Stripe, refunds the creator's Stripe key can't read
+  or made more than 180 days after the payment, and PayPal reversals that were canceled later.
 - `failed` without a `paid_at` is a checkout that couldn't be opened. It isn't a payment.
 
 The same page has all confirmed payments as a CSV (`/api/creators/<username>/payments.csv`). Anyone else asking for that

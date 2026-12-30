@@ -4,6 +4,7 @@ import { redactSecrets } from "./redact";
  * Minimal Stripe REST client. Every call uses the *creator's* restricted key,
  * so money always lands in the creator's own Stripe account.
  * Required restricted-key permission: Checkout Sessions -> Write.
+ * Optional: Charges and Refunds -> Read, so refunds made in Stripe come off the creator's totals.
  */
 
 export class StripeApiError extends Error {
@@ -73,7 +74,15 @@ export type CheckoutSession = {
   amount_total: number | null;
   currency: string | null;
   metadata: Record<string, string> | null;
+  payment_intent?: string | null;
 };
+
+type Refund = { amount: number; currency: string; status: string | null };
+
+/** Stripe refused the key itself (revoked) or what it asked for (a permission it doesn't have). */
+export function keyRefused(error: unknown): boolean {
+  return error instanceof StripeApiError && (error.status === 401 || error.status === 403 || /permission/i.test(error.message));
+}
 
 /** The only part of a saved key the interface shows: its last four characters. */
 export function keyLast4(key: string): string {
@@ -122,6 +131,30 @@ export function createDonationCheckout(
 
 export function retrieveCheckoutSession(key: string, sessionId: string, signal?: AbortSignal) {
   return stripeFetch<CheckoutSession>(key, "GET", `/checkout/sessions/${encodeURIComponent(sessionId)}`, undefined, signal);
+}
+
+/**
+ * How many cents of a payment went back, by its refunds. We ask for refunds rather than the charge, which the same
+ * permission would show, because a charge also holds the supporter's email and card details.
+ * A refund that failed or was canceled left the money with the creator.
+ */
+export async function refundedCents(key: string, paymentIntent: string, signal?: AbortSignal): Promise<number> {
+  const { data } = await stripeFetch<{ data: Refund[] }>(key, "GET", "/refunds", { payment_intent: paymentIntent, limit: 100 }, signal);
+  const back = data.filter((r) => r.status === "succeeded" || r.status === "pending");
+  const other = back.find((r) => r.currency !== "usd");
+  if (other) throw new Error(`Stripe reported a refund in ${other.currency}, not usd`);
+  return back.reduce((sum, r) => sum + r.amount, 0);
+}
+
+/** Whether the key may read refunds. Throws when Stripe can't be reached. */
+export async function canReadRefunds(key: string, signal?: AbortSignal): Promise<boolean> {
+  try {
+    await stripeFetch(key, "GET", "/refunds", { limit: 1 }, signal);
+    return true;
+  } catch (error) {
+    if (keyRefused(error)) return false;
+    throw error;
+  }
 }
 
 /**

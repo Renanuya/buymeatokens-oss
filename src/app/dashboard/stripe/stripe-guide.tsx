@@ -52,6 +52,9 @@ export function StripeGuide() {
         <Answer asks="Checkout Sessions" note="Search for it in the permissions list">
           Write
         </Answer>
+        <Answer asks="Charges and Refunds" note="So payments you refund stop counting">
+          Read
+        </Answer>
         <Answer asks="All other permissions">None</Answer>
       </dl>
       <p>

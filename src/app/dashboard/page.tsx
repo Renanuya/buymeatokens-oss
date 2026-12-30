@@ -25,7 +25,7 @@ import { supportCents } from "@/lib/pricing";
 import { githubRepo } from "@/lib/profile";
 import { readmeAnswerNotice } from "@/lib/readme-answer";
 import { storedStripeKeyLast4 } from "@/lib/payment-secrets";
-import { syncCreator } from "@/lib/reconcile";
+import { syncCreator, syncRefunds } from "@/lib/reconcile";
 import { listRepoNotices } from "@/lib/repo-notices";
 import { reportError } from "@/lib/ops";
 import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
@@ -48,9 +48,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const sessionUser = await requireCreator();
   // Pick up payments whose supporters closed the tab before returning to the thank-you page. Stripe gets a short
   // budget so a slow Stripe can't keep the dashboard from loading; what's left is checked on the next visit or by cron.
-  await syncCreator(sessionUser, AbortSignal.timeout(DASHBOARD_SYNC_BUDGET_MS)).catch((error) =>
-    reportError("[dashboard sync]", error),
-  );
+  const stripeBudget = AbortSignal.timeout(DASHBOARD_SYNC_BUDGET_MS);
+  await syncCreator(sessionUser, stripeBudget)
+    .then(() => syncRefunds(sessionUser, stripeBudget))
+    .catch((error) => reportError("[dashboard sync]", error));
   const user = (await getUserById(sessionUser.id)) ?? sessionUser;
   const username = sessionUser.username!;
 
