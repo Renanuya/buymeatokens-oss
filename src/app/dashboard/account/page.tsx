@@ -124,7 +124,7 @@ export default async function AccountPage() {
               </>
             )
           }
-          control={<LegalLinks className="flex basis-full flex-wrap gap-x-4 gap-y-1 text-note sm:basis-auto" linkClassName="link-inline" />}
+          control={<LegalLinks className="flex basis-full flex-wrap gap-x-4 gap-y-1 text-note sm:basis-auto" />}
         />
       </SettingsGroup>
 

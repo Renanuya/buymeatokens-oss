@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
-import { CoinMark } from "@/components/coin-mark";
+import { CoinMark, PREVIEW_PADDING, PreviewLogo } from "@/components/coin-mark";
 import { PALETTE } from "@/lib/palette";
 import { appUrl } from "@/lib/config";
 import { cardLines, cardName, cardStats } from "@/lib/creator-card";
@@ -18,7 +18,9 @@ export const alt = "A creator page on buymeatokens";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const { ink: INK, paper: PAPER, lilac: LILAC, iris: IRIS, muted: MUTED, line: LINE, surface: SURFACE } = PALETTE.light;
+const {
+  "accent-text": ACCENT, action: ACTION, "on-action": ON_ACTION, ink: INK, paper: PAPER, lilac: LILAC, "lilac-soft": LILAC_SOFT, iris: IRIS, muted: MUTED,
+} = PALETTE.light;
 
 /** The GitHub avatar as a data URL, or null (then the card shows initials). Only GitHub's avatar host is fetched. */
 async function avatarData(url: string | null): Promise<string | null> {
@@ -76,37 +78,35 @@ export default async function Image({ params }: { params: Promise<{ username: st
           flexDirection: "column",
           justifyContent: "space-between",
           background: PAPER,
-          padding: "60px 72px 64px",
+          padding: PREVIEW_PADDING,
           // Accented letters (ş, ğ, é, ø...) come from the Latin Extended subset, registered as its own family.
           fontFamily: "'Inter Tight', 'Inter Tight Ext'",
           color: INK,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <CoinMark size={48} />
-            <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-1px" }}>buymeatokens</div>
-          </div>
-          <div style={{ display: "flex", fontSize: 28, fontWeight: 600, color: IRIS, letterSpacing: "-0.4px" }}>{address}</div>
+          <PreviewLogo />
+          <div style={{ display: "flex", fontSize: 28, fontWeight: 600, color: ACCENT }}>{address}</div>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
+          {/* The page's 128px avatar with its 20px corners, a quarter larger. */}
           {avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={avatar} width={164} height={164} alt="" style={{ borderRadius: 36, objectFit: "cover" }} />
+            <img src={avatar} width={160} height={160} alt="" style={{ borderRadius: 25, objectFit: "cover" }} />
           ) : (
             <div
               style={{
-                width: 164,
-                height: 164,
-                borderRadius: 36,
+                width: 160,
+                height: 160,
+                borderRadius: 25,
                 background: LILAC,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: 64,
+                fontSize: 56,
                 fontWeight: 700,
-                letterSpacing: "-2px",
+                letterSpacing: "-0.035em",
               }}
             >
               {initials(displayName)}
@@ -125,8 +125,9 @@ export default async function Image({ params }: { params: Promise<{ username: st
                   fontSize: i === 0 && lines.length > 1 ? 32 : 28,
                   fontWeight: 600,
                   color: i === 0 && lines.length > 1 ? INK : MUTED,
-                  letterSpacing: "-0.5px",
                   lineHeight: 1.25,
+                  // A word longer than the line goes on to the next one instead of off the picture.
+                  wordBreak: "break-word",
                 }}
               >
                 {line}
@@ -137,18 +138,19 @@ export default async function Image({ params }: { params: Promise<{ username: st
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 40 }}>
           <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-            <div style={{ display: "flex", fontSize: 30, fontWeight: 600, letterSpacing: "-0.5px", color: bottom.kind === "first" ? MUTED : INK }}>
+            <div style={{ display: "flex", fontSize: 28, fontWeight: 600, color: bottom.kind === "first" ? MUTED : INK }}>
               {bottom.label}
             </div>
             {bottom.kind === "goal" && (
-              <div style={{ display: "flex", marginTop: 16, width: 560, height: 16, borderRadius: 8, background: LINE }}>
+              <div style={{ display: "flex", marginTop: 16, width: 560, height: 16, borderRadius: 8, background: LILAC_SOFT }}>
                 <div style={{ display: "flex", width: `${Math.max(bottom.percent, 3)}%`, height: 16, borderRadius: 8, background: IRIS }} />
               </div>
             )}
           </div>
-          <div style={{ display: "flex", alignItems: "center", height: 80, padding: "0 34px 0 14px", borderRadius: 40, background: INK, gap: 18 }}>
-            <CoinMark size={52} />
-            <div style={{ display: "flex", fontSize: 32, fontWeight: 600, color: SURFACE, letterSpacing: "-0.6px" }}>Buy me AI tokens</div>
+          {/* The website button (public/widget.js) at twice its size. */}
+          <div style={{ display: "flex", alignItems: "center", height: 96, padding: "0 48px 0 24px", borderRadius: 48, background: ACTION, gap: 16 }}>
+            <CoinMark size={48} />
+            <div style={{ display: "flex", fontSize: 28, fontWeight: 600, color: ON_ACTION }}>Buy me AI tokens</div>
           </div>
         </div>
       </div>

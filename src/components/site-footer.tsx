@@ -1,9 +1,9 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { DISCORD_URL, SOURCE_URL } from "@/lib/config";
 import { LEGAL_LINKS, legalCopy } from "@/lib/legal/copy";
 import { Logo } from "./logo";
 import { ThemePicker } from "./theme-picker";
+import { TextLink } from "./ui/text-link";
 
 const copy = legalCopy();
 
@@ -46,14 +46,14 @@ export function SiteFooter({ lead }: { lead?: ReactNode }) {
           <div className="grid grid-cols-3 gap-x-4 sm:gap-x-12 lg:row-span-2 lg:grid-cols-[repeat(3,auto)] lg:gap-x-20">
             {GROUPS.map((group) => (
               <nav key={group.title} aria-label={group.title}>
-                <p className="mb-2 text-note font-semibold">{group.title}</p>
+                <p className="mb-2 text-sm font-semibold">{group.title}</p>
                 <ul>
                   {group.links.map((link) => (
                     <li key={link.href}>
                       {/* Not loaded ahead: the footer is on every page, and few visitors open these. */}
-                      <Link href={link.href} prefetch={false} className="link-quiet inline-block py-1">
+                      <TextLink look="quiet" href={link.href} prefetch={false} className="inline-block py-1">
                         {link.label}
-                      </Link>
+                      </TextLink>
                     </li>
                   ))}
                 </ul>

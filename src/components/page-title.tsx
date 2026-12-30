@@ -6,11 +6,7 @@ export function PageTitle({ eyebrow, title, children }: { eyebrow?: string; titl
     <div>
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <h1 className={eyebrow ? "display mt-4 text-heading" : "display text-4xl md:text-5xl big-text:text-2xl"}>{title}</h1>
-      {children && (
-        <div className={eyebrow ? "mt-4 max-w-2xl leading-relaxed text-ink/75" : "mt-3 max-w-2xl text-base leading-6 text-muted"}>
-          {children}
-        </div>
-      )}
+      {children && <div className="mt-4 max-w-2xl leading-relaxed text-prose">{children}</div>}
     </div>
   );
 }

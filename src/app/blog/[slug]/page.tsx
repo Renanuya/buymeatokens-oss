@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlogMarkdown } from "@/components/blog-markdown";
 import { PostBody, PostCard, PostHeader } from "@/components/blog-parts";
@@ -9,6 +8,8 @@ import { SignedInSwitch } from "@/components/signed-in-switch";
 import { SiteHeader } from "@/components/site-header";
 import { ShowHnChart } from "@/components/show-hn-chart";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Heading } from "@/components/ui/heading";
 import { TokenCalculator } from "@/components/token-calculator";
 import { categoryOf, formatPostDate, relatedPosts } from "@/lib/blog";
 import { cachedPost, cachedPosts } from "@/lib/blog-cache";
@@ -106,52 +107,50 @@ export default async function BlogPostPage({ params }: Props) {
             headings={post.headings}
             lead={
               <>
-              {post.answer && (
-                <section aria-label="Short answer" className="mb-10 rounded-2xl border border-iris/15 bg-lilac-soft p-5 sm:p-6">
-                  <p className="eyebrow text-iris-ink">Short answer</p>
-                  <p className="mt-3 text-[17px] leading-relaxed text-ink">{post.answer}</p>
-                </section>
-              )}
-              {post.slug === "what-1-million-tokens-buys" && <TokenCalculator />}
-              {post.slug === "show-hn-ai-co-author-data" && <ShowHnChart />}
+                {post.answer && (
+                  <section aria-label="Short answer" className="card-inset mb-10 rounded-panel border border-line bg-lilac-soft">
+                    <p className="eyebrow text-accent-text">Short answer</p>
+                    <p className="mt-3 leading-relaxed">{post.answer}</p>
+                  </section>
+                )}
+                {post.slug === "what-1-million-tokens-buys" && <TokenCalculator />}
+                {post.slug === "show-hn-ai-co-author-data" && <ShowHnChart />}
               </>
             }
           >
-              <BlogMarkdown>{post.body}</BlogMarkdown>
+            <BlogMarkdown>{post.body}</BlogMarkdown>
 
-              <aside className="mt-16 rounded-[18px] bg-coal p-7 text-white dark-theme:bg-night sm:p-10">
-                <p className="eyebrow text-white/50">buymeatokens</p>
-                <p className="mt-4 font-display text-3xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-4xl">
-                  Built something people use?<br />Let them buy you tokens.
-                </p>
-                <p className="mt-4 max-w-lg leading-relaxed text-white/65">
-                  Put a support button in your README. Fans buy you AI token bundles, the money goes straight to your
-                  own Stripe or PayPal, and we take 0%.
-                </p>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <SignedInSwitch
-                    signedOut={
-                      <Button look="on-dark" href="/apply">
-                        Create your page <ArrowUpRight className="size-3" />
-                      </Button>
-                    }
-                    signedIn={
-                      <Button look="on-dark" href="/dashboard">
-                        Go to your dashboard <ArrowUpRight className="size-3" />
-                      </Button>
-                    }
-                  />
-                  <Link href="/#faq" className="inline-flex items-center gap-2 rounded-full border border-night-control-edge px-5 py-3 text-sm font-semibold text-white transition hover:border-white/50">
-                    Questions & answers
-                  </Link>
-                </div>
-              </aside>
+            <Card as="aside" tone="night" inset="none" className="mt-16 p-6 sm:p-8 md:p-10">
+              <p className="eyebrow">buymeatokens</p>
+              <Heading as="p" size="section" className="mt-2">
+                Built something people use?<br />Let them buy you tokens.
+              </Heading>
+              <p className="mt-2 max-w-lg leading-relaxed text-prose">
+                Put a support button in your README. Fans buy you AI token bundles, the money goes straight to your
+                own Stripe or PayPal, and we take 0%.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <SignedInSwitch
+                  signedOut={
+                    <Button look="primary" href="/apply">
+                      Create your page <ArrowUpRight />
+                    </Button>
+                  }
+                  signedIn={
+                    <Button look="primary" href="/dashboard">
+                      Go to your dashboard <ArrowUpRight />
+                    </Button>
+                  }
+                />
+                <Button look="secondary" href="/#faq">Questions & answers</Button>
+              </div>
+            </Card>
           </PostBody>
         </article>
 
         {related.length > 0 && (
           <section aria-labelledby="related-title" className="mt-20 border-t border-line pt-8 md:mt-28">
-            <h2 id="related-title" className="font-display text-3xl font-semibold tracking-[-0.035em]">Keep reading</h2>
+            <Heading size="section" id="related-title">Keep reading</Heading>
             <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
               {related.map((item) => (
                 <li key={item.slug} className="min-w-0">

@@ -44,7 +44,7 @@ function ArticleDetail({ article, listHref }: { article: AuthoredArticle; listHr
       <BackToList href={listHref}>All articles</BackToList>
       <ArticleText title={article.title} summary={article.summary} body={article.body} />
       <PersonBox name={author.name} avatarUrl={author.avatarUrl} line={`${author.projectName || `/${author.username}`} · ${readingMinutes(article.body)} min read`}>
-        {status === "published" && <Button look="secondary" size="sm" href={`/blog/creators/${article.slug}`} target="_blank"><SolidGlyph name="external-link" className="size-3.5" />Open</Button>}
+        {status === "published" && <Button look="secondary" size="sm" href={`/blog/creators/${article.slug}`} target="_blank"><SolidGlyph name="external-link" />Open</Button>}
         <Button look="secondary" size="sm" href={`/admin/creators/${encodeURIComponent(author.id)}`}>Creator</Button>
       </PersonBox>
       {status === "returned" ? (
@@ -78,7 +78,7 @@ export default async function AdminArticlesPage({ searchParams }: { searchParams
                 {articles.map((article) => (
                   <li key={article.id}>
                     <ListRow href={articlesHref(status, page, article.id)} current={article === shown}>
-                      <Avatar name={article.author.name} url={article.author.avatarUrl} className="size-10 text-sm" />
+                      <Avatar name={article.author.name} url={article.author.avatarUrl} size="sm" />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline justify-between gap-3">
                           <span className="truncate text-muted">{article.author.name}</span>

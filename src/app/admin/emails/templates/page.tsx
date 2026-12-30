@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { SolidGlyph } from "@/components/glyph";
 import { Card, CardHead } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import { TabLinks } from "@/components/ui/tab-links";
@@ -50,7 +51,7 @@ export default async function EmailTemplatesPage({ searchParams }: {
           <Card as="section" inset="standard" aria-label={TEMPLATES[kind].label} className="lg:order-last lg:sticky lg:top-4 lg:col-span-4">
             <CardHead title={TEMPLATES[kind].label} />
             <dl className="mt-4 space-y-4 text-sm">
-              <div><dt className="text-muted">Sent</dt><dd className="mt-1 leading-relaxed">{TEMPLATES[kind].when}</dd></div>
+              <div><dt className="text-muted">Sent</dt><dd className="mt-1">{TEMPLATES[kind].when}</dd></div>
               <div><dt className="text-muted">Subject</dt><dd className="mt-1 wrap-anywhere">{email.subject}</dd></div>
               <div><dt className="text-muted">From</dt><dd className="mt-1 wrap-anywhere">{from}</dd></div>
             </dl>
@@ -62,8 +63,11 @@ export default async function EmailTemplatesPage({ searchParams }: {
           </Card>
           <div className="min-w-0 space-y-4 lg:col-span-8">
             <EmailDesignPreview html={email.html} from={/^(.*?)\s*<[^>]+>$/.exec(from)?.[1]?.trim() || from} subject={email.subject} preheader={email.preheader} />
-            <Card as="details" inset="standard">
-              <summary className="cursor-pointer text-sm font-semibold">Plain text version</summary>
+            <Card as="details" inset="standard" className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                Plain text version
+                <SolidGlyph name="chevron-down" className="size-3 shrink-0 text-muted transition-transform group-open:rotate-180" />
+              </summary>
               <pre className="mt-4 whitespace-pre-wrap font-sans text-sm leading-relaxed wrap-anywhere">{email.text}</pre>
               <div className="mt-4"><CopyButton value={email.text} label="Copy email text" /></div>
             </Card>

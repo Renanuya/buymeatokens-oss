@@ -19,7 +19,7 @@ vi.mock("../src/lib/db", async (importOriginal) => {
 
 import { SCHEMA, query } from "../src/lib/db";
 import { GET } from "../src/app/api/badge/[username]/route";
-import { renderBadge } from "../src/lib/badge";
+import { goalBadge, renderBadge, supportersBadge } from "../src/lib/badge";
 
 const NOW = Date.now();
 
@@ -153,6 +153,11 @@ describe("GET /api/badge/[username]", () => {
     const svg = await (await getBadge("maker", "?style=supporters")).text();
 
     expect(svg).toContain("<title>Buy me AI tokens: 1 supporter</title>");
+  });
+
+  it("groups the thousands of a large count and writes a large total short", () => {
+    expect(supportersBadge(60_000)).toContain("<title>Buy me AI tokens: 60,000 supporters</title>");
+    expect(goalBadge(1_004_958, 50)).toContain("2,009,916% of goal (1T / 50M tokens)");
   });
 
   it("marks every style as test support when the creator is in Stripe test mode", async () => {

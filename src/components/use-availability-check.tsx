@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Message, MESSAGE_ACTION } from "./form-message";
+import { Message } from "./form-message";
+import { TextButton } from "@/components/ui/text-link";
 
 export type Availability = { available: boolean; message: string };
 /** The settled answer for one value: the server's verdict, or `failed` when the request or its answer was unusable. */
@@ -55,21 +56,21 @@ export function AvailabilityLine({
   retry: () => void;
   inputId: string;
 }) {
-  if (!status) return <p className="text-[13px] leading-5 text-muted">Checking…</p>;
+  if (!status) return <p className="text-note leading-5 text-muted">Checking…</p>;
   if (status.failed) {
     return (
       <Message>
         Couldn&apos;t check availability.{" "}
-        <button
+        <TextButton
+          look="inline"
           type="button"
           onClick={() => {
             document.getElementById(inputId)?.focus();
             retry();
           }}
-          className={MESSAGE_ACTION}
         >
           Retry
-        </button>
+        </TextButton>
       </Message>
     );
   }

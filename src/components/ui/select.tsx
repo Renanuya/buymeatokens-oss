@@ -9,7 +9,7 @@ import { SolidGlyph } from "../glyph";
 export function Select({ className, ...props }: ComponentProps<"select">) {
   return (
     <div className={className ? `relative ${className}` : "relative"}>
-      <select {...props} className="field field-fixed field-filter cursor-pointer appearance-none pr-7.5 md:pr-9 disabled:cursor-not-allowed" />
+      <select {...props} className="field field-fixed field-filter cursor-pointer appearance-none pr-7.5 md:pr-9 big-text:pl-2 disabled:cursor-not-allowed" />
       <SolidGlyph name="chevron-down" className="pointer-events-none absolute right-3 top-1/2 size-3 -translate-y-1/2 text-muted" />
     </div>
   );

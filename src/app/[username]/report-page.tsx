@@ -2,10 +2,11 @@
 
 import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { FormMessage } from "@/components/form-message";
-import { SolidGlyph, Spinner } from "@/components/glyph";
-import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { SolidGlyph } from "@/components/glyph";
+import { Button, Working } from "@/components/ui/button";
+import { Dialog, DIALOG_BODY, DialogActions } from "@/components/ui/dialog";
 import { Field, Input, Textarea } from "@/components/ui/field";
+import { Heading } from "@/components/ui/heading";
 import { Select } from "@/components/ui/select";
 import { REPORT_DETAILS_MAX, REPORT_EMAIL_MAX, REPORT_REASONS } from "@/lib/report-reasons";
 import { reportPageAction } from "./report-action";
@@ -32,7 +33,7 @@ export function ReportPage({ username, name }: { username: string; name: string 
   return (
     <>
       <Button look="secondary" size="sm" type="button" aria-haspopup="dialog" title="Report this page" onClick={() => setOpen(true)}>
-        <SolidGlyph name="flag" className="size-3.5" />
+        <SolidGlyph name="flag" />
         <span>Report<span className="sr-only"> this page</span></span>
       </Button>
       {open && <ReportDialog username={username} name={name} onClose={close} />}
@@ -55,16 +56,16 @@ export function ReportDialog({ username, name, onClose }: { username: string; na
   if (sent) {
     return (
       <Dialog aria-labelledby={`${id}-title`} aria-describedby={`${id}-body`} onClose={onClose} className="max-w-md">
-        <div className="p-5 sm:p-6">
-          <h2 ref={done} tabIndex={-1} id={`${id}-title`} className="font-display text-xl font-semibold tracking-heading outline-none">
+        <div className={DIALOG_BODY}>
+          <Heading size="card" ref={done} tabIndex={-1} id={`${id}-title`} className="outline-none">
             Thanks, we got your report.
-          </h2>
+          </Heading>
           <p id={`${id}-body`} className="mt-2 text-sm leading-relaxed text-muted">
             We read every report and decide what to do. We don&apos;t tell the creator who sent it.
           </p>
-          <div className="mt-5 flex justify-end">
+          <DialogActions>
             <Button look="primary" size="sm" type="button" onClick={onClose}>Close</Button>
-          </div>
+          </DialogActions>
         </div>
       </Dialog>
     );
@@ -79,10 +80,10 @@ export function ReportDialog({ username, name, onClose }: { username: string; na
           const data = new FormData(event.currentTarget);
           startTransition(() => action(data));
         }}
-        className="overflow-y-auto p-5 sm:p-6"
+        className={DIALOG_BODY}
       >
         <input type="hidden" name="username" value={username} />
-        <h2 id={`${id}-title`} className="font-display text-xl font-semibold tracking-heading [overflow-wrap:anywhere]">Report {name}&apos;s page</h2>
+        <Heading size="card" id={`${id}-title`} className="[overflow-wrap:anywhere]">Report {name}&apos;s page</Heading>
         <p id={`${id}-body`} className="mt-2 text-sm leading-relaxed text-muted">Only the buymeatokens team sees this, not the creator.</p>
         <div className="mt-5 space-y-4">
           <Field id={`${id}-reason`} label="What's wrong?">
@@ -106,20 +107,21 @@ export function ReportDialog({ username, name, onClose }: { username: string; na
               />
             )}
           </Field>
-          <Field id={`${id}-email`} label="Your email" optional hint="Only if we may write to you about this report.">
-            {(control) => (
-              <Input {...control} name="email" type="email" autoComplete="email" maxLength={REPORT_EMAIL_MAX} />
-            )}
-          </Field>
+          <div>
+            <Field id={`${id}-email`} label="Your email" optional hint="Only if we may write to you about this report.">
+              {(control) => (
+                <Input {...control} name="email" type="email" autoComplete="email" maxLength={REPORT_EMAIL_MAX} />
+              )}
+            </Field>
+            <FormMessage state={state} className="mt-2" />
+          </div>
         </div>
-        <FormMessage state={state} className="mt-4" />
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
+        <DialogActions>
           <Button look="ghost" size="sm" type="button" onClick={onClose}>Cancel</Button>
           <Button look="primary" size="sm" type="submit" disabled={pending} aria-busy={pending || undefined}>
-            {pending && <Spinner className="size-[1em]" />}
-            {pending ? "Sending…" : "Send report"}
+            {pending ? <Working size="sm">Sending…</Working> : "Send report"}
           </Button>
-        </div>
+        </DialogActions>
       </form>
     </Dialog>
   );

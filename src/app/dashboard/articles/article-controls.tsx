@@ -4,7 +4,8 @@ import { useActionState, useId, useState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { DIALOG_BODY, Dialog, DialogActions } from "@/components/ui/dialog";
+import { Heading } from "@/components/ui/heading";
 import { SettingRow } from "../account/settings-rows";
 import { deleteArticleAction, takeBackArticleAction } from "./actions";
 
@@ -40,16 +41,16 @@ export function DeleteRow({ id, title }: { id: string; title: string }) {
       control={<Button look="secondary" size="xs" type="button" aria-haspopup="dialog" aria-label="Delete article" onClick={() => setOpen(true)}>Delete</Button>}
     >
       {open && (
-        <Dialog onClose={() => !pending && setOpen(false)} aria-labelledby={heading} className="max-w-md">
-          <form action={action} className="overflow-y-auto p-6">
-            <h2 id={heading} className="font-display text-xl font-semibold tracking-heading">Delete this article?</h2>
+        <Dialog onClose={() => !pending && setOpen(false)} aria-labelledby={heading} className="max-w-sm">
+          <form action={action} className={DIALOG_BODY}>
+            <Heading id={heading} size="card">Delete this article?</Heading>
             <p className="mt-2 text-sm leading-relaxed text-muted wrap-anywhere">“{title}” will be gone for good, here and on the site.</p>
             <input type="hidden" name="id" value={id} />
             <FormMessage state={state} className="mt-3" />
-            <div className="mt-5 flex flex-wrap justify-end gap-2">
-              <Button look="ghost" size="md" type="button" disabled={pending} onClick={() => setOpen(false)}>Cancel</Button>
-              <SubmitButton look="danger" size="md" pendingText="Deleting…">Delete article</SubmitButton>
-            </div>
+            <DialogActions>
+              <Button look="ghost" size="sm" type="button" disabled={pending} onClick={() => setOpen(false)}>Cancel</Button>
+              <SubmitButton look="danger" size="sm" pendingText="Deleting…">Delete article</SubmitButton>
+            </DialogActions>
           </form>
         </Dialog>
       )}

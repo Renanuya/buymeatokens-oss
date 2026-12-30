@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardHead } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
+import { Pill } from "@/components/ui/status";
 import { isAdmin } from "@/lib/access";
 import { ALERT_WINDOW_MS } from "@/lib/admin-panel";
 import { ALERT_AREAS, alertText, type AlertArea, type AlertText } from "@/lib/alert-text";
@@ -48,14 +49,14 @@ function AlertDetail({ alert, listHref }: { alert: Alert; listHref: string }) {
   return (
     <Card as="section" inset="standard" aria-label={text.title}>
       <BackToList href={listHref}>All alerts</BackToList>
-      <CardHead title={text.title}><span className="text-sm text-muted">{ALERT_AREAS[text.area]}</span></CardHead>
-      <p className="mt-3 max-w-prose leading-relaxed">{text.help}</p>
+      <CardHead title={text.title}><Pill tone="quiet">{ALERT_AREAS[text.area]}</Pill></CardHead>
+      <p className="mt-3 max-w-prose text-sm leading-relaxed">{text.help}</p>
       {text.link && <div className="mt-4"><Button look="secondary" size="sm" href={text.link.href}>{text.link.label}</Button></div>}
       <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line pt-5 text-sm sm:grid-cols-4">
         {facts.map(({ label, value }) => (
           <div key={label}>
             <dt className="text-muted">{label}</dt>
-            <dd className="mt-1 font-semibold">{value}</dd>
+            <dd className="mt-1">{value}</dd>
           </div>
         ))}
       </dl>
@@ -118,7 +119,7 @@ export default async function AlertsPage({ searchParams }: {
                           <span className="font-semibold wrap-anywhere">{alert.text.title}</span>
                           <span className="shrink-0 text-muted"><When at={alert.lastAt} /></span>
                         </span>
-                        <span className="mt-0.5 block text-muted">{ALERT_AREAS[alert.text.area]} · {times(alert.count)}</span>
+                        <span className="block text-note leading-5 text-muted">{ALERT_AREAS[alert.text.area]} · {times(alert.count)}</span>
                       </span>
                     </ListRow>
                   </li>

@@ -87,13 +87,17 @@ function Board({ roadmap, filter }: { roadmap: Roadmap; filter: RoadmapFilter })
         <RoadmapGroups groups={groups} showKind={shipped} />
       ) : (
         <EmptyState title={EMPTY[filter.stage]} hint="New issues show up here on their own.">
-          <TextLink look="arrow" href={filter.area ? roadmapPath({ ...filter, area: null }) : ISSUES_URL}>
-            {filter.area ? "See all areas" : "See the issues on GitHub"}
-          </TextLink>
+          {filter.area ? (
+            <p className="text-sm"><TextLink look="inline" href={roadmapPath({ ...filter, area: null })}>See all areas</TextLink></p>
+          ) : (
+            <TextLink look="arrow" href={ISSUES_URL}>
+              See the issues on GitHub <ArrowUpRight />
+            </TextLink>
+          )}
         </EmptyState>
       )}
       {more && (
-        <p className="mt-6 px-1">
+        <p className="mt-6">
           <TextLink look="quiet" href={shipped ? SHIPPED_URL : ISSUES_URL} {...external(ISSUES_URL)}>
             {shipped ? "Everything older is on GitHub" : "The rest is on GitHub"}
           </TextLink>
@@ -119,11 +123,11 @@ export default async function RoadmapPage({ params }: Props) {
         ) : (
           <EmptyState title="The roadmap is on its way" hint="It comes from GitHub, which didn't answer just now.">
             <TextLink look="arrow" href={ISSUES_URL} {...external(ISSUES_URL)}>
-              See the issues on GitHub <ArrowUpRight className="size-3.5" />
+              See the issues on GitHub <ArrowUpRight />
             </TextLink>
           </EmptyState>
         )}
-        <p className="mt-8 border-t border-line pt-5 text-sm leading-relaxed text-muted">
+        <p className="mt-6 border-t border-line pt-6 text-sm leading-relaxed text-muted">
           Missing something? <TextLink look="inline" href={IDEAS_URL} {...external(IDEAS_URL)}>Share an idea</TextLink> or{" "}
           <TextLink look="inline" href={DISCORD_URL} {...external(DISCORD_URL)}>talk to us on Discord</TextLink>.
         </p>

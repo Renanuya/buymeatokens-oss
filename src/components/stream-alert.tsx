@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Heading } from "@/components/ui/heading";
 import { formatTokens, formatUsd } from "@/lib/format";
 import { supportCents } from "@/lib/pricing";
 import type { AlertOptions, StreamAlert } from "@/lib/stream-alerts";
@@ -34,21 +36,24 @@ function beep() {
 export function AlertCard({ alert, options }: { alert: StreamAlert; options: Pick<AlertOptions, "amount" | "message" | "theme"> }) {
   const dark = options.theme === "dark";
   return (
-    <div
-      className={`rise-in max-w-[90vw] overflow-hidden rounded-2xl px-6 py-4 text-center shadow-lg ${dark ? "preview-light bg-action text-on-action" : "preview-light bg-surface text-ink"}`}
+    <Card
+      tone={dark ? "night" : "plain"}
+      inset="none"
+      // The streamer picked the look, so it doesn't follow the theme of the browser it plays in.
+      className="preview-light rise-in max-w-[90vw] overflow-hidden px-6 py-4 text-center text-ink shadow-menu"
     >
-      {alert.test && <p className="mb-1 text-sm font-medium opacity-70">Test payment</p>}
-      <p className="font-display text-2xl font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]">
+      {alert.test && <p className="eyebrow mb-1">Test payment</p>}
+      <Heading as="p" size="section" className="[overflow-wrap:anywhere]">
         {/* <bdi> and dir="auto": a supporter's text can't reorder the sentence around it. */}
-        <bdi>{alert.name}</bdi> supported you with <span className={dark ? "text-fuel" : "text-accent-text"}>{formatTokens(alert.units)} tokens</span>!
-      </p>
+        <bdi>{alert.name}</bdi> supported you with <span className="text-accent-text">{formatTokens(alert.units)} tokens</span>!
+      </Heading>
       {options.amount && <p className="mt-1 text-lg font-semibold tabular-nums">{formatUsd(alert.amountCents)}</p>}
       {options.message && alert.message && (
-        <p dir="auto" className={`mt-2 line-clamp-4 text-base [overflow-wrap:anywhere] ${dark ? "text-white/80" : "text-muted"}`}>
+        <p dir="auto" className="mt-2 line-clamp-4 text-base text-muted [overflow-wrap:anywhere]">
           {alert.message}
         </p>
       )}
-    </div>
+    </Card>
   );
 }
 

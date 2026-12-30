@@ -20,7 +20,7 @@ export default async function CreatorAdminPage({ params }: { params: Promise<{ i
   return (
     <main className="wrap py-8 md:py-10">
       <BackLink href="/admin/creators">Creators</BackLink>
-      <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <CreatorHead data={data} heading="h1" />
         <CreatorActions data={data} />
       </div>
@@ -40,7 +40,7 @@ export default async function CreatorAdminPage({ params }: { params: Promise<{ i
           </Card>
           <Card as="section" inset="standard">
             <CardHead title="Admin history" />
-            <div className="mt-4"><CreatorHistory actions={data.extras.actions} /></div>
+            <div className="mt-3"><CreatorHistory actions={data.extras.actions} /></div>
           </Card>
         </div>
       </div>

@@ -78,7 +78,7 @@ export default async function CreatorArticlePage({ params }: Props) {
             <BlogMarkdown byCreator>{article.body}</BlogMarkdown>
             <Card as="section" inset="standard" aria-label="About the author" className="mt-16 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-4">
-                <Avatar name={author.name} url={author.avatarUrl} className="size-12" />
+                <Avatar name={author.name} url={author.avatarUrl} size="md" />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <h2 className="font-semibold wrap-anywhere">{author.name}</h2>

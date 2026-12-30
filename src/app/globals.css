@@ -16,9 +16,8 @@
   --font-display: var(--font-inter-tight), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-jb), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Corners of code in Markdown prose (.profile-markdown, .blog-prose): inline `code` and fenced blocks. */
+  /* The corners of `code` inside a line of Markdown prose. */
   --radius-code-inline: 5px;
-  --radius-code-block: 12px;
 
   /* The site's own steps between Tailwind's (docs/design-system.md): 11, 13, 15 and 28px, in rem so they follow the
      browser's text size. Sizes only: line height is inherited or set with leading-*. */
@@ -30,6 +29,8 @@
   --text-display: clamp(3rem, 7vw, 6.5rem);
   --text-heading: clamp(2.5rem, 5vw, 4rem);
   --tracking-heading: -0.035em;
+  /* .display, the biggest titles. */
+  --tracking-display: -0.045em;
   --radius-panel: 16px;
   --radius-dialog: 20px;
   --shadow-raised: 0 1px 3px rgba(28, 28, 30, 0.12);
@@ -37,6 +38,8 @@
   --shadow-card: 0 8px 20px -12px rgba(28, 28, 30, 0.45);
   --shadow-menu: 0 20px 40px -20px rgba(28, 28, 30, 0.45);
   --shadow-dialog: 0 30px 60px -30px rgba(28, 28, 30, 0.55);
+  /* How things on the site move into place. */
+  --ease-site: cubic-bezier(0.2, 0.7, 0.2, 1);
   /* Narrow phones: max-xs is anything under 360px. */
   --breakpoint-xs: 22.5rem;
 }
@@ -104,12 +107,18 @@ body {
     font-size: max(16px, 1em);
   }
 }
+/* One ring around whatever the keyboard is on, in every part and every plain link. */
+@layer base {
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-focus;
+  }
+}
 @layer components {
   .wrap {
     @apply mx-auto w-full max-w-[1440px] px-6 sm:px-10 lg:px-16;
   }
   .display {
-    @apply font-display font-semibold leading-[0.98] tracking-[-0.045em];
+    @apply font-display font-semibold leading-[0.98] tracking-display;
   }
   .eyebrow {
     @apply text-sm font-medium normal-case tracking-normal text-muted;
@@ -119,7 +128,7 @@ body {
      Standard card: .card (16px corners) with .card-inset (20px, 24px from sm). Compact card: .card with
      .card-compact. Field: .field (12px corners). Dialog: .dialog-card (20px corners). */
   .card {
-    @apply rounded-2xl border border-line bg-surface;
+    @apply rounded-panel border border-line bg-surface;
   }
   .card-inset {
     @apply p-5 sm:p-6;
@@ -156,41 +165,38 @@ body {
   .field-filter:hover:not(:focus, :disabled, [aria-invalid="true"]) {
     @apply border-button-hover-edge;
   }
-  /* A field beside a button: both 44px. */
+  /* One line of text: 44px, the height of a button beside it. */
   .field-fixed {
     @apply h-11 py-0;
   }
   /* A field with something fixed in front (an icon, a "$", a domain); the input inside has no edge of its own. */
   .field-group {
-    @apply flex items-center rounded-xl border border-field-edge bg-surface transition focus-within:border-focus focus-within:ring-4 focus-within:ring-focus/15 data-invalid:border-danger-edge data-invalid:focus-within:border-danger-focus data-invalid:focus-within:ring-danger-ring;
+    @apply flex min-h-11 items-center rounded-xl border border-field-edge bg-surface transition focus-within:border-focus focus-within:ring-4 focus-within:ring-focus/15 data-invalid:border-danger-edge data-invalid:focus-within:border-danger-focus data-invalid:focus-within:ring-danger-ring;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink;
   }
   .hint {
-    @apply mt-2 text-xs text-muted;
+    @apply mt-2 text-xs leading-5 text-muted;
   }
   /* Buttons. In React use <Button> (src/components/ui/button.tsx), which picks these: one look, then one size.
      A disabled button fades and ignores the pointer. One that is working (aria-busy) keeps its colour, so what it says
      can be read. */
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-3 rounded-full bg-action px-6 py-3.5 text-sm font-semibold text-on-action inset-ring-1 inset-ring-action-edge transition not-disabled:hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-action text-sm font-semibold text-on-action transition not-disabled:hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
+  /* Iris on a light page. In the dark theme, where colour is kept for data and for what is on, it is white like btn-dark. */
   .btn-iris {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-on-primary transition not-disabled:hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-on-primary transition not-disabled:hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40 dark-theme:bg-action dark-theme:text-on-action dark-theme:not-disabled:hover:bg-action-hover;
   }
   .btn-line {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-button-edge bg-surface px-5 py-3 text-sm font-semibold text-ink transition not-disabled:hover:border-button-hover-edge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-button-edge bg-surface text-sm font-semibold text-ink transition not-disabled:hover:border-button-hover-edge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold text-muted transition not-disabled:hover:bg-tile not-disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold text-muted transition not-disabled:hover:bg-tile not-disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-danger-action px-6 py-3.5 text-sm font-semibold text-on-danger transition not-disabled:hover:bg-danger-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
-  }
-  /* On a surface that is dark in both themes. Goes with .preview-light, which keeps it white. */
-  .btn-on-dark {
-    @apply inline-flex items-center justify-center gap-3 rounded-full bg-surface px-6 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-danger-action text-sm font-semibold text-on-danger transition not-disabled:hover:bg-danger-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
   /* Sizes come after the looks so they win. Heights are minimums: a long label wraps instead of spilling out. */
   .btn-xs {
@@ -202,17 +208,18 @@ body {
   .btn-md {
     @apply min-h-11 px-5 py-1;
   }
+  /* On the narrowest phones the big ones give up some padding, so a label with an icon stays on one line. */
   .btn-lg {
-    @apply min-h-12;
+    @apply min-h-12 px-6 py-2 max-xs:px-4;
   }
   .btn-xl {
-    @apply min-h-13;
+    @apply min-h-13 px-6 py-2 max-xs:px-4;
   }
   .link-arrow {
-    @apply inline-flex items-center gap-1 border-b border-ink pb-0.5 text-sm font-semibold text-ink transition hover:opacity-70;
+    @apply inline-flex items-center gap-1 border-b border-ink pb-0.5 text-sm font-semibold text-ink transition hover:border-link-hover hover:text-link-hover;
   }
   .link-inline {
-    @apply font-semibold text-ink underline underline-offset-2 hover:text-link-hover;
+    @apply font-semibold text-ink underline underline-offset-2 transition hover:text-link-hover;
   }
   .link-quiet {
     @apply text-note font-medium text-muted transition hover:text-ink;
@@ -295,7 +302,7 @@ body {
   width: calc(var(--support-rail-offset) - 8px);
   height: calc(50% + 6px);
   border-bottom-width: 1px;
-  border-bottom-left-radius: 10px;
+  border-bottom-left-radius: var(--radius-lg);
 }
 .support-item:has([data-support-reply]) .support-thread-lead::before {
   left: calc(-1 * var(--support-rail-offset));
@@ -313,23 +320,23 @@ body {
   width: calc(var(--support-rail-offset) + 12px);
   height: 16px;
   border-bottom-width: 1px;
-  border-bottom-left-radius: 10px;
+  border-bottom-left-radius: var(--radius-lg);
 }
 
 .profile-markdown > :first-child { margin-top: 0; }
 .profile-markdown > :last-child { margin-bottom: 0; }
 .profile-markdown p { margin: 0.75em 0; white-space: pre-line; }
 .profile-markdown :is(h2, h3, h4, h5, h6) { margin: 1em 0 0.4em; font-weight: 600; color: var(--color-ink); }
-.profile-markdown h2 { font-size: 1.3em; }
-.profile-markdown h3 { font-size: 1.15em; }
-.profile-markdown a { color: var(--color-iris-ink); text-decoration: underline; text-underline-offset: 3px; }
+.profile-markdown h2 { font-size: var(--text-xl); }
+.profile-markdown h3 { font-size: var(--text-lg); }
+.profile-markdown a { color: var(--color-accent-text); text-decoration: underline; text-underline-offset: 3px; }
 .profile-markdown :is(ul, ol) { margin: 0.75em 0; padding-left: 1.4em; }
 .profile-markdown ul { list-style-type: disc; }
 .profile-markdown ol { list-style-type: decimal; }
 .profile-markdown li + li { margin-top: 0.25em; }
 .profile-markdown blockquote { margin: 0.75em 0; border-left: 3px solid var(--color-lilac); padding-left: 1em; }
 .profile-markdown code { border-radius: var(--radius-code-inline); background: var(--color-lilac-soft); padding: 0.1em 0.3em; font-size: 0.85em; }
-.profile-markdown pre { margin: 0.75em 0; overflow-x: auto; border: 1px solid var(--color-line); border-radius: var(--radius-code-block); background: var(--color-surface); padding: 1em; }
+.profile-markdown pre { margin: 0.75em 0; overflow-x: auto; border: 1px solid var(--color-line); border-radius: var(--radius-xl); background: var(--color-surface); padding: 1em; }
 .profile-markdown pre code { background: none; padding: 0; }
 .profile-markdown hr { margin: 1em 0; border-color: var(--color-line); }
 
@@ -345,15 +352,15 @@ html[data-auth="in"] .auth-in { display: contents; }
   opacity: 0;
   transform: translateY(28px);
   transition:
-    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms),
-    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
+    opacity 0.8s var(--ease-site) var(--reveal-delay, 0ms),
+    transform 0.9s var(--ease-site) var(--reveal-delay, 0ms);
 }
 .js [data-reveal][data-in] {
   opacity: 1;
   transform: none;
 }
 /* The same without a script, for what is on screen first (Rise). */
-[data-rise] { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms) backwards; }
+[data-rise] { animation: rise 0.9s var(--ease-site) var(--reveal-delay, 0ms) backwards; }
 @keyframes rise {
   from { opacity: 0; transform: translateY(28px); }
 }
@@ -423,9 +430,9 @@ html[data-auth="in"] .auth-in { display: contents; }
 
 /* Blog posts (src/components/blog-markdown.tsx). Written by the team, so the styles can be generous. */
 .blog-prose {
-  font-size: 1.0625rem;
+  font-size: var(--text-base);
   line-height: 1.75;
-  color: color-mix(in srgb, var(--color-ink) 82%, transparent);
+  color: var(--color-prose);
   overflow-wrap: break-word;
 }
 .blog-prose > :first-child { margin-top: 0; }
@@ -438,16 +445,16 @@ html[data-auth="in"] .auth-in { display: contents; }
   color: var(--color-ink);
 }
 .blog-prose h2 {
-  margin: 2.4em 0 0.7em;
-  font-size: 1.65em;
+  margin: 1.5em 0 0.5em;
+  font-size: var(--text-title);
   line-height: 1.15;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--tracking-heading);
 }
 .blog-prose h3 {
-  margin: 1.9em 0 0.5em;
-  font-size: 1.2em;
+  margin: 1.6em 0 0.5em;
+  font-size: var(--text-xl);
   line-height: 1.3;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-heading);
 }
 /* Inside a card, whose own title is 28px (src/components/article-text.tsx). */
 .blog-prose-compact { font-size: var(--text-lead); line-height: 1.7; }
@@ -455,7 +462,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 .blog-prose-compact h3 { margin: 1.5em 0 0.4em; font-size: var(--text-base); }
 .blog-prose strong { font-weight: 600; color: var(--color-ink); }
 .blog-prose a {
-  color: var(--color-iris-ink);
+  color: var(--color-accent-text);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -469,7 +476,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 .blog-prose li > p { margin: 0.4em 0; }
 .blog-prose blockquote {
   margin: 1.6em 0;
-  border-radius: 14px;
+  border-radius: var(--radius-xl);
   background: var(--color-lilac-soft);
   padding: 1em 1.25em;
   color: var(--color-ink);
@@ -492,7 +499,7 @@ html[data-auth="in"] .auth-in { display: contents; }
   display: flex;
   align-items: flex-start;
   margin: 1.5em 0;
-  border-radius: var(--radius-code-block);
+  border-radius: var(--radius-xl);
   background: var(--color-code);
 }
 .blog-prose pre {
@@ -500,9 +507,9 @@ html[data-auth="in"] .auth-in { display: contents; }
   min-width: 0;
   overflow-x: auto;
   padding: 1.1em 1.25em;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.65;
-  color: #e8e8ec;
+  color: var(--color-on-code);
 }
 .blog-prose pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
 .blog-prose hr { margin: 2.5em 0; border-color: var(--color-line); }
@@ -510,7 +517,7 @@ html[data-auth="in"] .auth-in { display: contents; }
   margin: 1.6em 0;
   overflow-x: auto;
   border: 1px solid var(--color-line);
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   /* A shade at an edge that has more table behind it. The two covers scroll along and hide it at the table's end. */
   --shade: color-mix(in srgb, var(--color-ink) 18%, transparent);
   background:
@@ -520,16 +527,13 @@ html[data-auth="in"] .auth-in { display: contents; }
     linear-gradient(to left, var(--shade), transparent) right / 1rem 100% no-repeat,
     var(--color-surface);
 }
-.blog-table table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }
+.blog-table table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); line-height: 1.5; }
 .blog-table :is(th, td) { padding: 0.7em 1em; text-align: left; vertical-align: top; }
 .blog-table th { background: var(--color-tile); font-weight: 600; color: var(--color-ink); white-space: nowrap; }
 .blog-table tr + tr td, .blog-table thead + tbody tr:first-child td { border-top: 1px solid var(--color-line); }
 @media (max-width: 640px) {
-  .blog-prose { font-size: 1rem; }
-  .blog-prose h2 { font-size: 1.45em; }
-  .blog-code { margin-left: -0.25rem; margin-right: -0.25rem; }
-  .blog-prose pre { font-size: 0.8125rem; }
-  .blog-table table { font-size: 0.875rem; }
+  .blog-prose h2 { font-size: var(--text-2xl); }
+  .blog-prose pre { font-size: var(--text-note); }
   .blog-table :is(th, td) { padding: 0.6em 0.7em; }
   .blog-table th { white-space: normal; }
 }
@@ -562,7 +566,7 @@ html[data-auth="in"] .auth-in { display: contents; }
   }
 }
 .stagger > * {
-  animation: setup-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: setup-rise 0.6s var(--ease-site) both;
 }
 .stagger > :nth-child(2) { animation-delay: 60ms; }
 .stagger > :nth-child(3) { animation-delay: 120ms; }
@@ -580,7 +584,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 .expand {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: grid-template-rows 0.45s var(--ease-site);
 }
 .expand[data-open] {
   grid-template-rows: 1fr;
@@ -613,7 +617,7 @@ html[data-auth="in"] .auth-in { display: contents; }
   }
 }
 .ai-sheen {
-  background-image: linear-gradient(100deg, transparent 35%, rgb(91 108 242 / 0.09) 50%, transparent 65%);
+  background-image: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--color-iris) 9%, transparent) 50%, transparent 65%);
   background-size: 250% 100%;
   background-repeat: no-repeat;
   animation: ai-sheen 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -639,7 +643,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 }
 .bar-grow {
   transform-origin: bottom;
-  animation: bar-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: bar-grow 0.7s var(--ease-site) both;
 }
 /* Analytics: horizontal bars (sources, conversion steps) grow in from the left. */
 @keyframes bar-grow-x {
@@ -649,10 +653,10 @@ html[data-auth="in"] .auth-in { display: contents; }
 }
 .bar-grow-x {
   transform-origin: left center;
-  animation: bar-grow-x 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: bar-grow-x 0.8s var(--ease-site) both;
 }
 .ring-fill {
-  animation: ring-fill 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+  animation: ring-fill 1.2s var(--ease-site) 0.2s both;
 }
 @media (prefers-reduced-motion: reduce) {
   .bar-grow,
@@ -674,7 +678,7 @@ html[data-auth="in"] .auth-in { display: contents; }
 
 /* A block that slides up into place once, e.g. a reply that was just posted. */
 .rise-in {
-  animation: setup-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: setup-rise 0.4s var(--ease-site) both;
 }
 /* Appears where it stands, without moving: for something replacing a placeholder that's already in its place. */
 @keyframes fade-in {
@@ -697,16 +701,15 @@ html[data-auth="in"] .auth-in { display: contents; }
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  color: #ffffff;
+  color: var(--color-on-primary);
   background:
     linear-gradient(var(--color-night), var(--color-night)) padding-box,
-    linear-gradient(115deg, #5b6cf2, #aeb8fa, #e6e9ff, #aeb8fa, #5b6cf2) border-box;
+    linear-gradient(115deg, var(--color-iris), var(--color-fuel-text), #e6e9ff, var(--color-fuel-text), var(--color-iris)) border-box;
   background-size: 100% 100%, 250% 100%;
-  box-shadow: 0 2px 10px #5b6cf233;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--color-iris) 20%, transparent);
   animation: contributor-flow 6s linear infinite;
 }
 .contributor-badge > * { position: relative; z-index: 1; }
-.contributor-badge svg { color: var(--color-fuel); }
 .contributor-badge::after {
   content: "";
   position: absolute;
@@ -727,9 +730,9 @@ html[data-auth="in"] .auth-in { display: contents; }
 
 /* Terms, Privacy and the Taxes FAQ (src/components/legal-document.tsx): a narrow, plain column that prints well. */
 .legal-prose {
-  font-size: 1rem;
+  font-size: var(--text-base);
   line-height: 1.7;
-  color: color-mix(in srgb, var(--color-ink) 84%, transparent);
+  color: var(--color-prose);
   overflow-wrap: break-word;
 }
 .legal-prose > :first-child { margin-top: 0; }
@@ -742,24 +745,23 @@ html[data-auth="in"] .auth-in { display: contents; }
   font-weight: 600;
   color: var(--color-ink);
 }
-.legal-prose h2 { margin: 2.2em 0 0.6em; font-size: 1.4em; line-height: 1.2; letter-spacing: -0.03em; }
-.legal-prose h3 { margin: 1.6em 0 0.5em; font-size: 1.12em; line-height: 1.3; letter-spacing: -0.02em; }
+.legal-prose h2 { margin: 2em 0 0.6em; font-size: var(--text-lg); line-height: 1.2; letter-spacing: var(--tracking-heading); }
+.legal-prose h3 { margin: 1.6em 0 0.5em; font-size: var(--text-base); line-height: 1.3; letter-spacing: var(--tracking-heading); }
 .legal-prose strong { font-weight: 600; color: var(--color-ink); }
-.legal-prose a { color: var(--color-iris-ink); text-decoration: underline; text-underline-offset: 3px; }
+.legal-prose a { color: var(--color-accent-text); text-decoration: underline; text-underline-offset: 3px; }
 .legal-prose :is(ul, ol) { margin: 1em 0; padding-left: 1.35em; }
 .legal-prose ul { list-style-type: disc; }
 .legal-prose ol { list-style-type: decimal; }
 .legal-prose li { margin: 0.45em 0; padding-left: 0.2em; }
 .legal-prose li::marker { color: var(--color-list-marker); }
 .legal-prose hr { margin: 2.2em 0; border-color: var(--color-line); }
-.legal-table { margin: 1.4em 0; overflow-x: auto; border: 1px solid var(--color-line); border-radius: 14px; background: var(--color-surface); }
-.legal-table table { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.5; }
+.legal-table { margin: 1.4em 0; overflow-x: auto; border: 1px solid var(--color-line); border-radius: var(--radius-panel); background: var(--color-surface); }
+.legal-table table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); line-height: 1.5; }
 .legal-table :is(th, td) { padding: 0.65em 0.9em; text-align: left; vertical-align: top; }
 .legal-table th { background: var(--color-tile); font-weight: 600; color: var(--color-ink); white-space: nowrap; }
 .legal-table tr + tr td, .legal-table thead + tbody tr:first-child td { border-top: 1px solid var(--color-line); }
 @media (max-width: 640px) {
-  .legal-prose { font-size: 0.96875rem; }
-  .legal-prose h2 { font-size: 1.3em; }
+  .legal-prose { font-size: var(--text-lead); }
 }
 @media print {
   @page { margin: 18mm 16mm; }
@@ -778,7 +780,7 @@ html[data-auth="in"] .auth-in { display: contents; }
    it, and drift a few pixels with the pointer (--mx/--my from hero-depth.tsx), the nearer ones more. */
 .hero-piece {
   translate: calc(var(--mx, 0) * var(--depth, 1) * -14px) calc(var(--my, 0) * var(--depth, 1) * -10px);
-  transition: translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: translate 0.7s var(--ease-site);
 }
 .hero-piece-card {
   rotate: var(--r, 0deg);
@@ -817,7 +819,7 @@ html[data-auth="in"] .auth-in { display: contents; }
   block-size: 0;
   overflow: clip;
   transition:
-    block-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    block-size 0.35s var(--ease-site),
     content-visibility 0.35s allow-discrete;
 }
 .faq-item[open]::details-content,
@@ -831,7 +833,7 @@ html[data-auth="in"] .auth-in { display: contents; }
   }
 }
 .faq-item[open] > p {
-  animation: faq-answer 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: faq-answer 0.4s var(--ease-site) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .faq-item::details-content,

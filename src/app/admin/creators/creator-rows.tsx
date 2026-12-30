@@ -30,7 +30,7 @@ export function MethodMarks({ methods }: { methods: Registration["methods"] }) {
     <span className="flex gap-2 text-muted">
       {methods.map((method) => (
         <span key={method} title={METHOD[method]}>
-          <SolidGlyph name={method} className="size-4" />
+          <SolidGlyph name={method} />
           <span className="sr-only">{METHOD[method]}</span>
         </span>
       ))}

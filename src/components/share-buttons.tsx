@@ -1,6 +1,7 @@
 // Share a creator's page on X, LinkedIn and Threads. Each opens the network's own share window.
 
 import { SocialIcon } from "@/components/social-icons";
+import { Button } from "@/components/ui/button";
 
 const SHARE_TEXT = "Buy me some AI tokens:";
 
@@ -22,17 +23,10 @@ export function ShareButtons({ url, className = "" }: { url: string; className?:
     <div className={`@container ${className}`.trimEnd()}>
       <div className="grid grid-cols-3 gap-2">
         {shareLinks(url).map((s) => (
-          <a
-            key={s.key}
-            href={s.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={`Share on ${s.label}`}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-button-edge bg-surface text-sm font-medium text-ink transition-colors hover:bg-tile focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          >
+          <Button key={s.key} look="secondary" size="md" href={s.href} target="_blank" rel="noopener noreferrer" title={`Share on ${s.label}`}>
             <SocialIcon network={s.key} className="size-4 shrink-0" />
-            <span className={s.key === "x" ? "sr-only" : "@max-2xs:sr-only"}>{s.label}</span>
-          </a>
+            <span className={s.key === "x" ? "sr-only" : "@max-xs:sr-only"}>{s.label}</span>
+          </Button>
         ))}
       </div>
     </div>

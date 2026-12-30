@@ -45,11 +45,10 @@ export function BlogMarkdown({ children, byCreator = false, compact = false }: {
           pre: ({ children }) => (
             <div className="blog-code">
               <pre>{children}</pre>
-              <CopyIconButton
-                value={textOf(children).replace(/\n$/, "")}
-                label="Copy code"
-                className="m-2 size-9 rounded-lg bg-white/10 text-white! hover:bg-white/20"
-              />
+              {/* The code box is dark in both themes. */}
+              <span className="on-night m-2.5 flex">
+                <CopyIconButton value={textOf(children).replace(/\n$/, "")} label="Copy code" size="sm" tone="plain" />
+              </span>
             </div>
           ),
           img: ({ alt }) => <span>{alt}</span>,

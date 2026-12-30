@@ -8,6 +8,7 @@ import { LegalReviewDialog } from "../src/components/legal-review-dialog";
 import * as oldPreview from "../src/components/readme-preview";
 import { Button } from "../src/components/ui/button";
 import { CopyButton, CopyIconButton } from "../src/components/ui/copy-button";
+import { iconButtonClass } from "../src/components/ui/icon-button";
 import { nextSegmentedIndex, Segmented } from "../src/components/ui/segmented";
 import { SwatchPicker } from "../src/components/ui/swatch-picker";
 import { Switch } from "../src/components/ui/switch";
@@ -195,11 +196,10 @@ describe.each([
 });
 
 describe("CopyIconButton", () => {
-  it("lets className replace the default look", () => {
-    expect(renderToStaticMarkup(<CopyIconButton value="x" />)).toContain("size-[42px] rounded-xl border");
-    const html = renderToStaticMarkup(<CopyIconButton value="x" className="size-10" />);
-    expect(html).toContain('size-10"');
-    expect(html).not.toMatch(/size-\[42px\]/);
+  it("is an IconButton as high as a field, or a smaller one inside something", () => {
+    expect(renderToStaticMarkup(<CopyIconButton value="x" />)).toContain(iconButtonClass({ size: "xl", tone: "outline" }));
+    expect(renderToStaticMarkup(<CopyIconButton value="x" size="sm" tone="inset" />)).toContain(iconButtonClass({ size: "sm", tone: "inset" }));
+    expect(iconButtonClass({ size: "xl" })).toContain("size-11");
   });
 });
 

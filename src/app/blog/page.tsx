@@ -6,6 +6,8 @@ import { ArrowUpRight } from "@/components/icons";
 import { PageTitle } from "@/components/page-title";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { buttonClass } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
 import { TextLink } from "@/components/ui/text-link";
 import { listPublicArticles } from "@/lib/articles";
 import { CATEGORIES, categoryOf, formatPostDate, type Post } from "@/lib/blog";
@@ -70,15 +72,9 @@ export default async function BlogIndexPage() {
             Practical guides to getting more out of every AI token: coding agents, API bills, prompts, and how
             open source maintainers can pay for it all.
           </PageTitle>
-          <nav aria-label="Blog categories" className="mt-9 flex flex-wrap gap-2">
+          <nav aria-label="Blog categories" className="mt-8 flex flex-wrap gap-2">
             {CATEGORIES.map((category) => (
-              <a
-                key={category.slug}
-                href={`#${category.slug}`}
-                className="rounded-full border border-button-edge bg-surface px-4 py-2 text-[13px] font-semibold transition hover:border-button-hover-edge"
-              >
-                {category.name}
-              </a>
+              <Chip key={category.slug} href={`#${category.slug}`}>{category.name}</Chip>
             ))}
           </nav>
         </div>
@@ -86,18 +82,18 @@ export default async function BlogIndexPage() {
         {featured && (
           <Link
             href={`/blog/${featured.slug}`}
-            className="group mt-14 grid grid-cols-1 gap-6 rounded-[18px] bg-lilac p-6 transition dark-theme:bg-tile hover:brightness-[1.02] sm:p-10 md:mt-20 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-10 md:p-12"
+            className="group mt-14 grid grid-cols-1 gap-6 rounded-panel bg-lilac p-6 sm:p-10 md:mt-20 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-10"
           >
             <div className="min-w-0">
-              <p className="eyebrow text-section-label">Start here · {categoryOf(featured).name}</p>
-              <h2 className="mt-4 max-w-3xl font-display text-3xl font-semibold leading-[1.05] tracking-[-0.04em] sm:text-5xl">
+              <p className="eyebrow">Start here · {categoryOf(featured).name}</p>
+              <h2 className="display mt-4 max-w-3xl text-4xl group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 md:text-5xl">
                 {featured.title}
               </h2>
-              <p className="mt-5 max-w-2xl leading-relaxed text-ink/70">{featured.description}</p>
+              <p className="mt-5 max-w-2xl leading-relaxed text-prose">{featured.description}</p>
               <p className="mt-6 text-xs font-medium text-muted"><PostFacts post={featured} /></p>
             </div>
-            <span className="btn-dark self-start justify-self-start md:self-end">
-              Read the guide <ArrowUpRight className="size-3 transition group-hover:translate-x-0.5" />
+            <span className={`${buttonClass("primary")} self-start justify-self-start md:self-end`}>
+              Read the guide <ArrowUpRight className="size-3 shrink-0 transition group-hover:translate-x-0.5" />
             </span>
           </Link>
         )}

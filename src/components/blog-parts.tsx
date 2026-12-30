@@ -1,15 +1,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Card } from "@/components/ui/card";
+import { SolidGlyph } from "@/components/glyph";
+import { Heading } from "@/components/ui/heading";
 import { TextLink } from "@/components/ui/text-link";
-import type { Heading } from "@/lib/blog";
+import type { Heading as PostHeading } from "@/lib/blog";
 
-/** Something to read, as a card: a guide or a creator's article. `children` is the line at its foot. */
+/** Something to read, as a card. `children` is the line at its foot. */
 export function PostCard({ href, eyebrow, title, description, children }: { href: string; eyebrow?: string; title: string; description: string; children?: ReactNode }) {
   return (
-    <Link href={href} className="card card-inset group flex h-full flex-col transition hover:border-ink/25">
+    <Link href={href} className="card card-inset group flex h-full flex-col transition hover:border-button-hover-edge">
       {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
-      <h3 className="font-display text-xl font-semibold leading-snug tracking-heading wrap-anywhere group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">{title}</h3>
+      <Heading as="h3" size="card" className="wrap-anywhere group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">{title}</Heading>
       <p className="mt-3 flex-1 text-sm leading-relaxed text-muted wrap-anywhere">{description}</p>
       {children && <p className="mt-5 text-xs font-medium text-muted wrap-anywhere">{children}</p>}
     </Link>
@@ -23,7 +24,7 @@ export function BlogSection({ id, count, title, line, children }: { id: string; 
       <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="eyebrow">{count}</p>
-          <h2 id={`${id}-title`} className="mt-3 font-display text-3xl font-semibold tracking-heading">{title}</h2>
+          <Heading size="section" id={`${id}-title`} className="mt-3">{title}</Heading>
         </div>
         <p className="max-w-lg text-balance text-sm leading-relaxed text-muted md:text-right">{line}</p>
       </div>
@@ -61,40 +62,46 @@ export function PostHeader({ section, title, description, facts }: { section: { 
       </nav>
       <header className="mt-8 max-w-4xl md:mt-12">
         <h1 className="display text-heading wrap-anywhere">{title}</h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted wrap-anywhere md:text-xl">{description}</p>
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-prose wrap-anywhere md:text-xl">{description}</p>
         <DottedLine className="mt-6 text-note font-medium text-muted" items={facts} />
       </header>
     </>
   );
 }
 
-/** The text on the left and its headings on the right; on narrow screens the headings open above the text. `lead` comes before both. */
-export function PostBody({ headings, lead, children }: { headings: Heading[]; lead?: ReactNode; children: ReactNode }) {
+/**
+ * The text on the left and its headings on the right; on narrow screens the headings open above the text. `lead` comes
+ * before both. The two lists look like those of the legal pages (legal-contents.tsx).
+ */
+export function PostBody({ headings, lead, children }: { headings: PostHeading[]; lead?: ReactNode; children: ReactNode }) {
   const contents = headings.length > 2;
   return (
     <div className="mt-10 grid grid-cols-1 gap-10 border-t border-line pt-10 md:mt-14 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div className="min-w-0 max-w-[720px]">
         {lead}
         {contents && (
-          <Card as="details" inset="none" className="mb-10 px-5 py-4 lg:hidden">
-            <summary className="cursor-pointer text-sm font-semibold">On this page</summary>
-            <ol className="mt-3 space-y-2 text-sm">
+          <details className="group mb-10 border-y border-line lg:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+              On this page
+              <SolidGlyph name="plus" className="size-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" />
+            </summary>
+            <ol className="pb-3 text-sm">
               {headings.map((heading) => (
-                <li key={heading.id}><a href={`#${heading.id}`} className="text-muted transition wrap-anywhere hover:text-ink">{heading.text}</a></li>
+                <li key={heading.id}><a href={`#${heading.id}`} className="block py-2 text-muted transition wrap-anywhere hover:text-ink">{heading.text}</a></li>
               ))}
             </ol>
-          </Card>
+          </details>
         )}
         {children}
       </div>
       {contents && (
         <aside className="hidden lg:block">
-          <nav aria-label="On this page" className="sticky top-8">
-            <p className="eyebrow">On this page</p>
-            <ol className="mt-4 space-y-2.5 border-l border-line text-note leading-snug">
+          <nav aria-label="On this page" className="sticky top-8 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+            <p className="text-sm font-semibold">On this page</p>
+            <ol className="mt-3 border-l border-line text-sm leading-snug">
               {headings.map((heading) => (
                 <li key={heading.id}>
-                  <a href={`#${heading.id}`} className="-ml-px block border-l border-transparent pl-4 text-muted transition wrap-anywhere hover:border-ink hover:text-ink">
+                  <a href={`#${heading.id}`} className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-muted transition-colors wrap-anywhere hover:text-ink">
                     {heading.text}
                   </a>
                 </li>

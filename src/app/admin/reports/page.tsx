@@ -55,10 +55,10 @@ function ReportDetail({ report, hidden, listHref }: { report: Report; hidden: bo
     <Card as="section" inset="standard" aria-label={`Report about ${creator.name}`}>
       <BackToList href={listHref}>All reports</BackToList>
       <CardHead title={reasonText(report)}>
-        <time className="text-sm text-muted" dateTime={new Date(report.createdAt).toISOString()}>{timeAgo(report.createdAt)}</time>
+        <time className="text-note text-muted" dateTime={new Date(report.createdAt).toISOString()}>{timeAgo(report.createdAt)}</time>
       </CardHead>
       {/* A stranger's words: plain text, and links in it stay unclickable. */}
-      <p className={`mt-3 whitespace-pre-wrap leading-relaxed wrap-anywhere ${report.details ? "" : "text-muted"}`}>
+      <p className={`mt-3 whitespace-pre-wrap text-sm leading-relaxed wrap-anywhere ${report.details ? "" : "text-muted"}`}>
         {report.details || "The reporter didn't add details."}
       </p>
       <p className="mt-3 text-sm text-muted">
@@ -77,7 +77,7 @@ function ReportDetail({ report, hidden, listHref }: { report: Report; hidden: bo
           </>
         }
       >
-        {creator.username && !hidden && <Button look="secondary" size="sm" href={`/${creator.username}`} target="_blank"><SolidGlyph name="external-link" className="size-3.5" />Open page</Button>}
+        {creator.username && !hidden && <Button look="secondary" size="sm" href={`/${creator.username}`} target="_blank"><SolidGlyph name="external-link" />Open page</Button>}
         <Button look="secondary" size="sm" href={`/admin/creators/${encodeURIComponent(creator.id)}`}>Creator</Button>
       </PersonBox>
 
@@ -132,17 +132,17 @@ export default async function ReportsPage({ searchParams }: {
                 {reports.map((report) => (
                   <li key={report.id}>
                     <ListRow href={reportsHref(view, page, report.id)} current={report === shown}>
-                      <Avatar name={report.creator.name} url={report.creator.avatarUrl} className="size-10 text-sm" />
+                      <Avatar name={report.creator.name} url={report.creator.avatarUrl} size="sm" />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-baseline justify-between gap-3">
                           <span className="truncate font-semibold">{report.creator.name}</span>
                           <span className="shrink-0 text-muted">{timeAgo(report.createdAt)}</span>
                         </span>
-                        <span className="mt-0.5 flex flex-wrap items-center gap-2">
+                        <span className="flex flex-wrap items-center gap-x-2">
                           {reasonLabel(report)}
                           {report.openAboutCreator > 1 && <Pill tone="accent">{report.openAboutCreator.toLocaleString("en-US")} reports</Pill>}
                         </span>
-                        {report.details && <span className="mt-0.5 line-clamp-1 text-muted wrap-anywhere">{report.details}</span>}
+                        {report.details && <span className="line-clamp-1 text-note leading-5 text-muted wrap-anywhere">{report.details}</span>}
                       </span>
                     </ListRow>
                   </li>

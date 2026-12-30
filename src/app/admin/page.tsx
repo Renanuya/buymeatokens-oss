@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import { IconTile } from "@/components/ui/icon-tile";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { TabLinks } from "@/components/ui/tab-links";
 import { TextLink } from "@/components/ui/text-link";
 import { isAdmin } from "@/lib/access";
@@ -68,13 +69,13 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
             <ul className="divide-y divide-line">
               {open.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-tile focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6">
-                    <IconTile size="sm" tone="soft"><SolidGlyph name={item.icon} className="size-4" /></IconTile>
+                  <Link href={item.href} className="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-tile focus-visible:-outline-offset-2 sm:px-6">
+                    <IconTile size="sm" tone="soft"><SolidGlyph name={item.icon} /></IconTile>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{item.title}</span>
-                      <span className="block text-muted">{item.line}</span>
+                      <span className="block text-note leading-5 text-muted">{item.line}</span>
                     </span>
-                    <SolidGlyph name="arrow-right" className="size-3.5 shrink-0 text-muted" />
+                    <SolidGlyph name="arrow-right" className="size-3 shrink-0 text-muted" />
                   </Link>
                 </li>
               ))}
@@ -87,16 +88,14 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
         </SectionCard>
         <SectionCard title="Top creators" className="lg:col-span-5" more={<TextLink look="quiet" href={registrationsHref({ ...ALL_REGISTRATIONS, sort: "received" })}>See all</TextLink>}>
           {overview.top.length ? (
-            <ol className="py-2">
+            <ol className="divide-y divide-line">
               {overview.top.map((creator) => (
                 <li key={creator.id}>
-                  <Link href={`/admin/creators/${encodeURIComponent(creator.id)}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-5 py-2.5 text-sm transition-colors hover:bg-tile focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6">
-                    <Avatar name={creator.name} url={creator.avatarUrl} className="row-span-2 size-9 text-xs" />
+                  <Link href={`/admin/creators/${encodeURIComponent(creator.id)}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-5 py-3 text-sm transition-colors hover:bg-tile focus-visible:-outline-offset-2 sm:px-6">
+                    <Avatar name={creator.name} url={creator.avatarUrl} size="sm" className="row-span-2" />
                     <span className="truncate font-semibold">{creator.name}</span>
                     <span className="font-semibold tabular-nums">{formatUsd(creator.cents)}</span>
-                    <span aria-hidden className="col-span-2 h-1.5 overflow-hidden rounded-full bg-tile">
-                      <span className="block h-full rounded-full bg-chart-fill" style={{ width: `${(creator.cents / best) * 100}%` }} />
-                    </span>
+                    <ProgressBar aria-hidden percent={(creator.cents / best) * 100} className="col-span-2" />
                   </Link>
                 </li>
               ))}

@@ -23,7 +23,7 @@ export function ListRow({ href, current, children }: { href: string; current: bo
       href={href}
       scroll={false}
       aria-current={current ? "true" : undefined}
-      className={`flex items-start gap-3 px-5 py-4 text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6 ${current ? "xl:bg-selected-bg max-xl:hover:bg-tile" : "hover:bg-tile"}`}
+      className={`flex items-start gap-3 px-5 py-3 text-sm transition-colors focus-visible:-outline-offset-2 sm:px-6 ${current ? "xl:bg-selected-bg max-xl:hover:bg-tile" : "hover:bg-tile"}`}
     >
       {children}
     </Link>

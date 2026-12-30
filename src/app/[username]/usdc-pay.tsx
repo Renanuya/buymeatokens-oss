@@ -12,6 +12,11 @@ import { BASE, MICRO_PER_CENT, txUrl } from "@/lib/usdc";
 import { reportVisit, visitContext } from "@/lib/visit-client";
 import { confirmUsdcPayment, type UsdcResult } from "./actions";
 import { forgetPending, getPending, IDLE, payOrCheck, subscribePending } from "./usdc-flow";
+import { Button, Working } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, Input } from "@/components/ui/field";
+import { Pill } from "@/components/ui/status";
+import { TextButton, TextLink } from "@/components/ui/text-link";
 
 type Eip1193 = { request(args: { method: string; params?: unknown[] }): Promise<unknown> };
 
@@ -136,57 +141,59 @@ export function UsdcPay({
 
   return (
     <div className="mt-5 space-y-4">
-      <button type="button" onClick={payWithWallet} disabled={busy || (amount === null && !sent)} className="support-card-pay btn-iris w-full py-4 text-[15px]">
-        {status ??
-          (sending
-            ? "Confirm in your wallet…"
-            : sent
-              ? "Check status"
-              : amount === null
-                ? "Pay with wallet"
-                : `Pay ${amount} USDC with wallet`)}{" "}
-        {!busy && !sent && <ArrowUpRight />}
-      </button>
+      <Button look="brand" size="xl" type="button" onClick={payWithWallet} disabled={busy || (amount === null && !sent)} aria-busy={busy || undefined} className="w-full">
+        {busy ? (
+          <Working size="xl">{status ?? "Confirm in your wallet…"}</Working>
+        ) : sent ? (
+          "Check status"
+        ) : (
+          <>
+            {amount === null ? "Pay with wallet" : `Pay ${amount} USDC with wallet`} <ArrowUpRight />
+          </>
+        )}
+      </Button>
       {sent && (
-        <p className="text-[13px] text-muted">
+        <p className="text-sm leading-relaxed text-muted">
           Your transfer was sent and is waiting for confirmation. Check status looks at it again; it won&apos;t open your
           wallet.{" "}
-          <a href={txUrl(sent)} target="_blank" rel="noreferrer" className="font-semibold text-ink underline underline-offset-2">
+          <TextLink look="inline" href={txUrl(sent)} target="_blank" rel="noreferrer">
             View on Basescan
-          </a>
+          </TextLink>
           . If it shows the transfer failed, you can{" "}
-          <button type="button" onClick={forgetSent} disabled={busy} className="font-semibold text-ink underline underline-offset-2">
+          <TextButton look="inline" type="button" onClick={forgetSent} disabled={busy}>
             start a new payment
-          </button>
+          </TextButton>
           .
         </p>
       )}
 
       {amount !== null && (
-      <div className="rounded-xl border border-line bg-paper p-4 text-sm">
+      <Card inset="compact" className="text-sm">
         <p className="text-muted">
           Or send exactly <span className="font-semibold text-ink">{amount} USDC</span> on{" "}
           <span className="font-semibold text-ink">Base</span> to {firstName}:
         </p>
-        <dl className="mt-3 space-y-2.5">
+        <dl className="mt-3 space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <dt className="text-xs text-muted">{copy.usdcNetworkLabel}</dt>
-            <dd className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink">
-              <span aria-hidden className="size-1.5 rounded-full bg-[#0052ff]" />
-              {BASE.name}
+            <dt className="text-muted">{copy.usdcNetworkLabel}</dt>
+            <dd>
+              <Pill tone="quiet">
+                <span aria-hidden className="mr-1.5 inline-block size-1.5 rounded-full bg-[#0052ff] align-middle" />
+                {BASE.name}
+              </Pill>
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-muted">{copy.usdcAddressLabel}</dt>
+            <dt className="text-muted">{copy.usdcAddressLabel}</dt>
             {/* On narrow screens the copy button drops below, so the address isn't squeezed into a thin column. */}
             <dd className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="min-w-[min(100%,24ch)] flex-1 break-all font-mono text-[12px] text-ink">{address}</span>
+              <span className="min-w-[min(100%,24ch)] flex-1 break-all font-mono text-xs text-ink">{address}</span>
               <CopyButton value={address} label="Copy address" />
             </dd>
           </div>
         </dl>
         <UsdcNetworkWarning className="mt-3" />
-      </div>
+      </Card>
       )}
 
       <div>
@@ -196,33 +203,33 @@ export function UsdcPay({
             reportVisit(username, "start");
             void confirm(hash).then((res) => setResult({ ...res, hash }));
           }}
-          className="space-y-2"
         >
-          <label htmlFor="tx" className="text-xs text-muted">
-            Sent it manually? Paste the transaction hash so it shows up on this page.
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="tx"
-              value={hash}
-              onChange={(e) => setHash(e.target.value.trim())}
-              placeholder="0x…"
-              spellCheck={false}
-              autoComplete="off"
-              className="support-card-field field min-w-0 flex-1 font-mono text-[13px]"
-            />
-            <button type="submit" disabled={busy || !hash} className="btn-line shrink-0 px-4 py-2.5 text-xs">
-              Confirm
-            </button>
-          </div>
+          <Field id="tx" label="Sent it manually? Paste the transaction hash so it shows up on this page.">
+            {(control) => (
+              <div className="flex gap-2">
+                <Input
+                  {...control}
+                  value={hash}
+                  onChange={(e) => setHash(e.target.value.trim())}
+                  placeholder="0x…"
+                  spellCheck={false}
+                  autoComplete="off"
+                  className="min-w-0 flex-1 font-mono"
+                />
+                <Button look="secondary" size="md" type="submit" disabled={busy || !hash} className="shrink-0">
+                  Confirm
+                </Button>
+              </div>
+            )}
+          </Field>
         </form>
         {result && (
           <Message tone={result.ok ? "success" : "error"} role={result.ok ? "status" : "alert"} className="mt-2">
             {result.message}{" "}
             {result.hash && result.ok && (
-              <a href={txUrl(result.hash)} target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">
+              <TextLink look="inline" href={txUrl(result.hash)} target="_blank" rel="noreferrer">
                 View on Basescan
-              </a>
+              </TextLink>
             )}
           </Message>
         )}

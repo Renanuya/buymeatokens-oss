@@ -3,12 +3,10 @@
 import { useActionState, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { FormMessage, type ActionState } from "@/components/form-message";
-import { SolidGlyph } from "@/components/glyph";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog, DIALOG_BODY, DialogActions, DialogHead } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/field";
-import { IconButton } from "@/components/ui/icon-button";
 import { deleteAccountAction } from "./actions";
 import { matchesConfirmation } from "./confirm";
 import { SettingRow, useOpenFromHash } from "./settings-rows";
@@ -46,14 +44,14 @@ export function DeleteAccountForm({ confirmName, onBusy, onCancel }: { confirmNa
         )}
       </Field>
       <FormMessage state={answer} className="mt-2" />
-      <div className="mt-5 flex flex-wrap justify-end gap-2">
-        <Button look="ghost" size="md" type="button" disabled={pending} onClick={onCancel}>
+      <DialogActions>
+        <Button look="ghost" size="sm" type="button" disabled={pending} onClick={onCancel}>
           Cancel
         </Button>
-        <SubmitButton look="danger" size="md" disabled={!ready} pendingText="Deleting…">
+        <SubmitButton look="danger" size="sm" disabled={!ready} pendingText="Deleting…">
           Delete my account
         </SubmitButton>
-      </div>
+      </DialogActions>
     </form>
   );
 }
@@ -99,15 +97,8 @@ export function DeleteAccountRow({ confirmName, children }: { confirmName: strin
     >
       {open && (
         <Dialog aria-labelledby={`${id}-title`} aria-describedby={`${id}-body`} onClose={close} className="max-w-lg">
-          <div className="flex shrink-0 items-center justify-between gap-4 pb-2 pl-5 pr-4 pt-4 sm:pl-6">
-            <h2 id={`${id}-title`} className="font-display text-xl font-semibold tracking-heading">
-              Delete your account?
-            </h2>
-            <IconButton label="Close" size="lg" shape="round" onClick={close}>
-              <SolidGlyph name="x" className="size-3.5" />
-            </IconButton>
-          </div>
-          <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pb-5 pt-1 sm:px-6 sm:pb-6">
+          <DialogHead id={`${id}-title`} title="Delete your account?" onClose={close} />
+          <div className={DIALOG_BODY}>
             <div id={`${id}-body`}>{children}</div>
             <div className="mt-5">
               <DeleteAccountForm confirmName={confirmName} onBusy={onBusy} onCancel={close} />

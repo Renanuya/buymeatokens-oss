@@ -6,8 +6,8 @@
 //   npm run check:ui -- --summary     totals per rule, as a Markdown table
 //
 // The baseline holds the uses that were there before the check, per file and per rule. A count may only go down.
-// Not checked: CSS files (they are where shared styles are written), white and black (some cards are dark in both
-// themes and have no token for text yet) and layout values such as w-[…] and grid-cols-[…].
+// In CSS files it looks at colours, sizes, corners, shadows and letter spacing; src/app/theme.css, where the colours are
+// written, is left out. Not checked: layout values such as w-[…] and grid-cols-[…].
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -16,7 +16,11 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BASELINE = "scripts/ui-baseline.json";
 const GUIDE = "docs/design-system.md";
 const COMMAND = "npm run check:ui --";
-const EXTENSIONS = new Set([".js", ".jsx", ".ts", ".tsx"]);
+const EXTENSIONS = new Set([".css", ".js", ".jsx", ".ts", ".tsx"]);
+/** Where the colours are written. */
+const THEME = "src/app/theme.css";
+/** The same colours for code that can't read CSS, and the coin's. */
+const PALETTES = new Set(["src/lib/palette.ts", "src/lib/coin.ts"]);
 /** The shared components are the one place that writes buttons, pills and cards by hand. */
 const SHARED = "src/components/ui/";
 
@@ -31,98 +35,96 @@ export const RULES = {
   },
   "hand-written-pill": {
     what: "a pill button written out by hand",
-    instead: 'use <Button look="secondary" size="sm"> (with href for a link); the looks are primary, brand, secondary, ghost, danger and on-dark. For a small suggestion, use <Chip>; for a choice between a few options, <Segmented>, or <TabLinks> when they are links',
+    instead: 'use <Button look="secondary" size="sm"> (with href for a link); the looks are primary, brand, secondary, ghost and danger. For a small suggestion, use <Chip>; for a choice between a few options, <Segmented>, or <TabLinks> when they are links',
   },
   "hand-written-card": {
     what: "the card recipe (rounded, border, border-line, bg-surface) written out by hand",
     instead: "use <Card> from src/components/ui/card.tsx, or the .card class; .form-card for a form's shell, .dialog-card for a dialog",
   },
   "arbitrary-text-size": {
-    what: "a font size in brackets",
-    instead: "use text-2xs (11px), text-xs (12), text-note (13), text-sm (14), text-lead (15), text-base (16), text-lg (18) or text-title (28); for the title of a page, <PageTitle>, text-heading or text-display",
+    what: "a font size written by hand",
+    instead: "use text-2xs (11px), text-xs (12), text-note (13), text-sm (14), text-lead (15), text-base (16), text-lg (18) or text-title (28); for a title, <PageTitle>, <CompactTitle> or <Heading>",
   },
   "arbitrary-color": {
-    what: "a colour written in a class name",
-    instead: "use a colour token from src/app/theme.css, such as text-ink, text-muted, bg-surface, border-line or bg-primary",
+    what: "a colour written by hand",
+    instead: "use a colour token from src/app/theme.css, such as text-ink, text-muted, bg-surface, border-line or bg-primary; in code that can't read CSS, src/lib/palette.ts",
   },
   "palette-color": {
     what: "a colour from Tailwind's own palette, which doesn't follow the dark theme",
     instead: "use a token from src/app/theme.css: danger-*, success-*, warning-*, or <Status> (bg-dot-on, -warning, -off) for a dot",
   },
+  "faded-color": {
+    what: "white, black or a token with an opacity of its own",
+    instead: "use the token for that role: text-prose or text-muted for softer text, bg-tile for a quiet box, border-line for a hairline. In a card that is dark in both themes (<Card tone=\"night\">) the same tokens take their dark values",
+  },
+  "off-scale": {
+    what: "a Tailwind step that isn't one of the site's",
+    instead: "use the steps in docs/design-system.md: text-xl, text-2xl, text-title, text-4xl, text-5xl, text-heading or text-display; rounded-lg, -xl, -panel, -dialog or -full; shadow-raised, -card, -menu or -dialog; tracking-heading",
+  },
+  "icon-size": {
+    what: "an icon that isn't 12, 16 or 20px",
+    instead: "use size-3 beside text of up to 14px that it belongs to (a badge, a pill, an arrow after a label), size-4 in buttons, fields and rows, or size-5 in a large <IconTile>",
+  },
   "arbitrary-radius": {
-    what: "a corner radius in brackets",
-    instead: "use rounded-lg (8px), rounded-xl (12), rounded-2xl (16), rounded-panel (16, a card), rounded-dialog (20) or rounded-full",
+    what: "a corner radius written by hand",
+    instead: "use rounded-lg (8px), rounded-xl (12), rounded-panel (16, a card), rounded-dialog (20) or rounded-full",
   },
   "arbitrary-shadow": {
-    what: "a shadow in brackets",
+    what: "a shadow written by hand",
     instead: "use shadow-raised (a small lifted piece), shadow-card, shadow-menu or shadow-dialog, or leave the shadow out",
   },
   "arbitrary-tracking": {
-    what: "letter spacing in brackets",
+    what: "letter spacing written by hand",
     instead: "use tracking-heading for headings; body text needs none",
   },
   "arbitrary-z-index": { what: "a z-index in brackets", instead: "use z-10, z-20, z-30, z-40 or z-50" },
   "arbitrary-easing": { what: "an easing curve in brackets", instead: "use ease-out or ease-in-out" },
 };
 
-const LOOKS = ["arbitrary-text-size", "arbitrary-color", "palette-color", "arbitrary-radius", "arbitrary-shadow", "arbitrary-tracking"];
+const LOOKS = ["arbitrary-text-size", "arbitrary-color", "palette-color", "faded-color", "off-scale", "icon-size", "arbitrary-radius", "arbitrary-shadow", "arbitrary-tracking"];
 
 /**
  * Uses that are right as they are. `value` limits an entry to one class (without its variants), or one <tag>; `count`
  * to that many per file, so one more still counts.
  */
 export const ALLOWED = [
-  { file: /^src\/app\/(.+\/)?(opengraph|twitter)-image\.tsx$/, rules: LOOKS, reason: "social images are drawn without the site's CSS" },
-  { file: /^src\/lib\/([\w-]+-)?emails?(-[\w-]+)?\.ts$/, rules: LOOKS, reason: "email apps don't know our tokens" },
-  { file: /^src\/lib\/(badge(-[\w-]+)?|wall)\.ts$/, rules: LOOKS, reason: "SVG files shown on other sites" },
+  { file: "src/app/globals.css", rules: ["arbitrary-color"], count: 18, reason: "the shadows' tint, the foil of the two earned badges, and black on white for printing" },
+  { file: "src/app/globals.css", rules: ["arbitrary-shadow"], value: /^box-shadow: 0 2px 10px color-mix/, reason: "the foil of the contributor badge" },
+  { file: "src/app/globals.css", rules: ["arbitrary-text-size"], value: "font-size: max(16px, 1em)", reason: "phones zoom into a field with smaller text" },
+  { file: "src/components/legal-document.module.css", rules: ["arbitrary-color"], value: "color: #000", reason: "black on white for printing" },
+  { file: "src/components/flippable-token.module.css", rules: LOOKS, reason: "the coin people flip is a drawing" },
+  { file: "src/app/ataturk/tribute.module.css", rules: LOOKS, reason: "that page is an artwork of its own" },
+  { file: "src/lib/badge-options.ts", rules: ["arbitrary-color"], value: /^#(66666b|eef0fe)$/, reason: "slate and mist, two colours that only README badges have" },
   { file: "src/components/readme-preview.tsx", rules: ["arbitrary-color"], reason: "shows GitHub's own colours" },
-  { file: "src/components/logo.tsx", rules: ["arbitrary-color", "arbitrary-radius"], reason: "the logo keeps its colour and proportions" },
-  { file: "src/components/preloader.tsx", rules: ["arbitrary-color", "arbitrary-radius"], reason: "draws the logo" },
   { file: "src/app/dashboard/analytics/share-links.tsx", rules: ["arbitrary-color"], value: "text-[#5865f2]", reason: "Discord's brand colour" },
   { file: "src/app/dashboard/analytics/share-links.tsx", rules: ["arbitrary-color"], value: "text-[#ff0000]", reason: "YouTube's brand colour" },
   { file: "src/app/[username]/usdc-pay.tsx", rules: ["arbitrary-color"], value: "bg-[#0052ff]", reason: "Base's brand colour" },
-  { file: "src/components/creator-page.tsx", rules: ["arbitrary-radius"], value: "rounded-[26px]", reason: "the big avatar's own shape" },
-  { file: "src/app/dashboard/settings/photo-cropper.tsx", rules: ["arbitrary-radius"], value: "rounded-[20%]", reason: "the avatar's shape at any size" },
   { file: "src/components/icons.tsx", rules: ["arbitrary-radius"], value: "rounded-[0.16em]", reason: "part of an icon that scales with its text" },
-  { file: "src/app/dashboard/earnings-card.tsx", rules: ["arbitrary-text-size"], value: "text-[9px]", reason: "chart labels on a narrow phone" },
-  { file: "src/app/dashboard/analytics/visits-card.tsx", rules: ["arbitrary-text-size"], value: "text-[9px]", reason: "chart labels on a narrow phone" },
-  { file: "src/components/home-hero.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2.6rem,13.5vw,4.5rem)]", reason: "the landing headline fills its screen" },
-  { file: "src/components/home-hero.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2rem,min(7.4vw,12svh),6.75rem)]", reason: "the landing headline fills its screen" },
-  { file: "src/components/creator-profile.tsx", rules: ["arbitrary-shadow"], value: "shadow-[0_0_16px_color-mix(in_srgb,var(--color-fuel)_70%,transparent)]", reason: "the goal bar's glow" },
+  { file: "src/components/icons.tsx", rules: ["icon-size"], value: /size-\[\d+%\]$/, reason: "the icon inside an icon takes its share of it" },
+  { file: "src/components/logo.tsx", rules: ["arbitrary-text-size"], value: "text-[17px]", reason: "the name in the logo keeps its proportion to the coin" },
+  { file: "src/app/dashboard/night-chart.tsx", rules: ["off-scale"], value: "rounded-sm", reason: "the bars of a chart" },
+  { file: "src/app/admin/spark-bars.tsx", rules: ["off-scale"], value: "rounded-sm", reason: "the bars of a chart" },
+  { file: "src/components/show-hn-chart.tsx", rules: ["off-scale"], value: /^rounded-(t-)?sm$/, reason: "the bars of a chart, and their key" },
   { file: "src/components/demo-support-card.tsx", rules: ["arbitrary-shadow"], value: /^drop-shadow-\[/, reason: "follows the outline of the drawn cursor and coins" },
+  { file: "src/components/demo-support-card.tsx", rules: ["faded-color", "icon-size"], value: /^(bg-focus\/40|<SolidGlyph> with size-6)$/, reason: "the drawn cursor and the ring of its click" },
   { file: "src/components/submit-button.tsx", rules: ["raw-button"], reason: "the shared submit button itself" },
-  { file: "src/components/flippable-token.tsx", rules: ["raw-button"], reason: "the coin people flip, not a normal button" },
-  { file: "src/app/ataturk/signature-intro.tsx", rules: ["raw-button"], reason: "part of that page's own artwork" },
+  { file: "src/components/start-cta.tsx", rules: ["hand-written-pill"], reason: "the dashed free spot in the homepage's row of pictures" },
   { file: "src/app/dashboard/account-menu.tsx", rules: ["hand-written-pill"], reason: "the picture and name that open the account menu" },
+  { file: "src/components/creator-page.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2rem,3vw,3rem)]", reason: "a creator's name can be long" },
+  { file: "src/app/dashboard/settings/page-editor.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2rem,3vw,3rem)]", reason: "a creator's name can be long" },
+  { file: "src/components/flippable-token.tsx", rules: ["raw-button"], reason: "the coin people flip, not a normal button" },
   { file: "src/app/dashboard/analytics/visits-card.tsx", rules: ["raw-button"], reason: "the bars of a chart" },
-  { file: "src/components/start-cta.tsx", rules: ["hand-written-pill"], reason: "one-off pieces of the landing page" },
-  { file: "src/components/home-hero.tsx", rules: ["arbitrary-shadow"], reason: "the landing page's own illustrations" },
-  { file: "src/components/start-cta.tsx", rules: ["arbitrary-shadow"], reason: "the landing page's own illustrations" },
-  { file: "src/components/demo-support-card.tsx", rules: ["arbitrary-shadow"], reason: "the demo card floats over the landing page" },
-  { file: "src/app/discord/roles/page.tsx", rules: ["arbitrary-shadow"], value: /rgba\(91,108,242,/, reason: "the iris glow under an icon" },
-  { file: "src/app/onboarding/done/page.tsx", rules: ["arbitrary-shadow"], value: /rgba\(91,108,242,/, reason: "the iris glow under an icon" },
-  { file: "src/app/dashboard/settings/page-editor.tsx", rules: ["arbitrary-shadow"], value: /rgba\(91,108,242,/, reason: "the iris glow under an icon" },
-  { file: "src/app/dashboard/page.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2.25rem,4vw,3.25rem)]", reason: "smaller, because the numbers under it matter more" },
-  { file: "src/app/dashboard/analytics/page.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2.25rem,4vw,3.25rem)]", reason: "smaller, because the numbers under it matter more" },
   { file: "src/app/[username]/support-form.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "the amount tiles" },
-  { file: "src/components/demo-support-card.tsx", rules: ["raw-button"], value: "<button>", count: 3, reason: "the amount tiles and payment methods" },
-  { file: "src/components/profile-fields/description-field.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "the formatting toolbar" },
+  { file: "src/components/demo-support-card.tsx", rules: ["raw-button"], value: "<button>", count: 2, reason: "the amount tiles and payment methods" },
   { file: "src/components/profile-fields/goal-field.tsx", rules: ["raw-button"], value: "<button>", count: 2, reason: "the goal tiles" },
-  { file: "src/components/profile-fields/token-use-field.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "\"Add another\"" },
-  { file: "src/app/dashboard/account-menu.tsx", rules: ["raw-button"], value: "<button>", count: 2, reason: "the account menu and its rows" },
-  { file: "src/app/dashboard/earnings-card.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "the bars of a chart" },
-  { file: "src/app/dashboard/settings/page-editor.tsx", rules: ["raw-button"], value: "<button>", count: 2, reason: "the name and photo you click to edit" },
+  { file: "src/app/dashboard/account-menu.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "the picture and name that open the account menu" },
+  { file: "src/app/dashboard/earnings-card.tsx", rules: ["raw-button"], value: "<button>", count: 2, reason: "the period picker, which takes its look from ui/tab-links, and the bars of a chart" },
+  { file: "src/app/admin/numbers-card.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "the bars of a chart" },
+  { file: "src/components/readme-tools.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "tabs that switch a panel in place, with the look of ui/tab-links" },
+  { file: "src/app/dashboard/settings/page-editor.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "an empty part, which opens its editor" },
   { file: "src/app/dashboard/settings/settings-list.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "a whole row that opens a section" },
   { file: "src/app/onboarding/step-forms.tsx", rules: ["raw-button"], value: "<button>", count: 2, reason: "the hidden button for Enter, and a row that opens" },
   { file: "src/components/consent-fields.tsx", rules: ["raw-button"], value: "<button>", count: 1, reason: "the \"Read and accept\" rows" },
-  { file: "src/app/admin/emails/templates/design-preview.tsx", rules: ["arbitrary-color"], reason: "the backgrounds email apps show, light and dark" },
-  { file: "src/components/creator-profile.tsx", rules: ["arbitrary-color"], value: "bg-[#4858cf]", reason: "one of the avatar tiles' own colours" },
-  { file: "src/app/page.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2.75rem,6vw,5.75rem)]", reason: "the closing headline is bigger on purpose" },
-  { file: "src/app/page.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2.25rem,9vw,2.75rem)]", reason: "keeps the title on one line on a phone" },
-  { file: "src/components/creator-page.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2rem,3vw,3rem)]", reason: "a creator's name can be long" },
-  { file: "src/app/dashboard/settings/page-editor.tsx", rules: ["arbitrary-text-size"], value: "text-[clamp(2rem,3vw,3rem)]", reason: "a creator's name can be long" },
-  { file: "src/components/creator-page.tsx", rules: ["arbitrary-text-size"], value: "text-[32px]", reason: "the initials in the big avatar" },
-  { file: "src/components/start-cta.tsx", rules: ["button-override"], reason: "the landing page's one big button" },
 ];
 
 /** A filter for one file's uses: false for the ones ALLOWED covers. */
@@ -368,11 +370,21 @@ function withoutVariants(name) {
   return name.replace(/^!|!$/g, "");
 }
 
-const SHARED_BUTTON = /^btn-(dark|iris|line|ghost|danger|on-dark)$/;
+const SHARED_BUTTON = /^btn-(dark|iris|line|ghost|danger)$/;
 const BUTTON_SIZE = /^((min-)?h|size|p[xytrblse]?)-|^text-(\d?xs|sm|base|lg|\d?xl|note|lead|title)(\/|$)/;
 const PALETTE =
   /^(?!\[).*?-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe)-(50|[1-9]00|950)(?![\w-])/;
+/** White, black, or one of our tokens at another strength. The ring around a focused field and a dialog's backdrop are part of the system. */
+const COLORED = String.raw`^(bg|text|border(-[trblxyse])?|ring|inset-ring|outline|fill|stroke|from|via|to|divide|decoration|caret|accent|placeholder|shadow)-`;
+const FADED = new RegExp(String.raw`${COLORED}((white|black)(/|$)|(?!(focus/15|scrim/45)$|(\d?xs|sm|base|lg|\d?xl|note|lead|title|heading|display)/)[a-z-]+/[\d[(])`);
+const OFF_SCALE = /^(text-[36789]xl(\/|$)|rounded(-(s|e|t|r|b|l|ss|se|ee|es|tl|tr|br|bl))?-(xs|sm|md|2xl|3xl|4xl)$|(inset-|drop-)?shadow-(2xs|xs|sm|md|lg|xl|2xl)$|tracking-(tighter|tight|wide|wider|widest)$)/;
+/** These are plain words too, so they only count in a className. */
+const BARE_STEP = /^(rounded|shadow|drop-shadow)$/;
+const ICONS = /^(SolidGlyph|ArrowUpRight|GitHubIcon|LinkIcon|MenuIcon|SocialIcon|PaymentMark|Spinner)$/;
 const COLOR = /#[\da-f]{3,8}(?![\w-])|(?<![\w-])(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\(|var\(--color-/i;
+/** A colour in any string: an email, a badge, a link preview. Six digits, so an issue number isn't one. */
+const HEX = /#[\da-f]{6}(?![\w-])/i;
+const CSS_COLOR = /#[\da-f]{3,8}(?![\w-])|(?<![\w-])(rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(/i;
 const ONLY_COLOR = /^(color:|#|(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)\(|var\(--color-)/i;
 /** `[font-size:13px]` and friends: the same values by a longer road. */
 const PROPERTIES = {
@@ -413,10 +425,30 @@ function isCard(classes) {
   );
 }
 
+/** The same values in a CSS file. The names defined with `--` there are the system itself, so only their colours count. */
+function cssUses(source) {
+  const uses = [];
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "));
+  const written = /\d(px|rem)\b/;
+  for (const match of css.matchAll(/(?<=[{;\s])(-{0,2}[a-z][a-z0-9-]*)\s*:\s*([^;{}]+)(?=[;}])/g)) {
+    const [, property, value] = match;
+    const rule = CSS_COLOR.test(value) ? "arbitrary-color"
+      : property === "font-size" && written.test(value) ? "arbitrary-text-size"
+      : /^border(-[a-z-]+)?-radius$/.test(property) && written.test(value) ? "arbitrary-radius"
+      : /^(box|text)-shadow$/.test(property) && !/^(var\(|none|inherit)/.test(value) ? "arbitrary-shadow"
+      : property === "letter-spacing" && !/^(var\(|normal|0|inherit)/.test(value) ? "arbitrary-tracking"
+      : null;
+    if (rule) uses.push({ rule, offset: match.index, value: `${property}: ${value.replace(/\s+/g, " ").trim()}` });
+  }
+  return uses;
+}
+
 /** Every use in one file, in reading order: `{ rule, line, value }`. Throws, with a `line`, if it can't be followed. */
 export function uiUses(source, file = "src/file.tsx") {
   source = source.replace(/\r\n?/g, "\n");
   file = file.replaceAll("\\", "/");
+  if (file === THEME) return [];
+  if (file.endsWith(".css")) return report(source, file, cssUses(source));
   const shared = file.startsWith(SHARED);
   const uses = [];
   const add = (rule, offset, value) => uses.push({ rule, offset, value });
@@ -430,8 +462,9 @@ export function uiUses(source, file = "src/file.tsx") {
     const classes = pieces.flat();
     if (!classes.length) continue;
     for (const { name, offset } of classes) {
-      const rule = PALETTE.test(name) ? "palette-color" : arbitraryRule(name);
+      const rule = PALETTE.test(name) ? "palette-color" : FADED.test(name) ? "faded-color" : OFF_SCALE.test(name) || (string.attribute === "className" && BARE_STEP.test(name)) ? "off-scale" : arbitraryRule(name) ?? (HEX.test(name) && !PALETTES.has(file) ? "arbitrary-color" : null);
       if (rule) add(rule, offset, name);
+      if (ICONS.test(string.tag) && string.attribute === "className" && /^(size|h|w)-/.test(name) && !/^size-[345]$/.test(name)) add("icon-size", offset, `<${string.tag}> with ${name}`);
     }
     const button = classes.find(({ name }) => SHARED_BUTTON.test(name));
     const sizes = classes.filter(({ name }) => BUTTON_SIZE.test(name) || arbitraryRule(name) === "arbitrary-text-size");
@@ -441,6 +474,11 @@ export function uiUses(source, file = "src/file.tsx") {
     for (const piece of pieces) if (isCard(piece)) add("hand-written-card", piece[0].offset, piece.find(({ raw }) => raw.startsWith("rounded-")).raw);
   }
 
+  return report(source, file, uses);
+}
+
+/** Leaves the allowed ones out and turns places into line numbers. */
+function report(source, file, uses) {
   const starts = [0];
   for (let at = source.indexOf("\n"); at >= 0; at = source.indexOf("\n", at + 1)) starts.push(at + 1);
   return uses

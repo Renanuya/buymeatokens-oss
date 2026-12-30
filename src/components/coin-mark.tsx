@@ -9,3 +9,16 @@ export function CoinMark({ size, viewBox = COIN_VIEW_BOX, style }: { size: numbe
     </svg>
   );
 }
+
+/** The space around every link preview, so the logo and the last line are in the same place on each. */
+export const PREVIEW_PADDING = "60px 72px";
+
+/** The logo at the top of every link preview: the site's <Logo> (24px coin, 17px text, 8px apart) at twice the size. */
+export function PreviewLogo() {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+      <CoinMark size={48} />
+      <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-0.035em" }}>buymeatokens</div>
+    </div>
+  );
+}

@@ -28,7 +28,6 @@ const LOOKS: Record<ButtonLook, string> = {
   secondary: "btn-line",
   ghost: "btn-ghost",
   danger: "btn-danger",
-  "on-dark": "preview-light btn-on-dark",
 };
 const SIZES: ButtonSize[] = ["xs", "sm", "md", "lg", "xl"];
 
@@ -76,24 +75,19 @@ describe("Button", () => {
 });
 
 describe("SubmitButton", () => {
-  it("keeps className as the whole style without a look", () => {
-    expect(classOf(<SubmitButton>Save</SubmitButton>)).toBe("btn-dark");
-    expect(classOf(<SubmitButton className="btn-line w-full">Save</SubmitButton>)).toBe("btn-line w-full");
-  });
-
   it("takes the shared look and size, and always submits", () => {
     expect(classOf(<SubmitButton look="danger">Delete</SubmitButton>)).toBe("btn-danger btn-lg");
-    expect(classOf(<SubmitButton size="md" className="w-full">Save</SubmitButton>)).toBe("btn-dark btn-md w-full");
+    expect(classOf(<SubmitButton look="primary" size="md" className="w-full">Save</SubmitButton>)).toBe("btn-dark btn-md w-full");
     expect(html(<SubmitButton look="danger" disabled>Delete</SubmitButton>)).toMatch(/^<button type="submit" disabled=""/);
   });
 });
 
 describe("SubmitButton while its form works", () => {
   it("says so in one piece with a spinner, and is busy rather than only disabled", () => {
-    expect(html(<SubmitButton pendingText="Saving…">Save</SubmitButton>)).not.toContain("aria-busy");
+    expect(html(<SubmitButton look="primary" pendingText="Saving…">Save</SubmitButton>)).not.toContain("aria-busy");
     form.pending = true;
     try {
-      const markup = html(<SubmitButton pendingText="Saving…">Save</SubmitButton>);
+      const markup = html(<SubmitButton look="primary" pendingText="Saving…">Save</SubmitButton>);
       expect(markup).toMatch(/^<button type="submit" disabled="" aria-busy="true"/);
       expect(markup).toMatch(/><span class="inline-flex[^"]*"><svg[^>]*aria-hidden="true"[^>]*motion-safe:animate-spin[^>]*>.*<\/svg>Saving…<\/span><\/button>$/);
     } finally {

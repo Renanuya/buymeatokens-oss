@@ -21,20 +21,20 @@ function ProjectCard({ entry }: { entry: DirectoryEntry }) {
     <Card inset="none" className="@container h-full transition-colors hover:border-button-hover-edge motion-reduce:transition-none">
       <Link
         href={`/${entry.username}`}
-        className="group grid h-full min-w-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[max-content] gap-3 rounded-panel p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:p-5 @xl:grid-cols-[minmax(0,1fr)_auto_auto] @xl:gap-x-5 @xl:gap-y-2"
+        className="group grid h-full min-w-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[max-content] gap-3 rounded-panel card-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus @xl:grid-cols-[minmax(0,1fr)_auto_auto] @xl:gap-x-5 @xl:gap-y-2"
       >
         <div className="flex items-center gap-3 big-text:col-span-full">
-          <Avatar name={name} url={entry.avatarUrl} className="size-11 text-sm big-text:hidden" />
+          <Avatar name={name} url={entry.avatarUrl} size="md" className="big-text:hidden" />
           <div className="min-w-0 flex-1">
-            <h2 className="line-clamp-2 font-semibold leading-snug"><bdi>{entry.projectName || name}</bdi></h2>
+            <h2 className="line-clamp-2 text-lead font-semibold leading-snug"><bdi>{entry.projectName || name}</bdi></h2>
             <p className="mt-0.5 truncate text-sm text-muted big-text:whitespace-normal big-text:[overflow-wrap:anywhere]">
               {entry.projectName && <><bdi>{name}</bdi> · </>}
               @{entry.username}
             </p>
           </div>
         </div>
-        <ArrowUpRight className="col-start-2 row-start-1 size-4 self-center text-muted transition-colors group-hover:text-ink group-focus-visible:text-ink motion-reduce:transition-none @xl:col-start-3 big-text:hidden" />
-        {lines[0] && <p className="col-span-full max-w-2xl text-sm leading-relaxed text-ink/75 @xl:ml-14">{lines[0]}</p>}
+        <ArrowUpRight className="col-start-2 row-start-1 size-4 shrink-0 self-center text-muted transition-colors group-hover:text-ink group-focus-visible:text-ink motion-reduce:transition-none @xl:col-start-3 big-text:hidden" />
+        {lines[0] && <p className="col-span-full max-w-2xl text-sm leading-relaxed text-prose @xl:ml-14">{lines[0]}</p>}
         {(entry.category || entry.language) && (
           <div className="col-span-full flex flex-wrap gap-2 self-end @xl:col-span-1 @xl:col-start-2 @xl:row-start-1 @xl:self-center">
             {entry.category && <Pill tone="accent">{entry.category}</Pill>}
@@ -83,7 +83,7 @@ export function DirectoryView({ result }: { result: DirectoryResult | DirectoryU
       <form
         action="/directory/search"
         role="search"
-        className="grid grid-cols-1 items-start gap-3 min-[24.375rem]:grid-cols-2 sm:grid-cols-[1fr_1fr_auto] md:grid-cols-[minmax(0,1fr)_11rem_11rem_auto] big-text:text-sm big-text:[&_select]:pl-2"
+        className="grid grid-cols-1 items-start gap-3 min-[24.375rem]:grid-cols-2 sm:grid-cols-[1fr_1fr_auto] md:grid-cols-[minmax(0,1fr)_11rem_11rem_auto]"
       >
         <div className="col-span-full min-w-0 md:col-span-1">
           <Field
@@ -100,7 +100,6 @@ export function DirectoryView({ result }: { result: DirectoryResult | DirectoryU
                 defaultValue={filters.typed}
                 maxLength={QUERY_MAX}
                 placeholder="Search projects"
-                className="field-fixed"
               />
             )}
           </Field>
@@ -156,7 +155,7 @@ export function DirectoryView({ result }: { result: DirectoryResult | DirectoryU
           }
         >
           {filtered ? (
-            <TextLink href="/directory" look="arrow">{clearLabel(filters)}</TextLink>
+            <p className="text-sm"><TextLink look="inline" href="/directory">{clearLabel(filters)}</TextLink></p>
           ) : (
             <Button href="/apply" look="primary" size="sm">Create your page</Button>
           )}
@@ -165,9 +164,9 @@ export function DirectoryView({ result }: { result: DirectoryResult | DirectoryU
 
       {(filters.page > 1 || hasNext) && (
         <nav aria-label="Pages" className="mt-8 grid grid-cols-[1fr_auto_1fr] items-center gap-3 big-text:grid-cols-2">
-          {filters.page > 1 && <TextLink href={pageHref(filters, filters.page - 1)} look="arrow" className="col-start-1 justify-self-start">Previous</TextLink>}
+          {filters.page > 1 && <Button look="secondary" size="sm" href={pageHref(filters, filters.page - 1)} className="col-start-1 justify-self-start">Previous</Button>}
           <span className="col-start-2 justify-self-center text-sm font-medium tabular-nums text-muted big-text:col-span-full big-text:row-start-1" aria-current="page">Page {filters.page}</span>
-          {hasNext && <TextLink href={pageHref(filters, filters.page + 1)} look="arrow" className="col-start-3 justify-self-end big-text:col-start-2">Next</TextLink>}
+          {hasNext && <Button look="secondary" size="sm" href={pageHref(filters, filters.page + 1)} className="col-start-3 justify-self-end big-text:col-start-2">Next</Button>}
         </nav>
       )}
     </BrowsePage>
