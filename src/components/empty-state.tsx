@@ -6,7 +6,7 @@ import { IconTile } from "./ui/icon-tile";
 type Props = {
   title: string;
   hint: string;
-  children: ReactNode;
+  children?: ReactNode;
 } & ({ variant?: "card"; icon?: never } | { variant: "inline"; icon: ReactNode });
 
 /**

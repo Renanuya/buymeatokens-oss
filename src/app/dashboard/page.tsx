@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/avatar";
 import { BillingBanner } from "@/components/billing-banner";
 import { LinkField } from "@/components/copy-field";
-import { SupportItem, goalPercent } from "@/components/creator-profile";
+import { SupporterAvatar, goalPercent } from "@/components/creator-profile";
 import { ReadmeTools } from "@/components/readme-tools";
 import { CreatorBadges } from "@/components/early-supporter-badge";
 import { EmptyState } from "@/components/empty-state";
@@ -10,7 +10,6 @@ import { EarningsCard } from "./earnings-card";
 import { AlertsCard } from "./alerts-card";
 import { RepoNotices } from "./repo-notices";
 import { SolidGlyph, PaymentMark } from "@/components/glyph";
-import { ArrowUpRight } from "@/components/icons";
 import { PageTitle } from "@/components/page-title";
 import { Reveal } from "@/components/reveal";
 import { ShareButtons } from "@/components/share-buttons";
@@ -21,7 +20,7 @@ import { isContributor } from "@/lib/contributors";
 import { isSeededDemoCreator } from "@/lib/demo-seed";
 import { earningsHistory, getStats, goalReached as progressOf, listRecentPaid } from "@/lib/donations";
 import { visitorsSince } from "@/lib/page-visits";
-import { formatTokens, formatUsd, shortName } from "@/lib/format";
+import { formatTokens, formatUsd, shortName, timeAgo } from "@/lib/format";
 import { supportCents } from "@/lib/pricing";
 import { githubRepo } from "@/lib/profile";
 import { readmeAnswerNotice } from "@/lib/readme-answer";
@@ -33,7 +32,7 @@ import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { USDC_PAUSED } from "@/lib/usdc-status";
 import { getUserById, hasPaymentMethod } from "@/lib/users";
-import { Button, buttonClass } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card, CardHead, NightLabel } from "@/components/ui/card";
 import { Heading } from "@/components/ui/heading";
 import { IconTile } from "@/components/ui/icon-tile";
@@ -41,16 +40,9 @@ import { Pill, Status } from "@/components/ui/status";
 import { TextLink } from "@/components/ui/text-link";
 
 const DASHBOARD_SYNC_BUDGET_MS = 3_000;
-const RECENT_SHOWN = 5;
+const RECENT_SHOWN = 4;
 /** A card's title that a link can point at (#readme-badge). */
 const LINKED_HEAD = "*:scroll-mt-8";
-
-/** Up to this weight, the list and Stream alerts together are about as tall as the Payments and Get found cards. */
-const SHORT_LIST_WEIGHT = 6.5;
-
-/** Roughly how tall the list is, in plain rows: a message adds about half a row, a reply about one. */
-const listWeight = (rows: { message: string; reply: string | null }[]) =>
-  rows.reduce((sum, row) => sum + 1 + (row.message ? 0.5 : 0) + (row.reply ? 1 : 0), 0);
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sessionUser = await requireCreator();
@@ -97,10 +89,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       detail: user.stripeKeyEnc ? `Cards · ${mode} mode · key ••••${storedStripeKeyLast4(user.stripeKeyEnc) ?? "····"}` : null,
     },
   ];
-
-  // Beside a short list there is room for Stream alerts under it. A long one fills its column, so the card takes a row
-  // of its own.
-  const shortList = listWeight(recent) <= SHORT_LIST_WEIGHT;
 
   return (
     <div className="space-y-4">
@@ -163,8 +151,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <BillingBanner state={planState(user)} />
 
-      {/* Both columns end on the same line in every row: the chart, the list and the last card of a stack grow to match. */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:grid-rows-[auto_1fr_auto]">
+      {/* The earnings chart grows to match the goal and sharing cards. A full Recent support list keeps its own height. */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <Reveal delay={60} className="flex flex-col lg:col-span-7">
           <EarningsCard history={history} lifetime={stats} now={Date.now()} />
           {mode === "test" && user.stripeKeyEnc && (
@@ -233,88 +221,85 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </Reveal>
         </div>
 
-        <Reveal delay={120} className="lg:col-span-7">
-          <Card inset="standard" className="flex h-full flex-col">
-            <CardHead title="Recent support" id="recent-support" className={LINKED_HEAD}>
-              <TextLink look="quiet" href={`/${username}#supporters`} className="inline-flex items-center gap-1">
-                See on your page <ArrowUpRight />
-              </TextLink>
-            </CardHead>
-            {recent.length === 0 ? (
-              <EmptyState
-                variant="inline"
-                icon={<SolidGlyph name="heart" className="size-5" />}
-                title="No support yet"
-                hint="Share your page or add the badge to your README to get the first tokens rolling in."
-              >
-                <ShareButtons url={pageUrl} className="mt-5 w-full max-w-sm" />
-              </EmptyState>
-            ) : (
-              <ul className="mt-2 divide-y divide-line *:last:pb-0">
-                {recent.map((d) => (
-                  <SupportItem
-                    key={d.id}
-                    name={d.supporterName}
-                    units={d.units}
-                    message={d.message}
-                    at={d.paidAt ?? d.createdAt}
-                    amountCents={d.amountCents}
-                    refundedCents={d.refundedCents}
-                    test={d.stripeMode === "test"}
-                    compact
-                    thread={{
-                      donationId: d.id,
-                      reply: d.reply,
-                      repliedAt: d.repliedAt,
-                      liked: d.likedAt !== null,
-                      creator: { name: user.displayName || username, avatarUrl: user.avatarUrl },
-                      owner: true,
-                    }}
-                  />
-                ))}
-              </ul>
-            )}
-          </Card>
-        </Reveal>
-        <div className={`flex flex-col gap-4 lg:col-span-5 [&>:last-child]:flex-1 ${shortList ? "lg:row-span-2" : ""}`}>
+        <div className="flex flex-col gap-4 lg:col-span-12 xl:col-span-7">
+          <Reveal delay={120} className="flex-1">
+            <Card inset="standard" className="h-full">
+              <CardHead title="Recent support" id="recent-support" className={LINKED_HEAD}>
+                {recent.length > 0 && <TextLink look="quiet" href="/dashboard/support">See all</TextLink>}
+              </CardHead>
+              {recent.length === 0 ? (
+                <EmptyState
+                  variant="inline"
+                  icon={<SolidGlyph name="heart" className="size-5" />}
+                  title="No support yet"
+                  hint="Share your page or add the badge to your README to get the first tokens rolling in."
+                />
+              ) : (
+                <ul className="mt-2 divide-y divide-line *:last:pb-0">
+                  {recent.map((d) => (
+                    <li key={d.id} className="py-3">
+                      <Link href={`/dashboard/support#${d.id}`} className="group flex h-10 items-center gap-3">
+                        <SupporterAvatar name={d.supporterName} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold leading-5">
+                            {d.supporterName || "Someone"} <span className="font-normal text-muted">bought {formatTokens(d.units)} tokens</span>
+                          </span>
+                          {d.message && <span className="block truncate text-sm leading-5 text-muted transition group-hover:text-ink">{d.message}</span>}
+                        </span>
+                        <span className="shrink-0 text-right">
+                          <span className="block text-sm font-semibold leading-5 tabular-nums text-success-icon">+{formatUsd(d.amountCents)}</span>
+                          <span className="block text-xs leading-5 text-muted">{timeAgo(d.paidAt ?? d.createdAt)}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                  {recent.length < RECENT_SHOWN && (
+                    <li className="py-3">
+                      <div className="flex h-10 items-center gap-3">
+                        <IconTile size="sm" tone="soft" className="mx-0.5"><SolidGlyph name="heart" /></IconTile>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold leading-5">Your next supporter</p>
+                          <p className="truncate text-sm leading-5 text-muted">Share your page or your badge.</p>
+                        </div>
+                      </div>
+                    </li>
+                  )}
+                </ul>
+              )}
+            </Card>
+          </Reveal>
           <Reveal delay={210}>
             <Card inset="standard">
               <CardHead title="Payments"><TextLink look="quiet" href="/dashboard/stripe">Manage</TextLink></CardHead>
-              <ul className="mt-4 space-y-2">
+              <ul className="mt-4 grid gap-2 sm:grid-cols-3">
                 {payments.map((m) => {
                   const paused = USDC_PAUSED && m.method === "usdc";
-                  const row = "flex min-h-15 items-center gap-3 rounded-xl border border-line px-3 py-2.5";
-                  const about = (
-                    <>
-                      <IconTile size="sm" tone="quiet"><PaymentMark method={m.method} className={`size-4 ${m.color}`} /></IconTile>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold leading-5">{m.title}</span>
-                        <span className="block truncate text-xs text-muted">{paused ? "Inactive for now" : (m.detail ?? "Not set up")}</span>
-                      </span>
-                    </>
-                  );
+                  const on = Boolean(m.detail) && !paused;
                   return (
                     <li key={m.method}>
-                      {m.detail && !paused ? (
-                        <div className={row}>
-                          {about}
-                          <span className="inline-flex items-center gap-1.5 text-note text-muted"><Status state="on" /> On</span>
-                        </div>
-                      ) : (
-                        <Link href={`/dashboard/stripe#${m.method}`} className={`${row} transition hover:border-button-hover-edge`}>
-                          {about}
-                          <span className={buttonClass("secondary", "xs")}>{paused ? "Why?" : "Set up"}</span>
-                        </Link>
-                      )}
+                      <Link href={`/dashboard/stripe#${m.method}`} className="flex min-w-0 items-center gap-3 rounded-xl border border-line p-3 transition hover:border-button-hover-edge">
+                        <IconTile size="sm" tone="quiet"><PaymentMark method={m.method} className={`size-4 ${m.color}`} /></IconTile>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold leading-5">{m.title}</span>
+                          {on || paused ? (
+                            <span className="flex items-center gap-1.5 text-xs leading-5 text-muted">
+                              <Status state={on ? "on" : "off"} /> {on ? "On" : "Paused"}
+                            </span>
+                          ) : (
+                            <span className="block text-xs font-semibold leading-5 text-accent-text">Set up</span>
+                          )}
+                        </span>
+                      </Link>
                     </li>
                   );
                 })}
               </ul>
             </Card>
           </Reveal>
-          <Reveal delay={270}>
-            <Card inset="standard" className="flex h-full flex-col">
-              <CardHead title="Get found" id="readme-badge" className={LINKED_HEAD} />
+        </div>
+        <Reveal delay={270} className="lg:col-span-12 xl:col-span-5">
+          <Card inset="standard" className="h-full">
+            <CardHead title="Get found" id="readme-badge" className={LINKED_HEAD} />
               <ReadmeTools
                 username={username}
                 pageUrl={pageUrl}
@@ -323,15 +308,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 numbersHidden={user.hideNumbers}
                 repo={githubRepo(user.projectUrl)}
                 notice={readmeAnswerNotice(await searchParams, user.id, githubRepo(user.projectUrl))}
+                stream={<AlertsCard enabled={user.alertsEnabled} />}
               />
-            </Card>
-          </Reveal>
-        </div>
-        {/* One place in the tree for both layouts: the card holds a URL that is shown once, and must not remount. */}
-        <Reveal delay={285} className={shortList ? "lg:col-span-7 lg:col-start-1 lg:row-start-3" : "lg:col-span-12"}>
-          <Card inset="standard">
-            <CardHead title="Stream alerts" />
-            <AlertsCard enabled={user.alertsEnabled} />
           </Card>
         </Reveal>
       </div>

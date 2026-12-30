@@ -99,7 +99,7 @@ describe("support emails", () => {
     expect(mail.text).toContain("You received $15 from Grace.");
     expect(mail.text).toContain("$15  Grace (3M tokens, PayPal)");
     expect(mail.text).toContain('"Love the CLI!"');
-    expect(mail.html).toContain("/dashboard#recent-support");
+    expect(mail.html).toContain("/dashboard/support");
     expect(await notes()).toEqual([{ donation_id: id, status: "sent", attempt_count: 1 }]);
   });
 
@@ -331,7 +331,7 @@ describe("support email content", () => {
     expect(text).toContain("$5  Grace (1M tokens, USDC on Base)");
     expect(html).toContain("USDC on Base");
     expect(html).not.toContain("&ldquo;");
-    expect(html).toContain('href="https://site.test/dashboard#recent-support"');
+    expect(html).toContain('href="https://site.test/dashboard/support"');
     expect(html).toContain('href="https://site.test/dashboard/account#emails"');
   });
 

@@ -25,6 +25,7 @@ vi.mock("../src/lib/reconcile", () => ({ syncCreator: async () => {} }));
 vi.mock("next/navigation", async (original) => ({ ...(await original<typeof import("next/navigation")>()), useRouter: () => ({ refresh() {} }) }));
 
 import DashboardPage from "../src/app/dashboard/page";
+import SupportPage from "../src/app/dashboard/support/page";
 import { SCHEMA, query } from "../src/lib/db";
 import { seedDemoData } from "../src/lib/demo-seed";
 
@@ -44,28 +45,34 @@ afterAll(async () => {
 });
 
 describe("the Overview", () => {
-  it("makes the whole row the link for a payment method that isn't set up", async () => {
+  it("links every payment method to its settings, and says where each one stands", async () => {
     const html = await overview("demo-new");
-    const row = (method: string) => html.match(new RegExp(`<a[^>]*href="/dashboard/stripe#${method}"[^>]*>(.*?)</a>`))?.[1] ?? "";
-    expect(row("paypal")).toContain("PayPal");
-    expect(row("paypal")).toContain("Set up");
-    expect(row("stripe")).toContain("Stripe");
-    // One that is set up is not a link.
-    expect(await overview("demo-wallet")).not.toContain('href="/dashboard/stripe#paypal"');
+    const tile = (page: string, method: string) => page.match(new RegExp(`<a[^>]*href="/dashboard/stripe#${method}"[^>]*>(.*?)</a>`))?.[1] ?? "";
+    expect(tile(html, "paypal")).toContain("Set up");
+    expect(tile(html, "stripe")).toContain("Set up");
+    const paypal = tile(await overview("demo-wallet"), "paypal");
+    expect(paypal).toContain("On");
+    expect(paypal).not.toContain("Set up");
   });
 
-  it("puts Stream alerts under a short list of support, and in a row of its own below a long one", async () => {
-    const under = "lg:row-start-3";
-    expect(await overview("demo-new")).toContain(under);
-    expect(await overview("demo-wallet")).toContain(under);
+  it("shows the latest four supports, each a link to where it is answered", async () => {
+    const links = (html: string) => html.match(/href="\/dashboard\/support#/g) ?? [];
     const full = await overview("demo-full");
-    expect(full).not.toContain(under);
-    expect(full).toContain("lg:col-span-12");
-    for (const html of [full, await overview("demo-new")]) expect(html.match(/>Stream alerts</g)).toHaveLength(1);
+    expect(links(full)).toHaveLength(4);
+    expect(full).toContain('href="/dashboard/support"');
+    expect(full).not.toContain("Your next supporter");
+    const few = await overview("demo-wallet");
+    expect(links(few)).toHaveLength(2);
+    expect(few).toContain("Your next supporter");
+  });
 
-    // Five supports without messages or replies are still a short list.
-    await query("UPDATE donations SET message = '', reply = NULL WHERE creator_id = (SELECT id FROM users WHERE username = 'demo-full')");
-    expect(await overview("demo-full")).toContain(under);
+  it("lists every support on its own page, with a place for each link", async () => {
+    mocks.viewer = "demo-full";
+    const html = renderToStaticMarkup(await SupportPage({ searchParams: Promise.resolve({}) }));
+    expect(html.match(/<li id="/g)).toHaveLength(5);
+    expect(html).toContain("Thank you, Hana!");
+    expect(html).not.toContain("Show more");
+    for (const [, id] of (await overview("demo-full")).matchAll(/href="\/dashboard\/support#([^"]+)"/g)) expect(html).toContain(`<li id="${id}"`);
   });
 
   it("closes the goal ring only at 100%", async () => {

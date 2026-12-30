@@ -20,6 +20,7 @@ export function ReadmePreview({
   badgeStyle,
   surface = "README",
   bleed = false,
+  compact = false,
   children,
 }: {
   readme: ReadmeMode;
@@ -30,12 +31,14 @@ export function ReadmePreview({
   badgeStyle?: BadgeCopyKind;
   surface?: string;
   bleed?: boolean;
+  /** One small, fixed height, so tabs that share a card are equally tall. */
+  compact?: boolean;
   children: ReactNode;
 }) {
   const name = useId();
   const dark = readme === "dark";
   return (
-    <div className="@container mt-4 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-line">
+    <div className={`@container mt-4 flex min-w-0 flex-col overflow-hidden rounded-xl border border-line ${compact ? "" : "flex-1"}`.trimEnd()}>
       <div className="flex flex-wrap items-center justify-between gap-1 bg-paper p-2">
         <LookSwitch
           label={`${surface} background`}
@@ -46,9 +49,9 @@ export function ReadmePreview({
         />
         <CopyButton value={copyValue} label={copyLabel} badgeStyle={badgeStyle} />
       </div>
-      <div className={`min-w-0 flex-1 border-t border-line transition-colors motion-reduce:transition-none ${
+      <div className={`min-w-0 ${compact ? "h-32 overflow-hidden" : "flex-1"} border-t border-line transition-colors motion-reduce:transition-none ${
         dark ? "preview-dark bg-[#0d1117]" : "preview-light bg-surface"
-      } ${bleed ? "flex min-h-44" : "grid min-h-24 grid-cols-1 place-items-center px-3 py-5"}`}>
+      } ${bleed ? `flex ${compact ? "" : "min-h-44"}` : `grid grid-cols-1 place-items-center px-3 ${compact ? "py-3" : "min-h-24 py-5"}`}`}>
         {children}
       </div>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { BadgeBuilder } from "@/components/badge-builder";
 import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
 import { nextTabIndex } from "@/lib/tab-keys";
@@ -8,12 +8,13 @@ import { WallBuilder } from "@/components/wall-builder";
 import { WebsiteBuilder } from "@/components/website-builder";
 import { sectionOption } from "@/components/ui/tab-links";
 
-type Tab = "badge" | "wall" | "website";
+type Tab = "badge" | "wall" | "website" | "stream";
 
 const TABS: { key: Tab; label: string; hash: string }[] = [
   { key: "badge", label: "Badge", hash: "#readme-badge" },
   { key: "wall", label: "Supporter wall", hash: "#supporter-wall" },
   { key: "website", label: "Website", hash: "#website-button" },
+  { key: "stream", label: "Stream", hash: "#stream-alerts" },
 ];
 
 /**
@@ -28,6 +29,7 @@ export function ReadmeTools({
   numbersHidden = false,
   repo = null,
   notice = null,
+  stream,
 }: {
   username: string;
   pageUrl: string;
@@ -38,6 +40,8 @@ export function ReadmeTools({
   /** The creator's GitHub project, for "Add to README". */
   repo?: string | null;
   notice?: ReadmeBadgeNotice | null;
+  /** What the Stream tab holds. */
+  stream: ReactNode;
 }) {
   const [tab, setTab] = useState<Tab>("badge");
 
@@ -63,7 +67,7 @@ export function ReadmeTools({
 
   return (
     <div className="mt-3 flex flex-1 flex-col">
-      <div role="tablist" aria-label="Ways to get found" onKeyDown={onKeyDown} className="flex border-b border-line max-sm:*:flex-auto">
+      <div role="tablist" aria-label="Ways to get found" onKeyDown={onKeyDown} className="flex border-b border-line *:min-w-0! *:flex-auto">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -96,6 +100,7 @@ export function ReadmeTools({
               <BadgeBuilder username={username} base={base} hasGoal={hasGoal} numbersHidden={numbersHidden} repo={repo} back="/dashboard" notice={notice} className="flex flex-1 flex-col" />
             )}
             {key === "wall" && <WallBuilder username={username} pageUrl={pageUrl} base={base} />}
+            {key === "stream" && stream}
             {key === "website" && <WebsiteBuilder username={username} pageUrl={pageUrl} base={base} />}
           </div>
         ))}

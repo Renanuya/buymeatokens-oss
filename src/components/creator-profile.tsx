@@ -248,6 +248,7 @@ function SupportReaction({ creatorName, className = "" }: { creatorName: string;
  * money, like the landing page's payment cards.
  */
 export function SupportItem({
+  id,
   name,
   units,
   message,
@@ -258,6 +259,8 @@ export function SupportItem({
   compact = false,
   thread,
 }: {
+  /** Makes the row a place a link can point at. */
+  id?: string;
   name: string;
   /** Null when the creator hides token amounts. */
   units: number | null;
@@ -273,7 +276,7 @@ export function SupportItem({
   thread?: { donationId: string; reply: string | null; repliedAt: number | null; liked: boolean; creator: ThreadCreator; owner: boolean };
 }) {
   return (
-    <li className={`support-item flex items-start gap-3.5 ${compact ? "py-3.5" : "py-4"}`}>
+    <li id={id} className={`support-item scroll-mt-24 flex items-start gap-3.5 ${compact ? "py-3.5" : "py-4"}`}>
       <SupporterAvatar name={name} />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
