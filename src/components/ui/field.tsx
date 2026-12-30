@@ -27,6 +27,7 @@ export function Field({
   optional = false,
   hint,
   error,
+  aside,
   children,
 }: {
   /** The control's id. The hint and the error take theirs from it. */
@@ -37,21 +38,33 @@ export function Field({
   optional?: boolean;
   hint?: ReactNode;
   error?: ReactNode;
+  /** At the right end of the label's line, such as a textarea's formatting buttons. */
+  aside?: ReactNode;
   children: (control: FieldControl) => ReactNode;
 }) {
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
+  const name = (
+    <label htmlFor={id} className={hideLabel ? "sr-only" : aside ? "label mb-0" : "label"}>
+      {label}
+      {optional && (
+        <>
+          {" "}
+          <span className="font-normal text-muted">(optional)</span>
+        </>
+      )}
+    </label>
+  );
   return (
     <div>
-      <label htmlFor={id} className={hideLabel ? "sr-only" : "label"}>
-        {label}
-        {optional && (
-          <>
-            {" "}
-            <span className="font-normal text-muted">(optional)</span>
-          </>
-        )}
-      </label>
+      {aside ? (
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          {name}
+          {aside}
+        </div>
+      ) : (
+        name
+      )}
       {children({
         id,
         "aria-describedby": error ? errorId : hint ? hintId : undefined,

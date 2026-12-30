@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { FormMessage, type ActionState } from "@/components/form-message";
+import { MarkdownToolbar, markdownShortcut } from "@/components/markdown-toolbar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
 import { ARTICLE_BODY_MAX, ARTICLE_BODY_MIN, ARTICLE_SUMMARY_MAX, ARTICLE_TITLE_MAX, type ArticleText as Text } from "@/lib/article-rules";
+import { ARTICLE_TOOLS } from "@/lib/markdown-format";
 import { saveArticleAction } from "./actions";
 import { ArticleText } from "@/components/article-text";
 
@@ -16,6 +18,7 @@ const count = (n: number) => n.toLocaleString("en-US");
 export function ArticleEditor({ id, saved, initial = {} }: { id?: string; saved: Text; initial?: ActionState }) {
   const [state, action, pending] = useActionState(saveArticleAction, initial);
   const [article, setArticle] = useState(saved);
+  const body = useRef<HTMLTextAreaElement>(null);
   const [view, setView] = useState<"write" | "preview">("write");
   // What the last answer was about: an edit after it makes "Draft saved." old news.
   const [answered, setAnswered] = useState({ state, article });
@@ -50,9 +53,10 @@ export function ArticleEditor({ id, saved, initial = {} }: { id?: string; saved:
             <Field
               id="article-body"
               label="Article"
-              hint={`Markdown works: ## heading, **bold**, [link](https://…), lists and code blocks. Images aren't shown. ${count(article.body.length)} characters, at least ${count(ARTICLE_BODY_MIN)} to send it.`}
+              aside={<MarkdownToolbar textarea={body} tools={ARTICLE_TOOLS} />}
+              hint={`${count(article.body.length)} characters, at least ${count(ARTICLE_BODY_MIN)} to send it.`}
             >
-              {(control) => <Textarea {...control} name="body" rows={20} value={article.body} onChange={set("body")} maxLength={ARTICLE_BODY_MAX} readOnly={pending} />}
+              {(control) => <Textarea {...control} ref={body} onKeyDown={(event) => markdownShortcut(event, ARTICLE_TOOLS)} name="body" rows={20} value={article.body} onChange={set("body")} maxLength={ARTICLE_BODY_MAX} readOnly={pending} />}
             </Field>
           </div>
         </div>
