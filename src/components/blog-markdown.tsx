@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { isValidElement } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { slugify } from "@/lib/blog";
+import { slugify } from "@/lib/slug";
 import { CopyIconButton } from "./ui/copy-button";
 
 /** The plain text inside rendered Markdown children, for heading anchors. */
@@ -15,10 +15,14 @@ export function textOf(node: ReactNode): string {
   return "";
 }
 
-/** Renders a team-written blog post. Raw HTML in the Markdown is ignored. */
-export function BlogMarkdown({ children }: { children: string }) {
+/**
+ * Renders a blog post. Raw HTML and pictures in the Markdown are ignored. `byCreator` is for articles we didn't write:
+ * their links pass no ranking to other sites, always open in a new tab and are never prefetched. `compact` is for
+ * a text inside a card.
+ */
+export function BlogMarkdown({ children, byCreator = false, compact = false }: { children: string; byCreator?: boolean; compact?: boolean }) {
   return (
-    <div className="blog-prose">
+    <div className={compact ? "blog-prose blog-prose-compact" : "blog-prose"}>
       <Markdown
         skipHtml
         remarkPlugins={[remarkGfm]}
@@ -29,6 +33,7 @@ export function BlogMarkdown({ children }: { children: string }) {
           h3: ({ children }) => <h3 id={slugify(textOf(children))}>{children}</h3>,
           a: ({ href, children }) => {
             if (!href) return <span>{children}</span>;
+            if (byCreator && !href.startsWith("#")) return <a href={href} target="_blank" rel="nofollow ugc noopener noreferrer">{children}</a>;
             if (href.startsWith("/") || href.startsWith("#")) return <Link href={href}>{children}</Link>;
             return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
           },

@@ -19,6 +19,7 @@ make up a value: see [When something is missing](#when-something-is-missing). A 
 | A button that reads as text, like "Undo" | `TextButton` | `ui/text-link` | a `<button>` with an underline |
 | The way back to a list | `BackLink` | `ui/text-link` | an arrow beside a `TextLink` |
 | A label, its field and its error | `Field` with `Input` or `Textarea` | `ui/field` | a `<label>` and ids by hand |
+| Formatting buttons for a field that takes Markdown | `MarkdownToolbar`, in the `aside` of `Field` | `markdown-toolbar` | your own row of buttons |
 | A field with an icon, "$" or "@" in front | `InputGroup` | `ui/field` | a bordered `<div>` around an input |
 | A boxed checkbox | `Checkbox` | `ui/field` | |
 | Another box to pick, such as an amount | `choiceClass(picked)` | `ui/field` | your own selected border |
@@ -46,6 +47,7 @@ make up a value: see [When something is missing](#when-something-is-missing). A 
 | Someone's picture or initials | `Avatar` | `avatar` | `size-9 rounded-full! text-xs` |
 | An icon on a tile | `IconTile` | `ui/icon-tile` | `grid size-9 place-items-center rounded-lg` |
 | How far something is | `ProgressBar` | `ui/progress-bar` | |
+| A card, a section, the header or the body of something to read | `PostCard`, `BlogSection`, `PostHeader`, `PostBody` | `blog-parts` | a second blog layout |
 | A list with nothing in it | `EmptyState` | `empty-state` | |
 
 Each file has a short comment on when to use what. These are the choices:

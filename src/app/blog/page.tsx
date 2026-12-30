@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArticleCard } from "@/components/article-card";
 import { BlogSection, PostCard } from "@/components/blog-parts";
 import { ArrowUpRight } from "@/components/icons";
 import { PageTitle } from "@/components/page-title";
@@ -7,6 +8,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { buttonClass } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
+import { TextLink } from "@/components/ui/text-link";
+import { listPublicArticles } from "@/lib/articles";
 import { CATEGORIES, categoryOf, formatPostDate, type Post } from "@/lib/blog";
 import { cachedPosts } from "@/lib/blog-cache";
 import { appUrl } from "@/lib/config";
@@ -39,7 +42,8 @@ export const metadata: Metadata = {
 const PostFacts = ({ post }: { post: Post }) => <><time dateTime={post.date}>{formatPostDate(post.date)}</time> · {post.readingMinutes} min read</>;
 
 export default async function BlogIndexPage() {
-  const posts = await cachedPosts();
+  // The guides are worth showing even when the articles can't be read.
+  const [posts, { articles, total }] = await Promise.all([cachedPosts(), listPublicArticles(1, 3).catch(() => ({ articles: [], total: 0 }))]);
   const featured = posts.find((post) => post.featured) ?? posts[0];
   const base = appUrl();
   const jsonLd = {
@@ -95,6 +99,21 @@ export default async function BlogIndexPage() {
         )}
 
         <div className="mt-16 space-y-16 md:mt-24 md:space-y-24">
+          {total > 0 && (
+            <BlogSection
+              id="creators"
+              count={`${total} ${total === 1 ? "article" : "articles"}`}
+              title="Articles by creators"
+              line={
+                <>
+                  What developers learned building their own projects.{" "}
+                  <TextLink look="inline" href="/blog/creators">Read them all</TextLink> or <TextLink look="inline" href="/dashboard/articles">write your own</TextLink>.
+                </>
+              }
+            >
+              {articles.map((article) => <li key={article.id} className="min-w-0"><ArticleCard article={article} /></li>)}
+            </BlogSection>
+          )}
           {CATEGORIES.map((category) => {
             const inCategory = posts.filter((post) => post.category === category.slug);
             if (inCategory.length === 0) return null;

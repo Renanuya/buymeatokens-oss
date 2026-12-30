@@ -26,6 +26,7 @@ const icons = {
   fork: fa.codeFork,
   goal: fa.bullseye,
   grid: fa.tableCellsLarge,
+  heading: fa.heading,
   heart: fa.heart,
   home: fa.house,
   info: fa.circleInfo,

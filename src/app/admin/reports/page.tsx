@@ -14,6 +14,7 @@ import { getCurrentUser } from "@/lib/session";
 import { getUserById } from "@/lib/users";
 import { AdminPage, FilterTabs, ViewTabs } from "../admin-page";
 import { BackToList, ListDetail, ListRow } from "../list-detail";
+import { PersonBox } from "../person-box";
 import { Pager } from "../pager";
 import { Nothing } from "../section-card";
 import { CloseReportForm } from "./close-form";
@@ -66,20 +67,19 @@ function ReportDetail({ report, hidden, listHref }: { report: Report; hidden: bo
           : "The reporter left no email address."}
       </p>
 
-      <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-line px-3 py-2.5">
-        <Avatar name={creator.name} url={creator.avatarUrl} size="sm" />
-        <div className="min-w-0 flex-1 basis-40">
-          <p className="text-sm font-semibold wrap-anywhere">{creator.name}</p>
-          <p className="text-note leading-5 text-muted">
+      <PersonBox
+        name={creator.name}
+        avatarUrl={creator.avatarUrl}
+        line={
+          <>
             {hidden ? "Page hidden" : creator.username ? `/${creator.username}` : "No page"}
             {others > 0 && ` · ${others.toLocaleString("en-US")} ${report.status === "open" ? "more" : "still"} open`}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {creator.username && !hidden && <Button look="secondary" size="sm" href={`/${creator.username}`} target="_blank"><SolidGlyph name="external-link" />Open page</Button>}
-          <Button look="secondary" size="sm" href={`/admin/creators/${encodeURIComponent(creator.id)}`}>Creator</Button>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {creator.username && !hidden && <Button look="secondary" size="sm" href={`/${creator.username}`} target="_blank"><SolidGlyph name="external-link" />Open page</Button>}
+        <Button look="secondary" size="sm" href={`/admin/creators/${encodeURIComponent(creator.id)}`}>Creator</Button>
+      </PersonBox>
 
       {report.status === "open" ? (
         <CloseReportForm key={report.id} id={report.id} noteMax={REPORT_NOTE_MAX} canHide={creator.username !== null && !hidden} />

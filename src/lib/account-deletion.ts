@@ -12,6 +12,7 @@ import { USERNAME_REDIRECT_MS } from "./users";
 //     (a column of the users row) and "Write with AI" draft counts (deleted with the user through ON DELETE CASCADE),
 //     and webhook endpoints with their stored secrets, queued and past deliveries (which hold supporter names and
 //     messages) and the test-event counter, what admins did to the page (admin_actions) and
+//     their articles, drafts included (creator_articles),
 //     the notices about a project of theirs from someone else's account (repo_notices), all through the same cascade
 // Other people's applications that named this creator as referrer keep their row with the link cleared.
 // GitHub OAuth tokens are never stored, so there is nothing to revoke on our side.
