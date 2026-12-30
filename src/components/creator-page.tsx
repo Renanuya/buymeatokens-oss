@@ -237,7 +237,7 @@ export function CreatorPageBody({
                 page.thankYou ? (
                 // The creator's own words, with their face and name on it, so it can't pass for a message from the site.
                 <div className="flex items-start gap-3 rounded-xl bg-lilac-soft p-4">
-                  <Avatar name={page.name} url={page.avatarUrl} size="sm" />
+                  <Avatar name={page.name} url={page.avatarUrl} size="sm" creator />
                   <div className="min-w-0 flex-1">
                     <p className="flex items-start gap-2 text-sm font-semibold leading-5 text-ink">
                       <SolidGlyph name="pin" className="mt-0.5 size-4 shrink-0 text-muted" />

@@ -223,6 +223,28 @@ body {
   .link-inline {
     @apply font-semibold text-ink underline underline-offset-2 transition hover:text-link-hover;
   }
+  /* Slider in ui/slider: a pill of a track with the thumb over it. Each browser wants its own copy of the rules. */
+  .slider {
+    @apply h-9 w-full min-w-0 cursor-pointer appearance-none bg-transparent outline-none disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:h-11;
+  }
+  .slider::-webkit-slider-runnable-track {
+    @apply h-2 rounded-full inset-ring inset-ring-line;
+    background: var(--slider-track);
+  }
+  .slider::-moz-range-track {
+    @apply h-2 rounded-full inset-ring inset-ring-line;
+    background: var(--slider-track);
+  }
+  .slider::-webkit-slider-thumb {
+    @apply -mt-1.5 size-5 appearance-none rounded-full border-3 border-solid border-surface shadow-raised ring-1 ring-field-edge;
+    background: var(--slider-thumb);
+  }
+  .slider::-moz-range-thumb {
+    @apply box-border size-5 rounded-full border-3 border-solid border-surface shadow-raised ring-1 ring-field-edge;
+    background: var(--slider-thumb);
+  }
+  .slider:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .slider:focus-visible::-moz-range-thumb { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   .link-quiet {
     @apply text-note font-medium text-muted transition hover:text-ink;
   }
@@ -243,8 +265,10 @@ body {
 .creator-look[data-corners="square"] { --radius-lg: 0px; --radius-xl: 0px; --radius-panel: 0px; --radius-dialog: 0px; }
 /* One step up each. Values, not var(): on one element those would all follow each other to the biggest. */
 .creator-look[data-corners="round"] { --radius-lg: 12px; --radius-xl: 16px; --radius-panel: 20px; }
-.creator-look[data-photo="square"] { --radius-photo: 0px; }
-.creator-look[data-photo="circle"] { --radius-photo: 9999px; }
+/* Also on the frame a new photo is placed in, which is a dialog outside the page. */
+[data-photo="square"] { --radius-photo: 0px; }
+[data-photo="circle"] { --radius-photo: 9999px; }
+.creator-look[data-photo] .creator-photo { border-radius: var(--radius-photo); }
 .creator-look[data-shape="rounded"] { --radius-button: 12px; }
 .creator-look[data-shape="square"] { --radius-button: 0px; }
 .creator-look[data-edges="none"] .card { border-color: transparent; }

@@ -637,6 +637,7 @@ function AvatarEditor({
 }) {
   const picker = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
+  const { look } = useLook();
 
   const pick = (picked: File | undefined) => {
     if (!picked) return;
@@ -658,7 +659,7 @@ function AvatarEditor({
           disabled={saving}
           label="Change your photo"
           title="Change your photo"
-          className="absolute -bottom-2 -right-2"
+          className="absolute -bottom-2 -right-2 sm:in-data-[photo=circle]:bottom-0 sm:in-data-[photo=circle]:right-0"
         >
           <SolidGlyph name="camera" />
         </IconButton>
@@ -678,6 +679,7 @@ function AvatarEditor({
       {file && (
         <PhotoCropper
           file={file}
+          shape={look?.photo}
           onCancel={() => {
             setFile(null);
             requestAnimationFrame(() => document.getElementById("edit-avatar")?.focus());
@@ -1309,7 +1311,8 @@ export function PageEditor({
         </div>
       </div>
       {/* The editor stays in the page while previewing (hidden), so nothing typed is lost by looking. */}
-      <CreatorLook look={look} className={look ? "mt-4 rounded-panel px-4 pb-6 sm:px-8 sm:pb-10" : ""}>
+      {/* The same space around it with and without a look: picking one must not move or resize the page. */}
+      <CreatorLook look={look} className="-mx-4 rounded-panel px-4 pb-6">
         <div hidden={previewing}>{body}</div>
         {previewing && (
           <div className="rise-in">

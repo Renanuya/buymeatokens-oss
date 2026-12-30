@@ -2,11 +2,12 @@ import { nextSegmentedIndex } from "./segmented";
 
 /**
  * A row of round colour swatches, for picking one. `label` names the group; each option's own label is its tooltip and
- * what screen readers say. `ring` is a hairline for colours that would vanish into the card.
+ * what screen readers say. `ring` is a hairline for colours that would vanish into the card. `value` is null when none of
+ * them is picked.
  */
 export function SwatchPicker<T extends string>({ label, value, options, colors, onChange }: {
   label: string;
-  value: T;
+  value: T | null;
   options: { key: T; label: string; ring?: string }[];
   /** The CSS colour of each option. */
   colors: Record<T, string>;
@@ -19,7 +20,7 @@ export function SwatchPicker<T extends string>({ label, value, options, colors, 
           key={o.key}
           type="button"
           role="radio"
-          tabIndex={value === o.key ? 0 : -1}
+          tabIndex={value === o.key || (value === null && i === 0) ? 0 : -1}
           onKeyDown={(event) => {
             if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
             const next = nextSegmentedIndex(i, event.key, options.length);

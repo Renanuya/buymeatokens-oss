@@ -18,7 +18,7 @@ this thank you is for you too.
 - **Your own look for your page.** Under *Page → Look* creators can style their page part by part: colours or a gradient,
   fonts, the photo's shape, the cards' corners, borders and shadows, and the buttons. They see it on the page while picking
   and can go back to the default at any time. Sizes stay the same, and colours are fitted to the light and the dark theme so
-  text stays readable. It is a premium feature, free for early supporters. An admin can switch a look off without taking the
+  text stays readable. Colours are picked in the site's own panel: ready colours, sliders and the colour code. It is a premium feature, free for early supporters. An admin can switch a look off without taking the
   page offline ([#543](https://github.com/Renanuya/buymeatokens-oss/issues/543)).
 - **Early supporters are the first 1,000 creators.** They keep lifetime free access to everything, premium features included.
   Until now this had no number. Nobody who has it loses it, and the site no longer names a planned price
@@ -116,6 +116,8 @@ this thank you is for you too.
 
 ### Fixed
 
+- Picking anything in *Look*, such as a square or round photo, no longer moves and narrows the page being edited. A new photo
+  is now placed in the shape picked for it, and the creator's small photos on the page follow that shape too.
 - **Pages that kept loading for minutes.** Opening a page that asks the database many things at once, such as the admin
   overview, could leave its database connections waiting forever and take the other pages down with it. Each connection
   now sends one statement at a time.
