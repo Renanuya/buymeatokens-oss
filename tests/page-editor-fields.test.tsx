@@ -31,6 +31,7 @@ vi.mock("../src/components/readme-quick-add", () => ({ ReadmeQuickAdd: () => nul
 vi.mock("../src/components/use-readme-check", () => ({ useReadmeCheck: () => [null, () => {}] }));
 
 const { Field, InputGroup } = await import("../src/components/ui/field");
+const { TextButton } = await import("../src/components/ui/text-link");
 const { Message } = await import("../src/components/form-message");
 const { GoalField } = await import("../src/components/profile-fields/goal-field");
 const { SocialFields } = await import("../src/components/profile-fields/social-fields");
@@ -85,7 +86,7 @@ describe("the token goal while Other is being typed in", () => {
       hooks.effects[0]();
       return field.setCustomValidity.mock.lastCall![0] as string;
     };
-    const button = (label: string) => render().find((e) => e.type === "button" && text(e) === label);
+    const button = (label: string) => render().find((e) => (e.type === "button" || e.type === TextButton) && text(e) === label);
     return { onValueChange, onRemove, render, other, type, validity, button };
   }
 
@@ -133,7 +134,7 @@ describe("the token goal while Other is being typed in", () => {
   it("shows the focus on the whole Other tile, and gives the reset options the amounts' look in both themes", () => {
     const all = goal().render();
     const tile = all.find((e) => e.type === "label")!;
-    expect(tile.props.className).toContain("has-[:focus-visible]:outline-focus");
+    expect(tile.props.className).toContain("has-[input:focus]:border-focus has-[input:focus]:ring-4");
     const resets = all.filter((e) => e.type === "button" && ["Monthly", "Never"].includes(text(e)));
     expect(resets.map((e) => [text(e), /\bsupport-card-tile\b/.test(e.props.className), e.props.className.includes("support-card-tile-selected")]).sort()).toEqual([
       ["Monthly", true, true],

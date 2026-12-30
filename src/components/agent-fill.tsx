@@ -8,14 +8,13 @@
 import { useId, useMemo, useState, useTransition } from "react";
 import { SocialLinks, TokenUse } from "@/components/creator-profile";
 import { Message, type ActionState } from "@/components/form-message";
-import { SolidGlyph, Spinner } from "@/components/glyph";
+import { SolidGlyph } from "@/components/glyph";
 import { ProfileMarkdown } from "@/components/profile-markdown";
-import { Button } from "@/components/ui/button";
+import { Button, Working } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog, DIALOG_BODY, DialogActions, DialogHead } from "@/components/ui/dialog";
 import { Field, Textarea } from "@/components/ui/field";
-import { IconButton } from "@/components/ui/icon-button";
 import { TextButton } from "@/components/ui/text-link";
 import {
   agentPrompt,
@@ -73,7 +72,7 @@ export function AgentFillFields({ fill }: { fill: AgentFillState }) {
           <p id={`${id}-prompt-label`} className="label mb-0">
             Prompt for your agent
           </p>
-          <CopyButton value={fill.prompt} label="Copy prompt" />
+          <CopyButton value={fill.prompt} label="Copy prompt" size="xs" />
         </div>
         <pre
           tabIndex={0}
@@ -122,13 +121,14 @@ function AgentFillReview({ fill }: { fill: AgentFillState }) {
           return (
             <Card as="section" inset="compact" key={change.part} aria-label={change.title}>
               <div className="flex items-center justify-between gap-3">
-                <h3 className="min-w-0 font-display text-base font-semibold">{change.title}</h3>
+                <h3 className="min-w-0 text-base font-semibold">{change.title}</h3>
                 <Button
                   look="secondary"
                   size="xs"
                   type="button"
                   aria-label={`${out ? "Put back" : "Leave out"}: ${change.title}`}
                   onClick={() => fill.tick(change.part, out)}
+                  className="shrink-0"
                 >
                   {out ? "Put back" : "Leave out"}
                 </Button>
@@ -198,7 +198,7 @@ export function AgentFill({ blocked = null, ...props }: Props) {
   return (
     <>
       <Button look="secondary" size="sm" type="button" disabled={Boolean(blocked)} title={blocked ?? undefined} onClick={() => setOpen(true)}>
-        <SolidGlyph name="sparkles" className="size-3.5" />
+        <SolidGlyph name="sparkles" />
         Fill with AI agent
       </Button>
       {open && <AgentFillDialog {...props} onClose={() => setOpen(false)} />}
@@ -233,38 +233,30 @@ function AgentFillDialog({ project, current, apply, onApplied, onClose }: Omit<P
 
   return (
     <Dialog aria-labelledby={`${id}-title`} aria-describedby={fill.changes.length === 0 ? `${id}-intro` : undefined} onClose={onClose} className="max-w-xl">
-      <div className="flex min-h-0 flex-col *:px-5 sm:*:px-6">
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-4">
-          <h2 id={`${id}-title`} className="min-w-0 font-display text-xl font-semibold">
-            Fill your page with your AI agent
-          </h2>
-          <IconButton label="Close" size="lg" shape="round" onClick={onClose}>
-            <SolidGlyph name="x" />
-          </IconButton>
-        </div>
-        <div className="min-h-0 space-y-5 overflow-y-auto overscroll-contain py-5">
-          {fill.changes.length === 0 && (
-            <p id={`${id}-intro`} className="text-sm leading-relaxed text-muted">
-              <AgentFillIntro fill={fill} />
-            </p>
-          )}
-          <AgentFillFields fill={fill} />
-        </div>
-        <div className="shrink-0 border-t border-line py-4">
-          {failure && (
-            <Message role="alert" className="mb-3">
-              {failure}
-            </Message>
-          )}
-          <div className="flex items-center justify-end gap-2">
-            <Button look="ghost" size="md" type="button" onClick={onClose} disabled={saving}>
-              Cancel
-            </Button>
-            <Button look="primary" size="md" type="button" onClick={save} disabled={fill.picked.length === 0 || saving} aria-busy={saving}>
-              {saving ? <Spinner className="size-4" /> : "Add to my page"}
-            </Button>
-          </div>
-        </div>
+      <DialogHead id={`${id}-title`} title="Fill your page with your AI agent" onClose={onClose} />
+      <div className={`${DIALOG_BODY} space-y-5`}>
+        {fill.changes.length === 0 && (
+          <p id={`${id}-intro`} className="text-sm leading-relaxed text-muted">
+            <AgentFillIntro fill={fill} />
+          </p>
+        )}
+        <AgentFillFields fill={fill} />
+      </div>
+      {/* Outside the part that scrolls, so the buttons stay in view under a long answer. */}
+      <div className="shrink-0 border-t border-line px-5 pb-5 sm:px-6">
+        {failure && (
+          <Message role="alert" className="mt-5">
+            {failure}
+          </Message>
+        )}
+        <DialogActions>
+          <Button look="ghost" size="sm" type="button" onClick={onClose} disabled={saving}>
+            Cancel
+          </Button>
+          <Button look="primary" size="sm" type="button" onClick={save} disabled={fill.picked.length === 0 || saving} aria-busy={saving}>
+            {saving ? <Working size="sm">Add to my page</Working> : "Add to my page"}
+          </Button>
+        </DialogActions>
       </div>
     </Dialog>
   );

@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SolidGlyph } from "@/components/glyph";
-import { MESSAGE_ACTION, Message } from "@/components/form-message";
+import { Message } from "@/components/form-message";
 import { CheckDot } from "@/components/icons";
 import { SocialIcon } from "@/components/social-icons";
-import { Input, InputGroup } from "@/components/ui/field";
+import { choiceClass, Field, Input, InputGroup } from "@/components/ui/field";
 import type { RepoSuggestion } from "@/lib/github";
 import { PROJECT_REPOS_ERROR, type RepoSearchResult } from "@/lib/repo-search";
 import { PROJECT_NAME_MAX_LENGTH, normalizeProjectUrl, projectNameFromUrl } from "@/lib/profile";
+import { Chip } from "@/components/ui/chip";
+import { TextButton } from "@/components/ui/text-link";
 
 export type ProjectValue = { url: string; name: string };
 
@@ -101,8 +103,9 @@ export function ProjectFields({
   return (
     <div className="space-y-5">
       {searchEnabled && <div>
-        <label htmlFor="repo-search" className="label">Search your repos</label>
-        <Input id="repo-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }} maxLength={80} autoComplete="off" placeholder="Search by repository name" className="field-fixed" aria-describedby="repo-search-status" />
+        <Field id="repo-search" label="Search your repos">
+          {(control) => <Input {...control} type="search" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }} maxLength={80} autoComplete="off" placeholder="Search by repository name" aria-describedby="repo-search-status" />}
+        </Field>
         <div id="repo-search-status" aria-live="polite" className={result.error || loading || !shown.length ? "mt-2" : "sr-only"}>
           {result.error && !loading ? (
             <Message>
@@ -111,15 +114,15 @@ export function ProjectFields({
               {result.error === PROJECT_REPOS_ERROR && (
                 <>
                   {" "}
-                  <button type="button" onClick={() => setRetry((value) => value + 1)} className={MESSAGE_ACTION}>
+                  <TextButton look="inline" type="button" onClick={() => setRetry((value) => value + 1)}>
                     Try again
-                  </button>{" "}
+                  </TextButton>{" "}
                   or paste a link.
                 </>
               )}
             </Message>
           ) : loading || !shown.length ? (
-            <p className="text-sm text-muted">{loading ? "Searching your repos…" : "No repos found. Try another search or paste a link."}</p>
+            <p className="text-note leading-5 text-muted">{loading ? "Searching your repos…" : "No repos found. Try another search or paste a link."}</p>
           ) : null}
         </div>
       </div>}
@@ -134,9 +137,7 @@ export function ProjectFields({
               return (
                 <label
                   key={r.url}
-                  className={`relative flex w-full items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition duration-200 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${
-                    active ? "choice-selected" : "border-field-edge bg-surface hover:border-field-hover-edge"
-                  }`}
+                  className={`relative flex w-full items-center gap-3 px-3.5 py-2.5 text-left has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus ${choiceClass(active)}`}
                 >
                   {/* Native radios: one Tab stop, arrows move and pick. `form` points at no form, so the group is
                       never submitted (the link field below is what gets saved) and stays out of the settings form's
@@ -156,12 +157,12 @@ export function ProjectFields({
                     <span className="block truncate text-xs text-muted">{r.description || r.url.replace("https://", "")}</span>
                   </span>
                   {(searchEnabled || r.stars > 0) && (
-                    <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums text-muted">
-                      <SolidGlyph name="star" className="size-3.5" />
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium tabular-nums text-muted">
+                      <SolidGlyph name="star" className="size-3" />
                       {r.stars.toLocaleString("en-US")}
                     </span>
                   )}
-                  <CheckDot on={active} className="size-[18px]" />
+                  <CheckDot on={active} />
                 </label>
               );
             })}
@@ -172,9 +173,11 @@ export function ProjectFields({
           narrow column. */}
       <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] sm:gap-x-3">
         <div className="order-1">
-          <label htmlFor="projectUrl" className="label">
-            {shown.length > 0 ? "Or paste a GitHub link" : "GitHub repository"}
-          </label>
+          <div className={`mb-1.5 flex items-center ${searchEnabled ? "sm:min-h-8" : ""}`}>
+            <label htmlFor="projectUrl" className="label mb-0">
+              {shown.length > 0 ? "Or paste a GitHub link" : "GitHub repository"}
+            </label>
+          </div>
           <InputGroup invalid={Boolean(linkError)}>
             <SolidGlyph name="link" className="ml-3.5 size-4 shrink-0 text-muted" />
             <input
@@ -197,30 +200,33 @@ export function ProjectFields({
               placeholder="github.com/you/project"
               aria-invalid={linkError ? true : undefined}
               aria-describedby={rowError ? "projectUrl-error" : undefined}
-              className="w-full min-w-0 bg-transparent px-2.5 py-2.5 text-sm text-ink outline-none placeholder:text-placeholder"
+              // A set height, like the name's field beside it: stretched, the browser puts its text 1px higher.
+              className="h-10.5 w-full min-w-0 bg-transparent px-2.5 text-sm text-ink outline-none placeholder:text-placeholder"
             />
           </InputGroup>
         </div>
         <div className="order-3 mt-5 sm:order-2 sm:mt-0">
-          <div className="mb-1.5 flex min-w-0 items-center justify-between gap-2">
-            <label htmlFor="projectName" className="shrink-0 text-sm font-medium text-ink">
+          {/* Where a name can be offered, this row is as high as its chip from the start, and so is the one beside it: the
+              fields stay level and nothing moves when the chip comes in. */}
+          <div className={`mb-1.5 flex min-w-0 items-center justify-between gap-2 ${searchEnabled ? "min-h-8" : ""}`}>
+            <label htmlFor="projectName" className="label mb-0 shrink-0">
               Project name
             </label>
             {offer && (
-              <button
+              <Chip
                 type="button"
                 title={`Use ${offer}`}
                 onClick={() => {
                   setNameTouched(true);
                   update({ url, name: offer });
                 }}
-                className="-my-0.5 inline-flex h-6 min-w-0 items-center rounded-full border border-line bg-paper px-2 text-[13px] font-medium text-ink transition hover:border-selected-edge hover:bg-lilac-soft"
+                className="min-w-0"
               >
                 <span className="truncate">{offer}</span>
-              </button>
+              </Chip>
             )}
           </div>
-          <input
+          <Input
             id="projectName"
             name="projectName"
             maxLength={PROJECT_NAME_MAX_LENGTH}
@@ -230,7 +236,6 @@ export function ProjectFields({
               update({ url, name: e.target.value });
             }}
             placeholder={searchEnabled ? "Your project name" : "tiny-llm"}
-            className="field"
           />
         </div>
         {rowError && (

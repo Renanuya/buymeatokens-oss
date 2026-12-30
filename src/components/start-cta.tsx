@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Avatar } from "./avatar";
-import { GitHubIcon } from "./icons";
+import { ArrowUpRight, GitHubIcon } from "./icons";
 import { SolidGlyph } from "./glyph";
 import { SignedInSwitch } from "./signed-in-switch";
+import { Button } from "./ui/button";
 
-const BUTTON =
-  "btn-dark w-full justify-between gap-3 px-5 py-5 text-[15px] shadow-[0_24px_60px_-30px_rgba(28,28,30,0.8)] max-[360px]:justify-center sm:w-auto sm:gap-8 sm:pl-7 sm:pr-6";
+/** Like the button of /login: across a phone, with the arrow at its end. */
+const BUTTON = "w-full justify-between max-xs:justify-center sm:w-auto";
+const ARROW = <ArrowUpRight className="size-3 shrink-0 max-xs:hidden" />;
 
 export type CreatorChip = { username: string; displayName: string; avatarUrl: string | null };
 
@@ -14,21 +16,20 @@ export function StartButton() {
   return (
     <SignedInSwitch
       signedOut={
-        // eslint-disable-next-line @next/next/no-html-link-for-pages -- a route that leads to GitHub, not a page
-        <a href="/api/auth/github" className={BUTTON}>
-          <span className="inline-flex items-center gap-3">
-            <GitHubIcon className="size-5 shrink-0" />
+        <Button look="primary" size="xl" href="/api/auth/github" className={BUTTON}>
+          <span className="inline-flex items-center gap-2">
+            <GitHubIcon />
             <span className="sm:hidden">Continue with GitHub</span>
             <span className="hidden sm:inline">Create your page with GitHub</span>
           </span>
-          <SolidGlyph name="arrow-up-right" className="size-3.5 shrink-0 max-[360px]:hidden" />
-        </a>
+          {ARROW}
+        </Button>
       }
       signedIn={
-        <Link href="/dashboard" className={BUTTON}>
+        <Button look="primary" size="xl" href="/dashboard" className={BUTTON}>
           <span>Go to your dashboard</span>
-          <SolidGlyph name="arrow-up-right" className="size-3.5 shrink-0 max-[360px]:hidden" />
-        </Link>
+          {ARROW}
+        </Button>
       }
     />
   );
@@ -48,7 +49,7 @@ export function HeroCta({ creators }: { creators: CreatorChip[] }) {
 }
 
 /** Each piece of the row sits a little over the one before it. On the pieces, not the row: signed in, the last one is hidden. */
-const OVERLAP = "-ml-2.5";
+const OVERLAP = "-ml-2";
 
 /** Up to four real creators who already have a page, each linking to it, and the next spot: sign-up. */
 function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; className?: string }) {
@@ -60,13 +61,13 @@ function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; cl
           href={`/${c.username}`}
           title={c.displayName || c.username}
           aria-label={`Visit ${c.displayName || c.username}'s page`}
-          className={`relative rounded-full transition-transform duration-200 hover:z-10 hover:-translate-y-1 focus-visible:z-10 focus-visible:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus motion-reduce:transform-none motion-reduce:transition-none ${i > 0 ? OVERLAP : ""} ${i === 3 ? "max-[359px]:hidden" : ""}`}
+          className={`relative flex rounded-full ring-3 ring-paper transition-transform duration-200 hover:z-10 hover:-translate-y-1 focus-visible:z-10 focus-visible:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus motion-reduce:transform-none motion-reduce:transition-none ${i > 0 ? OVERLAP : ""} ${i === 3 ? "max-xs:hidden" : ""}`}
         >
           <Avatar
             name={c.displayName || c.username}
             url={c.avatarUrl}
             imageSize={44}
-            className="size-11 rounded-full! bg-raised! text-xs text-accent-text! ring-[3px] ring-hero-avatar-ring"
+            round
           />
         </Link>
       ))}
@@ -76,9 +77,9 @@ function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; cl
           // eslint-disable-next-line @next/next/no-html-link-for-pages -- a route that leads to GitHub, not a page
           <a
             href="/api/auth/github"
-            className={`${OVERLAP} relative inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed border-selected-edge bg-lilac-soft pl-3.5 pr-4 text-[14px] font-semibold tracking-[-0.01em] text-iris-ink ring-[3px] ring-paper transition-colors hover:border-iris-ink hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus`}
+            className={`${OVERLAP} relative inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-dashed border-selected-edge bg-lilac-soft px-3 max-xs:gap-1 text-sm font-semibold text-accent-text ring-3 ring-paper transition-colors hover:border-accent-text hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus`}
           >
-            <SolidGlyph name="plus" className="size-3.5" />
+            <SolidGlyph name="plus" className="size-3" />
             Next spot is yours
           </a>
         }

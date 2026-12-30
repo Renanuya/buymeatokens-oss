@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Message } from "@/components/form-message";
+import { CompactTitle } from "@/components/page-title";
 import { TextLink } from "@/components/ui/text-link";
 import { first } from "@/lib/format";
 import { legalCopy } from "@/lib/legal/copy";
@@ -43,8 +44,7 @@ export default async function StripePage({
         </Message>
       )}
 
-      <h1 className="font-display text-title font-semibold leading-tight tracking-heading">Payments</h1>
-      <p className="mt-1 text-lead text-muted">{summary(methods, stripe)}</p>
+      <CompactTitle title="Payments">{summary(methods, stripe)}</CompactTitle>
 
       <div className="mt-6">
         <PaymentMethods

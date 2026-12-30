@@ -23,9 +23,11 @@ vi.mock("../src/lib/payment-history", () => ({
   paymentHistory: async () => ({ confirmed: [], more: false, unresolved: [], unresolvedTotal: 0, pending: 0 }),
 }));
 vi.mock("../src/lib/webhooks", () => ({ MAX_ENDPOINTS: 3, listEndpoints: async () => mocks.endpoints }));
-// The real one is a portal into the page, which doesn't exist here.
-vi.mock("../src/components/ui/dialog", () => ({
-  Dialog: ({ onClose: _onClose, ...props }: React.ComponentProps<"section"> & { onClose: () => void }) => <section {...props} />,
+// A dialog is a portal into the page, which doesn't exist here: draw it in place.
+vi.stubGlobal("document", { body: null });
+vi.mock("react-dom", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-dom")>()),
+  createPortal: (node: unknown) => node,
 }));
 vi.mock("../src/app/dashboard/badge-actions", () => ({ trackBadgeCopy: vi.fn() }));
 vi.mock("../src/app/dashboard/account/actions", () => ({
@@ -46,7 +48,7 @@ vi.mock("../src/app/dashboard/account/webhook-actions", () => ({
 const actions = await import("../src/app/dashboard/account/actions");
 const { addWebhookAction } = await import("../src/app/dashboard/account/webhook-actions");
 const { DeleteAccountForm, DeleteAccountRow } = await import("../src/app/dashboard/account/delete-account");
-const { ConfirmDialog } = await import("../src/app/dashboard/account/webhook-endpoints");
+const { EndpointQuestion } = await import("../src/app/dashboard/account/webhook-endpoints");
 const { default: AccountPage } = await import("../src/app/dashboard/account/page");
 
 const hook = (id: string, over: Partial<EndpointView> = {}): EndpointView => ({
@@ -218,7 +220,7 @@ describe("webhooks row", () => {
 
 describe("webhook questions", () => {
   it("says what a new secret and a deletion do, for which endpoint, with Cancel first", () => {
-    const ask = (kind: "rotate" | "delete") => renderToStaticMarkup(<ConfirmDialog question={{ kind, endpoint: hook("one") }} onAnswer={() => {}} />);
+    const ask = (kind: "rotate" | "delete") => renderToStaticMarkup(<EndpointQuestion question={{ kind, endpoint: hook("one") }} onAnswer={() => {}} />);
     expect(visibleText(ask("rotate"))).toContain("The old one keeps working for 24 hours.");
     const gone = ask("delete");
     expect(visibleText(gone)).toContain("https://one.example.com/…");

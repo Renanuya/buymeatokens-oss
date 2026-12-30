@@ -58,6 +58,8 @@ POSTGRES_URL=postgres://x:y@127.0.0.1:9/none npm run build   # an unreachable UR
 - **Profile statistics:** use `ProfileStat` for header statistics. Icons share the `SolidGlyph` filled set,
   16px size, identical visible horizontal bounds, inherited muted color and 8px text gap. Do not give individual
   statistics a separate icon color, background tile or size.
+- **Icon sizes:** 12, 16 or 20px and nothing else (`size-3`, `size-4`, `size-5`). An icon goes by the text beside it, so
+  it never stands taller than its line. Long text uses `text-prose`. See [docs/design-system.md](docs/design-system.md).
 - **Filled icons only:** outline/hollow UI icons are prohibited. Every added or changed icon must use a proper
   filled silhouette from `SolidGlyph` (extend the set when needed). This applies to pins, labels, controls and
   decorative icons too. Never use the outline `Glyph` component for new UI or fake a filled icon by setting

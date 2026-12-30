@@ -27,7 +27,7 @@ export function Switch({ checked, label, onChange, className, ...props }: Switch
     >
       <span
         aria-hidden
-        className={`inline-block size-5 rounded-full shadow-sm transition-transform duration-200 ease-out ${
+        className={`inline-block size-5 rounded-full shadow-raised transition-transform duration-200 ease-out ${
           checked ? "translate-x-6 bg-switch-on-thumb" : "translate-x-1 bg-switch-thumb"
         }`}
       />

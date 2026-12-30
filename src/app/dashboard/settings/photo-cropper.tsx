@@ -3,8 +3,10 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Message } from "@/components/form-message";
 import { SolidGlyph, Spinner } from "@/components/glyph";
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog, DialogActions, DialogHead } from "@/components/ui/dialog";
 import { MAX_PHOTO_ZOOM, clampOffset, clampZoom, photoScale, visibleSquare, zoomOffset } from "@/lib/photo-crop";
+import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 
 /** The longest side a profile photo is kept at; it shows at 128px, so this stays sharp on any screen. */
 const OUTPUT_SIZE = 512;
@@ -130,20 +132,18 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-hint`}
       onClose={onCancel}
-      className="max-w-[400px] rounded-[24px] wide-short:max-w-[40rem]"
+      className="max-w-100 wide-short:max-w-160"
     >
+      <DialogHead id={`${id}-title`} title="Adjust your photo" onClose={onCancel} />
       {/*
-        Short and wide (a phone on its side, a zoomed laptop): the photo sits beside its title and zoom, so all of it
+        Short and wide (a phone on its side, a zoomed laptop): the photo sits beside its hint and zoom, so all of it
         fits. Where it still doesn't, this part scrolls, with a shadow to say so; Cancel and Use photo stay pinned.
       */}
-      <div className="rise-in scroll-shadow min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 pb-0 sm:p-6 sm:pb-0 wide-short:grid wide-short:grid-cols-[auto_minmax(0,1fr)] wide-short:grid-rows-[auto_auto_auto_1fr] wide-short:gap-x-6 wide-short:pb-2 wide-short:sm:pb-2">
-        <h2 id={`${id}-title`} className="font-display text-xl font-semibold tracking-tight wide-short:col-start-2">
-          Adjust your photo
-        </h2>
-        <p id={`${id}-hint`} className="mt-1 text-sm leading-5 text-muted wide-short:col-start-2">
+      <div className="rise-in scroll-shadow min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 pb-0 sm:p-6 sm:pb-0 wide-short:grid wide-short:grid-cols-[auto_minmax(0,1fr)] wide-short:grid-rows-[auto_auto_1fr] wide-short:gap-x-6 wide-short:pb-2 wide-short:sm:pb-2">
+        <p id={`${id}-hint`} className="text-sm leading-5 text-muted wide-short:col-start-2">
           Drag to move it, zoom to fit. This is how it shows on your page.
         </p>
-        <div className="mt-5 flex justify-center wide-short:col-start-1 wide-short:row-span-4 wide-short:row-start-1 wide-short:mt-0 wide-short:self-start">
+        <div className="mt-5 flex justify-center wide-short:col-start-1 wide-short:row-span-3 wide-short:row-start-1 wide-short:mt-0 wide-short:self-start">
           <div
             ref={frame}
             tabIndex={0}
@@ -195,7 +195,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
                 zoomTo(now.zoom - 0.2);
               }
             }}
-            className="relative aspect-square w-[min(18rem,calc(100vw-5rem),max(10rem,calc(100dvh-19rem)))] wide-short:w-[min(18rem,45vw,max(8rem,calc(100dvh-9rem)))] cursor-grab touch-none select-none overflow-hidden rounded-[20%] bg-paper ring-1 ring-line active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+            className="relative aspect-square w-[min(18rem,calc(100vw-5rem),max(10rem,calc(100dvh-21rem)))] wide-short:w-[min(18rem,45vw,max(8rem,calc(100dvh-13.5rem)))] cursor-grab touch-none select-none overflow-hidden rounded-dialog bg-paper ring-1 ring-line active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
           >
             {image ? (
               <canvas
@@ -210,20 +210,20 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
                 }}
               />
             ) : (
-              !failed && <Spinner className="absolute inset-0 m-auto size-6 text-muted" />
+              !failed && <Spinner className="absolute inset-0 m-auto size-5 text-muted" />
             )}
           </div>
         </div>
         <div className="mt-5 flex items-center gap-3 wide-short:col-start-2">
-          <button
+          <IconButton
+            shape="round"
             type="button"
             onClick={() => zoomTo(place.zoom - 0.25)}
             disabled={!image || place.zoom <= 1}
-            aria-label="Zoom out"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-ink/60 transition hover:bg-tile hover:text-ink disabled:opacity-35"
+            label="Zoom out"
           >
-            <SolidGlyph name="minus" className="size-3.5" />
-          </button>
+            <SolidGlyph name="minus" />
+          </IconButton>
           <input
             type="range"
             min={1}
@@ -233,17 +233,17 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
             disabled={!image}
             aria-label="Zoom"
             onChange={(e) => zoomTo(Number(e.target.value))}
-            className="h-1.5 w-full cursor-pointer accent-primary dark-theme:accent-ink"
+            className="h-1.5 w-full cursor-pointer accent-primary"
           />
-          <button
+          <IconButton
+            shape="round"
             type="button"
             onClick={() => zoomTo(place.zoom + 0.25)}
             disabled={!image || place.zoom >= MAX_PHOTO_ZOOM}
-            aria-label="Zoom in"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-ink/60 transition hover:bg-tile hover:text-ink disabled:opacity-35"
+            label="Zoom in"
           >
-            <SolidGlyph name="plus" className="size-3.5" />
-          </button>
+            <SolidGlyph name="plus" />
+          </IconButton>
         </div>
         {failed && (
           <Message role="alert" className="mt-4 wide-short:col-start-2">
@@ -251,22 +251,20 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
           </Message>
         )}
       </div>
-      <div className="rise-in flex shrink-0 items-center justify-end gap-2 px-5 pb-5 pt-6 sm:px-6 sm:pb-6 wide-short:pb-4 wide-short:pt-2 wide-short:sm:pb-4">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold text-muted transition hover:bg-tile hover:text-ink"
-        >
-          Cancel
-        </button>
-        <button type="button" onClick={use} disabled={!image || busy || failed} className="btn-iris h-11 min-w-[8rem] py-0">
-          {busy ? <Spinner className="size-4" /> : (
-            <>
-              <SolidGlyph name="check" className="size-3.5" />
-              Use photo
-            </>
-          )}
-        </button>
+      <div className="rise-in shrink-0 px-5 pb-5 sm:px-6 sm:pb-6 wide-short:pb-4 wide-short:sm:pb-4">
+        <DialogActions>
+          <Button look="ghost" size="sm" type="button" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button look="brand" size="sm" type="button" onClick={use} disabled={!image || busy || failed} aria-busy={busy || undefined} className="min-w-32">
+            {busy ? <Spinner /> : (
+              <>
+                <SolidGlyph name="check" />
+                Use photo
+              </>
+            )}
+          </Button>
+        </DialogActions>
       </div>
     </Dialog>
   );

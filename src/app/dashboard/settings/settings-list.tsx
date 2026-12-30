@@ -7,6 +7,8 @@ import { formatTokens } from "@/lib/format";
 import { DirectoryCard } from "./directory-card";
 import { HandleCard } from "./handle-card";
 import { SupportNumbersCard } from "./support-numbers-card";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Card } from "@/components/ui/card";
 
 type Address = {
   host: string;
@@ -29,9 +31,9 @@ const isRowId = (value: string): value is RowId => (ROW_IDS as readonly string[]
 
 function Tile({ icon }: { icon: SolidGlyphName }) {
   return (
-    <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-lilac text-ink">
-      <SolidGlyph name={icon} className="size-4" />
-    </span>
+    <IconTile size="sm" tone="strong">
+      <SolidGlyph name={icon} />
+    </IconTile>
   );
 }
 
@@ -68,29 +70,29 @@ function Row({
   }, [open]);
 
   return (
-    <div id={id} className={`scroll-mt-24 transition-colors duration-300 ${open ? "bg-tile/60" : ""}`}>
+    <div id={id} className={`scroll-mt-24 transition-colors duration-300 ${open ? "bg-tile" : ""}`}>
       <button
         type="button"
         id={`${id}-toggle`}
         aria-expanded={open}
         aria-controls={`${id}-panel`}
         onClick={onToggle}
-        className="group flex w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-tile/60 sm:gap-4 sm:px-5"
+        className="group flex w-full items-center gap-3.5 px-4 py-3 text-left transition-colors hover:bg-tile sm:gap-4 sm:px-5"
       >
         <Tile icon={icon} />
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold leading-5 text-ink">{title}</span>
-          <span className="mt-0.5 block truncate text-[13px] leading-5 text-ink/70">{summary}</span>
+          <span className="mt-0.5 block truncate text-note leading-5 text-muted">{summary}</span>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-accent-text transition group-hover:brightness-90 dark-theme:group-hover:underline dark-theme:group-hover:brightness-100">
+        <span className="inline-flex shrink-0 items-center gap-1 text-note font-semibold text-accent-text transition group-hover:text-link-hover">
           {open ? "Close" : "Edit"}
-          <SolidGlyph name="chevron-down" className={`size-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+          <SolidGlyph name="chevron-down" className={`size-3 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
         </span>
       </button>
       <div id={`${id}-panel`} role="region" aria-labelledby={`${id}-toggle`} className={`expand ${styles.panel}`} data-open={open ? "" : undefined} inert={!open}>
         <div>
           {(open || mounted) && (
-            <div className="px-4 pb-6 pt-2 sm:pl-[4.5rem] sm:pr-5">
+            <div className="px-4 pb-6 pt-2 sm:pl-18 sm:pr-5">
               <div className="max-w-2xl">{children()}</div>
             </div>
           )}
@@ -122,7 +124,7 @@ export function PageSettings({ address, directory, supportNumbers }: { address: 
   const toggle = (id: RowId) => () => setOpen((current) => (current === id ? null : id));
 
   return (
-    <div className="card divide-y divide-line overflow-hidden">
+    <Card inset="none" className="divide-y divide-line overflow-hidden">
       <Row id="address" icon="home" title="Page address" summary={`${address.host}/${address.current}`} open={open === "address"} onToggle={toggle("address")}>
         {() => <HandleCard {...address} />}
       </Row>
@@ -146,6 +148,6 @@ export function PageSettings({ address, directory, supportNumbers }: { address: 
       >
         {() => <SupportNumbersCard initial={numbersShown} onChange={setNumbersShown} />}
       </Row>
-    </div>
+    </Card>
   );
 }

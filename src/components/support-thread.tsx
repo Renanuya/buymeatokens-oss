@@ -5,8 +5,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { likeSupportAction, replyToSupportAction, type ThreadResult } from "@/app/dashboard/support-actions";
 import { Message } from "@/components/form-message";
-import { SolidGlyph, Spinner } from "@/components/glyph";
-import { Button } from "@/components/ui/button";
+import { SolidGlyph } from "@/components/glyph";
+import { Button, Working } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/field";
 import { timeAgo } from "@/lib/format";
 
 const REPLY_MAX = 500;
@@ -18,8 +19,6 @@ const lost = (error: unknown): ThreadResult => {
 };
 
 export type ThreadCreator = { name: string; avatarUrl: string | null };
-
-const action = "inline-flex min-h-8 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition disabled:opacity-50";
 
 /**
  * The creator's like and reply under a supporter's message. Visitors see them; the creator (`owner`) also gets the
@@ -100,30 +99,32 @@ export function SupportThread({
       <div className="support-thread-lead flow-root">
         {owner ? (
           <div className="-ml-3 mt-2 flex flex-wrap items-center gap-1">
-            <button
+            <Button
+              look="ghost"
+              size="xs"
               type="button"
               onClick={toggleLike}
               aria-pressed={liked}
               disabled={pending}
-              className={`${action} ${liked ? "text-accent-text hover:bg-lilac-soft dark-theme:text-fuel-text" : "text-muted hover:bg-tile hover:text-ink"}`}
             >
               <span key={String(liked)} className={liked ? "setup-pop" : ""}>
-                <SolidGlyph name="heart" className="size-4" />
+                <SolidGlyph name="heart" className="size-3" />
               </span>
               {liked ? "Liked" : "Like"}
-            </button>
+            </Button>
             {!reply && !editing && (
-              <button
+              <Button
+                look="ghost"
+                size="xs"
                 type="button"
                 onClick={() => {
                   setDraft("");
                   setEditing(true);
                 }}
-                className={`${action} text-muted hover:bg-tile hover:text-ink`}
               >
-                <SolidGlyph name="reply" className="size-4" />
+                <SolidGlyph name="reply" className="size-3" />
                 Reply
-              </button>
+              </Button>
             )}
           </div>
         ) : null}
@@ -136,7 +137,7 @@ export function SupportThread({
               if (draft.trim()) save(draft);
             }}
           >
-            <textarea
+            <Textarea
               autoFocus
               rows={2}
               maxLength={REPLY_MAX}
@@ -148,7 +149,7 @@ export function SupportThread({
               }}
               placeholder={`Reply to ${supporterName || "your supporter"}…`}
               aria-label="Your reply"
-              className="field resize-none text-sm"
+              className="resize-none"
             />
             <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
               <span className="mr-auto text-xs tabular-nums text-muted">
@@ -157,13 +158,12 @@ export function SupportThread({
               </span>
               {/* Kept together, so on a narrow screen Cancel and Reply move to the next line as a pair. */}
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => setEditing(false)} className={`${action} text-muted hover:bg-tile hover:text-ink`}>
+                <Button look="ghost" size="xs" type="button" onClick={() => setEditing(false)}>
                   Cancel
-                </button>
-                <button type="submit" disabled={pending || !draft.trim()} className="btn-dark min-h-8 gap-2 px-4 py-1.5 text-sm">
-                  {pending && <Spinner className="size-3" />}
-                  {reply ? "Save" : "Reply"}
-                </button>
+                </Button>
+                <Button look="primary" size="xs" type="submit" disabled={pending || !draft.trim()} aria-busy={pending || undefined}>
+                  {pending ? <Working size="xs">{reply ? "Save" : "Reply"}</Working> : reply ? "Save" : "Reply"}
+                </Button>
               </div>
             </div>
           </form>
@@ -173,10 +173,10 @@ export function SupportThread({
       {reply && !editing && (
         <div data-support-reply role="group" aria-label={`Reply from ${creator.name} to ${supporterName || "supporter"}`} className="support-reply rise-in mt-3 min-w-0 pl-5">
           <p className="support-reply-meta flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm leading-5">
-            <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{creator.name}</span>
+            <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{creator.name}</span>
             {repliedAt && <span className="text-xs text-muted" suppressHydrationWarning>{timeAgo(repliedAt)}</span>}
           </p>
-          <p className="support-reply-message mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-ink/85 [overflow-wrap:anywhere]">
+          <p className="support-reply-message mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-prose [overflow-wrap:anywhere]">
             {reply}
           </p>
           {owner && asking && (
@@ -189,9 +189,8 @@ export function SupportThread({
               className="mt-2 flex flex-wrap items-center gap-2"
             >
               <span className="mr-1 text-sm text-ink">Delete this reply?</span>
-              <Button look="danger" size="xs" type="button" disabled={pending} onClick={() => save("")}>
-                {pending && <Spinner className="size-3" />}
-                Delete
+              <Button look="danger" size="xs" type="button" disabled={pending} aria-busy={pending || undefined} onClick={() => save("")}>
+                {pending ? <Working size="xs">Delete</Working> : "Delete"}
               </Button>
               <Button look="ghost" size="xs" type="button" autoFocus disabled={pending} onClick={keepReply}>
                 Cancel
@@ -200,25 +199,27 @@ export function SupportThread({
           )}
           {owner && !asking && (
             <div className="-ml-3 mt-1 flex flex-wrap items-center gap-1">
-              <button
+              <Button
+                look="ghost"
+                size="xs"
                 type="button"
                 onClick={() => {
                   setDraft(reply);
                   setEditing(true);
                 }}
-                className={`${action} text-muted hover:bg-tile hover:text-ink`}
               >
                 Edit
-              </button>
-              <button
+              </Button>
+              <Button
+                look="ghost"
+                size="xs"
                 ref={deleteButton}
                 type="button"
                 disabled={pending}
                 onClick={() => setAsking(true)}
-                className={`${action} text-muted hover:bg-danger-surface hover:text-danger-text`}
               >
                 Delete
-              </button>
+              </Button>
             </div>
           )}
         </div>

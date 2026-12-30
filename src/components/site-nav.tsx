@@ -18,7 +18,7 @@ export function SiteNav({ links }: { links: { href: string; label: string }[] })
           key={link.href}
           href={link.href}
           aria-current={currentPage(pathname, link.href)}
-          className="decoration-2 underline-offset-8 transition hover:opacity-60 aria-[current=page]:underline"
+          className="decoration-2 underline-offset-8 transition hover:text-link-hover aria-[current=page]:underline"
         >
           {link.label}
         </Link>

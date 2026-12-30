@@ -6,7 +6,7 @@ import { TabLinks } from "@/components/ui/tab-links";
 export function AdminPage({ title, line, actions, children }: { title: ReactNode; line?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   return (
     <main className="wrap space-y-4 py-8 md:py-10">
-      <div className="mb-6 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <PageTitle title={title}>{line}</PageTitle>
         {actions && <div className="shrink-0">{actions}</div>}
       </div>

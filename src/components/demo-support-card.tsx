@@ -1,12 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { SolidGlyph, PaymentMark, Spinner } from "./glyph";
+import { Avatar } from "./avatar";
+import { SolidGlyph, PaymentMark } from "./glyph";
 import { PlatformFee } from "./platform-fee";
-import { TokenCoin } from "./icons";
-import { METHOD_CHOICE, METHOD_OFF, METHOD_SELECTED, bundleTile } from "./support-controls";
-import { Button } from "./ui/button";
+import { ArrowUpRight, TokenCoin } from "./icons";
+import { CUSTOM_DIGITS, METHOD_CHOICE, METHOD_OFF, METHOD_SELECTED, bundleTile } from "./support-controls";
+import { Button, Working } from "./ui/button";
+import { Card } from "./ui/card";
+import { Input } from "./ui/field";
+import { Heading } from "./ui/heading";
+import { TRACK } from "./ui/tab-links";
 import { DEMO_BADGE_START, demoBadge } from "@/lib/demo-badge";
 import { SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS, parseCustomUnits } from "@/lib/pricing";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
@@ -46,7 +50,7 @@ function Cursor({ at, visible, pressed }: { at: Point; visible: boolean; pressed
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute left-0 top-0 z-20 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.45,0,0.2,1)]"
+      className="pointer-events-none absolute left-0 top-0 z-20 transition-[transform,opacity] duration-700 ease-in-out"
       style={{ transform: `translate(${at.x}px, ${at.y}px)`, opacity: visible ? 1 : 0 }}
     >
       {pressed && <span className="absolute -left-3 -top-3 size-6 animate-ping rounded-full bg-focus/40" />}
@@ -296,30 +300,22 @@ export function DemoSupportCard({ badge = "", className = "" }: {
 
   return (
     <div data-resetting={resetting || undefined} className={`support-demo w-full max-w-[380px] ${className}`}>
-      {/* The card and page.tsx's panel grow their insets together by 1px per 1px of screen, from 360px to 384px. */}
-      <div
+      <Card
+        inset="standard"
         ref={cardRef}
         onPointerDown={takeOver}
         onFocusCapture={takeOver}
-        className="support-card-surface relative rounded-[18px] border border-line bg-surface p-[clamp(1rem,calc(1rem+(100vw-360px)/6),1.25rem)] text-ink shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)]"
+        className="support-card-surface relative shadow-dialog"
       >
         <div className="flex items-center gap-3">
-          <Image
-            src="https://avatars.githubusercontent.com/u/69991160?v=4"
-            alt=""
-            width={36}
-            height={36}
-            className="size-9 rounded-lg bg-lilac object-cover"
-          />
+          <Avatar name="renanuya" url="https://avatars.githubusercontent.com/u/69991160?v=4" imageSize={44} />
           <div className="min-w-0">
-            <p className="text-balance font-display text-lg font-semibold leading-tight tracking-[-0.03em]">
-              Buy renanuya some AI tokens
-            </p>
+            <Heading as="p" size="card" className="text-balance">Buy renanuya some AI tokens</Heading>
             <p className="mt-0.5 text-sm text-muted">1M AI tokens = ${PRICE}</p>
           </div>
         </div>
 
-        <div role="group" aria-label="How many AI tokens" className="mt-4 grid grid-cols-4 gap-2 big-text:grid-cols-2">
+        <div role="group" aria-label="How many AI tokens" className="mt-4 grid grid-cols-4 gap-2 max-xs:gap-1 big-text:grid-cols-2">
           {SUPPORT_BUNDLES.map((n) => {
             const active = !custom && preset === n;
             return (
@@ -337,16 +333,17 @@ export function DemoSupportCard({ badge = "", className = "" }: {
                 }}
                 className={bundleTile("compact", active)}
               >
-                <span className="font-display text-base font-semibold leading-none tracking-[-0.04em] text-ink">{n}M</span>
+                <span className="font-display text-base font-semibold leading-none tracking-heading text-ink">{n}M</span>
                 <span className={`mt-1 text-sm font-medium leading-none ${active ? "text-selected-text" : "text-muted"}`}>${n * PRICE}</span>
               </button>
             );
           })}
           {/* Typed inside its tile, like the real form, so the card keeps its height. */}
-          <label className={`${bundleTile("compact", Boolean(custom), units === null)} cursor-text has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dashed has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
+          <label className={`${bundleTile("compact", Boolean(custom), units === null)} cursor-text`}>
             <span className="flex max-w-full items-baseline justify-center font-display text-base font-semibold leading-none tracking-heading">
               <input
                 inputMode="numeric"
+                maxLength={CUSTOM_DIGITS}
                 aria-label="Custom amount in millions of AI tokens"
                 aria-invalid={units === null}
                 placeholder="Other"
@@ -367,27 +364,27 @@ export function DemoSupportCard({ badge = "", className = "" }: {
         </div>
 
         <div className="mt-3 space-y-2">
-          <input
+          <Input
             data-demo-name
             aria-label="Your name"
             placeholder="Your name"
             value={name}
             onChange={(e) => { setName(e.target.value); if (done) setStatus("idle"); }}
-            className={`support-card-field field field-fixed w-full ${typing === "name" ? "border-focus ring-4 ring-focus/15" : ""}`}
+            className={`support-card-field ${typing === "name" ? "border-focus ring-4 ring-focus/15" : ""}`}
             maxLength={SUPPORTER_NAME_MAX}
           />
-          <input
+          <Input
             data-demo-message
             aria-label="Message"
             placeholder="Say something nice"
             value={message}
             onChange={(e) => { setMessage(e.target.value); if (done) setStatus("idle"); }}
-            className={`support-card-field field field-fixed w-full ${typing === "message" ? "border-focus ring-4 ring-focus/15" : ""}`}
+            className={`support-card-field ${typing === "message" ? "border-focus ring-4 ring-focus/15" : ""}`}
             maxLength={SUPPORT_MESSAGE_MAX}
           />
         </div>
 
-        <div role="group" aria-label="Demo payment method" className="support-card-methods mt-3 grid grid-cols-2 gap-1 rounded-full bg-paper p-1 big-text:grid-cols-1! big-text:rounded-3xl">
+        <div role="group" aria-label="Demo payment method" className={`mt-3 grid grid-cols-2 gap-1 rounded-full ${TRACK} big-text:grid-cols-1! big-text:rounded-panel`}>
           {(["paypal", "usdc"] as const).map((option) => (
             <button key={option} type="button" aria-pressed={method === option} disabled={busy || (USDC_PAUSED && option === "usdc")} title={USDC_PAUSED && option === "usdc" ? USDC_PAUSED_REASON : undefined} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`${METHOD_CHOICE} ${USDC_PAUSED && option === "usdc" ? METHOD_OFF : method === option ? METHOD_SELECTED : "text-muted enabled:hover:text-ink"}`}>
               <PaymentMark method={option} className="size-4 shrink-0" />
@@ -420,22 +417,20 @@ export function DemoSupportCard({ badge = "", className = "" }: {
                 pay(units, manualTimers.current);
               }
             }}
-            className={`support-card-pay w-full text-balance px-3 py-1 text-lead leading-5 ${status === "pressing" ? "scale-[0.97]" : ""} ${busy ? "disabled:opacity-100" : ""}`}
+            className={`w-full text-balance ${status === "pressing" ? "scale-97" : ""}`}
           >
-            <span key={done ? "done" : busy ? "busy" : "ready"} className="demo-pay-label inline-flex items-center justify-center gap-2">
+            {/* Two of these lines fit the button's height, so the card doesn't grow when a phone wraps the confirmation. */}
+            <span key={done ? "done" : busy ? "busy" : "ready"} className="demo-pay-label inline-flex items-center justify-center gap-2 leading-tight">
               {done ? (
                 <>
                   <SolidGlyph name="check" className="size-4 shrink-0" />
                   {units}M AI tokens funded for renanuya
                 </>
               ) : busy ? (
-                <>
-                  <Spinner />
-                  Paying…
-                </>
+                <Working size="xl">Paying…</Working>
               ) : (
                 <>
-                  {method === "paypal" ? `Pay ${amount}with PayPal` : `Support with ${amount}USDC`} <SolidGlyph name="arrow-up-right" className="size-4 shrink-0" />
+                  {method === "paypal" ? `Pay ${amount}with PayPal` : `Support with ${amount}USDC`} <ArrowUpRight />
                 </>
               )}
             </span>
@@ -446,7 +441,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
         </div>
         <span role="status" className="sr-only">{done ? `${units}M AI tokens added in the demo.` : ""}</span>
         <Cursor at={cursor.at} visible={cursor.visible && !manual} pressed={cursor.pressed} />
-      </div>
+      </Card>
 
       {/* The README badge on the creator's repo, ticking up with every payment. `relative` keeps it above the card's shadow. */}
       <span

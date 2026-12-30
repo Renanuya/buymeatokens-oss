@@ -1,11 +1,11 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { SolidGlyph } from "@/components/glyph";
 import { CopyButton } from "@/components/ui/copy-button";
+import { LookSwitch, type Look } from "@/components/ui/look-switch";
 import type { BadgeCopyKind } from "@/lib/creator-activity";
 
-export type ReadmeMode = "light" | "dark";
+export type ReadmeMode = Look;
 
 /**
  * A README-like frame for previewing what goes into a README: a light/dark switch (GitHub's dark background) at the
@@ -37,26 +37,18 @@ export function ReadmePreview({
   return (
     <div className="@container mt-4 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-line">
       <div className="flex flex-wrap items-center justify-between gap-1 bg-paper p-2">
-        <div role="radiogroup" aria-label={`${surface} background`} className="flex rounded-full bg-track p-1 @max-3xs:p-0.5">
-          {(["light", "dark"] as const).map((mode) => (
-            <label
-              key={mode}
-              title={`On a ${mode} ${surface}`}
-              className={`grid size-8 @max-3xs:size-7 cursor-pointer place-items-center rounded-full transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus ${
-                readme === mode ? "bg-action text-on-action" : "text-muted hover:text-ink"
-              }`}
-            >
-              <input type="radio" name={name} value={mode} checked={readme === mode} onChange={() => onReadme(mode)}
-                aria-label={`${mode === "light" ? "Light" : "Dark"} ${surface}`} className="sr-only" />
-              <SolidGlyph name={mode === "light" ? "sun" : "moon"} className="size-4" />
-            </label>
-          ))}
-        </div>
+        <LookSwitch
+          label={`${surface} background`}
+          labels={{ light: `Light ${surface}`, dark: `Dark ${surface}` }}
+          name={name}
+          value={readme}
+          onChange={onReadme}
+        />
         <CopyButton value={copyValue} label={copyLabel} badgeStyle={badgeStyle} />
       </div>
       <div className={`min-w-0 flex-1 border-t border-line transition-colors motion-reduce:transition-none ${
         dark ? "preview-dark bg-[#0d1117]" : "preview-light bg-surface"
-      } ${bleed ? "flex min-h-[176px]" : "grid min-h-24 grid-cols-1 place-items-center px-3 py-5"}`}>
+      } ${bleed ? "flex min-h-44" : "grid min-h-24 grid-cols-1 place-items-center px-3 py-5"}`}>
         {children}
       </div>
     </div>

@@ -54,8 +54,8 @@ describe("Status, Pill and IconTile", () => {
   it("gives a pill and a tile one look per tone", () => {
     expect(html(<Pill tone="accent">+2 pts</Pill>)).toContain("bg-lilac-soft text-accent-text");
     expect(html(<Pill tone="quiet">-2 pts</Pill>)).toContain("bg-tile text-muted");
-    expect(html(<IconTile size="sm" tone="soft" />)).toContain("size-9 rounded-[10px] bg-lilac-soft text-accent-text");
-    expect(html(<IconTile size="lg" tone="strong" />)).toContain("size-12 rounded-[14px] bg-lilac text-ink");
+    expect(html(<IconTile size="sm" tone="soft" />)).toContain("size-9 rounded-lg bg-lilac-soft text-accent-text");
+    expect(html(<IconTile size="lg" tone="strong" />)).toContain("size-12 rounded-xl bg-lilac text-ink");
   });
 });
 

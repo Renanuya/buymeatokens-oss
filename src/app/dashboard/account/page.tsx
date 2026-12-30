@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LegalLinks } from "@/components/legal-footer";
 import { Message } from "@/components/form-message";
+import { CompactTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Status } from "@/components/ui/status";
@@ -38,7 +39,7 @@ export default async function AccountPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <h1 className="font-display text-title font-semibold leading-tight tracking-heading">Account</h1>
+      <CompactTitle title="Account" />
 
       <SettingsGroup title="Notifications">
         <SettingRow
@@ -123,7 +124,7 @@ export default async function AccountPage() {
               </>
             )
           }
-          control={<LegalLinks className="flex basis-full flex-wrap gap-x-4 gap-y-1 text-note sm:basis-auto" linkClassName="link-inline" />}
+          control={<LegalLinks className="flex basis-full flex-wrap gap-x-4 gap-y-1 text-note sm:basis-auto" />}
         />
       </SettingsGroup>
 

@@ -157,6 +157,17 @@ Sign in with **Continue without GitHub** and enter one of these names to revisit
 - Demo support is never announced: the support emails skip it, and nothing goes to webhooks or Discord.
 - Pending support older than 48 hours expires the next time reconciliation runs, as real pending support does.
 
+## Pictures of the site's own parts
+
+The buttons in the README and the product preview for search engines are photographed from the running site, so they
+follow the [design system](design-system.md). When a button or the creator page changes, take them again with
+`npm run dev` in another terminal and freshly seeded demo creators:
+
+```bash
+npx tsx scripts/build-pictures.ts buttons
+npx tsx scripts/build-pictures.ts preview
+```
+
 ## Checks
 
 ```bash

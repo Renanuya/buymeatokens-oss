@@ -5,6 +5,7 @@ import { CreatorPageBody, SUPPORTERS_MAX, SUPPORTERS_SHOWN } from "@/components/
 import { CreatorPageCta } from "@/components/creator-page-cta";
 import { Message } from "@/components/form-message";
 import { SiteFooter } from "@/components/site-footer";
+import { Notice } from "@/components/ui/notice";
 import { loadCreatorPage } from "@/lib/creator-page-data";
 import { first, messageFor } from "@/lib/format";
 import { redirectOldHandle } from "@/lib/handle-redirect";
@@ -66,7 +67,7 @@ export default async function CreatorPage({ params, searchParams }: Props) {
       <main className="wrap flex-1 pb-24">
         {/* A test key makes only cards a test: with PayPal connected, the page still takes real money. */}
         {creator.stripeKeyEnc && creator.stripeMode === "test" && (
-          <p className="mt-6 rounded-xl border border-iris/25 bg-lilac-soft px-4 py-3 text-sm text-ink">
+          <Notice className="mt-6">
             {pageMode(creator) === "test" ? (
               <>
                 <span className="font-semibold">Test mode:</span> no real money moves. Pay with card{" "}
@@ -77,7 +78,7 @@ export default async function CreatorPage({ params, searchParams }: Props) {
               </>
             )}
             <span className="font-mono">4242 4242 4242 4242</span>, any future date and any CVC.
-          </p>
+          </Notice>
         )}
         {paypalThanks && (
           <Message tone="success" role="status" className="mt-6">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { retryList } from "@/app/actions/retry-list";
 import { Avatar } from "@/components/avatar";
 import { EmptyState } from "@/components/empty-state";
+import { Message } from "@/components/form-message";
 import { SolidGlyph } from "@/components/glyph";
 import { ArrowUpRight } from "@/components/icons";
 import { BrowsePage } from "@/components/page-title";
@@ -9,6 +10,7 @@ import { SignedInSwitch } from "@/components/signed-in-switch";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Heading } from "@/components/ui/heading";
 import { TabLinks } from "@/components/ui/tab-links";
 import { TextLink } from "@/components/ui/text-link";
 import { formatTokens } from "@/lib/format";
@@ -46,8 +48,7 @@ function Unavailable({ title, hint, href }: { title: string; hint: string; href:
 
 // The same card clips the row hover to its corners in both lists. Keep keyboard focus inside the link.
 const LIST = "divide-y divide-line";
-const ROW = "group flex items-center gap-2.5 px-3 py-4 transition-colors hover:bg-lilac-soft focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none sm:gap-4 sm:px-5 big-text:flex-wrap";
-const AVATAR = "size-10 text-sm transition-colors dark-theme:group-hover:bg-tile-active motion-reduce:transition-none sm:size-11";
+const ROW = "group flex items-center gap-3 px-4 py-4 transition-colors hover:bg-tile focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none sm:px-5 big-text:flex-wrap";
 
 /** One leaderboard view. Pages render it statically and revalidate every few minutes (see their `revalidate`). */
 export async function Board({ period }: { period: Period }) {
@@ -73,17 +74,17 @@ export async function Board({ period }: { period: Period }) {
         <Unavailable title="The leaderboard is unavailable." hint="We couldn't load the ranking. Try again in a moment." href={tab.href} />
       ) : entries.length === 0 && picks?.length ? (
         <>
-          <h2 className="mt-6 text-lg font-semibold">Projects to discover</h2>
+          <Heading size="card" className="mt-6">Projects to discover</Heading>
           <p className="mt-1 text-sm leading-relaxed text-muted">{noSupport} These projects appear in random order.</p>
           <Card inset="none" className="mt-4 overflow-hidden">
             <ul className={LIST}>
               {picks.map((p) => (
                 <li key={p.username}>
                   <Link href={`/${p.username}`} className={ROW}>
-                    <Avatar name={p.displayName || p.username} url={p.avatarUrl} className={AVATAR} />
+                    <Avatar name={p.displayName || p.username} url={p.avatarUrl} size="md" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold text-ink">{p.displayName || p.username}</span>
-                      <span className="block truncate text-sm text-muted">{`${p.projectName ? `${p.projectName} · ` : ""}@${p.username}`}</span>
+                      <span className="block truncate text-lead font-semibold leading-snug text-ink">{p.displayName || p.username}</span>
+                      <span className="mt-0.5 block truncate text-sm text-muted">{`${p.projectName ? `${p.projectName} · ` : ""}@${p.username}`}</span>
                     </span>
                     <ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-ink motion-reduce:transition-none" />
                   </Link>
@@ -91,7 +92,7 @@ export async function Board({ period }: { period: Period }) {
               ))}
             </ul>
           </Card>
-          <p className="mt-4 text-sm leading-relaxed text-muted">
+          <p className="mt-6 text-sm leading-relaxed text-muted">
             <SignedInSwitch
               signedOut={
                 <>
@@ -130,20 +131,20 @@ export async function Board({ period }: { period: Period }) {
                   <span className="w-5 shrink-0 text-center text-sm font-semibold tabular-nums text-muted sm:w-7 big-text:w-auto">
                     <span aria-hidden className="hidden big-text:inline">#</span>{e.rank}
                   </span>
-                  <Avatar name={e.displayName || e.username} url={e.avatarUrl} className={`${AVATAR} max-xs:hidden`} />
+                  <Avatar name={e.displayName || e.username} url={e.avatarUrl} size="md" className="max-xs:hidden" />
                   {/* A name wraps between its words. When its longest word has no room beside the total, the total goes under it. */}
-                  <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-4 big-text:basis-full">
+                  <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 big-text:basis-full">
                     <span className="min-w-0 grow basis-[min-content]">
-                      <span className="line-clamp-2 font-semibold text-ink">{e.displayName || e.username}</span>
+                      <span className="line-clamp-2 text-lead font-semibold leading-snug text-ink">{e.displayName || e.username}</span>
                       {/* No width of its own, so a long username is cut instead of taking the total's place. */}
-                      <span className="block w-0 min-w-full truncate text-sm text-muted">@{e.username}</span>
+                      <span className="mt-0.5 block w-0 min-w-full truncate text-sm text-muted">@{e.username}</span>
                     </span>
                     <span className="ml-auto max-w-full shrink-0 text-right tabular-nums sm:flex sm:items-center sm:gap-6 big-text:ml-0 big-text:text-left">
-                      <span className="flex items-center justify-end gap-2 font-semibold text-ink sm:order-last sm:min-w-36 big-text:justify-start">
+                      <span className="flex items-center justify-end gap-2 text-lead font-semibold leading-snug text-ink sm:order-last sm:min-w-32 sm:justify-start big-text:justify-start">
                         <SolidGlyph name="token" className="hidden size-4 shrink-0 text-muted sm:block" />
                         {formatTokens(e.units)} tokens
                       </span>
-                      <span className="flex items-center justify-end gap-2 text-sm text-muted big-text:justify-start">
+                      <span className="mt-0.5 flex items-center justify-end gap-2 text-sm text-muted sm:mt-0 sm:min-w-36 sm:justify-start big-text:justify-start">
                         <SolidGlyph name="users" className="hidden size-4 shrink-0 sm:block" />
                         {e.supporters === 1 ? "1 supporter" : `${e.supporters.toLocaleString("en-US")} supporters`}
                       </span>
@@ -156,13 +157,12 @@ export async function Board({ period }: { period: Period }) {
         </Card>
       )}
       {!!entries?.length && (
-        <div className="mt-5 flex items-start gap-2 text-sm leading-relaxed text-muted">
-          <SolidGlyph name="info" className="mt-1 size-4 shrink-0" />
+        <Message tone="info" className="mt-6">
           <p className="max-w-3xl">
             Rankings count AI tokens from card and PayPal payments. Creators opt in and can pay themselves, so totals don’t
             prove popularity. Updated every few minutes.
           </p>
-        </div>
+        </Message>
       )}
     </BrowsePage>
   );

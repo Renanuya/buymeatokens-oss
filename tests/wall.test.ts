@@ -15,8 +15,12 @@ vi.mock("../src/lib/db", async (importOriginal) => {
   };
 });
 
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { SupporterAvatar } from "../src/components/creator-profile";
 import { SCHEMA, query } from "../src/lib/db";
 import { supporterSummary } from "../src/lib/donations";
+import { PALETTE } from "../src/lib/palette";
 import { renderWall } from "../src/lib/wall";
 
 const titleOf = (svg: string) => /<title>([^<]*)<\/title>/.exec(svg)?.[1] ?? "";
@@ -27,7 +31,8 @@ describe("renderWall", () => {
   it("invites the first supporter when there are none", () => {
     const svg = renderWall({ people: 0, units: 0, names: [] }, "light", "buymeatokens.com/maya");
     expect(titleOf(svg)).toBe("Be the first to buy me AI tokens");
-    expect(svg).not.toContain('rx="13"'); // no token chip
+    expect(svg).not.toContain('rx="12"'); // no token chip
+    expect(renderWall({ people: 1, units: 3, names: [] })).toContain('rx="12"');
     expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" width="480"')).toBe(true);
   });
 
@@ -63,9 +68,19 @@ describe("renderWall", () => {
   it("shortens a long name to fit its column", () => {
     const svg = renderWall({ people: 1, units: 1, names: ["漢".repeat(40)] });
     const texts = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
-    const text = texts.at(-1) ?? ""; // the first is the initial
+    const text = texts.at(-1) ?? ""; // the first holds the initials
     expect(text.endsWith("…")).toBe(true);
     expect(Array.from(text).length).toBeLessThan(20);
+  });
+
+  it("leaves room for emoji, which are wider than letters", () => {
+    for (const emoji of ["🚀", "❤️", "🇹🇷"]) {
+      const svg = renderWall({ people: 1, units: 1, names: [emoji.repeat(20)] });
+      const text = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).at(-1) ?? "";
+      expect(text.endsWith("…")).toBe(true);
+      // The column is 172px wide, and an emoji of 14px takes about 17.5px of it.
+      expect(text.split(emoji).length - 1).toBeLessThanOrEqual(9);
+    }
   });
 
   it("keeps names to one line", () => {
@@ -84,8 +99,18 @@ describe("renderWall", () => {
   });
 
   it("has a light and a dark look", () => {
-    expect(renderWall({ people: 0, units: 0, names: [] }, "light")).toContain('fill="#ffffff"/>');
-    expect(renderWall({ people: 0, units: 0, names: [] }, "dark")).toContain('rx="16" fill="#1c1c1e"');
+    for (const theme of ["light", "dark"] as const) {
+      expect(renderWall({ people: 0, units: 0, names: [] }, theme)).toContain(`rx="16" fill="${PALETTE[theme].surface}"`);
+    }
+  });
+
+  it("gives a supporter the tile they have on the creator page", () => {
+    // SupporterAvatar's classes, in the light theme's values.
+    const colours: Record<string, string> = Object.fromEntries(Object.entries(PALETTE.light).map(([name, value]) => [`bg-${name}`, value]));
+    for (const name of ["Grace Hopper", "Linus", "Ada", "Ken", "Margaret", "Zoë", "Sam", "Alex"]) {
+      const page = renderToStaticMarkup(createElement(SupporterAvatar, { name })).match(/ (bg-[\w-]+)/)![1];
+      expect(renderWall({ people: 1, units: 1, names: [name] }), name).toContain(`height="32" rx="8" fill="${colours[page]}"`);
+    }
   });
 });
 

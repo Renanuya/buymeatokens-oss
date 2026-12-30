@@ -44,7 +44,7 @@ export function TokenCalculator() {
         <Segmented label="Kind of tokens" value={kind} options={KINDS} onChange={setKind} />
       </div>
       <p aria-live="polite" className="mt-6">
-        <span className="block font-display text-title font-semibold">{millions === null ? "–" : formatCost(tokenCost(millions, model, kind))}</span>
+        <span className="block font-display text-title font-semibold tracking-heading">{millions === null ? "–" : formatCost(tokenCost(millions, model, kind))}</span>
         <span className="mt-1 block text-sm text-muted">
           {millions === null ? "Waiting for an amount" : `About ${wordsFor(millions)} English words`}
         </span>

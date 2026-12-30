@@ -50,10 +50,12 @@ describe("badge themes", () => {
     const widgetThemes = [...widget.matchAll(/^ {4}(\w+): \["#/gm)].map((m) => m[1]);
     expect(widgetThemes.sort()).toEqual([...BADGE_THEMES].sort());
 
+    // Both builders show the one list that the badge builder keeps.
+    const options = source("src/components/badge-builder.tsx").match(/const BADGE_THEMES[^=]*=\s*\[([\s\S]*?)\];/)?.[1] ?? "";
+    const offered = [...options.matchAll(/\{ key: "(\w+)", label: "\w+"/g)].map((m) => m[1]);
+    expect(offered.sort()).toEqual([...BADGE_THEMES].sort());
     for (const file of ["src/components/badge-builder.tsx", "src/components/website-builder.tsx"]) {
-      const options = source(file).match(/const THEMES[^=]*=\s*\[([\s\S]*?)\];/)?.[1] ?? "";
-      const offered = [...options.matchAll(/\{ key: "(\w+)", label: "\w+"/g)].map((m) => m[1]);
-      expect(offered.sort(), file).toEqual([...BADGE_THEMES].sort());
+      expect(source(file), file).toContain("options={BADGE_THEMES}");
     }
   });
 });
