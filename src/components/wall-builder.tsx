@@ -42,7 +42,6 @@ export function WallBuilder({ username, pageUrl, base }: { username: string; pag
         <Segmented label="Wall colours" value={look} options={LOOKS} onChange={setLook} />
       </div>
       <ReadmePreview
-        compact
         readme={readme}
         onReadme={setReadme}
         copyValue={wallSnippet(look, base, username, pageUrl)}
@@ -50,7 +49,7 @@ export function WallBuilder({ username, pageUrl, base }: { username: string; pag
         badgeStyle="wall"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="Your supporter wall" className="max-h-26 w-auto max-w-full" />
+        <img src={src} alt="Your supporter wall" className="h-auto w-full max-w-[480px]" />
       </ReadmePreview>
       <p className="mt-4 text-sm leading-5 text-muted">
         {look === "auto"

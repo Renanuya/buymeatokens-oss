@@ -6,14 +6,14 @@ vi.mock("../src/app/readme-badge-actions", () => ({ startReadmeBadgeAction: asyn
 import { ReadmeTools } from "../src/components/readme-tools";
 import { nextTabIndex } from "../src/lib/tab-keys";
 
-const html = renderToStaticMarkup(<ReadmeTools stream={null} username="maker" pageUrl="https://example.com/maker" base="https://example.com" hasGoal={false} />);
+const html = renderToStaticMarkup(<ReadmeTools username="maker" pageUrl="https://example.com/maker" base="https://example.com" hasGoal={false} />);
 const tags = (role: string) => [...html.matchAll(new RegExp(`<[a-z]+[^>]*role="${role}"[^>]*>`, "g"))].map((m) => m[0]);
 const attr = (tag: string, name: string) => tag.match(new RegExp(` ${name}="([^"]*)"`))?.[1];
 
 describe("README tabs", () => {
   it("has a single Tab stop, on the selected tab", () => {
     const tabs = tags("tab");
-    expect(tabs).toHaveLength(4);
+    expect(tabs).toHaveLength(3);
     const stops = tabs.filter((t) => attr(t, "tabindex") === "0");
     expect(stops).toHaveLength(1);
     expect(attr(stops[0], "aria-selected")).toBe("true");
@@ -22,13 +22,13 @@ describe("README tabs", () => {
 
   it("only points tabs at panels that exist", () => {
     const controls = tags("tab").map((t) => attr(t, "aria-controls")).filter(Boolean) as string[];
-    expect(controls).toHaveLength(4);
+    expect(controls).toHaveLength(3);
     for (const id of controls) expect(html).toContain(`id="${id}"`);
   });
 
   it("shares one grid cell and keeps inactive panels out of keyboard navigation", () => {
     const panels = tags("tabpanel");
-    expect(panels).toHaveLength(4);
+    expect(panels).toHaveLength(3);
     for (const panel of panels) expect(panel).toContain("col-start-1 row-start-1");
     expect(panels.filter((p) => attr(p, "aria-hidden") === "false")).toHaveLength(1);
     for (const panel of panels.slice(1)) {

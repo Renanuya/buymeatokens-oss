@@ -51,7 +51,6 @@ export function WebsiteBuilder({ username, pageUrl, base }: { username: string; 
         <SwatchPicker label="Button colours" value={theme} options={BADGE_THEMES} colors={BADGE_BACKGROUNDS} onChange={setTheme} />
       </div>
       <ReadmePreview
-        compact
         readme={page}
         onReadme={setPage}
         copyValue={snippet}
@@ -69,7 +68,7 @@ export function WebsiteBuilder({ username, pageUrl, base }: { username: string; 
             srcDoc={doc}
             sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
             // The page inside is a light one. In a dark frame the browser would paint white behind it.
-            className={`w-full border-0 scheme-light ${kind === "floating" ? "flex-1" : "h-16"}`}
+            className={`w-full border-0 scheme-light ${kind === "floating" ? "min-h-44 flex-1" : "h-16"}`}
           />
         )}
       </ReadmePreview>

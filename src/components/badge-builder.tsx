@@ -73,7 +73,7 @@ export function BadgeBuilder({
   return (
     <div className={className}>
       <div className="@container">
-        <div className="grid items-end gap-4 @sm:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="grid items-end gap-4 @md:grid-cols-[minmax(0,1fr)_auto]">
           <div>
             <label className="label" htmlFor={selectId}>Style</label>
             <Select id={selectId} value={style} onChange={(event) => setStyle(event.target.value as BadgeStyle)}>
@@ -90,7 +90,6 @@ export function BadgeBuilder({
       </div>
 
       <ReadmePreview
-        compact={back === "/dashboard"}
         readme={readme}
         onReadme={setReadme}
         copyValue={markdown}
@@ -105,7 +104,7 @@ export function BadgeBuilder({
         )}
       </ReadmePreview>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <p className="min-w-0 flex-1 basis-56 text-sm leading-5 text-muted [overflow-wrap:anywhere]">
+        <p className="min-w-0 flex-1 basis-64 text-sm leading-5 text-muted [overflow-wrap:anywhere]">
           {numbersHidden ? (
             "Your support numbers are hidden, so badges show no count. You can show them again on your Page tab."
           ) : style === "goal" && !hasGoal ? (

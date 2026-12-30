@@ -79,7 +79,7 @@ export function supportEmail(items: SupportItem[], base = appUrl()) {
     value: formatUsd(item.amountCents),
     strong: true,
   }));
-  const url = `${base}/dashboard/support`;
+  const url = `${base}/dashboard#recent-support`;
   const reason = "You get this email when someone supports your page.";
   const turnOffUrl = `${base}/dashboard/account#emails`;
   const message = only?.message.trim();

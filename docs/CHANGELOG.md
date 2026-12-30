@@ -102,9 +102,8 @@ this thank you is for you too.
 
 ### Fixed
 
-- **Uneven columns on the dashboard.** The Overview's columns end on the same line, with many supports or a few. *Recent
-  support* shows the latest four in short rows; *See all* opens a new page with every one, where you like and reply.
-  *Stream alerts* is now the *Stream* tab of *Get found*, and the previews there are smaller.
+- **Dashboard Overview:** both columns end at the same height with five or more supports too. *Recent support* shows the
+  latest four, with *Stream alerts* under it as with shorter lists.
 - **Pages that kept loading for minutes.** Opening a page that asks the database many things at once, such as the admin
   overview, could leave its database connections waiting forever and take the other pages down with it. Each connection
   now sends one statement at a time.

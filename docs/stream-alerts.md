@@ -2,11 +2,11 @@
 
 A browser source for OBS Studio, Streamlabs Desktop and other streaming software. It shows a short alert such as
 "Alex supported you with 1M tokens!" when a payment is confirmed. It is off until the creator turns it on in the
-dashboard (Overview, *Get found*, *Stream*), and it doesn't change how payments are processed or confirmed.
+dashboard (Overview, *Stream alerts*), and it doesn't change how payments are processed or confirmed.
 
 ## Set up
 
-1. In the dashboard, open *Get found*, pick the *Stream* tab and choose *Turn on*. Copy the URL straight away: only a hash of it is
+1. In the dashboard, open *Stream alerts* and choose *Turn on*. Copy the URL straight away: only a hash of it is
    stored, so it can't be shown again. If you lose it, choose *Regenerate* for a new one.
 2. **OBS Studio:** Sources, **+**, **Browser**. Paste the URL, set width 800 and height 300, and leave *Control audio
    via OBS* on if you use `sound=1`. Turn *Shutdown source when not visible* off, so the alert queue keeps running
