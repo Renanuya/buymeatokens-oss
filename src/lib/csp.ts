@@ -13,6 +13,8 @@ import { SITE_VISITS_SCRIPT } from "./site-visits";
 import { THEME_SCRIPT } from "./theme";
 
 export const CSP_HEADER = "Content-Security-Policy-Report-Only";
+/** The policy browsers do enforce: only this site may show its pages in a frame, so nobody can lay their own buttons over ours. */
+export const FRAME_POLICY = "frame-ancestors 'self'";
 export const CSP_REPORT_PATH = "/api/csp-report";
 
 /** Lets animations hide content before it reveals, only when JavaScript is running. */

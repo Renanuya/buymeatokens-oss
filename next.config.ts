@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { CSP_HEADER, scriptPolicy } from "./src/lib/csp";
+import { CSP_HEADER, FRAME_POLICY, scriptPolicy } from "./src/lib/csp";
 
 const nextConfig: NextConfig = {
   images: {
@@ -19,8 +19,7 @@ const nextConfig: NextConfig = {
         // Not the API: its routes set their own, stricter where they serve uploaded photos.
         source: "/((?!api/).*)",
         headers: [
-          // Only this site may show its pages in a frame, so nobody can lay their own buttons over ours.
-          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "Content-Security-Policy", value: FRAME_POLICY },
           // On trial: it reports and blocks nothing. src/proxy.ts replaces it with a stricter one where it can.
           { key: CSP_HEADER, value: scriptPolicy() },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },

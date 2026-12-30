@@ -17,6 +17,8 @@ each request, so it can't be in a page that is prerendered and stored.
 - The layout's own inline scripts are allowed by hash (`HEAD_SCRIPTS` in `src/lib/csp.ts`), since both kinds of page share it.
 - It starts as `Content-Security-Policy-Report-Only`, which blocks nothing. Browsers report to `/api/csp-report`, and admins
   see the groups under *Alerts* as `[csp]`. They are never mailed. Reports hold the rule, the kind of page and a host only.
+- During the trial the enforced header on pages with a nonce also has a made-up `script-src-trial` directive. Next.js on Vercel
+  finds the nonce there and nowhere else, and browsers skip it with a note in the console.
 - The API, the README badge and `widget.js` are unchanged. A policy on our pages has no say over the sites that embed them.
 
 ## Consequences

@@ -42,7 +42,8 @@ describe("script policy", () => {
     const policy = first.headers.get(CSP_HEADER)!;
     expect(policy).toMatch(/'nonce-[A-Za-z0-9+/=]{20,}'/);
     expect(first.headers.get("x-middleware-request-content-security-policy")).toBe(policy);
-    expect(first.headers.get("Content-Security-Policy")).toBeNull(); // the visitor's browser must not enforce it
+    // What browsers enforce stays the frame rule: they skip the made-up directive, which hands Next.js the nonce on Vercel.
+    expect(first.headers.get("Content-Security-Policy")).toMatch(/^frame-ancestors 'self'; script-src-trial 'nonce-[^']+'$/);
     expect(second.headers.get(CSP_HEADER)).not.toBe(policy);
   });
 
