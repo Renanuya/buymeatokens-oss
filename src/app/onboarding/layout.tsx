@@ -7,6 +7,7 @@ import { LegalFooter } from "@/components/legal-footer";
 import { needsConsent } from "@/lib/consent";
 import { requireUser } from "@/lib/session";
 import { HeaderLink, SetupCard } from "./setup-card";
+import { TextButton } from "@/components/ui/text-link";
 
 /** The guided setup: the app header and one centered card. Each step page fills the card. */
 export default async function OnboardingLayout({ children }: { children: ReactNode }) {
@@ -19,9 +20,9 @@ export default async function OnboardingLayout({ children }: { children: ReactNo
           <HeaderLink />
         ) : (
           <form action={logout}>
-            <button type="submit" className="text-[13px] font-medium text-muted transition hover:text-ink">
+            <TextButton look="quiet" type="submit">
               Log out
-            </button>
+            </TextButton>
           </form>
         )}
       </AppHeader>

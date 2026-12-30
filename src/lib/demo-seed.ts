@@ -1,5 +1,6 @@
 import { devLoginEnabled, isPreview } from "./config";
 import { encrypt } from "./crypto";
+import { DEMO_ARTICLES } from "./demo-articles";
 import { isLocalDatabaseHost, query, type Arg } from "./db";
 import { TERMS_VERSION } from "./legal/config";
 import { supportCents } from "./pricing";
@@ -172,7 +173,7 @@ export function isSeededDemoCreator(user: Pick<User, "id" | "authId">): boolean 
 
 export type SeedResult = { creators: number; supports: number; skipped: string[] };
 
-/** Inserts the demo creators and their support. Returns how many rows were new; a second run returns zeros. */
+/** Inserts the demo creators, their support and their articles. Returns how many rows were new; a second run returns zeros. */
 export async function seedDemoData(now = Date.now(), only?: string): Promise<SeedResult> {
   const selected = only === undefined ? DEMO_CREATORS : DEMO_CREATORS.filter((c) => c.name === only);
   if (!selected.length) throw new Error("Unknown demo creator");
@@ -267,6 +268,17 @@ export async function seedDemoData(now = Date.now(), only?: string): Promise<See
       ],
     );
     supports += Number(rs.rows[0].count);
+  }
+
+  for (const a of DEMO_ARTICLES) {
+    if (!available.some((c) => c.name === a.creator)) continue;
+    const at = now - a.ageMs;
+    await query(
+      `INSERT INTO creator_articles (id, user_id, slug, title, summary, body, status, note, created_at, updated_at, submitted_at, published_at, reviewed_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
+      [`seed-${a.id}`, seedCreatorId(a.creator), a.slug ?? null, a.title, a.summary, a.body, a.status, a.note ?? "", at, at, at,
+        a.status === "published" ? at : null, a.status === "in_review" ? null : at],
+    );
   }
   return { creators, supports, skipped };
 }

@@ -7,7 +7,7 @@ export function SectionCard({ id, title, more, className = "", children }: {
 }) {
   return (
     <Card as="section" inset="none" id={id} className={`scroll-mt-6 overflow-hidden ${className}`.trimEnd()}>
-      <div className="border-b border-line px-5 py-4 sm:px-6"><CardHead title={title}>{more}</CardHead></div>
+      <div className="border-b border-line px-5 pt-5 pb-4 sm:px-6 sm:pt-6"><CardHead title={title}>{more}</CardHead></div>
       {children}
     </Card>
   );

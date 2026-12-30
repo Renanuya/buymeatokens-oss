@@ -33,6 +33,13 @@ describe("claim page defaults and suggestions", () => {
     expect(html).toContain('name="acceptPrivacy" value=""');
   });
 
+  it("gives the site's address a line of its own on phones, so the link has the whole field", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ items: [] })));
+    const html = await claimPage();
+    const address = html.match(/<span class="([^"]*)">[^<]+\/<\/span><input[^>]*id="username"/)?.[1] ?? "";
+    expect(address.split(" ")).toEqual(expect.arrayContaining(["max-sm:basis-full", "max-sm:whitespace-normal"]));
+  });
+
   it.each([
     ["OctoMaker", ["octomaker"]],
     ["dashboard", ["octomaker"]],

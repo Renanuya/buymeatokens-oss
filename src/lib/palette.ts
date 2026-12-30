@@ -1,6 +1,6 @@
 /**
- * The site's colours for what is drawn outside its pages, where theme.css can't be read: emails, link previews and
- * the supporter wall.
+ * The site's colours for what is drawn outside its pages, where theme.css can't be read: emails, link previews, README
+ * badges and the supporter wall.
  * The names are theme.css's `--color-*` tokens. The light values are those of `.preview-light`, for pieces that lie on
  * other people's white pages. Don't pick a colour here: change theme.css, then copy it. tests/palette.test.ts fails
  * when the two differ.
@@ -20,6 +20,10 @@ export const PALETTE = {
     lilac: "#cdd2fb",
     "lilac-soft": "#e9ebfc",
     fuel: "#aeb8fa",
+    "on-fuel": "#1c1c1e",
+    primary: "#5465ee",
+    "primary-hover": "#4858cf",
+    "on-primary": "#ffffff",
   },
   dark: {
     paper: "#090909",
@@ -32,5 +36,10 @@ export const PALETTE = {
     "accent-text": "#ffffff",
     action: "#ffffff",
     "on-action": "#000000",
+    lilac: "#242424",
+    "lilac-soft": "#1b1b1b",
+    primary: "#5465ee",
+    "primary-hover": "#4858cf",
+    "on-primary": "#ffffff",
   },
 } as const;

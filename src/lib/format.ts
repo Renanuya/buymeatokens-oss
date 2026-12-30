@@ -8,13 +8,15 @@ export function formatUsd(cents: number): string {
   }).format(cents / 100);
 }
 
-/** One unit = 1M tokens. */
+/** 1.5 -> "1.5", 60.04 -> "60": at most one decimal, and never ".0". */
+const oneDecimal = (n: number) => n.toFixed(1).replace(/\.0$/, "");
+
+/** One unit = 1M tokens: 950 -> "950M", 1500 -> "1.5B", 60001 -> "60B", 5024000 -> "5T". */
 export function formatTokens(units: number): string {
-  if (units >= 1000) {
-    const billions = units / 1000;
-    return `${Number.isInteger(billions) ? billions : billions.toFixed(1)}B`;
-  }
-  return `${units}M`;
+  if (units < 1000) return `${units}M`;
+  const billions = units / 1000;
+  // A total that rounds to a thousand billions is a trillion: "1T", never "1000B".
+  return Number(billions.toFixed(1)) < 1000 ? `${oneDecimal(billions)}B` : `${oneDecimal(billions / 1000)}T`;
 }
 
 export function formatDate(ms: number): string {

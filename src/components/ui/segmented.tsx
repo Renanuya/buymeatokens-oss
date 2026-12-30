@@ -36,7 +36,7 @@ export function Segmented<T extends string>({
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   return (
-    <div role="radiogroup" aria-label={label} className={`grid w-full ${options.length === 2 ? "grid-cols-2" : "grid-cols-3"} gap-1 rounded-2xl @sm:flex @sm:flex-wrap @sm:w-auto @sm:gap-0 @sm:rounded-full ${TRACK}`}>
+    <div role="radiogroup" aria-label={label} className={`grid w-full ${options.length === 2 ? "grid-cols-2" : "grid-cols-3"} gap-1 rounded-panel @sm:flex @sm:flex-wrap @sm:w-auto @sm:gap-0 @sm:rounded-full ${TRACK}`}>
       {options.map((o, i) => (
         <button
           key={o.key}

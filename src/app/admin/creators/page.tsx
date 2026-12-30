@@ -76,7 +76,7 @@ export default async function CreatorsPage({ searchParams }: {
       <AdminPage
         title="Creators"
         line={filters.q
-          ? <>{number(total)} matching “{filters.q}”. <TextLink look="quiet" href={registrationsHref({ ...ALL_REGISTRATIONS, missing: filters.missing, sort: filters.sort })}>Clear</TextLink></>
+          ? <>{number(total)} matching “{filters.q}”. <TextLink look="inline" href={registrationsHref({ ...ALL_REGISTRATIONS, missing: filters.missing, sort: filters.sort })}>Clear</TextLink></>
           : `${number(stats.registrations)} GitHub accounts, ${number(stats.creatorPages)} with a page.`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -88,7 +88,8 @@ export default async function CreatorsPage({ searchParams }: {
         <ViewTabs label="Views" className="max-sm:hidden" items={views} />
         {/* A creator opens beside the list where there is room for both. */}
         <div className={open ? "grid grid-cols-1 items-start gap-4 xl:grid-cols-12" : undefined}>
-        <Card inset="none" className={open ? "xl:col-span-8" : undefined}>
+        {/* "clip" and not "hidden", which would stop the bar for the picked creators from sticking to the window. */}
+        <Card inset="none" className={open ? "overflow-clip xl:col-span-8" : "overflow-clip"}>
         {registrations.length > 0 ? (
           <CreatorTable
             rows={registrations.map((user) => toRow(user, registrationsHref(filters, page, user.id)))}

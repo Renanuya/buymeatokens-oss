@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { ArrowUpRight } from "@/components/icons";
 import { SETUP_STEPS, isSetupSlug, stepIndex } from "@/lib/setup";
+import { TextLink } from "@/components/ui/text-link";
 
 function currentSlug(pathname: string) {
   return pathname.split("/")[2] ?? "";
@@ -21,9 +21,9 @@ function progressOf(pathname: string): number {
 export function HeaderLink() {
   const done = currentSlug(usePathname()) === "done";
   return (
-    <Link href="/dashboard" className="link-arrow whitespace-nowrap">
-      {done ? "Dashboard" : "Finish later"} <ArrowUpRight className="size-3" />
-    </Link>
+    <TextLink look="arrow" href="/dashboard" className="whitespace-nowrap">
+      {done ? "Dashboard" : "Finish later"} <ArrowUpRight />
+    </TextLink>
   );
 }
 
@@ -59,7 +59,7 @@ export function SetupCard({ children }: { children: ReactNode }) {
     if (!from || Math.abs(from - to) < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     box.style.height = `${from}px`;
     void box.offsetHeight; // start the transition from the old height
-    box.style.transition = "height 520ms cubic-bezier(0.2, 0.7, 0.2, 1)";
+    box.style.transition = "height 520ms var(--ease-site)";
     box.style.height = `${to}px`;
     const timer = window.setTimeout(() => {
       box.style.height = "";
@@ -75,17 +75,17 @@ export function SetupCard({ children }: { children: ReactNode }) {
   const progress = progressOf(pathname);
 
   return (
-    <div className="form-card relative w-full max-w-[600px] overflow-clip">
+    <div className="form-card relative w-full max-w-150 overflow-clip">
       <div
         role="progressbar"
         aria-label="Setup progress"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(progress * 100)}
-        className="absolute inset-x-0 top-0 z-10 h-[3px] bg-ink/[0.06]"
+        className="absolute inset-x-0 top-0 z-10 h-0.75 bg-track"
       >
         <div
-          className="h-full rounded-r-full bg-chart-fill transition-[width] duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)]"
+          className="h-full rounded-r-full bg-chart-fill transition-[width] duration-700 ease-out"
           style={{ width: `${progress * 100}%` }}
         />
       </div>

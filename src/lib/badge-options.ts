@@ -1,5 +1,7 @@
 // README badge choices, kept apart from the renderer (src/lib/badge.ts) so the page that picks a badge doesn't
 // load the embedded font.
+import { PALETTE } from "./palette";
+
 export const BADGE_STYLES = ["button", "flat", "pill", "goal", "supporters"] as const;
 export type BadgeStyle = (typeof BADGE_STYLES)[number];
 
@@ -9,12 +11,13 @@ export type BadgeTheme = (typeof BADGE_THEMES)[number];
 /** Goes before a total that is test support, wherever it leaves the site, so nobody reads it as real money. */
 export const TEST_MARK = "Test ";
 
+/** The theme's own colours, but for slate and mist: those two exist only as badge colours that creators can pick. */
 export const BADGE_BACKGROUNDS = {
-  dark: "#1c1c1e",
-  light: "#ffffff",
-  iris: "#5b6cf2",
-  lilac: "#cdd2fb",
-  paper: "#f5f5f7",
+  dark: PALETTE.light.ink,
+  light: PALETTE.light.surface,
+  iris: PALETTE.light.iris,
+  lilac: PALETTE.light.lilac,
+  paper: PALETTE.light.paper,
   slate: "#66666b",
   mist: "#eef0fe",
 } as const satisfies Record<BadgeTheme, string>;

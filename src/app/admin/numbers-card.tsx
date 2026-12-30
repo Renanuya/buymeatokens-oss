@@ -1,9 +1,10 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Change } from "@/app/dashboard/analytics/visits-card";
 import { ChartAxis, isLabelledDay } from "@/app/dashboard/chart-axis";
 import { moveBarFocus } from "@/app/dashboard/chart-keys";
+import { BAR, barClass, Change } from "@/app/dashboard/night-chart";
+import { Card, NightLabel } from "@/components/ui/card";
 import type { AdminOverview } from "@/lib/admin-panel";
 import { formatUsd } from "@/lib/format";
 import type { AnalyticsRange } from "@/lib/page-visits";
@@ -42,14 +43,11 @@ export function NumbersCard({ range, overview: { cents, payments, signups, visit
       : range === "7d" ? date(p.start, { weekday: "short" })
       : isLabelledDay(i) ? label(i) : null);
   return (
-    <div className="card-inset relative flex h-full flex-col overflow-hidden rounded-panel bg-night text-white">
-      <p className="eyebrow relative flex items-center gap-2 text-white/60">
-        <span className="size-1.5 rounded-full bg-fuel" />
-        Support received
-      </p>
-      <p className="display mt-5 text-5xl tabular-nums lg:text-6xl">{formatUsd(at === null ? cents.now : points[at].now)}</p>
-      <p className="mt-2 flex min-h-5 items-center gap-2 text-sm text-white/55">
-        {at === null ? <>{RANGE_TEXT[range]} <Change current={cents.now} previous={cents.before} /></> : <span className="font-semibold text-white">{label(at)}</span>}
+    <Card tone="night" inset="standard" className="flex h-full flex-col">
+      <NightLabel>Support received</NightLabel>
+      <p className="display mt-5 text-heading tabular-nums">{formatUsd(at === null ? cents.now : points[at].now)}</p>
+      <p className="mt-2 flex min-h-5 items-center gap-2 text-sm text-muted">
+        {at === null ? <>{RANGE_TEXT[range]} <Change current={cents.now} previous={cents.before} /></> : <span className="font-semibold text-ink">{label(at)}</span>}
       </p>
 
       <div className="relative mt-6 flex flex-1 flex-col">
@@ -76,32 +74,33 @@ export function NumbersCard({ range, overview: { cents, payments, signups, visit
               }}
               onBlur={() => setFocused(null)}
               aria-label={`${label(i)}: ${formatUsd(p.now)}, ${figures.map((f) => `${count(f.series.points[i].now)} ${f.label.toLowerCase()}`).join(", ")}`}
-              className="group flex h-full flex-1 cursor-default items-end rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuel"
+              className={BAR}
             >
               <span
-                className={`bar-grow block w-full rounded-sm transition-colors ${p.now > 0 ? (at === i ? "bg-white" : "bg-fuel") : at === i ? "bg-white/30" : "bg-white/10"}`}
+                className={barClass({ filled: p.now > 0, picked: at === i })}
                 style={{ height: p.now > 0 ? `${Math.max(6, (p.now / max) * 100)}%` : "4px", animationDelay: `${120 + i * (points.length > 12 ? 14 : 35)}ms` }}
               />
             </button>
           ))}
         </div>
-        <div aria-hidden className="mt-2 flex gap-1 text-2xs font-medium text-chart-label max-xs:gap-0.5">
+        <div aria-hidden className="mt-2 flex gap-1 text-2xs font-medium text-muted max-xs:gap-0.5">
           <ChartAxis labels={axis} edges={range === "30d"} />
         </div>
-        {cents.now === 0 && <p id={emptyId} className="absolute inset-x-0 top-10 text-center text-sm text-chart-label">No support in this range yet</p>}
+        {cents.now === 0 && <p id={emptyId} className="absolute inset-x-0 top-10 text-center text-sm text-muted">No support in this range yet</p>}
       </div>
 
-      <dl className="relative mt-6 grid grid-cols-3 gap-4 border-t border-white/10 pt-5">
+      {/* The numbers share a line, also when one name wraps. The changes keep their room while a bar is picked, so nothing moves. */}
+      <dl className="relative mt-6 grid grid-cols-3 gap-x-4 border-t border-line pt-5">
         {figures.map((figure) => (
-          <div key={figure.label} className="flex flex-col justify-between">
-            <dt className="text-xs text-white/55">{figure.label}</dt>
-            <dd className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <div key={figure.label} className="row-span-2 grid grid-rows-subgrid gap-y-1">
+            <dt className="text-xs text-muted">{figure.label}</dt>
+            <dd className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
               <span className="font-display text-xl font-semibold tracking-heading tabular-nums">{count(at === null ? figure.series.now : figure.series.points[at].now)}</span>
-              {at === null && <Change current={figure.series.now} previous={figure.series.before} />}
+              <span className={at === null ? "flex" : "invisible flex"}><Change current={figure.series.now} previous={figure.series.before} /></span>
             </dd>
           </div>
         ))}
       </dl>
-    </div>
+    </Card>
   );
 }

@@ -12,7 +12,7 @@ function uses(cases: [string, string][]) {
 
 describe("shared card insets", () => {
   it("names the card, compact, field and dialog variants", () => {
-    expect(rule("card")).toContain("rounded-2xl");
+    expect(rule("card")).toContain("rounded-panel");
     expect(rule("card-inset")).toBe("p-5 sm:p-6");
     expect(rule("card-compact")).toBe("p-4");
     expect(rule("field")).toContain("rounded-xl");
@@ -21,8 +21,8 @@ describe("shared card insets", () => {
 
   it("gives the profile's payment and supporter cards the same inset", () => {
     uses([
-      ["src/app/[username]/support-form.tsx", '"support-card-surface card-inset rounded-[18px] border border-line bg-surface shadow-'],
-      ["src/components/creator-page.tsx", '"card-inset mt-4 rounded-[18px] border border-line bg-surface"'],
+      ["src/app/[username]/support-form.tsx", '<Card inset="standard" className="shadow-dialog">'],
+      ["src/components/creator-page.tsx", '<Card inset="standard" className="mt-4">'],
     ]);
   });
 
@@ -31,7 +31,7 @@ describe("shared card insets", () => {
     uses([
       ["src/app/onboarding/setup-card.tsx", '"form-card relative'],
       ["src/app/onboarding/step-head.tsx", '"stagger form-inset form-inset-step"'],
-      ["src/app/onboarding/step-forms.tsx", '"flex w-full items-center gap-3.5 px-4 py-3.5 text-left outline-none"'],
+      ["src/app/onboarding/step-forms.tsx", '"flex w-full items-center gap-3 px-4 py-3.5 text-left outline-none"'],
       ["src/app/onboarding/step-forms.tsx", '"space-y-4 border-t border-line px-4 pb-5 pt-4"'],
     ]);
   });
@@ -52,7 +52,7 @@ describe("shared card insets", () => {
     ]) {
       expect(read(file), file).toMatch(/\bcard-(inset|compact)\b|<Card (as="\w+" )?inset="(standard|compact)"/);
       // No panel (a bordered card or a filled banner) keeps a hand-written inset beside its corners.
-      expect(read(file), file).not.toMatch(/"(card|[^"]*rounded-(2xl|\[18px\]))( [^"]*)? (sm:)?p-[4-8]( [^"]*)?"/);
+      expect(read(file), file).not.toMatch(/"(card|[^"]*rounded-(2xl|panel))( [^"]*)? (sm:)?p-[4-8]( [^"]*)?"/);
       expect(read(file), file).not.toMatch(/<Card [^>]*className="[^"]*\bp[xytrbl]?-\d/);
     }
   });

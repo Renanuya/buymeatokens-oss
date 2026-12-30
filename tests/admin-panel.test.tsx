@@ -216,7 +216,7 @@ describe("the table of creators", () => {
   it("opens a creator beside the list and closes back to it", async () => {
     await query("UPDATE users SET email = 'ada@example.com' WHERE id = 'ada'");
     const html = await page({ sort: "received", open: "ada" });
-    expect(html).toContain('<aside aria-label="ADA"');
+    expect(html).toMatch(/<aside[^>]*aria-label="ADA"/);
     expect(html).toMatch(/<a[^>]*aria-label="Close"[^>]*href="\/admin\/creators\?sort=received"/);
     expect(await page({})).not.toContain("ada@example.com");
     expect(await page({ open: "nobody" })).not.toContain("<aside");

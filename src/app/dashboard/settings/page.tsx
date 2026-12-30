@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { TextLink } from "@/components/ui/text-link";
 import { aiDraftEnabled } from "@/lib/ai-draft";
 import { appUrl } from "@/lib/config";
 import { loadCreatorPage } from "@/lib/creator-page-data";
@@ -75,11 +75,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             }}
             supportNumbers={{ shown: !user.hideNumbers, supporters: stats.supporters, units: stats.units }}
           />
-          <p className="text-[13px] text-muted">
+          <p className="text-note text-muted">
             Your payment history and deleting your account are under{" "}
-            <Link href="/dashboard/account" className="font-semibold text-ink underline underline-offset-4">
+            <TextLink look="inline" href="/dashboard/account">
               Account
-            </Link>
+            </TextLink>
             .
           </p>
         </HiddenWhilePreviewing>

@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { MenuIcon } from "./icons";
 import { currentPage } from "./site-nav";
 import { ThemePicker } from "./theme-picker";
+import { MENU, MenuControl, MenuLine, MenuLink } from "./ui/menu";
 
 /**
  * The phone menu. A <details>, so it opens without JavaScript. With it, it also closes after a tap on a link
@@ -41,27 +41,19 @@ export function MobileMenu({ links }: { links: { href: string; label: string; cl
     <details ref={menu} className="-mr-3 lg:hidden big-text:-mr-2">
       <summary
         aria-label="Menu"
-        className="grid size-11 cursor-pointer list-none place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-focus big-text:size-9 [&::-webkit-details-marker]:hidden"
+        className="grid size-11 cursor-pointer list-none place-items-center rounded-full big-text:size-9 [&::-webkit-details-marker]:hidden"
       >
         <MenuIcon />
       </summary>
       {/* The header is the containing block. Leave room below it even with large text or a landscape phone. */}
-      <div className="absolute right-6 top-full z-20 mt-1 max-h-[calc(100dvh-100%-1rem)] w-56 max-w-[calc(100%-3rem)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-raised p-2 shadow-xl shadow-black/5 sm:right-10 wide-short:grid wide-short:w-80 wide-short:grid-cols-2 big-text:right-2 big-text:max-w-[calc(100%-1rem)]">
+      <div className={`absolute right-6 top-full z-20 mt-1 max-h-[calc(100dvh-100%-1rem)] w-56 max-w-[calc(100%-3rem)] overflow-y-auto overscroll-contain sm:right-10 wide-short:grid wide-short:w-80 wide-short:grid-cols-2 big-text:right-2 big-text:max-w-[calc(100%-1rem)] ${MENU}`}>
         {links.map((link) => (
-          <Link
-            key={link.href + link.label}
-            href={link.href}
-            onClick={close}
-            aria-current={currentPage(pathname, link.href)}
-            className={`flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-tile focus-visible:outline-2 focus-visible:outline-focus aria-[current=page]:bg-lilac-soft big-text:min-h-10 ${link.className ?? ""}`}
-          >
+          <MenuLink key={link.href + link.label} href={link.href} onClick={close} aria-current={currentPage(pathname, link.href)} className={link.className}>
             {link.label}
-          </Link>
+          </MenuLink>
         ))}
-        <div className="col-span-full mx-1.5 my-1 h-px bg-line" />
-        <div className="col-span-full flex flex-wrap items-center justify-between gap-2 py-1 pl-3 pr-1.5 text-sm font-medium">
-          Theme <ThemePicker />
-        </div>
+        <MenuLine />
+        <MenuControl label="Theme"><ThemePicker /></MenuControl>
       </div>
     </details>
   );

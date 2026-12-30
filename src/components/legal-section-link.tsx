@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { copyToClipboard } from "@/lib/clipboard";
 import { SolidGlyph } from "./glyph";
+import { IconButton } from "./ui/icon-button";
 
 /**
  * The link beside a section's heading. A plain link to the section, so it works without JavaScript and its address can
@@ -24,9 +25,9 @@ export function LegalSectionLink({ id, text }: { id: string; text: string }) {
 
   return (
     <>
-      <a href={`#${id}`} onClick={() => void copy()} title={copied ? "Copied" : "Copy link"} aria-label={`Link to “${text}”`} data-copied={copied || undefined}>
-        <SolidGlyph name={copied ? "check" : "link"} className="size-3.5" />
-      </a>
+      <IconButton size="sm" href={`#${id}`} onClick={() => void copy()} title={copied ? "Copied" : "Copy link"} label={`Link to “${text}”`} data-copied={copied || undefined}>
+        <SolidGlyph name={copied ? "check" : "link"} />
+      </IconButton>
       <span role="status" className="sr-only">{copied ? "Link copied." : ""}</span>
     </>
   );

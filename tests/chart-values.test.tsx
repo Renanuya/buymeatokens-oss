@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { nextBarIndex } from "../src/app/dashboard/chart-keys";
@@ -13,12 +14,17 @@ import { contrast, SCHEMES, token } from "./fixtures/theme-colors";
 const DAY = 86_400_000;
 const TODAY = Date.UTC(2026, 11, 20);
 
+/** What a token is inside <Card tone="night">, where .on-night gives it a value of its own. */
+const nightRule = readFileSync(new URL("../src/app/theme.css", import.meta.url), "utf8").match(/\n\.on-night \{([^}]*)\}/)![1];
+const nightToken = (color: string, scheme: (typeof SCHEMES)[number]) =>
+  nightRule.match(new RegExp(`--color-${color}: light-dark\\((#[0-9a-f]{6}), (#[0-9a-f]{6})\\);`))![scheme === "light" ? 1 : 2];
 /** The lowest WCAG contrast a text color has on the night card, over both themes. */
-const onNight = (color: string) => Math.min(...SCHEMES.map((scheme) => contrast(token(color, scheme), token("night", scheme))));
+const onNight = (color: string) => Math.min(...SCHEMES.map((scheme) => contrast(nightToken(color, scheme), token("night", scheme))));
 /** The color token of the row of axis labels under the bars. */
 function axisColor(html: string) {
-  const match = html.match(/<div[^>]*class="mt-2 flex[^"]*text-(chart-[a-z]+)/);
-  expect(match, "an axis row with a text-chart-* class").not.toBeNull();
+  expect(html).toMatch(/^<div class="on-night /);
+  const match = html.match(/<div[^>]*class="mt-2 flex[^"]* text-(muted|prose)\b/);
+  expect(match, "an axis row in one of the quiet text colors").not.toBeNull();
   return match![1];
 }
 
@@ -128,7 +134,7 @@ describe("the earnings chart without a pointer", () => {
     expect(bar(empty)).toHaveLength(12);
     expect(bar(empty).every((b) => b.name.includes("$0, 0M AI tokens, 0 support payments"))).toBe(true);
     expect(tabStops(empty)).toBe(1);
-    const message = empty.match(/<p id="([^"]+)"[^>]*text-(chart-[a-z]+)[^>]*>No support in this range yet/)!;
+    const message = empty.match(/<p id="([^"]+)"[^>]*text-(muted|prose)\b[^>]*>No support in this range yet/)!;
     expect(message).not.toBeNull();
     expect(empty).toContain(`aria-describedby="${message[1]}"`);
     expect(onNight(message[2])).toBeGreaterThanOrEqual(4.5);
@@ -181,13 +187,23 @@ describe("the dates under 30 daily bars", () => {
   });
 });
 
+describe("the names under twelve monthly bars", () => {
+  it("skip every second one on phones, never the current month", () => {
+    for (const html of [earnings(), visits("12m").html]) {
+      const names = [...html.matchAll(/<span class="shrink-0( max-sm:hidden)?">([A-Z][a-z]{2})<\/span>/g)];
+      expect(names).toHaveLength(12);
+      expect(names.filter((m) => !m[1]).map((m) => m[2])).toEqual(["Feb", "Apr", "Jun", "Aug", "Oct", "Dec"]);
+    }
+  });
+});
+
 describe("the visitors chart with nothing to show", () => {
   const { buckets, html } = visits("30d", () => 0);
 
   it("keeps every zero bar reachable and points the group at the empty message", () => {
     expect(bar(html)).toHaveLength(buckets.length);
     expect(tabStops(html)).toBe(1);
-    const message = html.match(/<p id="([^"]+)"[^>]*text-(chart-[a-z]+)[^>]*>No visits in this range yet/)!;
+    const message = html.match(/<p id="([^"]+)"[^>]*text-(muted|prose)\b[^>]*>No visits in this range yet/)!;
     expect(message).not.toBeNull();
     expect(html).toContain(`aria-describedby="${message[1]}"`);
     expect(onNight(message[2])).toBeGreaterThanOrEqual(4.5);

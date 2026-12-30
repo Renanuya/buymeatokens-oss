@@ -11,6 +11,9 @@ import { devLoginEnabled, githubConfigured } from "@/lib/config";
 import { DEMO_DASHBOARD_LOGIN, DEMO_SETUP_LOGIN, sampleDemoEnabled } from "@/lib/demo-seed";
 import { first, messageFor } from "@/lib/format";
 import { getCurrentUser } from "@/lib/session";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Field, Input } from "@/components/ui/field";
 
 export const metadata: Metadata = { title: "Log in", robots: { index: false, follow: true } };
 export const dynamic = "force-dynamic";
@@ -54,19 +57,19 @@ export default async function LoginPage({
                 <br />
                 deleted.
               </h1>
-              <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/75">
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-prose">
                 Your page is gone too. You can start again with GitHub any time.
               </p>
             </>
           ) : (
             <>
               <p className="eyebrow">Early access</p>
-              <h1 className="display mt-6 text-display">
+              <h1 className="display mt-4 text-display">
                 Welcome
                 <br />
                 back.
               </h1>
-              <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/75">
+              <p className="mt-6 max-w-md text-lg leading-relaxed text-prose">
                 Sign in to your page, payments and README badge. New here? Just continue with GitHub, you&apos;ll
                 pick your page name next.
               </p>
@@ -81,32 +84,37 @@ export default async function LoginPage({
               <GithubSignInButton href="/api/auth/github" />
             </div>
           ) : (
-            <p className="card px-4 py-3.5 text-sm text-muted">
+            <Card inset="compact" className="text-sm text-muted">
               GitHub login isn&apos;t configured. Add <code className="font-mono text-ink">GITHUB_CLIENT_ID</code> and{" "}
               <code className="font-mono text-ink">GITHUB_CLIENT_SECRET</code> to{" "}
               <code className="font-mono text-ink">.env.local</code>.
-            </p>
+            </Card>
           )}
 
           {dev && (
-            <form action="/api/auth/dev" method="post" className="space-y-3 rounded-2xl border border-dashed border-ink/20 p-4">
-              <p className="eyebrow">Development login</p>
-              <input name="name" placeholder="any-name" defaultValue="demo" className="field font-mono" />
-              <button type="submit" className="btn-line w-full">
-                Continue without GitHub
-              </button>
+            <form action="/api/auth/dev" method="post">
+              <Card inset="compact" className="space-y-3">
+                <Field id="dev-name" label="Development login">
+                  {(control) => <Input {...control} name="name" placeholder="any-name" defaultValue="demo" className="font-mono" />}
+                </Field>
+                <Button look="secondary" size="md" type="submit" className="w-full">
+                  Continue without GitHub
+                </Button>
+              </Card>
             </form>
           )}
 
           {sampleDemoEnabled() && (
-            <form action="/api/auth/dev" method="post" className="space-y-3 rounded-2xl border border-dashed border-ink/20 p-4">
-              <p className="eyebrow">Sample data</p>
-              <button type="submit" name="sample" value={DEMO_DASHBOARD_LOGIN} className="btn-line w-full">
-                Open sample dashboard
-              </button>
-              <button type="submit" name="sample" value={DEMO_SETUP_LOGIN} className="btn-line w-full">
-                Try guided setup
-              </button>
+            <form action="/api/auth/dev" method="post">
+              <Card inset="compact" className="space-y-3">
+                <p className="label">Sample data</p>
+                <Button look="secondary" size="md" type="submit" name="sample" value={DEMO_DASHBOARD_LOGIN} className="w-full">
+                  Open sample dashboard
+                </Button>
+                <Button look="secondary" size="md" type="submit" name="sample" value={DEMO_SETUP_LOGIN} className="w-full">
+                  Try guided setup
+                </Button>
+              </Card>
             </form>
           )}
         </div>

@@ -6,13 +6,15 @@ import { GitHubIcon, TokenTile } from "@/components/icons";
 import { LegalFooter } from "@/components/legal-footer";
 import { SocialIcon } from "@/components/social-icons";
 import { Button } from "@/components/ui/button";
+import { Heading } from "@/components/ui/heading";
+import { IconTile } from "@/components/ui/icon-tile";
 import { DISCORD_URL, SOURCE_URL } from "@/lib/config";
 import { DISCORD_ROLE_CHANNEL_URL, ticketAccount, type RoleResult } from "@/lib/discord-roles";
 import { first } from "@/lib/format";
 
 type Action = { label: string; href: string; mark?: "discord" | "github" };
 type Outcome = {
-  /** "granted" is the iris check with tokens hopping out of it, as at the end of setup. */
+  /** "granted" is a check with tokens hopping out of it. */
   icon: SolidGlyphName | "discord" | "granted";
   tone?: "error";
   title: string;
@@ -117,7 +119,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return { title: outcomeOf(await searchParams).title, robots: { index: false, follow: false } };
 }
 
-// Token tiles that hop out of the check mark, like the end of setup.
+// Token tiles that hop out of the check mark.
 const BURST = [
   { jx: "-92px", jy: "-70px", rot: "-16deg", delay: 250 },
   { jx: "-46px", jy: "-104px", rot: "10deg", delay: 330 },
@@ -137,20 +139,20 @@ function OutcomeIcon({ icon, tone }: Pick<Outcome, "icon" | "tone">) {
             className="setup-burst pointer-events-none absolute left-1/2 top-1/2 -ml-3.5 -mt-3"
             style={{ "--jx": b.jx, "--jy": b.jy, "--rot": b.rot, animationDelay: `${b.delay}ms` } as CSSProperties}
           >
-            <TokenTile className="h-6 w-7 shadow-[0_8px_20px_-8px_rgba(91,108,242,0.7)]" />
+            <TokenTile className="h-6 w-7 shadow-card" />
           </span>
         ))}
-        <span className="setup-pop relative grid size-16 place-items-center rounded-full bg-iris text-white shadow-[0_18px_40px_-16px_rgba(91,108,242,0.9)]">
-          <SolidGlyph name="check" className="size-7" />
-        </span>
+        <IconTile size="lg" tone="strong" className="setup-pop relative">
+          <SolidGlyph name="check" className="size-5" />
+        </IconTile>
       </div>
     );
   }
-  const colors = tone === "error" ? "bg-danger-surface text-danger-icon" : "bg-lilac-soft text-accent-text";
+  const error = tone === "error";
   return (
-    <span className={`setup-pop grid size-14 place-items-center rounded-2xl ${colors}`}>
-      {icon === "discord" ? <SocialIcon network="discord" className="size-7" /> : <SolidGlyph name={icon} className="size-6" />}
-    </span>
+    <IconTile size="lg" tone={error ? "quiet" : "soft"} className="setup-pop">
+      <SolidGlyph name={icon} className={error ? "size-5 text-danger-icon" : "size-5"} />
+    </IconTile>
   );
 }
 
@@ -158,15 +160,16 @@ function ActionLink({ action, primary }: { action: Action; primary?: boolean }) 
   // Discord and GitHub are other sites; the GitHub sign-in is ours and stays in this tab.
   const external = action.href.startsWith("https://");
   return (
-    <a
+    <Button
+      look={primary ? "primary" : "secondary"}
       href={action.href}
       {...(external ? { rel: "noopener" } : {})}
-      className={`${primary ? "btn-dark" : "btn-line"} h-12 w-full gap-2.5 py-0 sm:w-auto`}
+      className="w-full sm:w-auto"
     >
-      {action.mark === "discord" && <SocialIcon network="discord" className="size-[18px] shrink-0" />}
-      {action.mark === "github" && <GitHubIcon className="size-[18px] shrink-0" />}
+      {action.mark === "discord" && <SocialIcon network="discord" className="size-4 shrink-0" />}
+      {action.mark === "github" && <GitHubIcon className="size-4 shrink-0" />}
       {action.label}
-    </a>
+    </Button>
   );
 }
 
@@ -182,23 +185,18 @@ export default async function DiscordRolesPage({ searchParams }: Props) {
       <main className="flex flex-1 items-start justify-center px-4 pb-10 pt-6 sm:items-center sm:px-6 sm:pb-16 sm:pt-10">
         <section
           aria-labelledby="outcome-title"
-          className="w-full max-w-[520px] rounded-[20px] border border-line bg-surface shadow-[0_30px_70px_-40px_rgba(28,28,30,0.35)]"
+          className="form-card w-full max-w-[520px]"
         >
-          <div className="stagger flex flex-col items-center px-5 pb-6 pt-9 text-center sm:px-10 sm:pb-9 sm:pt-12">
+          <div className="stagger form-inset form-inset-step flex flex-col items-center text-center">
             <OutcomeIcon icon={outcome.icon} tone={outcome.tone} />
-            <h1
-              id="outcome-title"
-              className="mt-6 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.035em] text-balance sm:text-[28px]"
-            >
-              {outcome.title}
-            </h1>
-            <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted text-pretty sm:text-[15px]">{outcome.body}</p>
+            <Heading as="h1" size="section" id="outcome-title" className="mt-6 text-balance">{outcome.title}</Heading>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted text-pretty sm:text-lead">{outcome.body}</p>
             <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:justify-center">
               {"ticket" in outcome ? (
                 <form action="/api/discord/verify" method="post" className="w-full sm:w-auto">
                   <input type="hidden" name="ticket" value={outcome.ticket} />
                   <Button look="primary" type="submit" className="w-full sm:w-auto">
-                    <GitHubIcon className="size-4.5 shrink-0" />
+                    <GitHubIcon className="size-4 shrink-0" />
                     Continue with GitHub
                   </Button>
                 </form>

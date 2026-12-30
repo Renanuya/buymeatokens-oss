@@ -51,14 +51,15 @@ describe("the homepage demo's custom amount", () => {
 
 describe("the homepage demo's pay button", () => {
   it("has the look of the real one", () => {
-    expect(render("").pay).toMatch(/class="btn-iris [^"]*support-card-pay /);
+    expect(render("").pay).toMatch(/class="btn-iris btn-xl w-full /);
   });
 
-  it("keeps the same button size and icon slot while paying and confirming", () => {
-    for (const status of ["idle", "processing", "done"]) {
+  it("keeps the same button size and one icon, at the system's size, while paying and confirming", () => {
+    for (const [status, icon] of [["idle", "size-3"], ["processing", "size-4"], ["done", "size-4"]]) {
       const { pay } = render("", status);
       expect(pay).toContain("btn-xl");
-      expect(pay).toContain("size-4 shrink-0");
+      expect(pay.match(/<svg/g)).toHaveLength(1);
+      expect(pay).toMatch(new RegExp(`<svg[^>]*class="[^"]*\\b${icon}\\b`));
       expect(pay).toContain(`aria-busy="${status === "processing"}"`);
     }
   });

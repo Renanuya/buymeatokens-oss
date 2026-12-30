@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BADGE_THEMES } from "@/components/badge-builder";
 import { ReadmePreview, type ReadmeMode } from "@/components/readme-preview";
 import { Segmented } from "@/components/ui/segmented";
 import { SwatchPicker } from "@/components/ui/swatch-picker";
@@ -12,16 +13,6 @@ const KINDS: { key: Kind; label: string }[] = [
   { key: "floating", label: "Floating" },
   { key: "inline", label: "Inline" },
   { key: "image", label: "Image" },
-];
-
-const THEMES: { key: BadgeTheme; label: string; ring?: string }[] = [
-  { key: "dark", label: "Dark", ring: "dark-theme:ring-1 dark-theme:ring-inset dark-theme:ring-field-edge" },
-  { key: "light", label: "Light", ring: "ring-1 ring-inset ring-ink/15" },
-  { key: "iris", label: "Iris" },
-  { key: "lilac", label: "Lilac" },
-  { key: "paper", label: "Paper", ring: "ring-1 ring-inset ring-ink/15" },
-  { key: "slate", label: "Slate" },
-  { key: "mist", label: "Mist", ring: "ring-1 ring-inset ring-iris/25" },
 ];
 
 const CAPTIONS: Record<Kind, string> = {
@@ -57,7 +48,7 @@ export function WebsiteBuilder({ username, pageUrl, base }: { username: string; 
     <div className="flex flex-1 flex-col">
       <div className="@container flex flex-wrap items-center justify-between gap-3">
         <Segmented label="Button kind" value={kind} options={KINDS} onChange={setKind} />
-        <SwatchPicker label="Button colours" value={theme} options={THEMES} colors={BADGE_BACKGROUNDS} onChange={setTheme} />
+        <SwatchPicker label="Button colours" value={theme} options={BADGE_THEMES} colors={BADGE_BACKGROUNDS} onChange={setTheme} />
       </div>
       <ReadmePreview
         readme={page}
@@ -77,11 +68,11 @@ export function WebsiteBuilder({ username, pageUrl, base }: { username: string; 
             srcDoc={doc}
             sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
             // The page inside is a light one. In a dark frame the browser would paint white behind it.
-            className={`w-full border-0 scheme-light ${kind === "floating" ? "min-h-[176px] flex-1" : "h-16"}`}
+            className={`w-full border-0 scheme-light ${kind === "floating" ? "min-h-44 flex-1" : "h-16"}`}
           />
         )}
       </ReadmePreview>
-      <p className="mt-3 text-sm leading-5 text-muted">{CAPTIONS[kind]}</p>
+      <p className="mt-4 text-sm leading-5 text-muted">{CAPTIONS[kind]}</p>
     </div>
   );
 }

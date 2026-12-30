@@ -45,10 +45,10 @@ describe("GitHub sign-in disclosure", () => {
     readsFirst(await render("login"));
   });
 
-  it("sizes the button the same on /apply and /login, with the narrow-screen inset", async () => {
-    const button = (html: string) => html.match(/<a href="\/api\/auth\/github" class="([^"]*)"/)?.[1];
+  it("sizes the button the same on /apply and /login, as the shared button", async () => {
+    const button = (html: string) => html.match(/<a class="([^"]*)" href="\/api\/auth\/github"/)?.[1];
     const login = button(await render("login"));
-    expect(login).toContain("max-[360px]:px-3");
+    expect(login).toContain("btn-xl");
     expect(button(await render("apply"))).toBe(login);
   });
 });
