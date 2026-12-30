@@ -30,6 +30,7 @@ vi.mock("react-dom", async (importOriginal) => ({
   createPortal: (node: unknown) => node,
 }));
 vi.mock("../src/app/dashboard/badge-actions", () => ({ trackBadgeCopy: vi.fn() }));
+vi.mock("../src/app/dashboard/actions", () => ({ disableAlertsAction: vi.fn(), enableAlertsAction: vi.fn() }));
 vi.mock("../src/app/dashboard/account/actions", () => ({
   connectDiscordAction: vi.fn(),
   deleteAccountAction: vi.fn(),
@@ -91,12 +92,12 @@ beforeEach(() => {
 describe("account page", () => {
   it("keeps every linked id, and everything that opens starts closed", async () => {
     const html = await page();
-    for (const id of ["emails", "discord", "leaderboard", "webhooks", "delete-account"]) expect(html, id).toContain(`<div id="${id}"`);
+    for (const id of ["emails", "discord", "stream-alerts", "leaderboard", "webhooks", "delete-account"]) expect(html, id).toContain(`<div id="${id}"`);
     // lib/webhooks.ts sends people to "the Discord section above".
     expect(html.indexOf('id="discord"')).toBeLessThan(html.indexOf('id="webhooks"'));
     expect(html).not.toContain('aria-expanded="true"');
     const panels = html.match(/<div id="[^"]+" role="region"[^>]*>/g)!;
-    expect(panels).toHaveLength(4);
+    expect(panels).toHaveLength(5);
     for (const panel of panels) {
       expect(panel).toContain("inert");
       expect(html).toContain(`aria-controls="${/id="([^"]+)"/.exec(panel)![1]}"`);
@@ -169,6 +170,19 @@ describe("Discord row", () => {
     const html = await page();
     expect(html).toContain("New support will show up");
     expect(html).toContain("Test message sent.");
+  });
+});
+
+describe("Stream alerts row", () => {
+  it("offers to turn them on, and says when they are on", async () => {
+    const off = row(await page(), "stream-alerts");
+    expect(off).toContain('aria-label="Set up: Stream alerts"');
+    expect(visibleText(off)).toContain("Turn on");
+    mocks.user.alertsEnabled = true;
+    const on = row(await page(), "stream-alerts");
+    expect(on).toContain('aria-label="Change: Stream alerts"');
+    expect(visibleText(on)).toContain("Stream alerts On");
+    expect(visibleText(on)).toContain("Regenerate");
   });
 });
 

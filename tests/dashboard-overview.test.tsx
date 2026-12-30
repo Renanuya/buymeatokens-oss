@@ -54,14 +54,8 @@ describe("the Overview", () => {
     expect(await overview("demo-wallet")).not.toContain('href="/dashboard/stripe#paypal"');
   });
 
-  it("shows up to four supports, with Stream alerts under them however long the list is", async () => {
-    for (const [name, supports] of [["demo-new", 0], ["demo-wallet", 2], ["demo-full", 4]] as const) {
-      const html = await overview(name);
-      expect(html.match(/class="support-item /g) ?? []).toHaveLength(supports);
-      expect(html.match(/>Stream alerts</g)).toHaveLength(1);
-      expect(html.indexOf("lg:row-start-3")).toBeLessThan(html.indexOf(">Stream alerts<"));
-      expect(html).toContain("lg:row-start-3");
-    }
+  it("leaves Stream alerts to the Account tab, whatever the length of the support list", async () => {
+    for (const name of ["demo-new", "demo-wallet", "demo-full"]) expect(await overview(name)).not.toContain("Stream alerts");
   });
 
   it("closes the goal ring only at 100%", async () => {

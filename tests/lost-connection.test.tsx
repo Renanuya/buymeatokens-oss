@@ -24,7 +24,7 @@ vi.mock("../src/app/dashboard/actions", () => ({ enableAlertsAction: actions.ena
 const { SupportThread } = await import("../src/components/support-thread");
 const { Button } = await import("../src/components/ui/button");
 const { Textarea } = await import("../src/components/ui/field");
-const { AlertsCard, AlertsQuestion } = await import("../src/app/dashboard/alerts-card");
+const { StreamAlerts, AlertsQuestion } = await import("../src/app/dashboard/account/stream-alerts");
 
 type Props = Record<string, any>;
 
@@ -99,7 +99,7 @@ describe("a like or a reply without a connection", () => {
 });
 
 describe("Stream alerts", () => {
-  const card = (enabled: boolean) => draw(() => AlertsCard({ enabled }));
+  const card = (enabled: boolean) => draw(() => StreamAlerts({ enabled }));
   const question = () => card(true).all.find((e) => e.type === AlertsQuestion)?.props;
 
   it("says when it couldn't be turned on, and clears that on the next try", async () => {

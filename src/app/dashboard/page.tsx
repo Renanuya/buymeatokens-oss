@@ -7,7 +7,6 @@ import { ReadmeTools } from "@/components/readme-tools";
 import { CreatorBadges } from "@/components/early-supporter-badge";
 import { EmptyState } from "@/components/empty-state";
 import { EarningsCard } from "./earnings-card";
-import { AlertsCard } from "./alerts-card";
 import { RepoNotices } from "./repo-notices";
 import { SolidGlyph, PaymentMark } from "@/components/glyph";
 import { ArrowUpRight } from "@/components/icons";
@@ -41,8 +40,7 @@ import { Pill, Status } from "@/components/ui/status";
 import { TextLink } from "@/components/ui/text-link";
 
 const DASHBOARD_SYNC_BUDGET_MS = 3_000;
-/** Few enough that the list and Stream alerts under it are about as tall as the cards on the right. */
-const RECENT_SHOWN = 4;
+const RECENT_SHOWN = 5;
 /** A card's title that a link can point at (#readme-badge). */
 const LINKED_HEAD = "*:scroll-mt-8";
 
@@ -153,9 +151,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <BillingBanner state={planState(user)} />
 
-      {/* The earnings chart grows to match the goal and sharing cards. Below it, the
-          Recent support card takes up what is left, so both columns end together. */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:grid-rows-[auto_1fr_auto]">
+      {/* The cards in each row grow to match the taller side, so both columns end together. */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <Reveal delay={60} className="flex flex-col lg:col-span-7">
           <EarningsCard history={history} lifetime={stats} now={Date.now()} />
           {mode === "test" && user.stripeKeyEnc && (
@@ -267,7 +264,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             )}
           </Card>
         </Reveal>
-        <div className="flex flex-col gap-4 lg:col-span-5 lg:row-span-2 [&>:last-child]:flex-1">
+        <div className="flex flex-col gap-4 lg:col-span-5 [&>:last-child]:flex-1">
           <Reveal delay={210}>
             <Card inset="standard">
               <CardHead title="Payments"><TextLink look="quiet" href="/dashboard/stripe">Manage</TextLink></CardHead>
@@ -318,12 +315,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </Card>
           </Reveal>
         </div>
-        <Reveal delay={285} className="lg:col-span-7 lg:col-start-1 lg:row-start-3">
-          <Card inset="standard">
-            <CardHead title="Stream alerts" />
-            <AlertsCard enabled={user.alertsEnabled} />
-          </Card>
-        </Reveal>
       </div>
     </div>
   );
