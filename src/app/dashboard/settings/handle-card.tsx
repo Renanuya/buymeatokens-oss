@@ -5,7 +5,7 @@ import { FormMessage, Message, type ActionState } from "@/components/form-messag
 import { Spinner } from "@/components/glyph";
 import { SubmitButton } from "@/components/submit-button";
 import { Checkbox, Field, InputGroup } from "@/components/ui/field";
-import { FIELD_PREFIX } from "@/components/profile-fields/shared";
+import { LINK_FIELD } from "@/components/profile-fields/shared";
 import { AvailabilityLine, useAvailabilityCheck } from "@/components/use-availability-check";
 import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { changeHandleAction, checkHandleAction } from "../actions";
@@ -63,8 +63,8 @@ export function HandleCard({
           <div>
             <Field id="new-username" label="New address">
               {(control) => (
-                <InputGroup invalid={taken} className="gap-2 px-3.5">
-                  <span className={`text-muted ${FIELD_PREFIX}`}>{host}/</span>
+                <InputGroup invalid={taken} className={LINK_FIELD.group}>
+                  <span className={LINK_FIELD.prefix}>{host}/</span>
                   <input
                     {...control}
                     name="username"
@@ -79,7 +79,7 @@ export function HandleCard({
                     spellCheck={false}
                     aria-describedby="new-username-status"
                     aria-invalid={taken || undefined}
-                    className="-ml-2 w-full min-w-0 self-stretch bg-transparent text-sm font-semibold max-md:text-base pointer-coarse:text-base text-ink outline-none placeholder:font-normal placeholder:text-placeholder"
+                    className={LINK_FIELD.input}
                   />
                   {/* The line under the field says how the check went; the field only shows that it's checking. */}
                   <span className="grid size-5 shrink-0 place-items-center" aria-hidden>

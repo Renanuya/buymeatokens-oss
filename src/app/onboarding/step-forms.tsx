@@ -16,7 +16,7 @@ import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { PaymentMark, SolidGlyph, Spinner } from "@/components/glyph";
 import { CheckDot } from "@/components/icons";
 import { ProjectFields } from "@/components/profile-fields/project-fields";
-import { FIELD_PREFIX } from "@/components/profile-fields/shared";
+import { LINK_FIELD } from "@/components/profile-fields/shared";
 import { Chip } from "@/components/ui/chip";
 import { choiceClass, Field, Input, InputGroup } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
@@ -149,7 +149,6 @@ export function NameStep({
   legalDocuments: ConsentDocuments | null;
   nav: StepNav;
 }) {
-  const [state, action, onInput] = useStepAction(claimUsernameAction);
   const [username, setUsername] = useState(claimed ?? "");
   const usernameInput = useRef<HTMLInputElement>(null);
   const [consentReady, setConsentReady] = useState(false);
@@ -158,6 +157,12 @@ export function NameStep({
 
   const { status, retry } = useAvailabilityCheck(checkUsernameAction, value, !claimed);
   const taken = Boolean(status && !status.failed && !status.available);
+  const [state, action, onInput] = useStepAction(async (prev, formData) => {
+    const answer = await claimUsernameAction(prev, formData);
+    // Someone can take the link after the check under the field: ask again, so the field stops saying it's available.
+    if (answer?.error && !claimed) retry();
+    return answer;
+  });
 
   return (
     <form action={action} onInput={onInput} className="stagger mt-8 space-y-6">
@@ -197,10 +202,8 @@ export function NameStep({
           </div>
         ) : (
           <>
-            {/* On the narrowest phones the site's address goes on a line of its own, above what's typed. */}
-            <InputGroup invalid={taken} className="gap-x-2 px-3.5 max-xs:flex-wrap max-xs:py-2">
-              <span className={`text-muted max-xs:basis-full max-xs:wrap-anywhere max-xs:whitespace-normal ${FIELD_PREFIX}`}>{host}/</span>
-              {/* Links are saved in small letters, so the field shows what's typed that way. */}
+            <InputGroup invalid={taken} className={LINK_FIELD.group}>
+              <span className={LINK_FIELD.prefix}>{host}/</span>
               <input
                 ref={usernameInput}
                 id="username"
@@ -216,7 +219,7 @@ export function NameStep({
                 spellCheck={false}
                 aria-describedby="username-status"
                 aria-invalid={taken || undefined}
-                className="-ml-2 w-full min-w-0 self-stretch bg-transparent text-sm font-semibold lowercase max-md:text-base pointer-coarse:text-base text-ink outline-none placeholder:font-normal placeholder:text-placeholder max-xs:ml-0 max-xs:w-0 max-xs:flex-1"
+                className={LINK_FIELD.input}
               />
               {/* The line under the field says how the check went; the field only shows that it's checking. */}
               <span className="grid size-5 shrink-0 place-items-center" aria-hidden>
