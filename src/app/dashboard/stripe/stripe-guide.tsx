@@ -13,7 +13,7 @@ function Strong({ children }: { children: ReactNode }) {
 /** One thing Stripe asks for, and what to answer. `copy` puts a copy button beside the answer, for `value` when that is longer than what shows. */
 function Answer({ asks, note, copy, value, children }: { asks: string; note?: string; copy?: string; value?: string; children: string }) {
   return (
-    <div className="flex min-h-11 items-center justify-between gap-4 py-2">
+    <div className="flex min-h-12 items-center justify-between gap-4 py-1.5">
       <dt className="min-w-0 text-muted">
         {asks}
         {note && <span className="block text-xs">{note}</span>}
@@ -22,11 +22,7 @@ function Answer({ asks, note, copy, value, children }: { asks: string; note?: st
       <dd className="flex items-center gap-1 text-right font-semibold text-ink">
         <span>{children}</span>
         {copy && (
-          <CopyIconButton
-            value={value ?? children}
-            label={copy}
-            className="-mr-2 size-8 rounded-lg hover:bg-tile"
-          />
+          <span className="-mr-2 flex"><CopyIconButton value={value ?? children} label={copy} size="sm" tone="plain" /></span>
         )}
       </dd>
     </div>
@@ -42,7 +38,7 @@ export function StripeGuide() {
           In Stripe, click <Strong>Create restricted key</Strong>, not the secret one. It only gets the access you give it.
         </p>
         <Button look="secondary" size="sm" href="https://dashboard.stripe.com/apikeys" target="_blank" rel="noreferrer" className="shrink-0">
-          Open Stripe <ArrowUpRight className="size-3" />
+          Open Stripe <ArrowUpRight />
         </Button>
       </div>
       <dl className="divide-y divide-line border-y border-line leading-snug">

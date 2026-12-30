@@ -90,7 +90,7 @@ describe("calls to action", () => {
     // Each piece overlaps the one before it by its own margin. A gap set on the row would count the hidden open spot
     // as its last piece and push the pictures off centre for signed-in visitors.
     expect(html).not.toContain("-space-x");
-    expect(html.split("-ml-2.5")).toHaveLength(1 + creators.length);
+    expect(html.split("-ml-2 ")).toHaveLength(1 + creators.length);
     // No creators yet: just the button.
     expect(renderToStaticMarkup(<HeroCta creators={[]} />)).not.toContain("Next spot");
   });

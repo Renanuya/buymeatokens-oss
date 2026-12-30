@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { listArticleSlugs } from "@/lib/articles";
 import { cachedPosts } from "@/lib/blog-cache";
 import { appUrl } from "@/lib/config";
 import { listIndexableCreators, PRODUCT_IMAGE } from "@/lib/seo";
@@ -7,9 +8,10 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = appUrl();
-  const [posts, creators] = await Promise.all([
+  const [posts, creators, articles] = await Promise.all([
     cachedPosts().catch(() => []),
     listIndexableCreators().catch(() => []),
+    listArticleSlugs().catch(() => []),
   ]);
   const newestPost = posts.reduce((latest, post) => (post.updated > latest ? post.updated : latest), "");
   return [
@@ -30,6 +32,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.7,
       images: [`${base}/blog/${post.slug}/opengraph-image`],
+    })),
+    // Without articles the list has nothing to index.
+    ...(articles.length ? [{ url: `${base}/blog/creators`, lastModified: new Date(articles[0].publishedAt), changeFrequency: "weekly" as const, priority: 0.6 }] : []),
+    ...articles.map((article) => ({
+      url: `${base}/blog/creators/${article.slug}`,
+      lastModified: new Date(article.publishedAt),
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
     })),
     ...creators.map((creator) => ({
       url: `${base}/${creator.username}`,

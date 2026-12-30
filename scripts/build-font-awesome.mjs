@@ -12,7 +12,7 @@ const sets = {
     "arrow-up-right-from-square", "at", "award", "bars", "bold", "bullseye", "camera", "chart-column",
     "check", "chevron-down", "circle-check", "circle-dot", "circle-exclamation", "circle-info", "circle-notch",
     "clock", "code", "code-commit", "code-fork", "code-pull-request", "coins", "copy", "credit-card",
-    "dollar-sign", "file-lines", "flag", "folder", "globe", "heart", "house", "italic", "link", "list-ol",
+    "dollar-sign", "file-lines", "flag", "folder", "globe", "heading", "heart", "house", "italic", "link", "list-ol",
     "list-ul", "lock", "magnifying-glass", "minus", "moon", "pencil", "plus", "reply", "star", "sun",
     "table-cells-large", "tag", "thumbtack", "user", "user-group", "wallet", "wand-magic-sparkles", "xmark",
   ],

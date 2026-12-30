@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { BillingBanner } from "@/components/billing-banner";
 import { LinkField } from "@/components/copy-field";
@@ -11,11 +10,13 @@ import { EarningsCard } from "./earnings-card";
 import { AlertsCard } from "./alerts-card";
 import { RepoNotices } from "./repo-notices";
 import { SolidGlyph, PaymentMark } from "@/components/glyph";
-import { ArrowUpRight, CheckDot } from "@/components/icons";
+import { ArrowUpRight } from "@/components/icons";
+import { PageTitle } from "@/components/page-title";
 import { Reveal } from "@/components/reveal";
 import { ShareButtons } from "@/components/share-buttons";
 import { planState } from "@/lib/billing";
 import { appUrl } from "@/lib/config";
+import { articlesBy } from "@/lib/articles";
 import { isContributor } from "@/lib/contributors";
 import { isSeededDemoCreator } from "@/lib/demo-seed";
 import { earningsHistory, getStats, goalReached as progressOf, listRecentPaid } from "@/lib/donations";
@@ -32,9 +33,17 @@ import { SETUP_STEPS, resumePath, setupProgress } from "@/lib/setup";
 import { requireCreator } from "@/lib/session";
 import { USDC_PAUSED } from "@/lib/usdc-status";
 import { getUserById, hasPaymentMethod } from "@/lib/users";
+import { Button, buttonClass } from "@/components/ui/button";
+import { Card, CardHead, NightLabel } from "@/components/ui/card";
+import { Heading } from "@/components/ui/heading";
+import { IconTile } from "@/components/ui/icon-tile";
+import { Pill, Status } from "@/components/ui/status";
+import { TextLink } from "@/components/ui/text-link";
 
 const DASHBOARD_SYNC_BUDGET_MS = 3_000;
 const RECENT_SHOWN = 5;
+/** A card's title that a link can point at (#readme-badge). */
+const LINKED_HEAD = "*:scroll-mt-8";
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sessionUser = await requireCreator();
@@ -48,7 +57,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   const mode = user.stripeMode ?? "live";
   const hasGoal = user.goalUnits !== null && user.goalStartedAt !== null;
-  const [stats, recent, goalReached, history, contributor, visitors, repoNotices] = await Promise.all([
+  const [stats, recent, goalReached, history, contributor, visitors, repoNotices, articles] = await Promise.all([
     getStats(user.id, mode),
     listRecentPaid(user.id, null, RECENT_SHOWN),
     progressOf(user),
@@ -56,6 +65,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     isContributor(isSeededDemoCreator(user) ? null : user.login),
     visitorsSince(user.id, Date.now() - 29 * 86_400_000).catch(() => null),
     listRepoNotices(user).catch(() => []),
+    articlesBy(user.id).catch(() => []),
   ]);
   const setupDone = user.setupDoneAt !== null;
   const stepsDone = setupProgress(user);
@@ -70,7 +80,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     {
       method: "usdc" as const,
       title: "USDC on Base",
-      color: "text-usdc-mark",
+      color: USDC_PAUSED ? "text-muted" : "text-usdc-mark",
       detail: user.usdcAddress ? `${user.usdcAddress.slice(0, 6)}…${user.usdcAddress.slice(-4)}` : null,
     },
     {
@@ -85,10 +95,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const shortList = recent.length < RECENT_SHOWN;
   const alerts = (
     <Reveal delay={285} className={shortList ? "lg:col-span-7 lg:col-start-1 lg:row-start-3" : ""}>
-      <div className="card card-inset">
+      <Card inset="standard">
         <CardHead title="Stream alerts" />
         <AlertsCard enabled={user.alertsEnabled} />
-      </div>
+      </Card>
     </Reveal>
   );
 
@@ -96,58 +106,56 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <div className="space-y-4">
       {/* The creator's badges sit under their name, as on their page. */}
       <Reveal className="mb-8 flex items-center gap-4 sm:gap-5">
-        <Avatar name={user.displayName} url={user.avatarUrl} className="size-14 rounded-2xl! text-lg sm:size-16 sm:text-xl" />
+        <Avatar name={user.displayName} url={user.avatarUrl} size="lg" />
         <div className="min-w-0">
-          <p className="eyebrow">Overview</p>
-          <h1 className="display mt-2 text-[clamp(2.25rem,4vw,3.25rem)] [overflow-wrap:anywhere]">Hey {firstName}.</h1>
+          <PageTitle title={<>Hey {firstName}.</>} />
           <div className="mt-3 empty:hidden">
-            <CreatorBadges lifetimeFreeAt={user.lifetimeFreeGrantedAt} contributor={contributor} />
+            <CreatorBadges lifetimeFreeAt={user.lifetimeFreeGrantedAt} contributor={contributor} writer={articles.length > 0} />
           </div>
         </div>
       </Reveal>
 
       {!setupDone && (
-        <Reveal className="flex flex-col gap-6 card-inset rounded-[18px] bg-lilac md:flex-row md:items-center md:justify-between">
+        <Reveal className="flex flex-col gap-6 card-inset rounded-panel bg-lilac md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
-            <p className="eyebrow flex items-center gap-2 text-ink/70">
+            <p className="eyebrow flex items-center gap-2">
               <span className="size-1.5 rounded-full bg-primary" />
               Setup · {stepsDone} of {SETUP_STEPS.length} done
             </p>
-            <p className="display mt-3 text-3xl">Finish setting up your page.</p>
-            <p className="mt-2 max-w-md text-sm text-ink/70">
+            <Heading as="p" size="section" className="mt-3">Finish setting up your page.</Heading>
+            <p className="mt-2 max-w-md text-sm text-muted">
               {nextStep ? `Next up: ${nextStep.label.toLowerCase()}. ` : ""}Your progress is saved.
             </p>
             <div className="mt-5 grid max-w-sm gap-1.5" style={{ gridTemplateColumns: `repeat(${SETUP_STEPS.length}, minmax(0, 1fr))` }} aria-hidden>
               {SETUP_STEPS.map((step, i) => (
-                <span key={step.slug} className={`h-1 rounded-full ${i < stepsDone ? "bg-ink dark-theme:bg-primary" : "bg-ink/15"}`} />
+                <span key={step.slug} className={`h-1 rounded-full ${i < stepsDone ? "bg-chart-fill" : "bg-surface"}`} />
               ))}
             </div>
           </div>
-          <Link href={resumePath(user)} className="btn-dark group self-start md:self-auto">
+          <Button look="primary" href={resumePath(user)} className="group self-start md:self-auto">
             Continue setup
-            <SolidGlyph name="arrow-right" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-          </Link>
+            <SolidGlyph name="arrow-right" className="size-3 transition-transform duration-300 group-hover:translate-x-0.5" />
+          </Button>
         </Reveal>
       )}
 
       {setupDone && !hasPaymentMethod(user) && (
-        <Reveal className="flex flex-col gap-6 card-inset rounded-[18px] bg-night text-white md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="eyebrow flex items-center gap-2 text-white/60">
-              <span className="size-1.5 rounded-full bg-fuel" />
-              One last step
-            </p>
-            <p className="display mt-3 text-3xl">
-              Set up payments to start receiving <span className="text-fuel dark-theme:text-muted">fuel.</span>
-            </p>
-            <p className="mt-2 max-w-md text-sm text-white/60">
-              {USDC_PAUSED ? "USDC is inactive for now. " : ""}Add PayPal and you&apos;re live in 30 seconds, or connect Stripe for cards.
-            </p>
-          </div>
-          <Link href="/dashboard/stripe" className="btn-iris group self-start md:self-auto">
-            Set up payments
-            <SolidGlyph name="arrow-right" className="size-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-          </Link>
+        <Reveal>
+          <Card inset="standard" tone="night" className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <NightLabel>One last step</NightLabel>
+              <Heading as="p" size="section" className="mt-3">
+                Set up payments to start receiving <span className="text-fuel-text">fuel.</span>
+              </Heading>
+              <p className="mt-2 max-w-md text-sm text-muted">
+                {USDC_PAUSED ? "USDC is inactive for now. " : ""}Add PayPal and you&apos;re live in 30 seconds, or connect Stripe for cards.
+              </p>
+            </div>
+            <Button look="primary" href="/dashboard/stripe" className="group self-start md:self-auto">
+              Set up payments
+              <SolidGlyph name="arrow-right" className="size-3 transition-transform duration-300 group-hover:translate-x-0.5" />
+            </Button>
+          </Card>
         </Reveal>
       )}
 
@@ -165,58 +173,53 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Reveal>
         <div className="flex flex-col gap-4 lg:col-span-5">
           <Reveal delay={90}>
-            <div className="card card-inset">
+            <Card inset="standard">
               <CardHead title="Token goal">
-                {hasGoal && (
-                  <Link href="/dashboard/settings#goal" className="text-[13px] font-semibold text-muted transition hover:text-ink">
-                    Edit
-                  </Link>
-                )}
+                {hasGoal && <TextLink look="quiet" href="/dashboard/settings#goal">Edit</TextLink>}
               </CardHead>
               {/* Both states share one layout, so the card keeps its height and the Your page card below doesn't
                   stretch into an empty block when there is no goal. */}
               {hasGoal ? (
-                <div className="mt-5 flex items-center gap-5 max-[360px]:gap-3.5 big-text:flex-col big-text:items-start">
+                <div className="mt-4 flex items-center gap-5 max-xs:gap-3.5 big-text:flex-col big-text:items-start">
                   <GoalRing percent={goalPercent(goalReached, user.goalUnits!)} />
                   <div className="min-w-0">
-                    <p className="font-display text-2xl font-semibold tracking-[-0.03em] tabular-nums">
+                    <p className="font-display text-2xl font-semibold tracking-heading tabular-nums">
                       {formatTokens(goalReached)} <span className="text-muted">/ {formatTokens(user.goalUnits!)}</span>
                     </p>
                     <p className="mt-1 text-sm text-muted">
                       {formatUsd(supportCents(user.goalUnits!))} of support
                       {user.goalPeriod === "monthly" && ", this month"}
                     </p>
-                    <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-tile px-2.5 py-1 text-xs font-semibold text-ink/75">
-                      <SolidGlyph name="trending" className="size-3.5 text-accent-text" />
-                      {goalReached >= user.goalUnits! ? "Goal reached" : `${formatTokens(user.goalUnits! - goalReached)} to go`}
+                    <p className="mt-3 flex">
+                      <Pill tone={goalReached >= user.goalUnits! ? "accent" : "quiet"} className="inline-flex items-center gap-1">
+                        <SolidGlyph name="trending" className="size-3" />
+                        {goalReached >= user.goalUnits! ? "Goal reached" : `${formatTokens(user.goalUnits! - goalReached)} to go`}
+                      </Pill>
                     </p>
                   </div>
                 </div>
               ) : (
-                <div className="mt-5 flex items-center gap-5 max-[360px]:gap-3.5">
+                <div className="mt-4 flex items-center gap-5 max-xs:gap-3.5">
                   <GoalRing percent={null} />
                   <div className="min-w-0">
-                    <p className="font-display text-2xl font-semibold tracking-[-0.03em] max-[360px]:text-xl">No goal yet</p>
+                    <p className="font-semibold">No goal yet</p>
                     <p className="mt-1 text-sm text-muted">A goal adds a progress bar to your page.</p>
-                    <Link
-                      href="/dashboard/settings#goal"
-                      className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-lilac px-2.5 py-1 text-xs font-semibold text-ink transition hover:text-link-hover"
-                    >
+                    <Button look="secondary" size="xs" href="/dashboard/settings#goal" className="mt-3">
                       Set a goal
-                      <SolidGlyph name="arrow-right" className="size-3.5" />
-                    </Link>
+                      <SolidGlyph name="arrow-right" className="size-3" />
+                    </Button>
                   </div>
                 </div>
               )}
-            </div>
+            </Card>
           </Reveal>
           <Reveal delay={150}>
-            <div className="card card-inset h-full">
+            <Card inset="standard" className="h-full">
               <CardHead title="Your page">
                 {visitors !== null && (
-                  <Link href="/dashboard/analytics" className="text-[13px] font-semibold text-muted transition hover:text-ink">
+                  <TextLink look="quiet" href="/dashboard/analytics">
                     {visitors.toLocaleString("en-US")} {visitors === 1 ? "visitor" : "visitors"} · 30 days
-                  </Link>
+                  </TextLink>
                 )}
               </CardHead>
               <div className="mt-4">
@@ -224,18 +227,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   <span className="text-muted">{host}/</span>
                   <span className="font-semibold text-ink">{username}</span>
                 </LinkField>
-                <ShareButtons url={pageUrl} className="mt-2.5" />
+                <ShareButtons url={pageUrl} className="mt-2" />
               </div>
-            </div>
+            </Card>
           </Reveal>
         </div>
 
         <Reveal delay={120} className="lg:col-span-7">
-          <div className={`card card-inset flex flex-col ${shortList ? "h-full" : ""}`}>
-            <CardHead title="Recent support" id="recent-support">
-              <Link href={`/${username}#supporters`} className="link-arrow text-[13px]">
-                See on your page <ArrowUpRight className="size-3" />
-              </Link>
+          <Card inset="standard" className={`flex flex-col ${shortList ? "h-full" : ""}`.trimEnd()}>
+            <CardHead title="Recent support" id="recent-support" className={LINKED_HEAD}>
+              <TextLink look="quiet" href={`/${username}#supporters`} className="inline-flex items-center gap-1">
+                See on your page <ArrowUpRight />
+              </TextLink>
             </CardHead>
             {recent.length === 0 ? (
               <EmptyState
@@ -247,7 +250,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <ShareButtons url={pageUrl} className="mt-5 w-full max-w-sm" />
               </EmptyState>
             ) : (
-              <ul className="mt-2 divide-y divide-line">
+              <ul className="mt-2 divide-y divide-line *:last:pb-0">
                 {recent.map((d) => (
                   <SupportItem
                     key={d.id}
@@ -271,25 +274,19 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 ))}
               </ul>
             )}
-          </div>
+          </Card>
         </Reveal>
         <div className={`flex flex-col gap-4 lg:col-span-5 [&>:last-child]:flex-1 ${shortList ? "lg:row-span-2" : ""}`}>
           <Reveal delay={210}>
-            <div className="card card-inset">
-              <CardHead title="Payments">
-                <Link href="/dashboard/stripe" className="text-[13px] font-semibold text-muted transition hover:text-ink">
-                  Manage
-                </Link>
-              </CardHead>
+            <Card inset="standard">
+              <CardHead title="Payments"><TextLink look="quiet" href="/dashboard/stripe">Manage</TextLink></CardHead>
               <ul className="mt-4 space-y-2">
                 {payments.map((m) => {
                   const paused = USDC_PAUSED && m.method === "usdc";
-                  const row = "flex items-center gap-3 rounded-xl border border-line px-3 py-2.5";
+                  const row = "flex min-h-15 items-center gap-3 rounded-xl border border-line px-3 py-2.5";
                   const about = (
                     <>
-                      <span className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-line bg-surface">
-                        <PaymentMark method={m.method} className={`size-4 ${m.color}`} />
-                      </span>
+                      <IconTile size="sm" tone="quiet"><PaymentMark method={m.method} className={`size-4 ${m.color}`} /></IconTile>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold leading-5">{m.title}</span>
                         <span className="block truncate text-xs text-muted">{paused ? "Inactive for now" : (m.detail ?? "Not set up")}</span>
@@ -301,23 +298,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       {m.detail && !paused ? (
                         <div className={row}>
                           {about}
-                          <CheckDot on className="size-[18px]" />
+                          <span className="inline-flex items-center gap-1.5 text-note text-muted"><Status state="on" /> On</span>
                         </div>
                       ) : (
-                        <Link href={`/dashboard/stripe#${m.method}`} className={`${row} group transition hover:border-button-hover-edge`}>
+                        <Link href={`/dashboard/stripe#${m.method}`} className={`${row} transition hover:border-button-hover-edge`}>
                           {about}
-                          <span className="text-xs font-semibold text-accent-text transition group-hover:text-ink">{paused ? "Why?" : "Set up"}</span>
+                          <span className={buttonClass("secondary", "xs")}>{paused ? "Why?" : "Set up"}</span>
                         </Link>
                       )}
                     </li>
                   );
                 })}
               </ul>
-            </div>
+            </Card>
           </Reveal>
           <Reveal delay={270}>
-            <div className="card card-inset flex h-full flex-col">
-              <CardHead title="Get found" id="readme-badge" />
+            <Card inset="standard" className="flex h-full flex-col">
+              <CardHead title="Get found" id="readme-badge" className={LINKED_HEAD} />
               <ReadmeTools
                 username={username}
                 pageUrl={pageUrl}
@@ -327,24 +324,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 repo={githubRepo(user.projectUrl)}
                 notice={readmeAnswerNotice(await searchParams, user.id, githubRepo(user.projectUrl))}
               />
-            </div>
+            </Card>
           </Reveal>
 
           {!shortList && alerts}
         </div>
         {shortList && alerts}
       </div>
-    </div>
-  );
-}
-
-function CardHead({ title, id, children }: { title: string; id?: string; children?: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <h2 id={id} className="scroll-mt-8 font-display text-xl font-semibold tracking-[-0.03em]">
-        {title}
-      </h2>
-      {children}
     </div>
   );
 }
@@ -358,9 +344,9 @@ const ringArc = (percent: number) => (percent >= 100 ? 100 : Math.max(0.1, Math.
 /** A progress ring in iris, filling in on load. Without a goal (`null`) it is the empty track with the goal mark. */
 function GoalRing({ percent }: { percent: number | null }) {
   return (
-    <div className="relative size-28 shrink-0 max-[360px]:size-24">
-      <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
-        <circle cx="60" cy="60" r="50" fill="none" strokeWidth="11" className="stroke-ink/[0.07]" />
+    <div className="relative size-28 shrink-0 max-xs:size-24">
+      <svg viewBox="4.5 4.5 111 111" className="size-full -rotate-90" aria-hidden>
+        <circle cx="60" cy="60" r="50" fill="none" strokeWidth="11" className="stroke-tile" />
         {percent !== null && percent > 0 && (
           <circle
             cx="60"
@@ -372,16 +358,16 @@ function GoalRing({ percent }: { percent: number | null }) {
             pathLength={100}
             strokeDasharray={`${ringArc(percent)} 100`}
             strokeDashoffset={-RING_ENDS / 2}
-            className="ring-fill stroke-iris"
+            className="ring-fill stroke-chart-fill"
           />
         )}
       </svg>
       {percent === null ? (
         <span className="absolute inset-0 grid place-items-center text-accent-text">
-          <SolidGlyph name="goal" className="size-7" />
+          <SolidGlyph name="goal" className="size-5" />
         </span>
       ) : (
-        <p className="absolute inset-0 grid place-items-center font-display text-2xl font-semibold tracking-[-0.04em] tabular-nums">
+        <p className="absolute inset-0 grid place-items-center font-display text-2xl font-semibold tracking-heading tabular-nums">
           {percent}%
         </p>
       )}

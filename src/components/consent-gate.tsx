@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { useFreshAnswer } from "@/components/use-fresh-answer";
@@ -10,6 +9,8 @@ import { legalCopy } from "@/lib/legal/copy";
 import { ConsentFields } from "./consent-fields";
 import { FormMessage, type ActionState } from "./form-message";
 import { SubmitButton } from "./submit-button";
+import { Heading } from "@/components/ui/heading";
+import { TextButton, TextLink } from "@/components/ui/text-link";
 
 // The account page stays reachable so a creator who doesn't accept can still download their data or delete
 // their account.
@@ -58,12 +59,10 @@ function ConsentDialog() {
         aria-modal="true"
         aria-labelledby="consent-title"
         aria-describedby="consent-body"
-        className="rise-in dialog-card mt-auto w-full max-w-[540px] shrink-0 p-6 shadow-[0_40px_90px_-40px_rgba(28,28,30,0.6)] sm:my-auto sm:p-8"
+        className="rise-in dialog-card mt-auto w-full max-w-[540px] shrink-0 p-5 shadow-dialog sm:my-auto sm:p-6"
       >
         <p className="eyebrow">{copy.eyebrow}</p>
-        <h2 id="consent-title" className="mt-3 font-display text-[26px] font-semibold leading-[1.15] tracking-[-0.035em]">
-          {copy.title}
-        </h2>
+        <Heading id="consent-title" size="section" className="mt-3">{copy.title}</Heading>
         <p id="consent-body" className="mt-2 text-sm leading-relaxed text-muted">
           {copy.body}
         </p>
@@ -72,19 +71,19 @@ function ConsentDialog() {
             <ConsentFields onChange={setReady} autoFocus />
             <FormMessage state={answer} className="mt-2" />
           </div>
-          <SubmitButton disabled={!ready} pendingText={copy.pending} className="btn-dark w-full">
+          <SubmitButton disabled={!ready} pendingText={copy.pending} look="primary" className="w-full">
             {copy.submit}
           </SubmitButton>
         </form>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-[13px]">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <form action={logout}>
-            <button type="submit" className="font-medium text-muted transition hover:text-ink">
+            <TextButton look="quiet" type="submit">
               {copy.logout}
-            </button>
+            </TextButton>
           </form>
-          <Link href="/dashboard/account#delete-account" className="font-medium text-muted transition hover:text-ink">
+          <TextLink look="quiet" href="/dashboard/account#delete-account">
             {copy.delete}
-          </Link>
+          </TextLink>
         </div>
       </div>
     </div>

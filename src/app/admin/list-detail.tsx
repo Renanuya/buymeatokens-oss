@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { SolidGlyph } from "@/components/glyph";
 import { Card } from "@/components/ui/card";
-import { TextLink } from "@/components/ui/text-link";
+import { BackLink } from "@/components/ui/text-link";
 
 /**
  * A list with one of its rows open beside it. Below `xl` there is room for one of the two: the list, or the row once
@@ -24,7 +23,7 @@ export function ListRow({ href, current, children }: { href: string; current: bo
       href={href}
       scroll={false}
       aria-current={current ? "true" : undefined}
-      className={`flex items-start gap-3 px-5 py-4 text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6 ${current ? "xl:bg-selected-bg max-xl:hover:bg-tile" : "hover:bg-tile"}`}
+      className={`flex items-start gap-3 px-5 py-3 text-sm transition-colors focus-visible:-outline-offset-2 sm:px-6 ${current ? "xl:bg-selected-bg max-xl:hover:bg-tile" : "hover:bg-tile"}`}
     >
       {children}
     </Link>
@@ -32,9 +31,5 @@ export function ListRow({ href, current, children }: { href: string; current: bo
 }
 
 export function BackToList({ href, children }: { href: string; children: string }) {
-  return (
-    <TextLink look="quiet" href={href} className="mb-5 inline-flex items-center gap-2 xl:hidden">
-      <SolidGlyph name="arrow-left" className="size-3" />{children}
-    </TextLink>
-  );
+  return <BackLink href={href} className="mb-5 xl:hidden">{children}</BackLink>;
 }

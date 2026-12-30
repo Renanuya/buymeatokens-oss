@@ -6,8 +6,20 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ## [Unreleased]
 
+**[Watch the update video](https://youtu.be/xzsFuAPRBLM)** to see what has changed on the site since December 5, 2026. It
+also covers changes listed under 0.2.0.
+
+Thank you Varp0s, Barış, Sayak, Gustavo, Jay, meisam.06, Berk and neom4627 for your help. Each of you has a cursor in the
+video. Many updates happened in the background and are not in it. If you worked on one of them and your name is not here,
+this thank you is for you too.
+
 ### Added
 
+- **Articles by creators and a Writer badge.** Creators can write about what they learned under *Articles* in their
+  dashboard. We read every article before it goes online at `/blog/creators`, and publish it or send it back with a note.
+  A creator with a published article gets the *Writer* badge, and their articles show on their page
+  ([#529](https://github.com/Renanuya/buymeatokens-oss/issues/529)).
+- **The team hears about articles waiting for review.** Admins get an email and the team's Discord channel a message.
 - **A test site for every pull request.** A pull request from a branch of this repository gets its own copy of the site,
   with its own database and made-up creators, linked in a comment. It can't send emails or take real payments, and its
   database is deleted when the pull request closes ([previews.md](maintainers/previews.md)).
@@ -57,6 +69,12 @@ The hosted service deploys continuously from `main`. Versions mark milestones, a
 
 ### Changed
 
+- **Everything takes its look from the design system.** Text sizes, corners, shadows, icons, buttons, fields, menus, badges
+  and notices that were written by hand now use the shared parts and steps ([design-system.md](design-system.md)), on every
+  screen, the blog included, and in the emails, the website button, the supporter wall and link previews. Icons are 12, 16
+  or 20px and long text has its own colour. Most things move by a few pixels at most. `npm run check:ui` now also sees icon
+  sizes, faded colours, off-scale sizes and CSS files, and has no leftovers to look past.
+- **The Edit chip no longer covers a creator's name on phones** when it has dots or accents on its capitals.
 - **The logo is the token coin.** The coin from the homepage headline replaces the `</>` mark on the site, the site icon,
   the website button, link previews and emails. README badges and the supporter wall have a flat version of it, and badges
   already in a README change by themselves. It is drawn in one place, `src/lib/coin.ts`; `npm run logo` writes the files

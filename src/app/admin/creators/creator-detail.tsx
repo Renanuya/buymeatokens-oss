@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { CreatorReadmeStatus } from "@/components/creator-readme-status";
+import { Message } from "@/components/form-message";
 import { SolidGlyph } from "@/components/glyph";
+import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
+import { Heading } from "@/components/ui/heading";
 import { TextLink } from "@/components/ui/text-link";
 import { ALL_PAYMENTS, REASON_MAX, creatorExtras, listPayments, type AdminAction } from "@/lib/admin-panel";
 import { hasCurrentConsent } from "@/lib/consent";
@@ -32,12 +35,13 @@ export async function loadCreator(id: string, payments: number) {
 }
 export type CreatorData = NonNullable<Awaited<ReturnType<typeof loadCreator>>>;
 
-export function CreatorHead({ data: { entry, user, name }, heading: Heading, children }: { data: CreatorData; heading: "h1" | "h2"; children?: ReactNode }) {
+export function CreatorHead({ data: { entry, user, name }, heading, children }: { data: CreatorData; heading: "h1" | "h2"; children?: ReactNode }) {
   return (
-    <div className="flex items-start gap-4">
-      <Avatar name={name} url={user.avatarUrl} className="size-14 text-lg" />
-      <div className="min-w-0 flex-1">
-        <Heading className={Heading === "h1" ? "display text-4xl wrap-anywhere md:text-5xl" : "font-display text-xl font-semibold leading-tight tracking-heading wrap-anywhere"}>{name}</Heading>
+    <div className="flex min-w-0 items-start gap-4">
+      <Avatar name={name} url={user.avatarUrl} size={heading === "h1" ? "lg" : "md"} />
+      {/* A name can be one long word: it breaks instead of pushing the page sideways. */}
+      <div className="min-w-0 flex-1 wrap-anywhere">
+        {heading === "h1" ? <PageTitle title={name} /> : <Heading size="card">{name}</Heading>}
         <p className="mt-1.5 text-sm wrap-anywhere text-muted">{user.username ? `/${user.username}` : `@${user.login ?? "unknown"}`}</p>
         <p className="mt-2 text-sm"><CreatorTag value={creatorState(entry)} /></p>
       </div>
@@ -50,10 +54,10 @@ export function CreatorActions({ data: { user, name } }: { data: CreatorData }) 
   return (
     <div className="flex flex-wrap items-start gap-2">
       {user.username && user.hiddenAt === null && (
-        <Button look="secondary" size="sm" href={`/${user.username}`} target="_blank"><SolidGlyph name="external-link" className="size-3.5" />Open page</Button>
+        <Button look="secondary" size="sm" href={`/${user.username}`} target="_blank"><SolidGlyph name="external-link" />Open page</Button>
       )}
       {user.login && (
-        <Button look="secondary" size="sm" href={`https://github.com/${user.login}`} target="_blank" rel="noreferrer"><SolidGlyph name="github" className="size-4" />GitHub</Button>
+        <Button look="secondary" size="sm" href={`https://github.com/${user.login}`} target="_blank" rel="noreferrer"><SolidGlyph name="github" />GitHub</Button>
       )}
       {user.username && <PageVisibility userId={user.id} name={name} hidden={user.hiddenAt !== null} reasonMax={REASON_MAX} />}
     </div>
@@ -70,21 +74,22 @@ export function CreatorNumbers({ data: { extras, visitors } }: { data: CreatorDa
     { label: "Visitors, 30d", value: visitors.toLocaleString("en-US") },
   ];
   return (
-    <>
-      <dl className="grid grid-cols-3 divide-x divide-line rounded-xl border border-line">
+    <div className="@container">
+      {/* One under the other where the boxes are too narrow for an amount: on phones and beside the list. */}
+      <dl className="grid divide-y divide-line rounded-xl border border-line @md:grid-cols-3 @md:divide-x @md:divide-y-0">
         {figures.map((figure) => (
-          <div key={figure.label} className="flex min-w-0 flex-col justify-between gap-1 px-3 py-2.5">
-            <dt className="text-sm leading-snug text-muted">{figure.label}</dt>
-            <dd className="text-xl font-semibold tracking-heading tabular-nums">{figure.value}</dd>
+          <div key={figure.label} className="flex min-w-0 items-center justify-between gap-3 px-3 py-2.5 @md:flex-col @md:items-start @md:gap-1">
+            <dt className="text-sm text-muted">{figure.label}</dt>
+            <dd className="font-display text-xl font-semibold whitespace-nowrap tracking-heading tabular-nums">{figure.value}</dd>
           </div>
         ))}
       </dl>
       <div className="mt-5">
         <p className="flex justify-between gap-3 text-sm text-muted">Support, last 30 days <span className="font-semibold tabular-nums text-ink">{formatUsd(month)}</span></p>
         <SparkBars values={days.map((day) => day.cents)} className="mt-3 h-16 w-full" />
-        <p className="mt-1.5 flex justify-between text-xs text-muted"><span>{formatDate(days[0].start)}</span><span>Today</span></p>
+        <p className="mt-2 flex justify-between text-2xs font-medium text-muted"><span>{formatDate(days[0].start)}</span><span>Today</span></p>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -115,7 +120,7 @@ export function CreatorFacts({ data: { entry, user, extras } }: { data: CreatorD
       value: user.email ? (
         <>
           <TextLink look="inline" href={`mailto:${user.email}`}>{user.email}</TextLink>
-          {entry.emailFailed && <span className="block text-warning-text">{entry.welcomeStatus === "failed" ? "Welcome email failed" : "An automatic email failed"}</span>}
+          {entry.emailFailed && <Message tone="warning" className="mt-1">{entry.welcomeStatus === "failed" ? "Welcome email failed" : "An automatic email failed"}</Message>}
           <div className="mt-1"><TextLink look="quiet" href={`/admin/emails?creator=${encodeURIComponent(user.username ?? user.login ?? "")}`}>See our emails</TextLink></div>
         </>
       ) : "Not available yet",
@@ -160,15 +165,18 @@ export function CreatorFacts({ data: { entry, user, extras } }: { data: CreatorD
 const ACTION: Record<string, string> = {
   hide_page: "Page hidden",
   show_page: "Page put back online",
+  publish_article: "Article published",
+  return_article: "Article sent back",
+  take_down_article: "Article taken down",
   remove_supporter_text: "A supporter's name and message removed",
 };
 
 export function CreatorHistory({ actions }: { actions: AdminAction[] }) {
-  if (!actions.length) return <p className="text-sm text-muted">Nothing has been done to this account from the admin area.</p>;
+  if (!actions.length) return <p className="py-2.5 text-sm text-muted">Nothing has been done to this account from the admin area.</p>;
   return (
-    <ul className="grid gap-4 border-l-2 border-line pl-4 text-sm">
+    <ul className="divide-y divide-line text-sm">
       {actions.map((entry) => (
-        <li key={entry.id}>
+        <li key={entry.id} className="py-2.5">
           <p className="font-semibold">{ACTION[entry.action] ?? entry.action}</p>
           {entry.reason && <p className="wrap-anywhere">{entry.reason}</p>}
           <p className="text-muted">{entry.by ? `@${entry.by}` : "A former admin"}, {formatDate(entry.at)}</p>

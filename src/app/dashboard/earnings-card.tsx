@@ -3,9 +3,11 @@
 import { useId, useState } from "react";
 import type { Bucket, EarningsHistory } from "@/lib/donations";
 import { formatTokens, formatUsd } from "@/lib/format";
+import { Card, NightLabel, NightRing } from "@/components/ui/card";
 import { TRACK, trackOption } from "@/components/ui/tab-links";
 import { ChartAxis, isLabelledDay } from "./chart-axis";
 import { moveBarFocus } from "./chart-keys";
+import { BAR, barClass, Change, Figure } from "./night-chart";
 
 type Range = "30d" | "12m";
 const RANGES: { key: Range; label: string; size: number }[] = [
@@ -24,32 +26,6 @@ function total(buckets: Bucket[]) {
     units: 0,
     count: 0,
   });
-}
-
-function Change({ current, previous }: { current: number; previous: number }) {
-  if (current === 0 && previous === 0) return null;
-  if (previous === 0) {
-    return <span className="rounded-full bg-fuel/20 px-2 py-0.5 text-[11px] font-semibold text-fuel-text">New</span>;
-  }
-  const pct = Math.round(((current - previous) / previous) * 100);
-  const up = pct >= 0;
-  return (
-    <span
-      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${up ? "bg-fuel/20 text-fuel-text" : "bg-white/10 text-white/70"}`}
-    >
-      {up ? "+" : ""}
-      {pct}%
-    </span>
-  );
-}
-
-function Figure({ value, label }: { value: string; label: string }) {
-  return (
-    <div>
-      <p className="font-display text-xl font-semibold leading-none tracking-[-0.03em] tabular-nums">{value}</p>
-      <p className="mt-1.5 text-xs text-white/55">{label}</p>
-    </div>
-  );
 }
 
 /**
@@ -84,7 +60,7 @@ export function EarningsCard({
   const at = hover ?? focused;
   const shown = at === null ? current : buckets[at];
   const name = (b: Bucket) =>
-    `${label(b)}: ${formatUsd(b.cents)}, ${formatTokens(b.units)} AI tokens, ${b.count} support ${b.count === 1 ? "payment" : "payments"}`;
+    `${label(b)}: ${formatUsd(b.cents)}, ${formatTokens(b.units)} AI tokens, ${b.count.toLocaleString("en-US")} support ${b.count === 1 ? "payment" : "payments"}`;
 
   const months = history.months;
   const year = new Date(now).getUTCFullYear();
@@ -96,16 +72,13 @@ export function EarningsCard({
   ];
 
   return (
-    <div className="card-inset relative flex-1 overflow-hidden rounded-[18px] bg-night text-white lg:flex lg:flex-col">
-      <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-32 size-[420px] rounded-full border border-white/[0.06]" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-56 -left-10 size-[420px] rounded-full border border-white/[0.04]" />
+    <Card inset="standard" tone="night" className="flex-1 lg:flex lg:flex-col">
+      <NightRing className="-bottom-40 -left-32 size-105" />
+      <NightRing className="-bottom-56 -left-10 size-105" />
 
       <div className="relative flex flex-wrap items-center justify-between gap-3">
-        <p className="eyebrow flex items-center gap-2 text-white/60">
-          <span className="size-1.5 rounded-full bg-fuel" />
-          Earnings
-        </p>
-        <div role="group" aria-label="Range" className={`flex flex-wrap rounded-3xl ${TRACK}`}>
+        <NightLabel>Earnings</NightLabel>
+        <div role="group" aria-label="Range" className={`flex rounded-panel sm:rounded-full ${TRACK}`}>
           {RANGES.map((r) => (
             <button
               key={r.key}
@@ -129,28 +102,28 @@ export function EarningsCard({
           shorter date makes room for them. */}
       <div className="relative mt-5 flex flex-col gap-x-8 gap-y-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="display text-[clamp(2.75rem,5vw,4rem)] tabular-nums">{formatUsd(shown.cents)}</p>
-          <p className="mt-2 flex items-center gap-2 text-sm text-white/55">
+          <p className="display text-heading tabular-nums">{formatUsd(shown.cents)}</p>
+          <p className="mt-2 flex items-center gap-2 text-sm text-muted">
             {at === null ? (
               <>
                 Last {RANGES.find((r) => r.key === range)!.label}
                 <Change current={current.cents} previous={before.cents} />
               </>
             ) : (
-              <span className="font-semibold text-white">{label(buckets[at])}</span>
+              <span className="font-semibold text-ink">{label(buckets[at])}</span>
             )}
           </p>
         </div>
         <div className="flex gap-7 pb-1">
           <Figure value={formatTokens(shown.units)} label="AI tokens" />
-          <Figure value={String(shown.count)} label={shown.count === 1 ? "Payment" : "Payments"} />
+          <Figure value={shown.count.toLocaleString("en-US")} label={shown.count === 1 ? "Payment" : "Payments"} />
         </div>
       </div>
 
       <div className="relative mt-6 lg:mt-4 lg:flex lg:flex-1 lg:flex-col">
         <div
           key={range}
-          className="flex h-28 items-end gap-1 lg:h-auto lg:min-h-16 lg:flex-1 max-[360px]:gap-0.5"
+          className="flex h-32 items-end gap-1 lg:h-auto lg:min-h-16 lg:flex-1 max-xs:gap-0.5"
           role="group"
           aria-label={`Money received per ${range === "30d" ? "day" : "month"}`}
           aria-describedby={current.cents === 0 ? emptyId : undefined}
@@ -173,18 +146,10 @@ export function EarningsCard({
               onBlur={() => setFocused(null)}
               aria-label={name(b)}
               title={name(b)}
-              className="group flex h-full flex-1 cursor-default items-end rounded-[4px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuel"
+              className={BAR}
             >
               <span
-                className={`bar-grow block w-full rounded-[4px] transition-colors ${
-                  b.cents > 0
-                    ? at === i
-                      ? "bg-white"
-                      : "bg-fuel group-hover:bg-white"
-                    : at === i
-                      ? "bg-white/30"
-                      : "bg-white/10"
-                }`}
+                className={barClass({ filled: b.cents > 0, picked: at === i })}
                 style={{
                   height: b.cents > 0 ? `${Math.max(6, (b.cents / max) * 100)}%` : "4px",
                   animationDelay: `${120 + i * (range === "30d" ? 14 : 35)}ms`,
@@ -193,26 +158,26 @@ export function EarningsCard({
             </button>
           ))}
         </div>
-        <div aria-hidden className="mt-2 flex gap-1 text-[10px] font-medium text-chart-label max-[360px]:gap-0.5 max-[360px]:text-[9px]">
+        <div aria-hidden className="mt-2 flex gap-1 text-2xs font-medium text-muted max-xs:gap-0.5">
           {range === "12m" ? (
-            <ChartAxis labels={buckets.map((b) => monthShort(b.start))} />
+            <ChartAxis sparse labels={buckets.map((b) => monthShort(b.start))} />
           ) : (
             <ChartAxis edges labels={buckets.map((b, i) => (!isLabelledDay(i) ? null : i === 29 ? "Today" : dayLabel(b.start)))} />
           )}
         </div>
         {current.cents === 0 && (
-          <p id={emptyId} className="absolute inset-x-0 top-9 text-center text-sm text-chart-label">No support in this range yet</p>
+          <p id={emptyId} className="absolute inset-x-0 top-10 text-center text-sm text-muted">No support in this range yet</p>
         )}
       </div>
 
-      <dl className="relative mt-6 grid grid-cols-2 gap-y-4 border-t border-white/10 pt-5 sm:grid-cols-4 lg:mt-4 lg:pt-4">
+      <dl className="relative mt-6 grid grid-cols-2 gap-y-4 border-t border-line pt-5 sm:grid-cols-4 lg:mt-4 lg:pt-4">
         {summary.map((s) => (
           <div key={s.label}>
-            <dt className="text-xs text-white/50">{s.label}</dt>
-            <dd className="mt-1 font-display text-lg font-semibold tracking-[-0.03em] tabular-nums">{formatUsd(s.cents)}</dd>
+            <dt className="text-xs text-muted">{s.label}</dt>
+            <dd className="mt-1 font-display text-lg font-semibold tracking-heading tabular-nums">{formatUsd(s.cents)}</dd>
           </div>
         ))}
       </dl>
-    </div>
+    </Card>
   );
 }

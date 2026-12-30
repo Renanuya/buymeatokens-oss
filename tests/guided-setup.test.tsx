@@ -130,7 +130,12 @@ describe("social links", () => {
     ["linkedin", "https://tr.linkedin.com/in/renan-u/", "https://www.linkedin.com/in/renan-u"],
     ["linkedin", "linkedin.com/company/acme", "https://www.linkedin.com/company/acme"],
     ["youtube", "@channel", "https://www.youtube.com/@channel"],
+    ["youtube", "@ada", "https://www.youtube.com/@ada"],
+    ["youtube", "ada", "https://www.youtube.com/@ada"],
+    ["youtube", "https://www.youtube.com/@ada/videos", "https://www.youtube.com/@ada"],
+    ["youtube", "https://www.youtube.com/@ada/shorts", "https://www.youtube.com/@ada"],
     ["youtube", "youtube.com/channel/UC1234567890123456789012", "https://www.youtube.com/channel/UC1234567890123456789012"],
+    ["youtube", "https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv/videos", "https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv"],
     ["discord", "https://discord.com/invite/abc123", "https://discord.gg/abc123"],
     ["website", "renan.dev", "https://renan.dev/"],
   ] as const)("normalizes %s %s", (key, input, url) => {
@@ -143,6 +148,9 @@ describe("social links", () => {
     ["website", "localhost"],
     ["x", "this-handle-is-way-too-long"],
     ["github", "-bad-"],
+    ["youtube", "https://www.youtube.com/c/ada"],
+    ["youtube", "https://www.youtube.com/user/ada"],
+    ["youtube", "https://www.youtube.com/watch?v=abc"],
     ["discord", "discord.gg/<script>"],
   ] as const)("rejects %s %s", (key, input) => {
     expect(normalizeSocial(key, input)).toHaveProperty("error");
@@ -442,7 +450,7 @@ describe("the payments step", () => {
     expect(words(row(html, "stripe"))).toContain("Test mode, no real money");
     expect(row(html, "stripe")).not.toContain("Connected");
     expect(row(html, "stripe")).not.toContain("setup-pop");
-    expect(html).toMatch(/data-open=""><div><p[^>]*>.*?nobody can pay you until a method is connected/);
+    expect(html).toMatch(/data-open=""><div>(?:(?!data-open).)*?nobody can pay you until a method is connected/);
     expect(html).toContain("Skip for now");
     expect(html).not.toContain("Finish");
   });

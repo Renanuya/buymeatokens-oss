@@ -105,7 +105,7 @@ describe("/terms and /privacy", () => {
     expect(unfilledPlaceholders(doc.markdown)).toEqual([]);
     expect(doc.markdown).toContain("then remove it within 30 days");
     expect(doc.markdown).toContain("Technical logs are kept for 90 days.");
-    expect(doc.markdown).toContain("Last updated: December 28, 2026.");
+    expect(doc.markdown).toContain("Last updated: December 29, 2026.");
     expect(doc.markdown).toContain(
       "Hosting, database and email providers process data for us under their own terms: Vercel (hosting and visit counts), Supabase (database) and Mailjet (email delivery).",
     );
@@ -199,7 +199,7 @@ describe("the layout of the legal pages", () => {
 
   it("keeps the sections' existing addresses and links to each of them from its heading", () => {
     for (const [i, id] of [[0, "1-what-buymeatokens-is"], [0, "10-changes-and-contact"], [1, "2-what-we-collect"], [2, "who-pays-tax-on-support"]] as const) {
-      expect(pages[i].html).toMatch(new RegExp(`<h2 id="${id}">[^<]+</h2><a href="#${id}"`));
+      expect(pages[i].html).toMatch(new RegExp(`<h2 id="${id}">[^<]+</h2><a [^>]*href="#${id}"`));
     }
   });
 
@@ -208,7 +208,7 @@ describe("the layout of the legal pages", () => {
     const dialog = renderToStaticMarkup(<LegalMarkdown newTabLinks>{legalPageParts(getLegalDocument("privacy")).body}</LegalMarkdown>);
     for (const html of [pages[1].html, dialog]) {
       const cells = [...html.matchAll(/<td[^>]*data-label="([^"]+)"/g)].map((match) => match[1]);
-      expect(cells).toHaveLength(27);
+      expect(cells).toHaveLength(30);
       expect(cells.slice(0, 3)).toEqual(["Who", "Data", "Why"]);
       expect(html).toContain('<table role="table">');
     }

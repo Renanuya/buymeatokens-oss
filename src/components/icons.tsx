@@ -3,7 +3,7 @@ import { SolidGlyph } from "./glyph";
 
 type IconProps = { className?: string };
 
-export function ArrowUpRight({ className = "size-3.5" }: IconProps) {
+export function ArrowUpRight({ className = "size-3 shrink-0" }: IconProps) {
   return <SolidGlyph name="arrow-up-right" className={className} />;
 }
 
@@ -32,7 +32,7 @@ export function LinkIcon({ className = "size-4" }: IconProps) {
 export function CheckDot({ on, className = "size-4" }: { on: boolean; className?: string }) {
   return (
     <span
-      className={`grid shrink-0 place-items-center rounded-full transition ${on ? "bg-iris text-white" : "border border-line text-transparent"} ${className}`}
+      className={`grid shrink-0 place-items-center rounded-full transition ${on ? "bg-primary text-on-primary" : "border border-field-edge text-transparent"} ${className}`}
     >
       <SolidGlyph name="check" className="size-[62%]" />
     </span>

@@ -44,6 +44,20 @@ describe("formatTokens", () => {
     expect(formatTokens(2000)).toBe("2B");
     expect(formatTokens(12500)).toBe("12.5B");
   });
+
+  it("never ends in .0", () => {
+    expect(formatTokens(60_001)).toBe("60B");
+    expect(formatTokens(99_960)).toBe("100B");
+    expect(formatTokens(100_000)).toBe("100B");
+  });
+
+  it("switches to trillions where billions would need four digits", () => {
+    expect(formatTokens(999_949)).toBe("999.9B");
+    expect(formatTokens(999_950)).toBe("1T");
+    expect(formatTokens(1_004_948)).toBe("1T");
+    expect(formatTokens(1_500_000)).toBe("1.5T");
+    expect(formatTokens(5_024_000)).toBe("5T");
+  });
 });
 
 describe("compactNumber", () => {
@@ -64,6 +78,12 @@ describe("compactNumber", () => {
     expect(compactNumber(1_000_000)).toBe("1m");
     expect(compactNumber(1_200_000)).toBe("1.2m");
     expect(compactNumber(15_000_000)).toBe("15m");
+  });
+
+  it("promotes values that round to a thousand thousands into millions", () => {
+    expect(compactNumber(999_499)).toBe("999k");
+    expect(compactNumber(999_500)).toBe("1m");
+    expect(compactNumber(999_999)).toBe("1m");
   });
 });
 

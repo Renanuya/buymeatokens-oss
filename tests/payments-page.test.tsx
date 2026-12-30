@@ -15,6 +15,7 @@ vi.mock("react-dom", async (importOriginal) => ({
 import StripePage from "../src/app/dashboard/stripe/page";
 import { keepInPlace } from "../src/app/dashboard/stripe/keep-in-place";
 import { PaymentMethods, RemoveDialog, TurnOff, type StripeState } from "../src/app/dashboard/stripe/payment-methods";
+import { ConfirmDialog } from "../src/components/ui/dialog";
 import { StripeGuide } from "../src/app/dashboard/stripe/stripe-guide";
 import { encrypt } from "../src/lib/crypto";
 import { legalCopy } from "../src/lib/legal/copy";
@@ -229,7 +230,9 @@ describe("removing what can't be typed in again", () => {
       walk(el.props.children);
     };
     const Probe = () => {
-      walk(RemoveDialog({ question, onAnswer: (yes) => answers.push(yes) }));
+      const asked = RemoveDialog({ question, onAnswer: (yes) => answers.push(yes) });
+      expect(asked.type).toBe(ConfirmDialog);
+      walk(ConfirmDialog(asked.props));
       return null;
     };
     renderToStaticMarkup(<Probe />);

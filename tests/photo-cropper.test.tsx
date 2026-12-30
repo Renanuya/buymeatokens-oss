@@ -24,6 +24,7 @@ vi.mock("react", async (importOriginal) => ({
 }));
 vi.mock("react-dom", () => ({ createPortal: (node: unknown) => node }));
 
+const { Button } = await import("../src/components/ui/button");
 const { PhotoCropper } = await import("../src/app/dashboard/settings/photo-cropper");
 
 type Props = Record<string, any>;
@@ -68,7 +69,7 @@ async function savedCrop(before: number, after: number) {
     const all = walk(PhotoCropper({ file: new File([], "a.png"), onCancel: () => {}, onUse: () => {} }) as ReactNode);
     return {
       frame: all.find((e) => e.props["aria-roledescription"] === "photo frame")!.props,
-      use: all.filter((e) => e.type === "button").at(-1)!.props,
+      use: all.filter((e) => e.type === Button).at(-1)!.props,
     };
   };
 

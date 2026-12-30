@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -184,8 +185,11 @@ describe("leaderboard", () => {
     const name = html.match(/<span class="([^"]*)">OK<\/span><span[^>]*>@ok</)?.[1];
     expect(name).toContain("line-clamp-2");
     expect(name).not.toContain("truncate");
-    expect(html).toMatch(/<a class="group [^"]*hover:bg-lilac-soft/);
-    expect(html).toMatch(/<span aria-hidden="true" class="[^"]*dark-theme:group-hover:bg-tile-active/);
+    expect(html).toMatch(/<a class="group [^"]*hover:bg-tile[ "]/);
+    expect(html).toMatch(/<span aria-hidden="true" class="[^"]*bg-lilac[ "]/);
+    const theme = readFileSync(new URL("../src/app/theme.css", import.meta.url), "utf8");
+    const dark = (token: string) => theme.match(new RegExp(`--color-${token}: light-dark\\([^,]+, ([^)]+)\\)`))![1];
+    expect(dark("lilac")).not.toBe(dark("tile"));
   });
 
   it.each([
