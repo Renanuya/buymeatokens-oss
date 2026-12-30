@@ -84,6 +84,7 @@ Key modules in `src/lib`:
 | `session.ts` | Signed session cookie, and the list of sessions that were logged out (`ended_sessions`). The OAuth flow itself is in `src/app/api/auth/github/` |
 | `github.ts`, `contributors.ts` | GitHub API: repo stats, the README brief for AI drafts, the Contributor badge |
 | `crypto.ts` | AES-256-GCM encryption of creators' Stripe keys with `ENCRYPTION_KEY`, HMAC signing |
+| `csp.ts` | Which scripts may run and where pages may connect, on trial. `src/proxy.ts` adds a nonce to pages rendered per request; `/api/csp-report` collects what browsers report ([ADR 0005](adr/0005-script-policy.md)) |
 | `redact.ts` | `logError`, which blanks out anything shaped like a key before it reaches the logs |
 | `stripe.ts`, `paypal.ts`, `usdc.ts`, `usdc-payments.ts` | The three payment rails and USDC payment records ([payments.md](payments.md)) |
 | `donations.ts`, `reconcile.ts`, `checkout-limit.ts` | Recording support, confirming pending payments and limiting checkouts per address |

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { CSP_HEADER, scriptPolicy } from "./src/lib/csp";
 
 const nextConfig: NextConfig = {
   images: {
@@ -20,6 +21,8 @@ const nextConfig: NextConfig = {
         headers: [
           // Only this site may show its pages in a frame, so nobody can lay their own buttons over ours.
           { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          // On trial: it reports and blocks nothing. src/proxy.ts replaces it with a stricter one where it can.
+          { key: CSP_HEADER, value: scriptPolicy() },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
