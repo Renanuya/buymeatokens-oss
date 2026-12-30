@@ -1,9 +1,7 @@
-import { avatarType, readAvatar } from "@/lib/avatars";
+import { AVATAR_CACHE, avatarType, readAvatar } from "@/lib/avatars";
 
-// A photo can be deleted with its account, so no cache keeps it without asking again for long: a browser after a
-// minute, the CDN after five (so most views never reach the database). The ETag makes asking cheap. A new
-// photo shows at once either way, because its address carries a new version.
-const CACHE = "public, max-age=60, s-maxage=300";
+// Caches ask again within minutes (AVATAR_CACHE), and the ETag makes asking cheap. A new photo shows at once either way,
+// because its address carries a new version.
 
 /** A creator's uploaded photo. */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -15,7 +13,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const etag = `"${avatar.updatedAt}"`;
   const headers = {
     "Content-Type": type,
-    "Cache-Control": CACHE,
+    "Cache-Control": AVATAR_CACHE,
     ETag: etag,
     "X-Content-Type-Options": "nosniff",
     "Content-Security-Policy": "default-src 'none'; sandbox",

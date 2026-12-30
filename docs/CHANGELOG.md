@@ -116,6 +116,11 @@ this thank you is for you too.
 
 ### Fixed
 
+- **An uploaded photo shows in the link preview.** The picture X, LinkedIn, Discord and Slack show for a creator's page had
+  their initials instead ([#485](https://github.com/Renanuya/buymeatokens-oss/issues/485)).
+- **One period after a name that ends in one.** "Ali U." no longer shows as "Ali U.." on the creator page and in the
+  dashboard's greeting, and names ending in "!", "?" or "…" get none
+  ([#484](https://github.com/Renanuya/buymeatokens-oss/issues/484)).
 - Picking anything in *Look*, such as a square or round photo, no longer moves and narrows the page being edited. A new photo
   is now placed in the shape picked for it, and the creator's small photos on the page follow that shape too.
 - **Pages that kept loading for minutes.** Opening a page that asks the database many things at once, such as the admin
