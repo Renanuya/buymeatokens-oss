@@ -95,7 +95,7 @@ export function SupportForm({
   return (
     <Card inset="standard" className="shadow-dialog">
       <div className="flex items-center gap-3">
-        <Avatar name={displayName} url={avatarUrl} size="md" />
+        <Avatar name={displayName} url={avatarUrl} size="md" creator />
         <div className="min-w-0">
           <Heading as="p" size="card" className="text-balance [overflow-wrap:anywhere]">
             Buy {firstName} some AI tokens

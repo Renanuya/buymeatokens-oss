@@ -15,7 +15,7 @@ const THANK_YOU_TEXT =
 function ThankYouCard({ name, firstName, avatarUrl, children }: { name: string; firstName: string; avatarUrl: string | null; children: ReactNode }) {
   return (
     <div className="flex items-start gap-3 rounded-xl bg-lilac-soft p-4">
-      <Avatar name={name} url={avatarUrl} size="sm" />
+      <Avatar name={name} url={avatarUrl} size="sm" creator />
       <div className="min-w-0 flex-1">
         <p className="flex items-start gap-2 text-sm font-semibold leading-5 text-ink">
           <SolidGlyph name="pin" className="mt-0.5 size-4 shrink-0 text-muted" />

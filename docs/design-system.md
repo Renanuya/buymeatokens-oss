@@ -32,7 +32,8 @@ make up a value: see [When something is missing](#when-something-is-missing). A 
 | Status or period links above a public list | `TabLinks variant="section" scroll={false}` | `ui/tab-links` | |
 | A small suggestion to click | `Chip` | `ui/chip` | `rounded-full border px-3 py-1.5 text-xs` |
 | One of a few colours | `SwatchPicker` | `ui/swatch-picker` | |
-| Any colour, picked by a creator for their own page | `ColorInput` inside `Field` | `ui/color-input` | `<input type="color">` on its own |
+| Any colour, picked by a creator for their own page | `ColorInput` inside `Field` | `ui/color-input` | `<input type="color">`, the browser's own colour window |
+| A value to drag | `Slider` | `ui/slider` | `<input type="range">` with `accent-primary` |
 | Copy to clipboard | `CopyButton`, or `CopyIconButton` for the icon | `ui/copy-button` | `navigator.clipboard` |
 | A card | `Card`, with `CardHead` for its title row | `ui/card` | `rounded-2xl border border-line bg-surface p-5` |
 | A card that is dark in both themes | `Card tone="night"`, with `NightLabel` and `NightRing` | `ui/card` | `bg-night text-white/60` |

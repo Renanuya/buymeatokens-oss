@@ -7,6 +7,8 @@ import { Dialog, DialogActions, DialogHead } from "@/components/ui/dialog";
 import { MAX_PHOTO_ZOOM, clampOffset, clampZoom, photoScale, visibleSquare, zoomOffset } from "@/lib/photo-crop";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
+import { Slider } from "@/components/ui/slider";
+import type { Look } from "@/lib/look";
 
 /** The longest side a profile photo is kept at; it shows at 128px, so this stays sharp on any screen. */
 const OUTPUT_SIZE = 512;
@@ -33,11 +35,11 @@ async function encode(canvas: HTMLCanvasElement): Promise<Blob> {
 }
 
 /**
- * Placing a new photo before it's used: the photo in the same rounded square the page shows it in, dragged to move
+ * Placing a new photo before it's used: the photo in the same shape the page shows it in, dragged to move
  * (one finger or the mouse), zoomed with the slider, the wheel or two fingers, or moved with the arrow keys and
  * zoomed with + and -. The photo always fills the square. "Use photo" makes a 512px square of what's in it.
  */
-export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: () => void; onUse: (photo: Blob) => void }) {
+export function PhotoCropper({ file, shape, onCancel, onUse }: { file: File; /** The shape picked in Look. */ shape?: Look["photo"]; onCancel: () => void; onUse: (photo: Blob) => void }) {
   const id = useId();
   const [image, setImage] = useState<{ bitmap: ImageBitmap } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -148,6 +150,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
             ref={frame}
             tabIndex={0}
             role="group"
+            data-photo={shape}
             aria-roledescription="photo frame"
             aria-label="Your photo. Drag or use the arrow keys to move it, + and - to zoom."
             onPointerDown={(e) => {
@@ -195,7 +198,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
                 zoomTo(now.zoom - 0.2);
               }
             }}
-            className="relative aspect-square w-[min(18rem,calc(100vw-5rem),max(10rem,calc(100dvh-21rem)))] wide-short:w-[min(18rem,45vw,max(8rem,calc(100dvh-13.5rem)))] cursor-grab touch-none select-none overflow-hidden rounded-dialog bg-paper ring-1 ring-line active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+            className="relative aspect-square w-[min(18rem,calc(100vw-5rem),max(10rem,calc(100dvh-21rem)))] wide-short:w-[min(18rem,45vw,max(8rem,calc(100dvh-13.5rem)))] cursor-grab touch-none select-none overflow-hidden rounded-photo bg-paper ring-1 ring-line active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
           >
             {image ? (
               <canvas
@@ -224,17 +227,7 @@ export function PhotoCropper({ file, onCancel, onUse }: { file: File; onCancel: 
           >
             <SolidGlyph name="minus" />
           </IconButton>
-          <input
-            type="range"
-            min={1}
-            max={MAX_PHOTO_ZOOM}
-            step={0.01}
-            value={place.zoom}
-            disabled={!image}
-            aria-label="Zoom"
-            onChange={(e) => zoomTo(Number(e.target.value))}
-            className="h-1.5 w-full cursor-pointer accent-primary"
-          />
+          <Slider label="Zoom" min={1} max={MAX_PHOTO_ZOOM} step={0.01} value={place.zoom} disabled={!image} onChange={(zoom) => zoomTo(zoom)} />
           <IconButton
             shape="round"
             type="button"

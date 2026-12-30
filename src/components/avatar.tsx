@@ -28,6 +28,7 @@ export function Avatar({
   url,
   size = "md",
   round = false,
+  creator = false,
   imageSize,
   className = "",
 }: {
@@ -35,11 +36,13 @@ export function Avatar({
   url: string | null;
   size?: AvatarSize;
   round?: boolean;
+  /** The creator on their own page: the corners follow the shape they picked in Look. */
+  creator?: boolean;
   /** Loads GitHub pictures at this many pixels; only for sizes that don't change with the window. */
   imageSize?: number;
   className?: string;
 }) {
-  const classes = `${avatarClass(size, round)} ${className}`.trimEnd();
+  const classes = `${avatarClass(size, round)}${creator ? " creator-photo" : ""} ${className}`.trimEnd();
   if (url) {
     // Opt in at fixed-size call sites; other avatar sizes and external hosts keep their existing rendering.
     if (imageSize && /^https:\/\/avatars\.githubusercontent\.com\/u\/\d+(?:\?[^#]*)?$/.test(url)) {
