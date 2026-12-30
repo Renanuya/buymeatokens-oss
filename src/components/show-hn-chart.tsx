@@ -66,10 +66,10 @@ export function ShowHnChart() {
           <span>2026</span>
         </div>
       </div>
-      <p className="mt-5 flex items-center gap-2 text-sm text-muted">
+      <p className="mt-5 flex items-start gap-2 text-sm text-muted">
         <span
           aria-hidden
-          className="size-3 shrink-0 rounded-sm border border-chart-fill"
+          className="mt-1 size-3 shrink-0 rounded-sm border border-chart-fill"
           style={{ backgroundImage: "repeating-linear-gradient(135deg, var(--color-chart-fill) 0 2px, transparent 2px 5px)" }}
         />
         December 2026 is incomplete: counted up to December 26.

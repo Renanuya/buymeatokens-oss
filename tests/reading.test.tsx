@@ -14,8 +14,8 @@ vi.mock("../src/lib/blog-store", () => ({
 }));
 
 import AboutPage from "../src/app/about/page";
-import BlogPostPage from "../src/app/blog/[slug]/page";
-import BlogIndexPage from "../src/app/blog/page";
+import BlogPostPage, { generateMetadata as postMetadata } from "../src/app/blog/[slug]/page";
+import BlogIndexPage, { metadata as blogMetadata } from "../src/app/blog/page";
 import { BlogMarkdown } from "../src/components/blog-markdown";
 import { CATEGORIES, parsePost } from "../src/lib/blog";
 import { USDC_PAUSED_REASON } from "../src/lib/usdc-status";
@@ -29,8 +29,18 @@ describe("the blog's list", () => {
   it("says how many guides a category has, without a number that reads like a page counter", async () => {
     store.posts = [post("a", CATEGORIES[0].slug), post("b", CATEGORIES[1].slug), post("c", CATEGORIES[1].slug)];
     const page = html(await BlogIndexPage());
-    const labels = [...page.matchAll(/<p class="eyebrow">([^<]*)<\/p><h2/g)].map((match) => match[1]);
+    const labels = [...page.matchAll(/<p class="eyebrow">([^<]*)<\/p><h2 [^>]*id=/g)].map((match) => match[1]);
     expect(labels).toEqual(["1 guide", "2 guides"]);
+  });
+});
+
+describe("a post's metadata", () => {
+  it("points feed readers to the same feed as the blog's list, and keeps the post's own address", async () => {
+    store.posts = [post("a", CATEGORIES[0].slug)];
+    const { alternates } = await postMetadata({ params: Promise.resolve({ slug: "a" }) });
+    expect(alternates?.canonical).toBe("/blog/a");
+    expect(alternates?.types).toEqual({ "application/rss+xml": [{ url: "/blog/rss.xml", title: "buymeatokens blog" }] });
+    expect(alternates?.types).toEqual(blogMetadata.alternates?.types);
   });
 });
 
@@ -58,7 +68,7 @@ describe("a post's text", () => {
 
   it("copies the code without the line break at its end", () => {
     const rendered = BlogMarkdown({ children: "" }).props.children.props.components.pre({ children: <code>{"a\nb\n"}</code> });
-    expect(rendered.props.children[1].props.value).toBe("a\nb");
+    expect(rendered.props.children[1].props.children.props.value).toBe("a\nb");
   });
 
   it("wraps a table's headers on a phone, so the prices fit", () => {
@@ -76,7 +86,7 @@ describe("the About page", () => {
   const page = html(<AboutPage />);
 
   it("doesn't show the paused payment method like the working ones", () => {
-    const card = (name: string) => page.split(`<h3 class="text-xl font-semibold">${name}</h3>`)[1].split("</div>")[0];
+    const card = (name: string) => page.split(new RegExp(`<h3 [^>]*>${name}</h3>`))[1].split("</div>")[0];
     expect(card("Stripe")).toContain("text-accent-text");
     expect(visibleText(card("Stripe"))).toMatch(/^Direct to your Stripe account Connect|^Direct to your Stripe accountConnect/);
     expect(card("USDC on Base")).not.toContain("text-accent-text");

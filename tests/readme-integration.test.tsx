@@ -230,7 +230,7 @@ describe("admin and cron entry points", () => {
     const html = renderToStaticMarkup(await ReadmeAdminPage({ searchParams: Promise.resolve({ status: "integrated" }) }));
     expect(html).toContain("Last detected creators: maker");
     // How long ago, with the exact time on hover.
-    expect(html).toMatch(new RegExp(`Checked <time[^>]*title="${new Date(NOW).toISOString()}">just now</time>`));
+    expect(html).toMatch(new RegExp(`Checked <time dateTime="${new Date(NOW).toISOString()}" title="[^"]+ UTC">just now</time>`));
     expect(html).toContain("Initial outreach eligible");
     expect(html).toContain("Export filtered CSV");
     expect(html).toContain("Recheck");

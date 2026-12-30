@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -62,6 +63,10 @@ describe("homepage sections", () => {
 
   it("keeps the Discord card's main button white in both themes", async () => {
     const { html } = await home("true");
-    expect(html).toMatch(/<a class="preview-light btn-on-dark [^"]*"[^>]*>Join the Discord/);
+    // The button takes its colours from the night card, where they are the same in both themes.
+    expect(html).toMatch(/<article class="on-night (?:(?!<\/article>).)*<a class="btn-dark[^"]*"[^>]*>Join the Discord/);
+    const night = readFileSync("src/app/theme.css", "utf8").split("\n.on-night {")[1].split("\n}")[0];
+    expect(night).toContain("--color-action: #ffffff;");
+    expect(night).toContain("--color-on-action: #000000;");
   });
 });

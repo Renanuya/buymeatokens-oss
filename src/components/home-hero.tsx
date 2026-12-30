@@ -1,12 +1,12 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
-import { SolidGlyph } from "./glyph";
 import { bundleTile } from "./support-controls";
 import { CopyIconButton } from "@/components/ui/copy-button";
+import { IconTile } from "@/components/ui/icon-tile";
 import { HeroDepth } from "./hero-depth";
 import { FlippableToken } from "./flippable-token";
 import tokenStyles from "./flippable-token.module.css";
-import { TokenCoin } from "./icons";
+import { LinkIcon, TokenCoin } from "./icons";
 import { Reveal, RevealLines } from "./reveal";
 import { HeroCta, type CreatorChip } from "./start-cta";
 import { SUPPORT_BUNDLES } from "@/lib/pricing";
@@ -32,7 +32,7 @@ function Piece({
   const style = { "--depth": depth, "--r": `${rotate}deg`, "--sd": `${delay}ms` } as CSSProperties;
   return (
     <div aria-hidden={decorative || undefined} className={`hero-piece ${className}`} style={style}>
-      <div className="hero-piece-card rounded-2xl bg-raised p-3.5 text-left shadow-[0_22px_44px_-22px_rgba(28,28,30,0.3)] ring-1 ring-raised-edge">
+      <div className="hero-piece-card rounded-panel bg-raised p-4 text-left shadow-menu ring-1 ring-raised-edge">
         {children}
       </div>
     </div>
@@ -42,11 +42,11 @@ function Piece({
 /** The headline as one sentence; the coin button between its halves is not part of the heading's name. */
 export const HERO_SLOGAN = "You ship the code. They cover the AI tokens.";
 
-/** The headline's size. The loading screen's coin uses it too, so it lands on the headline at the right size. */
-export const HERO_TITLE_SIZE = "text-[clamp(2.6rem,13.5vw,4.5rem)] sm:text-[clamp(2rem,min(7.4vw,12svh),6.75rem)]";
+/** The headline's size, a step smaller where it would take a fifth line. The loading screen's coin uses it too, so it lands on the headline at the right size. */
+export const HERO_TITLE_SIZE = "text-4xl xs:text-display";
 
-const LABEL = "text-[14px] font-medium leading-none text-muted";
-const VALUE = "font-display text-[17px] font-semibold leading-none tracking-[-0.03em] text-ink";
+const LABEL = "text-sm font-medium leading-none text-muted";
+const VALUE = "font-display text-base font-semibold leading-none tracking-heading text-ink";
 
 /**
  * The homepage hero, on the page's own background: one big line in the middle, the button and the creators who already have a page, and
@@ -56,12 +56,12 @@ const VALUE = "font-display text-[17px] font-semibold leading-none tracking-[-0.
 export function HomeHero({ creators }: { creators: CreatorChip[] }) {
   return (
     <section className="relative isolate overflow-hidden">
-      <HeroDepth className="wrap relative flex min-h-[calc(100svh-69px)] flex-col items-center justify-center py-12 text-center md:min-h-[calc(100svh-85px)]">
+      <HeroDepth className="wrap relative flex min-h-[calc(100svh-69px)] flex-col items-center justify-center py-12 text-center md:min-h-[calc(100svh-85px)] [@media(max-height:720px)]:py-6">
         <div className="mx-auto w-full max-w-[1240px]">
           {/* Above the line: new support on the left, the page link on the right. */}
           <div className="mb-7 flex items-end justify-center lg:mb-6 lg:justify-between lg:px-[2%] [@media(max-height:720px)]:lg:mb-3">
             <Piece className="" depth={1} rotate={-5} delay={160}>
-              <div className="flex items-center gap-3 pr-2">
+              <div className="flex items-center gap-3">
                 <TokenCoin className="size-10" />
                 <div className="space-y-1.5">
                   <p className={LABEL}>New support · just now</p>
@@ -70,11 +70,9 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
               </div>
             </Piece>
             <Piece className="mb-5 max-lg:hidden" depth={0.8} rotate={4} delay={200} decorative={false}>
-              <div className="flex items-center gap-1 text-[14px]">
-                <Link href="/ataturk" className="group inline-flex min-h-10 items-center gap-2.5 rounded-lg pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-                  <span className="grid size-8 place-items-center rounded-lg bg-tile text-ink">
-                    <SolidGlyph name="link" className="size-3.5" />
-                  </span>
+              <div className="flex items-center gap-1 text-sm">
+                <Link href="/ataturk" className="group inline-flex min-h-10 items-center gap-3 rounded-lg pr-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                  <IconTile size="sm" tone="soft"><LinkIcon /></IconTile>
                   <span>
                     <span className="text-muted">buymeatokens.com/</span>
                     <span className="font-semibold text-ink group-hover:underline">ataturk</span>
@@ -83,7 +81,8 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
                 <CopyIconButton
                   value="https://buymeatokens.com/ataturk"
                   label="Copy Atatürk page link"
-                  className="size-10 rounded-lg text-muted hover:bg-tile hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  size="lg"
+                  tone="plain"
                 />
               </div>
             </Piece>
@@ -110,7 +109,7 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
               </Fragment>,
             ]}
           />
-          <Reveal afterLoad delay={380} className="mx-auto mt-7 max-w-[35rem] text-base leading-relaxed text-muted md:mt-8 md:text-xl [@media(max-height:720px)]:md:mt-5">
+          <Reveal afterLoad delay={380} className="mx-auto mt-7 max-w-[35rem] text-base leading-relaxed text-prose md:mt-8 md:text-xl [@media(max-height:720px)]:md:mt-5">
             A support page and README badge for developers who build with AI. Every payment goes straight to you.
           </Reveal>
 
@@ -118,31 +117,31 @@ export function HomeHero({ creators }: { creators: CreatorChip[] }) {
           <div className="mt-10 grid items-center gap-8 md:mt-12 lg:grid-cols-[1fr_auto_1fr] [@media(max-height:720px)]:md:mt-6">
             <Piece className="justify-self-start max-lg:hidden lg:ml-[4%]" depth={0.6} rotate={4} delay={240}>
               <p className={LABEL}>Choose an amount</p>
-              <div className="mt-2.5 flex gap-1.5">
+              <div className="mt-3 flex gap-2">
                 {SUPPORT_BUNDLES.map((n) => (
                   <span
                     key={n}
-                    className={`${bundleTile("preview", n === SUPPORT_BUNDLES[1])} w-14 text-sm font-semibold tracking-[-0.02em] text-ink`}
+                    className={`${bundleTile("preview", n === SUPPORT_BUNDLES[1])} w-14 ${VALUE}`}
                   >
                     {n}M
                   </span>
                 ))}
               </div>
-              <p className={`mt-2.5 ${LABEL}`}>AI tokens</p>
+              <p className={`mt-3 ${LABEL}`}>AI tokens</p>
             </Piece>
             <Reveal afterLoad delay={480} className="w-full">
               <HeroCta creators={creators} />
             </Reveal>
             <Piece className="justify-self-end max-lg:hidden lg:mr-[4%]" depth={1.2} rotate={-4} delay={280}>
-              <div className="flex items-center gap-3 pr-2">
-                <svg viewBox="0 0 36 36" className="size-11 -rotate-90">
-                  <circle cx="18" cy="18" r="15" fill="none" className="stroke-hero-goal-track" strokeWidth="4" />
+              <div className="flex items-center gap-3">
+                <svg viewBox="0 0 36 36" className="size-10 -rotate-90">
+                  <circle cx="18" cy="18" r="15" fill="none" className="stroke-track" strokeWidth="4" />
                   <circle
                     cx="18"
                     cy="18"
                     r="15"
                     fill="none"
-                    className="stroke-hero-goal-fill"
+                    className="stroke-fuel"
                     strokeWidth="4"
                     strokeLinecap="round"
                     pathLength={100}

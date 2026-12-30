@@ -19,6 +19,8 @@ import { logError } from "./redact";
 import { reportError } from "./ops";
 
 export const DISCORD_GUILD_ID = "1575540719676817499";
+/** The team's channel that hears about articles waiting for review (src/lib/article-notices.ts). */
+export const DISCORD_REVIEW_CHANNEL_ID = "1587661231433580575";
 /** The channel with the role message; "Back to Discord" links go here. The button works in any channel of the server. */
 export const DISCORD_ROLE_CHANNEL_ID = "1578252118987382865";
 export const DISCORD_ROLE_CHANNEL_URL = `https://discord.com/channels/${DISCORD_GUILD_ID}/${DISCORD_ROLE_CHANNEL_ID}`;

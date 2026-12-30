@@ -49,11 +49,11 @@ src/
     page.tsx                 home page
     [username]/              public creator page, checkout action, thank-you page, link preview card
     onboarding/              guided setup, one step per route
-    dashboard/               creator dashboard: overview, analytics, settings, payments, account
-    admin/                   overview, reports, creators, payments, alerts, emails, README scan (ADMIN_GITHUB_IDS only)
+    dashboard/               creator dashboard: overview, analytics, settings, articles, payments, account
+    admin/                   overview, reports, articles, creators, payments, alerts, emails, README scan (ADMIN_GITHUB_IDS only)
     apply/, r/[code]/        where a page starts, and invite links
     leaderboard/             most-supported projects: all time, plus daily/weekly/monthly (opt-in)
-    blog/, about/, roadmap/  marketing pages; posts live in the `blog_posts` table
+    blog/, about/, roadmap/  marketing pages; posts live in the `blog_posts` table, creators' articles (blog/creators/) in `creator_articles`
     directory/               project directory: static listing (5 min) and dynamic, noindex search at directory/search
     terms/, privacy/, faq/   legal pages; the texts live in content/legal/en/*.md
     llms.txt/, sitemap.ts    search engine and AI assistant entry points
@@ -97,6 +97,7 @@ Key modules in `src/lib`:
 | `leaderboard.ts` | The leaderboard query: opted-in (`users.leaderboard_opt_in`), not hiding their numbers (`users.hide_support_numbers`), listable (`LISTABLE_SQL` in `seo.ts`), live-mode creators ranked by tokens of confirmed live support over rolling 24h / 7d / 30d / all-time windows, top 50, one grouped query per period served by `donations_paid_at`. Pages revalidate every 5 minutes. It shows only what the creator's page already shows (name, avatar, tokens, supporter count), never dollars. It ranks recorded support, not verified popularity: payers are not verified, so self-support can't be prevented |
 | `seo.ts` | Structured data and sitemap inputs |
 | `blog.ts`, `blog-store.ts`, `blog-cache.ts` | Blog format, the `blog_posts` table, and the 5-minute cache the pages read, refreshed when a post is published |
+| `articles.ts`, `article-rules.ts` | Articles by creators: drafts, the review queue at `/admin/articles`, and what is public. Only an admin can publish, and a published article goes back to a draft before it can be edited, so nothing unread is ever online. A published article is what gives the Writer badge |
 | `page-creator.ts` | The creator in a page's address, read once per request |
 | `legal/`, `consent.ts` | Legal values and copy, Terms acceptance and its version ([legal.md](legal.md)) |
 | `webhooks.ts`, `webhook-events.ts`, `webhook-url.ts`, `webhook-sign.ts`, `webhook-send.ts`, `webhook-delivery.ts` | Signed webhooks to creators' endpoints: enqueued by the confirming statement, SSRF-checked, sent by the minute worker ([webhooks.md](webhooks.md)) |

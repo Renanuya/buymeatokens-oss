@@ -627,6 +627,40 @@ CREATE TABLE IF NOT EXISTS repo_notices (
 CREATE INDEX IF NOT EXISTS repo_notices_owner ON repo_notices(owner_github_id) WHERE removed_at IS NULL;
 CREATE INDEX IF NOT EXISTS repo_notices_unchecked ON repo_notices(added_at) WHERE owner_kind IS NULL AND removed_at IS NULL;
 ALTER TABLE repo_notices ENABLE ROW LEVEL SECURITY;
+
+-- Articles creators write (src/lib/articles.ts). Only 'published' ones are public, and only an admin can publish.
+-- 'returned' is one an admin sent back or took down, with a note for its author. slug is the public address: set when
+-- it is first published and kept from then on. Articles go with their author's account.
+CREATE TABLE IF NOT EXISTS creator_articles (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  slug TEXT UNIQUE,
+  title TEXT NOT NULL,
+  summary TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'in_review', 'published', 'returned')),
+  note TEXT NOT NULL DEFAULT '',
+  created_at BIGINT NOT NULL,
+  updated_at BIGINT NOT NULL,
+  submitted_at BIGINT,
+  published_at BIGINT,
+  reviewed_at BIGINT,
+  CHECK (status <> 'published' OR (slug IS NOT NULL AND published_at IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS creator_articles_user ON creator_articles(user_id, updated_at DESC);
+CREATE INDEX IF NOT EXISTS creator_articles_status ON creator_articles(status, published_at DESC);
+ALTER TABLE creator_articles ENABLE ROW LEVEL SECURITY;
+
+-- Messages to the team's Discord channel about articles waiting for review (src/lib/article-notices.ts). One row per
+-- message, claimed before it is posted. up_to is the submitted_at of the newest article in it (Unix ms).
+CREATE TABLE IF NOT EXISTS article_review_posts (
+  up_to BIGINT PRIMARY KEY,
+  status TEXT NOT NULL CHECK (status IN ('sending', 'sent', 'failed', 'unknown')),
+  attempt_count INTEGER NOT NULL DEFAULT 1,
+  attempted_at BIGINT NOT NULL,
+  retry_at BIGINT
+);
+ALTER TABLE article_review_posts ENABLE ROW LEVEL SECURITY;
 `;
 
 export type Row = Record<string, unknown>;

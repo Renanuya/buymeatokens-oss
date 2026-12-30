@@ -1,5 +1,6 @@
 import { legalCopy } from "@/lib/legal/copy";
-import { SolidGlyph } from "./glyph";
+import { Message } from "./form-message";
+import { Notice } from "./ui/notice";
 import { TextLink } from "./ui/text-link";
 
 // The notices on payment screens. The words live in src/lib/legal/copy.ts; these only place them.
@@ -9,22 +10,21 @@ import { TextLink } from "./ui/text-link";
 export function CreatorPaymentNotice({ className = "" }: { className?: string }) {
   const copy = legalCopy();
   return (
-    <div className={`flex items-start gap-3 rounded-xl border border-line bg-surface px-4 py-3.5 text-sm leading-relaxed ${className}`}>
-      <SolidGlyph name="info" className="mt-0.5 size-4 shrink-0 text-accent-text" />
-      <p className="min-w-0 text-ink/80">
+    <Notice className={className}>
+      <p className="text-muted">
         {copy.creatorPaymentNotice}{" "}
         <TextLink look="inline" href="/faq/taxes" className="whitespace-nowrap">
           {copy.taxesFaqLink}
         </TextLink>
       </p>
-    </div>
+    </Notice>
   );
 }
 
 /** Next to the pay button on a creator's page. */
 export function SupporterPaymentNotice({ className = "" }: { className?: string }) {
   return (
-    <p className={`text-balance text-center text-[12px] leading-relaxed text-muted ${className}`}>
+    <p className={`text-balance text-center text-xs leading-relaxed text-muted ${className}`}>
       {legalCopy().supporterPaymentNotice}
     </p>
   );
@@ -33,12 +33,8 @@ export function SupporterPaymentNotice({ className = "" }: { className?: string 
 /** Next to a USDC address: Base only. */
 export function UsdcNetworkWarning({ className = "" }: { className?: string }) {
   return (
-    <p
-      role="note"
-      className={`flex items-start gap-2 rounded-lg border border-warning-border bg-warning-surface px-3 py-2.5 text-[12px] leading-relaxed text-warning-strong ${className}`}
-    >
-      <SolidGlyph name="info" className="mt-px size-3.5 shrink-0 text-warning-icon" />
-      <span>{legalCopy().usdcNetworkWarning}</span>
-    </p>
+    <Message tone="warning" className={className}>
+      <p role="note">{legalCopy().usdcNetworkWarning}</p>
+    </Message>
   );
 }

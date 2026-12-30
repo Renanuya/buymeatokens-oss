@@ -1,42 +1,30 @@
-import Link from "next/link";
-import { SolidGlyph } from "./glyph";
+import { Badge } from "./ui/badge";
 
 export function EarlySupporterBadge({ grantedAt }: { grantedAt: number | null }) {
   if (grantedAt === null) return null;
-
-  return (
-    <Link
-      href="/about#lifetime-free"
-      title="Joined as a creator during early access. Lifetime free access."
-      className="early-supporter-badge inline-flex items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 font-sans text-xs font-semibold tracking-normal"
-    >
-      <SolidGlyph name="award" className="size-4 shrink-0" />
-      <span>Early supporter</span>
-    </Link>
-  );
+  return <Badge tone="foil" icon="award" href="/about#lifetime-free" title="Joined as a creator during early access. Lifetime free access.">Early supporter</Badge>;
 }
 
 /** For creators who helped build buymeatokens with commits to the open-source repo. */
 export function ContributorBadge({ show }: { show: boolean }) {
   if (!show) return null;
-  return (
-    <span
-      title="Helped build buymeatokens with code in the open-source repo."
-      className="contributor-badge inline-flex cursor-default items-center gap-1.5 rounded-full border border-transparent px-3 py-1.5 font-sans text-xs font-semibold tracking-normal"
-    >
-      <SolidGlyph name="commit" className="size-4 shrink-0" />
-      <span>Contributor</span>
-    </span>
-  );
+  return <Badge tone="night" icon="commit" title="Helped build buymeatokens with code in the open-source repo.">Contributor</Badge>;
+}
+
+/** For creators with at least one published article (src/lib/articles.ts). */
+export function WriterBadge({ show }: { show: boolean }) {
+  if (!show) return null;
+  return <Badge tone="lilac" icon="pencil" title="Shares what they learned in articles on buymeatokens.">Writer</Badge>;
 }
 
 /** Every badge a creator has earned, in one row. Early supporter first; later badges follow. */
-export function CreatorBadges({ lifetimeFreeAt, contributor }: { lifetimeFreeAt: number | null; contributor: boolean }) {
-  if (lifetimeFreeAt === null && !contributor) return null;
+export function CreatorBadges({ lifetimeFreeAt, contributor, writer }: { lifetimeFreeAt: number | null; contributor: boolean; writer: boolean }) {
+  if (lifetimeFreeAt === null && !contributor && !writer) return null;
   return (
     <div className="flex flex-wrap items-center gap-2" aria-label="Badges">
       <EarlySupporterBadge grantedAt={lifetimeFreeAt} />
       <ContributorBadge show={contributor} />
+      <WriterBadge show={writer} />
     </div>
   );
 }

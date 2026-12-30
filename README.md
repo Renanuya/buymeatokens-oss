@@ -13,6 +13,10 @@ A support page and README badge for developers who build with AI. Payments go st
 <a href="https://discord.gg/CbaChQphmW"><picture><source media="(max-width: 480px) and (prefers-color-scheme: dark)" srcset=".github/assets/readme/button-discord-phone-dark.webp"><source media="(max-width: 480px)" srcset=".github/assets/readme/button-discord-phone-light.webp"><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/button-discord-dark.webp"><img src=".github/assets/readme/button-discord-light.webp" height="36" alt="Discord"></picture></a>
 </p>
 
+> [!NOTE]
+> **Update, December 2026:** new logo, dark theme, guided setup and a new dashboard. [Watch the video](https://youtu.be/xzsFuAPRBLM)
+> or read the [changelog](docs/CHANGELOG.md). Thank you to everyone who helped.
+
 ## Add it to your README
 
 Create a page at [buymeatokens.com](https://buymeatokens.com), then paste this and change `you` to your page name:

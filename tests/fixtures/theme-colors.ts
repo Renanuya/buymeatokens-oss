@@ -6,23 +6,33 @@ export const SCHEMES = ["light", "dark"] as const;
 export type Scheme = (typeof SCHEMES)[number];
 
 const css = readFileSync(new URL("../../src/app/theme.css", import.meta.url), "utf8");
-const HEX = "#[0-9a-f]{6}|#[0-9a-f]{3}";
 const sixDigits = (hex: string) => (hex.length === 4 ? "#" + [...hex.slice(1)].map((c) => c + c).join("") : hex);
+const block = (selector: string) => {
+  const start = css.indexOf(`\n${selector} {`);
+  if (start < 0) throw new Error(`No rule for ${selector}`);
+  return css.slice(start, css.indexOf("\n}", start));
+};
 
-/** A `--color-*` token in one theme: `light-dark(#fff, #080808)`, or one value for both. */
-export function token(name: string, scheme: Scheme): string {
-  const found = css.match(new RegExp(`--color-${name}:\\s*(?:light-dark\\((${HEX}),\\s*(${HEX})\\)|(${HEX}));`, "i"));
-  if (!found) throw new Error(`No plain color for --color-${name}`);
-  return sixDigits(found[3] ?? found[scheme === "light" ? 1 : 2]);
+/**
+ * A `--color-*` token in one theme, followed through `var()` and `light-dark()`. `inside` reads it as a piece with
+ * values of its own does: a night card (".on-night") or a README preview (".preview-light").
+ */
+export function token(name: string, scheme: Scheme, inside?: ".on-night" | ".preview-light"): string {
+  const find = (rules: string) => rules.match(new RegExp(`--color-${name}:\\s*([^;]+);`))?.[1];
+  const value = (inside && find(block(inside))) ?? find(css);
+  const [, light, dark] = value?.match(/^light-dark\((.+?), ([^,]+)\)$/) ?? [];
+  const picked = (light ? (scheme === "light" ? light : dark) : value) ?? "";
+  const alias = picked.match(/^var\(--color-([a-z-]+)\)$/)?.[1];
+  if (alias) return token(alias, scheme, inside);
+  if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(picked)) throw new Error(`No plain color for --color-${name}`);
+  return sixDigits(picked);
 }
 
-/** The background a payment card part gets in the dark theme, such as `.support-card-field`. */
-export function darkCardBackground(className: string): string {
-  const start = css.indexOf(`\n.${className} {`);
-  const rule = start < 0 ? "" : css.slice(start, css.indexOf("\n}", start));
-  const found = rule.match(new RegExp(`@variant dark-theme \\{[^}]*background-color: (${HEX});`, "i"));
-  if (!found) throw new Error(`No dark background for .${className}`);
-  return sixDigits(found[1]);
+/** The background a payment card part gets in the dark theme, such as `.support-card-tile:hover`. */
+export function darkCardBackground(selector: string): string {
+  const name = block(`.${selector}`).match(/@variant dark-theme \{[^}]*background-color: var\(--color-([a-z-]+)\);/)?.[1];
+  if (!name) throw new Error(`No dark background for .${selector}`);
+  return token(name, "dark");
 }
 
 function luminance(hex: string): number {

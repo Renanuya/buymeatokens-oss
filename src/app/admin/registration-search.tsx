@@ -33,7 +33,7 @@ export function RegistrationSearch({ filters, views }: { filters: RegistrationFi
   return (
     // Clear is a link within the page, which keeps the form as it is. A new key starts it again with the new values.
     <form key={registrationsHref(filters)} action="/admin/creators" role="search" className="grid w-full grid-cols-2 items-center gap-2 sm:flex sm:w-auto">
-      <div className="col-span-2 sm:w-64">
+      <div className="col-span-2 sm:w-72">
         <Input
           type="search"
           name="q"

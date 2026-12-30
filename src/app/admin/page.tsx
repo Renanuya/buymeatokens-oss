@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import { IconTile } from "@/components/ui/icon-tile";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { TabLinks } from "@/components/ui/tab-links";
 import { TextLink } from "@/components/ui/text-link";
 import { isAdmin } from "@/lib/access";
 import { ALL_PAYMENTS, adminOverview, listPayments, overviewRange } from "@/lib/admin-panel";
+import { articlesToReview } from "@/lib/articles";
 import { ALL_REGISTRATIONS, creatorsWithoutConsent, registrationOverview, type MissingStep } from "@/lib/creator-activity";
 import { first, formatUsd } from "@/lib/format";
 import { TERMS_VERSION } from "@/lib/legal/config";
@@ -29,12 +31,13 @@ const number = (n: number) => n.toLocaleString("en-US");
 export default async function AdminHomePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (!isAdmin(await getCurrentUser())) notFound();
   const range = overviewRange(first((await searchParams).range));
-  const [overview, creators, withoutConsent, latest, reports] = await Promise.all([
+  const [overview, creators, withoutConsent, latest, reports, articles] = await Promise.all([
     adminOverview(range),
     registrationOverview(),
     creatorsWithoutConsent(TERMS_VERSION),
     listPayments(ALL_PAYMENTS, 1, LATEST_SHOWN),
     openReportCount(),
+    articlesToReview(),
   ]);
   const { stats, missing } = creators;
   const list = (step: MissingStep) => registrationsHref({ ...ALL_REGISTRATIONS, missing: step });
@@ -42,6 +45,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
   // What someone should look at, most urgent first. A line with nothing in it is left out.
   const attention: { n: number; title: string; line: string; href: string; icon: SolidGlyphName }[] = [
     { n: reports, title: some(reports, "report to review", "reports to review"), line: "Visitors told us something is wrong", href: "/admin/reports", icon: "flag" },
+    { n: articles, title: some(articles, "article to review", "articles to review"), line: "Written by creators, waiting to be published", href: "/admin/articles", icon: "text" },
     { n: overview.alerts, title: some(overview.alerts, "alert", "alerts"), line: "Server errors and payment problems this week", href: "/admin/alerts", icon: "alert" },
     { n: missing.email, title: some(missing.email, "creator we can't email", "creators we can't email"), line: "An automatic email failed", href: list("email"), icon: "at-sign" },
     { n: missing.webhook, title: some(missing.webhook, "creator with a webhook off", "creators with a webhook off"), line: "It was switched off or kept failing", href: list("webhook"), icon: "link" },
@@ -65,13 +69,13 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
             <ul className="divide-y divide-line">
               {open.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-tile focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6">
-                    <IconTile size="sm" tone="soft"><SolidGlyph name={item.icon} className="size-4" /></IconTile>
+                  <Link href={item.href} className="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-tile focus-visible:-outline-offset-2 sm:px-6">
+                    <IconTile size="sm" tone="soft"><SolidGlyph name={item.icon} /></IconTile>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{item.title}</span>
-                      <span className="block text-muted">{item.line}</span>
+                      <span className="block text-note leading-5 text-muted">{item.line}</span>
                     </span>
-                    <SolidGlyph name="arrow-right" className="size-3.5 shrink-0 text-muted" />
+                    <SolidGlyph name="arrow-right" className="size-3 shrink-0 text-muted" />
                   </Link>
                 </li>
               ))}
@@ -84,16 +88,14 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
         </SectionCard>
         <SectionCard title="Top creators" className="lg:col-span-5" more={<TextLink look="quiet" href={registrationsHref({ ...ALL_REGISTRATIONS, sort: "received" })}>See all</TextLink>}>
           {overview.top.length ? (
-            <ol className="py-2">
+            <ol className="divide-y divide-line">
               {overview.top.map((creator) => (
                 <li key={creator.id}>
-                  <Link href={`/admin/creators/${encodeURIComponent(creator.id)}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-5 py-2.5 text-sm transition-colors hover:bg-tile focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6">
-                    <Avatar name={creator.name} url={creator.avatarUrl} className="row-span-2 size-9 text-xs" />
+                  <Link href={`/admin/creators/${encodeURIComponent(creator.id)}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-5 py-3 text-sm transition-colors hover:bg-tile focus-visible:-outline-offset-2 sm:px-6">
+                    <Avatar name={creator.name} url={creator.avatarUrl} size="sm" className="row-span-2" />
                     <span className="truncate font-semibold">{creator.name}</span>
                     <span className="font-semibold tabular-nums">{formatUsd(creator.cents)}</span>
-                    <span aria-hidden className="col-span-2 h-1.5 overflow-hidden rounded-full bg-tile">
-                      <span className="block h-full rounded-full bg-chart-fill" style={{ width: `${(creator.cents / best) * 100}%` }} />
-                    </span>
+                    <ProgressBar aria-hidden percent={(creator.cents / best) * 100} className="col-span-2" />
                   </Link>
                 </li>
               ))}

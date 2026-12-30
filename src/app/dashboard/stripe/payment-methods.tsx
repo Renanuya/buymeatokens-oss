@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { PaymentMark } from "@/components/glyph";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { PaymentMark, SolidGlyph } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Dialog } from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/dialog";
+import { IconTile } from "@/components/ui/icon-tile";
 import { Status } from "@/components/ui/status";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { disconnectStripeAction, removePaypalEmailAction, removeUsdcAddressAction } from "../actions";
@@ -70,15 +71,13 @@ function MethodRow({
   return (
     <li id={method} className="scroll-mt-6">
       {/* On the narrowest phones the detail gets the row's whole width, under the button: an email needs it. */}
-      <div className="flex items-center gap-x-3.5 gap-y-2 px-4 py-4 max-xs:flex-wrap sm:px-5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-line">
-          <PaymentMark method={method} className={`size-5 ${color}`} />
-        </span>
+      <div className="flex items-center gap-x-3 gap-y-2 px-4 py-4 max-xs:flex-wrap sm:px-5">
+        <IconTile size="sm" tone="quiet"><PaymentMark method={method} className={`size-4 ${color}`} /></IconTile>
         <div className="min-w-0 flex-1 max-xs:contents">
-          <div className="flex flex-wrap items-center gap-x-2.5 max-xs:min-w-0 max-xs:flex-1">
-            <h2 className="text-lead font-semibold">{title}</h2>
-            <span className="inline-flex items-center gap-1.5 text-xs text-muted">
-              <Status state={look.dot} className="scale-75" />
+          <div className="flex flex-wrap items-center gap-x-3 max-xs:min-w-0 max-xs:flex-1">
+            <h2 className="text-sm font-semibold">{title}</h2>
+            <span className="inline-flex items-center gap-1.5 text-note text-muted">
+              <Status state={look.dot} />
               {look.state}
             </span>
           </div>
@@ -88,19 +87,19 @@ function MethodRow({
           <Button
             id={`${method}-toggle`}
             look={main ? "primary" : "secondary"}
-            size="sm"
+            size="xs"
             type="button"
             aria-label={`${open ? "Close" : action} ${title}`}
             aria-expanded={open}
             aria-controls={`${method}-settings`}
             onClick={(event) => onToggle(event.currentTarget)}
-            className="w-21 shrink-0"
+            className="w-18 shrink-0"
           >
             {open ? "Close" : action}
           </Button>
         )}
       </div>
-      {look.reason && <p className="-mt-1 px-4 pb-4 text-note sm:-mt-3 leading-snug text-pretty text-muted sm:px-5 sm:pl-18.5">{look.reason}</p>}
+      {look.reason && <p className="-mt-1 px-4 pb-4 text-note sm:-mt-3 leading-snug text-pretty text-muted sm:px-5 sm:pl-17">{look.reason}</p>}
       {action && (
         // Closed settings stay in the page, so anything typed is still there when they open again.
         <div id={`${method}-settings`} className={`expand ${styles.panel}`} data-open={open ? "" : undefined} inert={!open}>
@@ -115,21 +114,9 @@ function MethodRow({
 
 type Question = { title: string; body: string; yes: string };
 
-/** Asks before something that can't be brought back is removed. Cancel comes first, so Enter on opening changes nothing. */
-export function RemoveDialog({ question, onAnswer }: { question: Question; onAnswer: (yes: boolean) => void }) {
-  const id = useId();
-  return (
-    <Dialog aria-labelledby={`${id}-title`} aria-describedby={`${id}-body`} onClose={() => onAnswer(false)} className="max-w-sm">
-      <div className="p-5 sm:p-6">
-        <h2 id={`${id}-title`} className="font-display text-xl font-semibold tracking-heading">{question.title}</h2>
-        <p id={`${id}-body`} className="mt-2 text-sm leading-relaxed text-muted">{question.body}</p>
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <Button look="ghost" size="sm" type="button" onClick={() => onAnswer(false)}>Cancel</Button>
-          <Button look="danger" size="sm" type="button" onClick={() => onAnswer(true)}>{question.yes}</Button>
-        </div>
-      </div>
-    </Dialog>
-  );
+/** Asks before something that can't be brought back is removed. */
+export function RemoveDialog({ question: { body, ...copy }, onAnswer }: { question: Question; onAnswer: (yes: boolean) => void }) {
+  return <ConfirmDialog {...copy} onAnswer={onAnswer}>{body}</ConfirmDialog>;
 }
 
 /** Turns a method off. With a `question` it asks first, for what the creator can't simply type in again. */
@@ -177,8 +164,11 @@ function StripeSettings({ stripe, guide, onSaved, onActivity }: { stripe: Stripe
       {folded ? (
         <div className="space-y-2 text-note leading-relaxed text-muted">
           <p>Use a restricted key with Checkout Sessions set to Write and everything else set to None.</p>
-          <details>
-            <summary className="link-quiet w-fit cursor-pointer">How to create a new key</summary>
+          <details className="group">
+            <summary className="link-quiet flex w-fit cursor-pointer list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden">
+              How to create a new key
+              <SolidGlyph name="chevron-down" className="size-3 transition group-open:rotate-180" />
+            </summary>
             <div className="mt-4">{guide}</div>
           </details>
         </div>
@@ -187,7 +177,7 @@ function StripeSettings({ stripe, guide, onSaved, onActivity }: { stripe: Stripe
       )}
       <div>
         <StripeKeyForm connected={stripe !== null} onSaved={onSaved} onActivity={onActivity} />
-        <p className="mt-1.5 text-xs leading-relaxed text-muted">Availability and payout times depend on Stripe and your country.</p>
+        <p className="hint">Availability and payout times depend on Stripe and your country.</p>
       </div>
       {stripe && (
         <TurnOff

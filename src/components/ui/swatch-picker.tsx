@@ -32,7 +32,7 @@ export function SwatchPicker<T extends string>({ label, value, options, colors, 
           aria-label={o.label}
           title={o.label}
           onClick={() => onChange(o.key)}
-          className={`size-7 @2xs:size-8 rounded-full p-1 ring-2 transition-shadow motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus ${value === o.key ? "ring-selected-edge" : "ring-transparent hover:ring-ink/15"}`}
+          className={`size-7 @2xs:size-8 rounded-full p-1 ring-2 transition-shadow motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus ${value === o.key ? "ring-selected-edge" : "ring-transparent hover:ring-button-hover-edge"}`}
         >
           <span className={`block size-full rounded-full ${o.ring ?? ""}`} style={{ backgroundColor: colors[o.key] }} />
         </button>

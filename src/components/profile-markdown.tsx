@@ -3,7 +3,7 @@ import Markdown from "react-markdown";
 /** Shared by the editor preview and the public page. Raw HTML is never rendered. */
 export function ProfileMarkdown({ children }: { children: string }) {
   return (
-    <div className="profile-markdown min-w-0 break-words leading-relaxed text-ink/75 [overflow-wrap:anywhere]">
+    <div className="profile-markdown min-w-0 break-words leading-relaxed text-prose [overflow-wrap:anywhere]">
       <Markdown
         skipHtml
         components={{

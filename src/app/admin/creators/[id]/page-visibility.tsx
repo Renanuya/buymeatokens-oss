@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useId, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { useFreshAnswer } from "@/components/use-fresh-answer";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog, DIALOG_BODY, DialogActions } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/field";
+import { Heading } from "@/components/ui/heading";
 import { setPageHiddenAction } from "../../actions";
 
 type Props = { userId: string; name: string; reasonMax: number };
@@ -33,13 +34,16 @@ function HidePage({ userId, name, reasonMax }: Props) {
   const [state, action, pending] = useActionState(setPageHiddenAction, {});
   const { answer, onInput } = useFreshAnswer(state);
   const title = useId();
+  const reason = useRef<HTMLInputElement>(null);
+  // In a low window the form scrolls, and the browser would focus the form instead of its first field.
+  useEffect(() => { if (open) reason.current?.focus(); }, [open]);
   return (
     <>
       <Button look="secondary" size="sm" type="button" onClick={() => setOpen(true)}>Hide page</Button>
       {open && (
         <Dialog onClose={() => !pending && setOpen(false)} aria-labelledby={title} className="max-w-md">
-          <form action={action} onInput={onInput} className="p-6">
-            <h2 id={title} className="text-lg font-semibold">Hide {name}&apos;s page?</h2>
+          <form action={action} onInput={onInput} className={DIALOG_BODY}>
+            <Heading id={title} size="card">Hide {name}&apos;s page?</Heading>
             <p className="mt-2 text-sm leading-relaxed text-muted">
               Visitors get &quot;not found&quot; and can&apos;t pay there. It also leaves the directory, the leaderboard and the sitemap. The
               creator sees in their dashboard that it is offline. You can put it back at any time.
@@ -48,14 +52,14 @@ function HidePage({ userId, name, reasonMax }: Props) {
             <input type="hidden" name="hide" value="1" />
             <div className="mt-4">
               <Field id="hide-reason" label="Reason" hint="Only admins see this.">
-                {(control) => <Input {...control} name="reason" maxLength={reasonMax} required autoComplete="off" />}
+                {(control) => <Input {...control} ref={reason} name="reason" maxLength={reasonMax} required autoComplete="off" />}
               </Field>
             </div>
-            <FormMessage state={answer} className="mt-3" />
-            <div className="mt-5 flex flex-wrap justify-end gap-2">
-              <Button look="ghost" size="md" type="button" disabled={pending} onClick={() => setOpen(false)}>Cancel</Button>
-              <SubmitButton look="danger" size="md" pendingText="Hiding…">Hide page</SubmitButton>
-            </div>
+            <FormMessage state={answer} className="mt-2" />
+            <DialogActions>
+              <Button look="ghost" size="sm" type="button" disabled={pending} onClick={() => setOpen(false)}>Cancel</Button>
+              <SubmitButton look="danger" size="sm" pendingText="Hiding…">Hide page</SubmitButton>
+            </DialogActions>
           </form>
         </Dialog>
       )}

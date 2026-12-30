@@ -5,6 +5,8 @@ import { draftWithAiAction, type DraftResult } from "@/app/draft-actions";
 import { SolidGlyph, Spinner } from "@/components/glyph";
 import { Message } from "@/components/form-message";
 import type { DraftField } from "@/lib/ai-draft";
+import { Chip } from "@/components/ui/chip";
+import { TextButton } from "@/components/ui/text-link";
 
 /** Where "Write with AI" reads from. Leave it out to hide the button (AI drafts off). `projectUrl` can be empty or not GitHub: the server then writes from the saved project details. */
 export type AiDraftSource = { projectUrl: string };
@@ -80,7 +82,7 @@ type AiDraft = ReturnType<typeof useAiDraft>;
 
 export function AiDraftButton({ ai, onStart }: { ai: AiDraft; onStart?: () => void }) {
   return (
-    <button
+    <Chip
       type="button"
       disabled={ai.busy}
       onClick={() => {
@@ -89,14 +91,14 @@ export function AiDraftButton({ ai, onStart }: { ai: AiDraft; onStart?: () => vo
       }}
       title="Drafts this from your repo's README, or from your project details"
       // As wide as its resting label, so a shorter one never moves it to another line on a phone.
-      className="group inline-flex h-7 min-w-29 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-lilac-soft px-2.5 text-xs font-semibold text-accent-text transition duration-200 hover:bg-lilac/70 hover:text-ink disabled:cursor-default disabled:hover:bg-lilac-soft disabled:hover:text-accent-text"
+      className="group min-w-32 shrink-0 justify-center"
     >
       {ai.status === "reading" ? (
-        <Spinner className="size-3.5" />
+        <Spinner className="size-3" />
       ) : (
         <SolidGlyph
           name="sparkles"
-          className={`size-3.5 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110 ${ai.status === "writing" ? "animate-pulse" : ""}`}
+          className={`size-3 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110 ${ai.status === "writing" ? "animate-pulse" : ""}`}
         />
       )}
       <span aria-live="polite">
@@ -110,7 +112,7 @@ export function AiDraftButton({ ai, onStart }: { ai: AiDraft; onStart?: () => vo
           "Write with AI"
         )}
       </span>
-    </button>
+    </Chip>
   );
 }
 
@@ -128,13 +130,9 @@ export function AiDraftNote({ ai }: { ai: AiDraft }) {
       {ai.drafted.previous !== null && !ai.busy && (
         <>
           {" "}
-          <button
-            type="button"
-            onClick={ai.undo}
-            className="font-semibold text-ink underline decoration-ink/25 underline-offset-2 hover:decoration-ink"
-          >
+          <TextButton look="inline" type="button" onClick={ai.undo}>
             Undo
-          </button>
+          </TextButton>
         </>
       )}
     </>
