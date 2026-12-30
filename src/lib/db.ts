@@ -650,6 +650,17 @@ CREATE TABLE IF NOT EXISTS creator_articles (
 CREATE INDEX IF NOT EXISTS creator_articles_user ON creator_articles(user_id, updated_at DESC);
 CREATE INDEX IF NOT EXISTS creator_articles_status ON creator_articles(status, published_at DESC);
 ALTER TABLE creator_articles ENABLE ROW LEVEL SECURITY;
+
+-- Messages to the team's Discord channel about articles waiting for review (src/lib/article-notices.ts). One row per
+-- message, claimed before it is posted. up_to is the submitted_at of the newest article in it (Unix ms).
+CREATE TABLE IF NOT EXISTS article_review_posts (
+  up_to BIGINT PRIMARY KEY,
+  status TEXT NOT NULL CHECK (status IN ('sending', 'sent', 'failed', 'unknown')),
+  attempt_count INTEGER NOT NULL DEFAULT 1,
+  attempted_at BIGINT NOT NULL,
+  retry_at BIGINT
+);
+ALTER TABLE article_review_posts ENABLE ROW LEVEL SECURITY;
 `;
 
 export type Row = Record<string, unknown>;
