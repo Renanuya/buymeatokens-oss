@@ -66,6 +66,12 @@ export function shortName(displayName: string): string {
   return !first || /^(the|a|an)$/i.test(first) ? name : first;
 }
 
+/** Whether text already ends like a sentence does: "Ali U.", "Yahoo!", "Who?", "To be…". */
+export const endsSentence = (text: string): boolean => /[.!?…]\s*$/.test(text);
+
+/** A name as a heading ends it: "Ada" -> "Ada.", but "Ali U." and "Yahoo!" stay as they are. */
+export const withPeriod = (name: string): string => (endsSentence(name) ? name : `${name}.`);
+
 /** 950 -> "950", 14235 -> "14.2k", 1200000 -> "1.2m". */
 export function compactNumber(n: number): string {
   if (n < 1000) return String(n);
