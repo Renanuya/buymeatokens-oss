@@ -7,7 +7,6 @@ import { ReadmeTools } from "@/components/readme-tools";
 import { CreatorBadges } from "@/components/early-supporter-badge";
 import { EmptyState } from "@/components/empty-state";
 import { EarningsCard } from "./earnings-card";
-import { AlertsCard } from "./alerts-card";
 import { RepoNotices } from "./repo-notices";
 import { SolidGlyph, PaymentMark } from "@/components/glyph";
 import { ArrowUpRight } from "@/components/icons";
@@ -91,17 +90,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     },
   ];
 
-  // Few supporters make a short list: Stream alerts goes under it, so the card isn't a tall empty box beside the stack.
-  const shortList = recent.length < RECENT_SHOWN;
-  const alerts = (
-    <Reveal delay={285} className={shortList ? "lg:col-span-7 lg:col-start-1 lg:row-start-3" : ""}>
-      <Card inset="standard">
-        <CardHead title="Stream alerts" />
-        <AlertsCard enabled={user.alertsEnabled} />
-      </Card>
-    </Reveal>
-  );
-
   return (
     <div className="space-y-4">
       {/* The creator's badges sit under their name, as on their page. */}
@@ -163,8 +151,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       <BillingBanner state={planState(user)} />
 
-      {/* The earnings chart grows to match the goal and sharing cards. A full Recent support list keeps its own height. */}
-      <div className={`grid grid-cols-1 gap-4 lg:grid-cols-12 ${shortList ? "lg:grid-rows-[auto_1fr_auto]" : ""}`}>
+      {/* The cards in each row grow to match the taller side, so both columns end together. */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <Reveal delay={60} className="flex flex-col lg:col-span-7">
           <EarningsCard history={history} lifetime={stats} now={Date.now()} />
           {mode === "test" && user.stripeKeyEnc && (
@@ -234,7 +222,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
 
         <Reveal delay={120} className="lg:col-span-7">
-          <Card inset="standard" className={`flex flex-col ${shortList ? "h-full" : ""}`.trimEnd()}>
+          <Card inset="standard" className="flex h-full flex-col">
             <CardHead title="Recent support" id="recent-support" className={LINKED_HEAD}>
               <TextLink look="quiet" href={`/${username}#supporters`} className="inline-flex items-center gap-1">
                 See on your page <ArrowUpRight />
@@ -276,7 +264,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             )}
           </Card>
         </Reveal>
-        <div className={`flex flex-col gap-4 lg:col-span-5 [&>:last-child]:flex-1 ${shortList ? "lg:row-span-2" : ""}`}>
+        <div className="flex flex-col gap-4 lg:col-span-5 [&>:last-child]:flex-1">
           <Reveal delay={210}>
             <Card inset="standard">
               <CardHead title="Payments"><TextLink look="quiet" href="/dashboard/stripe">Manage</TextLink></CardHead>
@@ -326,10 +314,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               />
             </Card>
           </Reveal>
-
-          {!shortList && alerts}
         </div>
-        {shortList && alerts}
       </div>
     </div>
   );

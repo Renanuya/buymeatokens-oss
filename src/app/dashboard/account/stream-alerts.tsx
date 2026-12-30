@@ -6,7 +6,7 @@ import { CopyIconButton } from "@/components/ui/copy-button";
 import { Message } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
-import { disableAlertsAction, enableAlertsAction } from "./actions";
+import { disableAlertsAction, enableAlertsAction } from "../actions";
 
 const QUESTIONS = {
   regenerate: { title: "Make a new URL?", body: "The current one stops working.", yes: "Make a new URL", look: "primary" },
@@ -23,7 +23,7 @@ export function AlertsQuestion({ kind, onAnswer }: { kind: keyof typeof QUESTION
  * Stream alerts: a private URL for an OBS or Streamlabs browser source. Only a hash of it is stored, so the URL is
  * shown once, right after it is made.
  */
-export function AlertsCard({ enabled }: { enabled: boolean }) {
+export function StreamAlerts({ enabled }: { enabled: boolean }) {
   const [url, setUrl] = useState<string | null>(null);
   const [question, setQuestion] = useState<keyof typeof QUESTIONS | null>(null);
   const [failed, setFailed] = useState(false);
@@ -58,10 +58,10 @@ export function AlertsCard({ enabled }: { enabled: boolean }) {
   }, [pending]);
 
   return (
-    <div className="mt-2 space-y-4">
+    <div className="space-y-4">
       <p className="text-sm text-muted">
-        Show new support on your stream. Add the URL as a browser source in OBS or Streamlabs. Anyone with it can see your
-        incoming support, so keep it private.
+        Add the URL as a browser source in OBS or Streamlabs. Anyone with it can see your incoming support, so keep it
+        private.
       </p>
       {enabled && url && (
         <div>

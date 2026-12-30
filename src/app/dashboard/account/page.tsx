@@ -21,6 +21,7 @@ import { DiscordWebhookForm } from "./discord-webhook-form";
 import { LeaderboardToggle } from "./leaderboard-toggle";
 import { PaymentHistory } from "./payment-history";
 import { OpeningRow, SettingRow, SettingsGroup } from "./settings-rows";
+import { StreamAlerts } from "./stream-alerts";
 import { SupportEmailToggle } from "./support-email-toggle";
 import { WebhookEndpoints } from "./webhook-endpoints";
 
@@ -69,6 +70,15 @@ export default async function AccountPage() {
           action={discordHint ? "Change" : "Connect"}
         >
           <DiscordWebhookForm hint={discordHint} />
+        </OpeningRow>
+        <OpeningRow
+          id="stream-alerts"
+          title="Stream alerts"
+          status={user.alertsEnabled && <><Status state="on" /> On</>}
+          line="Shows new support on your stream, in OBS or Streamlabs."
+          action={user.alertsEnabled ? "Change" : "Set up"}
+        >
+          <StreamAlerts enabled={user.alertsEnabled} />
         </OpeningRow>
       </SettingsGroup>
 

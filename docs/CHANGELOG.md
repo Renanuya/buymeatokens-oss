@@ -69,6 +69,7 @@ this thank you is for you too.
 
 ### Changed
 
+- **Stream alerts moved to the Account tab,** under *Notifications*. Both columns of the Overview now end at the same height.
 - **Everything takes its look from the design system.** Text sizes, corners, shadows, icons, buttons, fields, menus, badges
   and notices that were written by hand now use the shared parts and steps ([design-system.md](design-system.md)), on every
   screen, the blog included, and in the emails, the website button, the supporter wall and link previews. Icons are 12, 16
