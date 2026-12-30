@@ -8,9 +8,8 @@ import { CSP_HEADER, scriptPolicy } from "@/lib/csp";
 export function proxy(request: NextRequest) {
   const policy = scriptPolicy(btoa(crypto.randomUUID()));
   const headers = new Headers(request.headers);
-  // Next.js looks at the enforced header first, so one a visitor sends must not take the nonce's place.
-  headers.delete("Content-Security-Policy");
-  headers.set(CSP_HEADER, policy);
+  // Only Next.js sees this one. It has to be the enforced name: on Vercel the report-only one gave the page no nonce.
+  headers.set("Content-Security-Policy", policy);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set(CSP_HEADER, policy);
   return response;

@@ -41,8 +41,8 @@ describe("script policy", () => {
       proxy(new NextRequest("https://buymeatokens.com/maker", { headers: { "Content-Security-Policy": "script-src 'nonce-mine'" } })));
     const policy = first.headers.get(CSP_HEADER)!;
     expect(policy).toMatch(/'nonce-[A-Za-z0-9+/=]{20,}'/);
-    expect(first.headers.get(`x-middleware-request-${CSP_HEADER.toLowerCase()}`)).toBe(policy);
-    expect(first.headers.get("x-middleware-request-content-security-policy")).toBeNull();
+    expect(first.headers.get("x-middleware-request-content-security-policy")).toBe(policy);
+    expect(first.headers.get("Content-Security-Policy")).toBeNull(); // the visitor's browser must not enforce it
     expect(second.headers.get(CSP_HEADER)).not.toBe(policy);
   });
 
