@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isAdmin } from "@/lib/access";
 import { getCurrentUser } from "@/lib/session";
-import { REASON_MAX, hidePages, removeSupporterText, setPageHidden } from "@/lib/admin-panel";
+import { REASON_MAX, hidePages, removeSupporterText, setLookOff, setPageHidden } from "@/lib/admin-panel";
 import { REGISTRATIONS_PAGE_SIZE } from "@/lib/creator-activity";
 import { sendCreatorEmailTest, type CreatorEmailKind } from "@/lib/creator-emails";
 import type { ActionState } from "@/components/form-message";
@@ -27,6 +27,19 @@ export async function setPageHiddenAction(_prev: ActionState, form: FormData): P
   creatorChanged();
   if (!changed) return { error: hide ? "This page is already hidden, or doesn't exist." : "This page is already online, or doesn't exist." };
   return { message: hide ? "The page is hidden." : "The page is online again." };
+}
+
+/** Switches a creator's own look off, with a reason, or back on. The page stays online either way. */
+export async function setLookOffAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const off = form.get("off") === "1";
+  const reason = String(form.get("reason") ?? "").trim();
+  if (off && !reason) return { error: "Write a short reason, so the other admins know why." };
+  if (reason.length > REASON_MAX) return { error: `Keep the reason under ${REASON_MAX} characters.` };
+  const changed = await setLookOff(admin.id, String(form.get("userId") ?? ""), off, reason);
+  creatorChanged();
+  if (!changed) return { error: off ? "This page already has the normal look." : "This page's own look is already on." };
+  return { message: off ? "The page has the normal look." : "The page has its own look again." };
 }
 
 /** Hides the pages picked in the list, for one reason. */

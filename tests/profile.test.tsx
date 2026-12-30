@@ -67,7 +67,7 @@ describe("early supporter badge and roadmap", () => {
     const html = renderToStaticMarkup(<EarlySupporterBadge grantedAt={1_800_000_000_000} />);
     expect(html).toContain("Early supporter");
     expect(html).toContain('href="/about#lifetime-free"');
-    expect(html).toContain("Joined as a creator during early access");
+    expect(html).toContain("One of the first 1,000 creators");
   });
 
   it("reserves the roadmap route against future username claims", () => {

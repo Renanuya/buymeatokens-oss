@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
+import { CreatorLook } from "@/components/creator-look";
 import { CreatorPageBody, SUPPORTERS_MAX, SUPPORTERS_SHOWN } from "@/components/creator-page";
 import { CreatorPageCta } from "@/components/creator-page-cta";
 import { Message } from "@/components/form-message";
@@ -13,6 +14,7 @@ import { NOT_FOUND_METADATA } from "@/lib/seo";
 import { pageMode } from "@/lib/page-mode";
 import { getCurrentUser } from "@/lib/session";
 import { pageCreator } from "@/lib/page-creator";
+import { shownLook } from "@/lib/users";
 import { clampInt } from "@/lib/validation";
 import { ReportPage } from "./report-page";
 import { VisitBeacon } from "./visit-beacon";
@@ -64,42 +66,44 @@ export default async function CreatorPage({ params, searchParams }: Props) {
         <CreatorPageCta viewer={viewer} creatorId={creator.id} />
       </AppHeader>
 
-      <main className="wrap flex-1 pb-24">
-        {/* A test key makes only cards a test: with PayPal connected, the page still takes real money. */}
-        {creator.stripeKeyEnc && creator.stripeMode === "test" && (
-          <Notice className="mt-6">
-            {pageMode(creator) === "test" ? (
-              <>
-                <span className="font-semibold">Test mode:</span> no real money moves. Pay with card{" "}
-              </>
-            ) : (
-              <>
-                <span className="font-semibold">Cards are in test mode.</span> Other payments are real. To test, pay with card{" "}
-              </>
-            )}
-            <span className="font-mono">4242 4242 4242 4242</span>, any future date and any CVC.
-          </Notice>
-        )}
-        {paypalThanks && (
-          <Message tone="success" role="status" className="mt-6">
-            Thank you for the fuel! Your PayPal payment shows up here as soon as PayPal confirms it, usually within a
-            minute.
-          </Message>
-        )}
-        {error && (
-          <Message role="alert" className="mt-6">
-            {error}
-          </Message>
-        )}
+      <CreatorLook look={shownLook(creator)} className="flex-1">
+        <main className="wrap pb-24">
+          {/* A test key makes only cards a test: with PayPal connected, the page still takes real money. */}
+          {creator.stripeKeyEnc && creator.stripeMode === "test" && (
+            <Notice className="mt-6">
+              {pageMode(creator) === "test" ? (
+                <>
+                  <span className="font-semibold">Test mode:</span> no real money moves. Pay with card{" "}
+                </>
+              ) : (
+                <>
+                  <span className="font-semibold">Cards are in test mode.</span> Other payments are real. To test, pay with card{" "}
+                </>
+              )}
+              <span className="font-mono">4242 4242 4242 4242</span>, any future date and any CVC.
+            </Notice>
+          )}
+          {paypalThanks && (
+            <Message tone="success" role="status" className="mt-6">
+              Thank you for the fuel! Your PayPal payment shows up here as soon as PayPal confirms it, usually within a
+              minute.
+            </Message>
+          )}
+          {error && (
+            <Message role="alert" className="mt-6">
+              {error}
+            </Message>
+          )}
 
-        {/* The creator sees like and reply buttons on supporters' messages. */}
-        <CreatorPageBody
-          page={page}
-          owner={viewer?.id === creator.id}
-          action={viewer?.id !== creator.id && <ReportPage username={creator.username} name={page.name} />}
-        />
-        <VisitBeacon username={creator.username} skip={viewer?.id === creator.id} />
-      </main>
+          {/* The creator sees like and reply buttons on supporters' messages. */}
+          <CreatorPageBody
+            page={page}
+            owner={viewer?.id === creator.id}
+            action={viewer?.id !== creator.id && <ReportPage username={creator.username} name={page.name} />}
+          />
+          <VisitBeacon username={creator.username} skip={viewer?.id === creator.id} />
+        </main>
+      </CreatorLook>
 
       <SiteFooter />
     </div>

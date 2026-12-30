@@ -11,7 +11,7 @@ const SIZES = {
   /** 56px, 64px from sm: a page about someone. */
   lg: { box: "size-14 text-lg sm:size-16 sm:text-xl", corners: "rounded-panel" },
   /** The creator page: 64px on the narrowest phones, 80px on the others, 128px from sm. */
-  hero: { box: "size-20 text-2xl max-xs:size-16 max-xs:text-xl sm:size-32 sm:text-title", corners: "rounded-dialog" },
+  hero: { box: "size-20 text-2xl max-xs:size-16 max-xs:text-xl sm:size-32 sm:text-title", corners: "rounded-photo" },
 } as const;
 
 export type AvatarSize = keyof typeof SIZES;

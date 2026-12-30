@@ -38,7 +38,10 @@ export function devLoginEnabled(): boolean {
   return (!isProduction() || isPreview()) && process.env.DEV_LOGIN === "true";
 }
 
-/** New pages earn lifetime free access until the operator explicitly closes early access. */
+/** Lifetime free access is for the first this many creators (docs/adr/0004). Those who have it are early supporters. */
+export const EARLY_SUPPORTERS = 1000;
+
+/** New pages earn lifetime free access, up to EARLY_SUPPORTERS, until the operator explicitly closes early access. */
 export function earlyAccessOpen(): boolean {
   return process.env.EARLY_ACCESS_OPEN !== "false";
 }

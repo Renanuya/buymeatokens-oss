@@ -33,6 +33,9 @@
   --tracking-display: -0.045em;
   --radius-panel: 16px;
   --radius-dialog: 20px;
+  /* A pill, and the big photo's 20px, unless a creator picked something else for their page. */
+  --radius-button: 9999px;
+  --radius-photo: 20px;
   --shadow-raised: 0 1px 3px rgba(28, 28, 30, 0.12);
   /* Three heights: a card on the page, a menu over it, and a dialog or the one card a page is about. */
   --shadow-card: 0 8px 20px -12px rgba(28, 28, 30, 0.45);
@@ -183,20 +186,19 @@ body {
      A disabled button fades and ignores the pointer. One that is working (aria-busy) keeps its colour, so what it says
      can be read. */
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-action text-sm font-semibold text-on-action transition not-disabled:hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-button bg-action text-sm font-semibold text-on-action transition not-disabled:hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
-  /* Iris on a light page. In the dark theme, where colour is kept for data and for what is on, it is white like btn-dark. */
   .btn-iris {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-on-primary transition not-disabled:hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40 dark-theme:bg-action dark-theme:text-on-action dark-theme:not-disabled:hover:bg-action-hover;
+    @apply inline-flex items-center justify-center gap-2 rounded-button bg-brand text-sm font-semibold text-on-brand transition not-disabled:hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
   .btn-line {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-button-edge bg-surface text-sm font-semibold text-ink transition not-disabled:hover:border-button-hover-edge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-button border border-button-edge bg-surface text-sm font-semibold text-ink transition not-disabled:hover:border-button-hover-edge focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold text-muted transition not-disabled:hover:bg-tile not-disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-button text-sm font-semibold text-muted transition not-disabled:hover:bg-tile not-disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-danger-action text-sm font-semibold text-on-danger transition not-disabled:hover:bg-danger-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 rounded-button bg-danger-action text-sm font-semibold text-on-danger transition not-disabled:hover:bg-danger-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:not-aria-busy:opacity-40;
   }
   /* Sizes come after the looks so they win. Heights are minimums: a long label wraps instead of spilling out. */
   .btn-xs {
@@ -224,6 +226,37 @@ body {
   .link-quiet {
     @apply text-note font-medium text-muted transition hover:text-ink;
   }
+}
+
+/* A creator's own look, around their page only: the site's header and footer are outside it. Its colours come from
+   src/lib/look.ts; everything else is one of the site's own fonts, corners, edges and shadows. Never a size. */
+.creator-look {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+.creator-look[data-font="serif"] { --font-sans: var(--font-serif); --font-display: var(--font-serif); }
+.creator-look[data-font="mono"] { --font-sans: var(--font-mono); --font-display: var(--font-mono); }
+.creator-look[data-font] { font-family: var(--font-sans); }
+.creator-look[data-titles="serif"] { --font-display: var(--font-serif); }
+.creator-look[data-titles="mono"] { --font-display: var(--font-mono); }
+.creator-look[data-title] :is(h1, h2, h3) { color: var(--color-title); }
+.creator-look[data-corners="square"] { --radius-lg: 0px; --radius-xl: 0px; --radius-panel: 0px; --radius-dialog: 0px; }
+/* One step up each. Values, not var(): on one element those would all follow each other to the biggest. */
+.creator-look[data-corners="round"] { --radius-lg: 12px; --radius-xl: 16px; --radius-panel: 20px; }
+.creator-look[data-photo="square"] { --radius-photo: 0px; }
+.creator-look[data-photo="circle"] { --radius-photo: 9999px; }
+.creator-look[data-shape="rounded"] { --radius-button: 12px; }
+.creator-look[data-shape="square"] { --radius-button: 0px; }
+.creator-look[data-edges="none"] .card { border-color: transparent; }
+.creator-look[data-edges="strong"] .card { border-color: var(--color-field-edge); }
+.creator-look[data-shadows="none"] .card { @apply shadow-none; }
+.creator-look[data-shadows="lifted"] .card { @apply shadow-menu; }
+.creator-look[data-buttons="outline"] .btn-iris { @apply inset-ring inset-ring-on-brand; }
+.creator-look[data-goal] .on-night {
+  --color-tile: var(--color-night-tile);
+  --color-track: var(--color-night-track);
+  --color-line: var(--color-night-line);
+  --color-muted: var(--color-night-muted);
 }
 
 .early-supporter-badge {
@@ -701,7 +734,8 @@ html[data-auth="in"] .auth-in { display: contents; }
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  color: var(--color-on-primary);
+  /* White on night, whatever accent a creator picked for their page. */
+  color: var(--color-on-code);
   background:
     linear-gradient(var(--color-night), var(--color-night)) padding-box,
     linear-gradient(115deg, var(--color-iris), var(--color-fuel-text), #e6e9ff, var(--color-fuel-text), var(--color-iris)) border-box;

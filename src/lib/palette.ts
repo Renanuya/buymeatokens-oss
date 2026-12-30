@@ -43,3 +43,52 @@ export const PALETTE = {
     "on-primary": "#ffffff",
   },
 } as const;
+
+/**
+ * The colours of the site's own pages that a creator's look is worked out from (src/lib/look.ts). Unlike PALETTE.light
+ * these are the page's own light values, not `.preview-light`'s. `night-tile` and `night-track` are `.on-night`'s.
+ */
+export const PAGE_COLORS = {
+  light: {
+    paper: "#e6e6e8",
+    surface: "#f3f3f5",
+    tile: "#e6e6e8",
+    ink: "#1c1c1e",
+    muted: "#5a5a5f",
+    placeholder: "#606065",
+    "link-hover": "#4150cf",
+    "field-edge": "#828286",
+    "field-hover-edge": "#77777b",
+    "selected-edge": "#4858cf",
+    "selected-text": "#4150cf",
+    focus: "#5465ee",
+    primary: "#5465ee",
+    "on-primary": "#ffffff",
+    fuel: "#aeb8fa",
+    "fuel-text": "#aeb8fa",
+    night: "#242427",
+    "night-tile": "#333333",
+    "night-track": "#1c1c1c",
+  },
+  dark: {
+    paper: "#090909",
+    surface: "#111111",
+    tile: "#1c1c1c",
+    ink: "#ffffff",
+    muted: "#919191",
+    placeholder: "#8a8a8a",
+    "link-hover": "#b5b5b5",
+    "field-edge": "#636363",
+    "field-hover-edge": "#8a8a8a",
+    "selected-edge": "#aeb8fa",
+    "selected-text": "#cdd2fb",
+    focus: "#cdd2fb",
+    primary: "#5465ee",
+    "on-primary": "#ffffff",
+    fuel: "#5b6cf2",
+    "fuel-text": "#aeb8fa",
+    night: "#111111",
+    "night-tile": "#1c1c1c",
+    "night-track": "#1c1c1c",
+  },
+} as const;

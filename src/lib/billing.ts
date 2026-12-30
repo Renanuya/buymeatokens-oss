@@ -10,3 +10,9 @@ export function planState(user: Pick<User, "lifetimeFreeGrantedAt">): PlanState 
     ? { kind: "lifetime-free", grantedAt: user.lifetimeFreeGrantedAt }
     : { kind: "early-access" };
 }
+
+/**
+ * Whether the creator may use premium features, such as their own look. Early supporters have them for free, for good. There
+ * is no way to pay for them yet, so nobody else has them.
+ */
+export const hasPremium = (user: Pick<User, "lifetimeFreeGrantedAt">) => planState(user).kind === "lifetime-free";

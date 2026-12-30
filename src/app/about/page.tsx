@@ -13,7 +13,7 @@ import { USDC_PAUSED_REASON } from "@/lib/usdc-status";
 
 export const metadata: Metadata = {
   title: "About & transparency",
-  description: "Who builds buymeatokens, where payments go, planned pricing and the lifetime free access commitment.",
+  description: "Who builds buymeatokens, where payments go, pricing and the lifetime free access commitment.",
   alternates: { canonical: "/about" },
 };
 
@@ -72,9 +72,9 @@ export default function AboutPage() {
           <section id="pricing" className="mt-16 scroll-mt-8 border-t border-line pt-8">
             <p className="eyebrow">02 / Pricing</p>
             <Heading size="section" className="mt-3">0% platform commission.</Heading>
-            <p className="mt-5 max-w-2xl leading-relaxed text-prose">{copy.pricing} Earned lifetime free access is exempt.</p>
+            <p className="mt-5 max-w-2xl leading-relaxed text-prose">{copy.pricing} Creators with lifetime free access never need one.</p>
             <p className="mt-4 max-w-2xl leading-relaxed text-prose">
-              The subscription is intended to cover infrastructure costs, save toward acquiring buymeatoken.com,
+              A later subscription is intended to cover infrastructure costs, save toward acquiring buymeatoken.com,
               and support better hosting if there is enough demand. These are plans, not completed purchases or
               guaranteed milestones.
             </p>
@@ -84,21 +84,20 @@ export default function AboutPage() {
             <p className="eyebrow">03 / Our commitment</p>
             <Heading size="section" className="mt-3">Early pages stay free.</Heading>
             <p className="mt-5 max-w-2xl leading-relaxed text-prose">
-              Creator pages created during the testing period receive lifetime free access. Pages already created
-              when this commitment was introduced receive the same benefit. The right belongs to the creator account
-              and is recorded when its page name is successfully claimed; signing in, applying or receiving approval
-              alone does not qualify. You do not need to receive a contribution to qualify.
+              The first {copy.first} creators to make a page receive lifetime free access. Everyone who already has it
+              keeps it. The right belongs to the creator account and is recorded when its page name is successfully
+              claimed; signing in, applying or receiving approval alone does not qualify. You do not need to receive a contribution to qualify.
             </p>
             <p className="mt-4 max-w-2xl leading-relaxed text-prose">
-              Lifetime free access covers the platform subscription for all current and future creator features for
-              as long as buymeatokens operates, including after you receive more than $5 in support. Closing the testing
-              period or introducing subscriptions will not remove an earned benefit. Payment provider and network
-              fees remain separate.
+              Lifetime free access covers the platform subscription for all current and future creator features, premium
+              ones such as your own look for your page included, for as long as buymeatokens
+              operates, however much support you receive. Reaching {copy.first} creators or introducing subscriptions
+              will not remove an earned benefit. Payment provider and network fees remain separate.
             </p>
             <p className="mt-4 max-w-2xl font-semibold leading-relaxed">
               {copy.open
-                ? "The testing period is currently open. Create your page during this period to qualify."
-                : "The testing period is closed. New pages no longer qualify; previously earned benefits remain in place."}
+                ? `Create your page while there are fewer than ${copy.first} early supporters to qualify.`
+                : "Early access is closed. New pages no longer qualify; previously earned benefits remain in place."}
             </p>
           </section>
 

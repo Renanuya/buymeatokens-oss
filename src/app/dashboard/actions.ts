@@ -10,6 +10,8 @@ import { setListing } from "@/lib/directory";
 import { reportError } from "@/lib/ops";
 import { requireCreator } from "@/lib/session";
 import { StripeApiError, canReadRefunds, keyMode, verifyRestrictedKey } from "@/lib/stripe";
+import { hasPremium } from "@/lib/billing";
+import { parseLook, type Look } from "@/lib/look";
 import { BASE, isEvmAddress } from "@/lib/usdc";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { isEmail } from "@/lib/paypal";
@@ -22,6 +24,8 @@ import {
   getUserByUsername,
   nextUsernameChangeAt,
   setHideNumbers,
+  markLookIntroSeen,
+  setLook,
   setPaypalEmail,
   setStripeKey,
   setUsdcAddress,
@@ -87,6 +91,25 @@ export async function setSupportNumbersAction(show: boolean): Promise<{ ok: bool
   await setHideNumbers(user.id, !show);
   refresh(user.username);
   return { ok: true };
+}
+
+/** Saves the look of the creator's page, a premium feature. Null brings the site's own back, which anyone may. Answers with what was saved, without anything invalid. */
+export async function setLookAction(input: Look | null): Promise<{ ok: boolean; look: Look | null }> {
+  const user = await requireCreator();
+  const look = parseLook(input);
+  if (look) {
+    if (!hasPremium(user)) return { ok: false, look: user.look };
+    assertConsent(user);
+  }
+  await setLook(user.id, look);
+  refresh(user.username);
+  return { ok: true, look };
+}
+
+/** The creator read that their own look is a premium feature, so it isn't shown again. */
+export async function lookIntroSeenAction(): Promise<void> {
+  const user = await requireCreator();
+  await markLookIntroSeen(user.id);
 }
 
 /** Why the creator can't move their page to `username` right now, or null when they can. Same rules as signup. */

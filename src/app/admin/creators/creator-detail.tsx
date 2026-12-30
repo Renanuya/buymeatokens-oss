@@ -18,6 +18,7 @@ import { getUserById, type User } from "@/lib/users";
 import { ReadmeScanForm } from "../readme/scan-form";
 import { SparkBars } from "../spark-bars";
 import { CreatorTag, creatorName, creatorState } from "./creator-rows";
+import { LookSwitchOff } from "./[id]/look-switch-off";
 import { PageVisibility } from "./[id]/page-visibility";
 
 /** Everything the admin area shows about one creator, or null when there is no such GitHub account. */
@@ -60,6 +61,7 @@ export function CreatorActions({ data: { user, name } }: { data: CreatorData }) 
         <Button look="secondary" size="sm" href={`https://github.com/${user.login}`} target="_blank" rel="noreferrer"><SolidGlyph name="github" />GitHub</Button>
       )}
       {user.username && <PageVisibility userId={user.id} name={name} hidden={user.hiddenAt !== null} reasonMax={REASON_MAX} />}
+      {(user.look || user.lookOffAt !== null) && <LookSwitchOff userId={user.id} name={name} off={user.lookOffAt !== null} reasonMax={REASON_MAX} />}
     </div>
   );
 }
@@ -165,6 +167,8 @@ export function CreatorFacts({ data: { entry, user, extras } }: { data: CreatorD
 const ACTION: Record<string, string> = {
   hide_page: "Page hidden",
   show_page: "Page put back online",
+  look_off: "Own look switched off",
+  look_on: "Own look switched back on",
   publish_article: "Article published",
   return_article: "Article sent back",
   take_down_article: "Article taken down",

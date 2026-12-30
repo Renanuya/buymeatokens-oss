@@ -6,6 +6,10 @@ import styles from "@/components/payment-feedback.module.css";
 import { formatTokens } from "@/lib/format";
 import { DirectoryCard } from "./directory-card";
 import { HandleCard } from "./handle-card";
+import { LookCard } from "./look-card";
+import { LookIntro, LookLocked } from "./look-premium";
+import { lookIntroSeenAction } from "../actions";
+import { useLook } from "./preview-scope";
 import { SupportNumbersCard } from "./support-numbers-card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
@@ -24,9 +28,11 @@ type DirectoryPick = { listed: boolean; category: string; language: string };
 type SupportNumbers = { shown: boolean; supporters: number; units: number };
 type Directory = { initial: DirectoryPick; ready: boolean; categories: string[]; languages: string[] };
 
-// /dashboard/settings#address, #directory and #support-numbers open their row; the page's own parts are opened by the page editor.
-const ROW_IDS = ["address", "directory", "support-numbers"] as const;
+// /dashboard/settings#look, #address, #directory and #support-numbers open their row; the page's own parts are opened by the page editor.
+const ROW_IDS = ["look", "address", "directory", "support-numbers"] as const;
 type RowId = (typeof ROW_IDS)[number];
+const LOOK_ROWS: readonly RowId[] = ["look"];
+const LIST_ROWS: readonly RowId[] = ["address", "directory", "support-numbers"];
 const isRowId = (value: string): value is RowId => (ROW_IDS as readonly string[]).includes(value);
 
 function Tile({ icon }: { icon: SolidGlyphName }) {
@@ -46,6 +52,7 @@ function Row({
   icon,
   title,
   summary,
+  marked = true,
   open,
   onToggle,
   children,
@@ -54,6 +61,8 @@ function Row({
   icon: SolidGlyphName;
   title: string;
   summary: ReactNode;
+  /** Sets the open line apart from the others. Off for a line with a card to itself. */
+  marked?: boolean;
   open: boolean;
   onToggle: () => void;
   children: () => ReactNode;
@@ -70,7 +79,7 @@ function Row({
   }, [open]);
 
   return (
-    <div id={id} className={`scroll-mt-24 transition-colors duration-300 ${open ? "bg-tile" : ""}`}>
+    <div id={id} className={`scroll-mt-24 transition-colors duration-300 ${open && marked ? "bg-tile" : ""}`}>
       <button
         type="button"
         id={`${id}-toggle`}
@@ -102,26 +111,71 @@ function Row({
   );
 }
 
-/** What isn't edited on the page itself: its address, the project directory and the support numbers, as lines of one card, each opening under itself. */
-export function PageSettings({ address, directory, supportNumbers }: { address: Address; directory: Directory; supportNumbers: SupportNumbers }) {
+/** Which row is open, starting from the address bar's hash when it names one of `ids`. */
+function useOpenRow(ids: readonly RowId[]) {
   const [open, setOpen] = useState<RowId | null>(null);
-  const [listing, setListing] = useState(directory.initial);
-  const [numbersShown, setNumbersShown] = useState(supportNumbers.shown);
-
+  const names = ids.join(" ");
   useEffect(() => {
     const fromHash = () => {
       // Not decoded: the ids are plain letters, and a hash can hold anything.
       const id = window.location.hash.slice(1);
-      if (!isRowId(id)) return;
+      if (!isRowId(id) || !names.split(" ").includes(id)) return;
       setOpen(id);
       requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
-  }, []);
+  }, [names]);
+  return { open, toggle: (id: RowId) => () => setOpen((current) => (current === id ? null : id)) };
+}
 
-  const toggle = (id: RowId) => () => setOpen((current) => (current === id ? null : id));
+/** The page's look, above the page itself, so what is picked can be seen on it. */
+export function LookSettings({ premium, introSeen, off }: {
+  premium: boolean;
+  /** Whether the creator was already told that this is a premium feature. */
+  introSeen: boolean;
+  /** An admin switched the look off. */
+  off: boolean;
+}) {
+  const [intro, setIntro] = useState(premium && !introSeen);
+  const { look, setLook, saved } = useLook();
+  const { open, toggle } = useOpenRow(LOOK_ROWS);
+  return (
+    <Card inset="none" className="overflow-hidden">
+      <Row
+        id="look"
+        icon="sparkles"
+        title="Look"
+        marked={false}
+        summary={!premium ? "Premium" : off ? "Switched off by us" : saved ? "Your own" : "Default"}
+        open={open === "look"}
+        onToggle={() => {
+          // Closed without saving, the page goes back to how visitors see it.
+          if (open === "look" && look !== saved) setLook(saved);
+          toggle("look")();
+        }}
+      >
+        {() => (premium ? <LookCard off={off} /> : <LookLocked />)}
+      </Row>
+      {intro && open === "look" && (
+        <LookIntro
+          onClose={() => {
+            setIntro(false);
+            // If this doesn't go through, they read it once more next time.
+            lookIntroSeenAction().catch(() => {});
+          }}
+        />
+      )}
+    </Card>
+  );
+}
+
+/** What isn't edited on the page itself: its address, the project directory and the support numbers, as lines of one card, each opening under itself. */
+export function PageSettings({ address, directory, supportNumbers }: { address: Address; directory: Directory; supportNumbers: SupportNumbers }) {
+  const { open, toggle } = useOpenRow(LIST_ROWS);
+  const [listing, setListing] = useState(directory.initial);
+  const [numbersShown, setNumbersShown] = useState(supportNumbers.shown);
 
   return (
     <Card inset="none" className="divide-y divide-line overflow-hidden">

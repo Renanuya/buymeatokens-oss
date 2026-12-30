@@ -262,6 +262,22 @@ export async function setPageHidden(adminId: string, userId: string, hidden: boo
   return rs.rows.length > 0;
 }
 
+/** Switches a creator's own look off or back on, and records it. Like setPageHidden: false when nothing changed. */
+export async function setLookOff(adminId: string, userId: string, off: boolean, reason: string, now = Date.now()): Promise<boolean> {
+  if (hasNul(userId)) return false;
+  const rs = await query(
+    `WITH changed AS (
+       UPDATE users SET look_off_at = ?::bigint
+       WHERE id = ? AND auth_id LIKE 'github:%' AND look_off_at IS ${off ? "" : "NOT "}NULL${off ? " AND look IS NOT NULL" : ""}
+       RETURNING id
+     )
+     INSERT INTO admin_actions (id, user_id, admin_id, action, reason, created_at)
+     SELECT ?::text, id, ?::text, ?::text, ?::text, ?::bigint FROM changed RETURNING id`,
+    [off ? now : null, userId, newId(), adminId, off ? "look_off" : "look_on", oneLine(reason, REASON_MAX), now],
+  );
+  return rs.rows.length > 0;
+}
+
 /**
  * Takes the name and message a supporter typed off a payment, for someone who asked us to (Privacy Policy, "Your rights"). The payment itself stays and keeps counting. Can't be undone: the text isn't kept anywhere here.
  * Returns the creator's page address, or null when there was nothing to remove.

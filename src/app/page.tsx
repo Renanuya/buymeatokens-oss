@@ -44,7 +44,7 @@ const homeFaqs = (copy: ReturnType<typeof accessCopy>): Faq[] => [
   },
   {
     q: "How much does buymeatokens take?",
-    a: `0% platform commission on every payment. ${copy.pricing} Earned lifetime free access remains exempt. Payment provider and network fees may still apply.`,
+    a: `0% platform commission on every payment. ${copy.pricing} Creators with lifetime free access never need one. Payment provider and network fees may still apply.`,
   },
   {
     q: "Who can support me?",
@@ -52,7 +52,7 @@ const homeFaqs = (copy: ReturnType<typeof accessCopy>): Faq[] => [
   },
   {
     q: "What does lifetime free access cover?",
-    a: "Pages created during the testing period receive an account benefit covering all current and future creator features, with no platform subscription for as long as buymeatokens operates. Existing creator pages receive the same benefit. Provider and network fees are separate. If the platform closes, money you have already received remains in your own account or wallet.",
+    a: `The first ${copy.first} creators to make a page receive an account benefit covering all current and future creator features, premium ones included, with no platform subscription for as long as buymeatokens operates. Everyone who already has it keeps it. Provider and network fees are separate. If the platform closes, money you have already received remains in your own account or wallet.`,
   },
   {
     q: "Who is behind buymeatokens? Is it open source?",

@@ -8,6 +8,7 @@ the license, data model, payment flows, access and pricing rules, or core infras
 | [0001](0001-license-agpl-3.0.md) | License the code under AGPL-3.0, inbound = outbound | Accepted |
 | [0002](0002-fresh-public-history.md) | Publish with a fresh git history | Accepted |
 | [0003](0003-versioned-migrations.md) | Replace the auto-applied schema with versioned migrations | Proposed |
+| [0004](0004-premium-and-first-1000.md) | Premium features, and lifetime free access for the first 1,000 creators | Proposed |
 
 ## Writing a new one
 
