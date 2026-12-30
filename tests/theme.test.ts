@@ -3,7 +3,7 @@ import { runInNewContext } from "node:vm";
 import { compile } from "tailwindcss";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { currentLook, pickLook, readTheme, selectTheme, subscribeToTheme, THEME_KEY, THEME_SCRIPT } from "../src/lib/theme";
-import { contrast, SCHEMES, token } from "./fixtures/theme-colors";
+import { contrast, darkCardBackground, SCHEMES, token } from "./fixtures/theme-colors";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -111,15 +111,11 @@ describe("the dark theme", () => {
     expect(contrast(token("surface", "dark"), token("paper", "dark"))).toBeGreaterThan(1.04);
   });
 
-  const css = readFileSync("src/app/theme.css", "utf8");
-  const inDark = (name: string, property: string) => css.split(`\n.${name} {`)[1]?.match(new RegExp(`\\s${property}: (#[0-9a-f]{6});`))?.[1] ?? "missing";
-
   // The homepage demo is the lighter of the two cards.
-  it.each(["support-card-surface", "bg-night .support-card-surface"])("shows the fields and the picked amount on .%s", (card) => {
-    const under = inDark(card, "background-color");
-    expect(contrast(inDark("support-card-field", "border-color"), under)).toBeGreaterThanOrEqual(3);
+  it.each([["a creator's page", token("surface", "dark")], ["the homepage", darkCardBackground("bg-night .support-card-surface")]])("shows the fields and the picked amount of the payment card on %s", (_, under) => {
+    expect(contrast(token("field-edge", "dark"), under)).toBeGreaterThanOrEqual(3);
     expect(contrast(token("selected-edge", "dark"), under)).toBeGreaterThanOrEqual(3);
-    expect(contrast(inDark("support-card-tile:not(.support-card-tile-selected)", "background-color"), under)).toBeGreaterThan(1.05);
+    expect(contrast(darkCardBackground("support-card-tile:not(.support-card-tile-selected)"), under)).toBeGreaterThan(1.05);
     expect(contrast(token("muted", "dark"), under)).toBeGreaterThanOrEqual(4.5);
   });
 
@@ -146,8 +142,8 @@ describe("the light theme", () => {
     }
   });
 
-  it.each(SCHEMES)("leaves no edge around overlapping pictures in the hero (%s)", (scheme) => {
-    expect(token("hero-avatar-ring", scheme)).toBe(token("paper", scheme));
+  it("leaves no edge around overlapping pictures in the hero", () => {
+    expect(readFileSync("src/components/start-cta.tsx", "utf8")).toContain("ring-paper");
   });
 });
 
@@ -156,18 +152,14 @@ describe("both themes", () => {
   const readable: [string, string[]][] = [
     ["ink", ["paper", "surface", "raised", "tile", "track", "lilac", "lilac-soft"]],
     ["muted", ["paper", "surface", "raised", "tile", "track", "lilac", "lilac-soft"]],
-    ["section-label", ["paper", "surface", "lilac"]],
     ["placeholder", ["paper", "surface", "lilac-soft"]],
     ["accent-text", ["paper", "surface", "raised", "tile", "lilac-soft"]],
-    ["iris-ink", ["paper", "surface", "lilac-soft"]],
     ["link-hover", ["paper", "surface"]],
     ["selected-text", ["selected-bg"]],
     ["ink", ["selected-bg"]],
     ["muted", ["selected-bg"]],
     ["on-primary", ["primary", "primary-hover"]],
     ["on-action", ["action", "action-hover"]],
-    ["on-action-muted", ["action", "action-hover"]],
-    ["chart-label", ["night", "coal"]],
   ];
   const visible: [string, string[]][] = [
     ["field-edge", ["paper", "surface"]],
@@ -177,7 +169,6 @@ describe("both themes", () => {
     ["action", ["track"]],
     ["switch-on", ["surface"]],
     ["switch-off", ["surface"]],
-    ["night-control-edge", ["night", "coal"]],
     ["selected-edge", ["paper", "surface", "raised", "track", "selected-bg"]],
     ["focus", ["paper", "surface", "raised", "track"]],
   ];
@@ -226,11 +217,6 @@ describe("light pieces inside the dark theme", () => {
     }
   });
 
-  it("give the white button on a dark card the site's own surface", () => {
-    const button = css.match(/\n\.preview-light\.btn-on-dark \{([^}]*)\}/)?.[1] ?? "";
-    for (const name of ["paper", "surface"]) expect(button).toContain(`--color-${name}: ${token(name, "light")};`);
-  });
-
   // The preview's copy button comes from ui/copy-button.
   it.each(["readme-preview", "copy-field", "ui/copy-button", "stream-alert"])("repeat every token that %s uses", (file) => {
     const classes = readFileSync(`src/components/${file}.tsx`, "utf8").matchAll(/\b(?:bg|border|text)-([a-z]+(?:-[a-z]+)*)/g);
@@ -251,15 +237,37 @@ describe("payment card in the dark theme", () => {
     expect(cardRules("@media (prefers-color-scheme: dark) { html:not([data-theme])")).toEqual(picked);
   });
 
-  it("leaves the hover color and the demo's typing border to show", () => {
-    const css = readFileSync("src/app/theme.css", "utf8");
-    // These rules are unlayered, so anything they set beats the utilities on the element.
-    // An unselected method keeps its utilities, so hover:text-ink works; the selected one uses shared selection tokens.
-    expect(css).not.toMatch(/\n\.support-card-method \{/);
-    expect(css).toMatch(/\.support-card-field\.border-focus \{\s+@variant dark-theme \{\s+border-color: var\(--color-focus\);/);
+  it("leaves the fields, the methods and the pay button to the shared parts", () => {
+    // These rules are unlayered, so anything they set beats the utilities on the element: hover:text-ink on a method, the border of a field that is typed in.
+    expect(readFileSync("src/app/theme.css", "utf8")).not.toMatch(/\.support-card-(method|field|pay)/);
   });
 
   it.each(["support-form", "usdc-pay"])("gives the pay button of %s the same look", (file) => {
-    expect(readFileSync(`src/app/[username]/${file}.tsx`, "utf8")).toContain('"support-card-pay btn-iris ');
+    expect(readFileSync(`src/app/[username]/${file}.tsx`, "utf8")).toMatch(/look="brand" size="xl"|size="xl" look="brand"/);
+  });
+});
+
+describe("cards that are dark in both themes", () => {
+  const night = (name: string, scheme: (typeof SCHEMES)[number]) => token(name, scheme, ".on-night");
+
+  it.each(SCHEMES)("keep their text readable and their controls visible (%s)", (scheme) => {
+    const card = token("night", scheme);
+    for (const name of ["ink", "muted", "accent-text", "link-hover"]) {
+      for (const under of [card, night("tile", scheme)]) expect(contrast(night(name, scheme), under), name).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(night("on-action", scheme), night("action", scheme))).toBeGreaterThanOrEqual(4.5);
+    for (const name of ["button-edge", "selected-edge", "focus"]) expect(contrast(night(name, scheme), card), name).toBeGreaterThanOrEqual(3);
+    // A label, and an empty bar of a chart.
+    expect(contrast(night("tile", scheme), card)).toBeGreaterThan(1.1);
+    expect(contrast(night("tile-active", scheme), card)).toBeGreaterThan(1.2);
+  });
+
+  it("set every token a part inside them could take in its light value", () => {
+    // Left out: what is only used on whole pages and forms, brand marks, and the red and yellow of errors.
+    const elsewhere = /^(paper|raised|raised-edge|night|code|placeholder|list-marker|selection|field-|on-fuel|fuel|coin-|selected-bg|selected-text|switch-|scrim|paypal-mark|usdc-mark|stripe-mark|danger-|dot-|success-icon|warning-)/;
+    const css = readFileSync("src/app/theme.css", "utf8");
+    const scope = css.match(/\n\.on-night \{([^}]*)\}/)?.[1] ?? "";
+    const themed = [...css.matchAll(/^  --color-([a-z-]+): light-dark\(/gm)].map(([, name]) => name).filter((name) => !elsewhere.test(name));
+    expect(themed.filter((name) => !scope.includes(`--color-${name}:`))).toEqual([]);
   });
 });

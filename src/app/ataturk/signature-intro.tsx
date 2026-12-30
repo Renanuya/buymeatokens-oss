@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type CSSProperties } from "react";
+import { TextButton } from "@/components/ui/text-link";
 import { SIGNATURE_PATH } from "./signature-path";
 import styles from "./tribute.module.css";
 
@@ -85,7 +86,7 @@ export function SignatureIntro() {
           </div>
         </>
       )}
-      <button className={styles.replay} type="button" disabled={phase !== "complete"} onClick={() => setRun((previous) => previous + 1)}>Replay signature</button>
+      <TextButton look="quiet" className={styles.replay} type="button" disabled={phase !== "complete"} onClick={() => setRun((previous) => previous + 1)}>Replay signature</TextButton>
     </>
   );
 }

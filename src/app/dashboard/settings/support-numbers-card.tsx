@@ -38,10 +38,10 @@ export function SupportNumbersCard({ initial, onChange }: {
         <Switch checked={shown} label="Show my support numbers" disabled={pending} onChange={save} />
       </div>
       {failed && <Message role="alert">Not saved. Try again.</Message>}
-      <p className="text-note leading-snug text-muted">
+      <Message tone="info">
         While they&apos;re hidden, visitors don&apos;t see your token goal and you aren&apos;t on the leaderboard. Supporters&apos;
         names and messages stay on your page. Badges and link previews can take an hour or more to update.
-      </p>
+      </Message>
     </div>
   );
 }

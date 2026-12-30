@@ -1,27 +1,13 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { logout } from "@/app/actions/auth";
 import { Avatar } from "@/components/avatar";
-import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
-import { SocialIcon } from "@/components/social-icons";
+import { SolidGlyph } from "@/components/glyph";
 import { forgetSignedIn } from "@/components/signed-in";
 import { ThemePicker } from "@/components/theme-picker";
+import { MENU, MenuControl, MenuLine, MenuLink, MenuSubmit } from "@/components/ui/menu";
 import { DISCORD_URL } from "@/lib/config";
-
-function Item({ href, icon, children, onPick }: { href: string; icon: SolidGlyphName; children: ReactNode; onPick: () => void }) {
-  return (
-    <Link
-      href={href}
-      onClick={onPick}
-      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-tile"
-    >
-      <SolidGlyph name={icon} className="size-4 text-ink/60" />
-      {children}
-    </Link>
-  );
-}
 
 /**
  * The creator's avatar; discloses a small panel with their page, settings, the community Discord, the theme and log
@@ -76,69 +62,38 @@ export function AccountMenu({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className={`flex items-center gap-2 rounded-full border bg-surface py-1 pl-1 pr-2.5 transition ${
+        className={`flex h-10 items-center gap-2 rounded-full border bg-surface pl-1 pr-3 transition ${
           open ? "border-button-hover-edge" : "border-button-edge hover:border-button-hover-edge"
         }`}
       >
-        <Avatar name={name} url={avatarUrl} className="size-8 rounded-full! text-[11px]" />
-        <span className="hidden max-w-[9rem] truncate text-[13px] font-semibold sm:block lg:hidden xl:block">{name}</span>
-        <SolidGlyph name="chevron-down" className={`size-3.5 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        <Avatar name={name} url={avatarUrl} size="xs" round />
+        <span className="hidden max-w-[9rem] truncate text-note font-semibold sm:block lg:hidden xl:block">{name}</span>
+        <SolidGlyph name="chevron-down" className={`size-3 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
       <div
         id={panelId}
         inert={!open}
-        className={`absolute right-0 top-[calc(100%+8px)] z-30 w-64 origin-top-right rounded-2xl border border-line bg-raised p-1.5 shadow-[0_24px_50px_-20px_rgba(28,28,30,0.35)] transition duration-150 ${
+        className={`absolute right-0 top-[calc(100%+8px)] z-30 w-64 origin-top-right transition duration-150 ${MENU} ${
           open ? "scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"
         }`}
       >
         <div className="flex items-center gap-3 px-3 pb-3 pt-2.5">
-          <Avatar name={name} url={avatarUrl} className="size-9 text-xs" />
+          <Avatar name={name} url={avatarUrl} size="sm" />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{name}</p>
             <p className="truncate text-xs text-muted">/{username}</p>
           </div>
         </div>
-        <div className="mx-1.5 h-px bg-line" />
-        <div className="py-1">
-          <Item href={`/${username}`} icon="arrow-up-right" onPick={close}>
-            View my page
-          </Item>
-          <Item href="/dashboard/settings" icon="pencil" onPick={close}>
-            Edit page
-          </Item>
-          <Item href="/dashboard/account" icon="user" onPick={close}>
-            Account &amp; data
-          </Item>
-          <a
-            href={DISCORD_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={close}
-            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-tile"
-          >
-            <SocialIcon network="discord" className="size-4 text-ink/60" />
-            Community on Discord
-          </a>
-          {admin && (
-            <Item href="/admin" icon="lock" onPick={close}>
-              Admin
-            </Item>
-          )}
-        </div>
-        <div className="mx-1.5 h-px bg-line" />
-        <div className="flex items-center justify-between py-1.5 pl-3 pr-1.5 text-sm font-medium">
-          Theme <ThemePicker />
-        </div>
-        <div className="mx-1.5 h-px bg-line" />
-        <form action={logout} onSubmit={forgetSignedIn} className="pt-1">
-          <button
-            type="submit"
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-ink transition hover:bg-tile"
-          >
-            <SolidGlyph name="log-out" className="size-4 text-ink/60" />
-            Log out
-          </button>
-        </form>
+        <MenuLine />
+        <MenuLink href={`/${username}`} icon="arrow-up-right" onClick={close}>View my page</MenuLink>
+        <MenuLink href="/dashboard/settings" icon="pencil" onClick={close}>Edit page</MenuLink>
+        <MenuLink href="/dashboard/account" icon="user" onClick={close}>Account &amp; data</MenuLink>
+        <MenuLink href={DISCORD_URL} target="_blank" rel="noopener noreferrer" icon="discord" onClick={close}>Community on Discord</MenuLink>
+        {admin && <MenuLink href="/admin" icon="lock" onClick={close}>Admin</MenuLink>}
+        <MenuLine />
+        <MenuControl label="Theme"><ThemePicker /></MenuControl>
+        <MenuLine />
+        <form action={logout} onSubmit={forgetSignedIn}><MenuSubmit icon="log-out">Log out</MenuSubmit></form>
       </div>
     </div>
   );

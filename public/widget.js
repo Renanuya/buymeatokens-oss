@@ -29,6 +29,8 @@
   var left = script.getAttribute("data-position") === "left";
   if (!inline && document.querySelector("[data-buymeatokens-floating]")) return;
 
+  // Other people's pages don't have the site's CSS, so its values are written out here: the README badge's colours, and
+  // the size, focus ring and shadow of the site's main button and menus. tests/widget.test.ts fails when one differs.
   // [background, text, the coin's rim, the coin's ring, hairline]. The rim and ring differ where the button has their
   // colour, so the coin keeps its shape.
   var THEMES = {
@@ -48,22 +50,21 @@
   style.textContent =
     ":host{all:initial}" +
     (inline ? ":host{display:inline-block;vertical-align:middle}" : "") +
-    "a{box-sizing:border-box;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 6px;" +
+    "a{box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px 0 12px;" +
     "border-radius:999px;background:" + t[0] + ";color:" + t[1] + ";box-shadow:inset 0 0 0 1px " + t[4] + ";" +
-    "font:600 15px/1 'Inter Tight',Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;" +
-    "letter-spacing:-.01em;text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;" +
+    "font:600 14px/20px Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;" +
+    "text-decoration:none;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;" +
     "transition:transform .18s ease,box-shadow .18s ease}" +
     "a:hover{transform:translateY(-1px)}" +
-    "a:focus-visible{outline:2px solid #5b6cf2;outline-offset:3px}" +
-    "svg{display:block;width:32px;height:32px;flex:none}" +
+    "a:focus-visible{outline:2px solid #5465ee;outline-offset:2px}" +
+    "svg{display:block;width:24px;height:24px;flex:none}" +
     (inline
       ? ""
       : ":host{position:fixed;z-index:2147483000;bottom:calc(20px + env(safe-area-inset-bottom,0px));" +
         (left ? "left" : "right") + ":20px}" +
-        "a{height:52px;padding:0 22px 0 8px;box-shadow:inset 0 0 0 1px " + t[4] + ",0 10px 30px rgba(28,28,30,.22)}" +
-        "svg{width:36px;height:36px}" +
+        "a{box-shadow:inset 0 0 0 1px " + t[4] + ",0 20px 40px -20px rgba(28,28,30,.45)}" +
         // Phones: just the round mark, so the button doesn't cover the page. Narrow desktop windows keep the label.
-        "@media (max-width:480px) and (hover:none) and (pointer:coarse){a{width:52px;padding:0;justify-content:center}span{display:none}}") +
+        "@media (max-width:480px) and (hover:none) and (pointer:coarse){a{width:48px;padding:0;justify-content:center}span{display:none}}") +
     "@media (prefers-reduced-motion:reduce){a{transition:none}a:hover{transform:none}}";
 
   var link = document.createElement("a");

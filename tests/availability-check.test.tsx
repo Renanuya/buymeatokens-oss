@@ -33,7 +33,7 @@ describe("username availability check", () => {
     expect(line(null)).toContain("Checking…");
     const failed = line({ value: "ada", failed: true });
     expect(failed).toContain("Couldn&#x27;t check availability.");
-    expect(failed).toMatch(/<button type="button"[^>]*>Retry<\/button>/);
+    expect(failed).toMatch(/<button [^>]*type="button"[^>]*>Retry<\/button>/);
     expect(failed).not.toContain("Checking…");
     expect(line({ value: "ada", available: true, message: "Available" })).toContain("It&#x27;s available.");
     expect(line({ value: "ada", available: false, message: "Taken." })).toContain("Taken.");

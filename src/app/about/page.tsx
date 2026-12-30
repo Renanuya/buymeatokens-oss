@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { ArrowUpRight } from "@/components/icons";
 import { PageTitle } from "@/components/page-title";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Card } from "@/components/ui/card";
+import { Heading } from "@/components/ui/heading";
 import { Status } from "@/components/ui/status";
 import { TextLink } from "@/components/ui/text-link";
 import { accessCopy } from "@/lib/access-copy";
@@ -43,15 +45,15 @@ export default function AboutPage() {
 
           <section id="payments" className="mt-16 scroll-mt-8 border-t border-line pt-8 md:mt-24">
             <p className="eyebrow">01 / Payments</p>
-            <h2 className="mt-4 font-display text-3xl font-semibold tracking-heading">Your support goes straight to you.</h2>
-            <p className="mt-5 max-w-2xl leading-relaxed text-muted">
+            <Heading size="section" className="mt-3">Your support goes straight to you.</Heading>
+            <p className="mt-5 max-w-2xl leading-relaxed text-prose">
               buymeatokens does not hold or manage your funds. There is no platform commission on any payment
               method. Standard payment provider or network fees may still apply.
             </p>
             <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
               {payments.map((payment) => (
                 <Card key={payment.name} inset="standard">
-                  <h3 className="text-xl font-semibold">{payment.name}</h3>
+                  <Heading as="h3" size="card">{payment.name}</Heading>
                   {payment.destination ? (
                     <p className="mt-2 text-sm font-semibold text-accent-text">Direct to {payment.destination}</p>
                   ) : (
@@ -61,7 +63,7 @@ export default function AboutPage() {
                 </Card>
               ))}
             </div>
-            <p className="mt-6 max-w-2xl leading-relaxed text-muted">
+            <p className="mt-6 max-w-2xl leading-relaxed text-prose">
               There is no platform-managed payout cycle or minimum withdrawal threshold. Any later settlement to your
               bank, country restrictions, processing times and provider fees depend on your payment provider.
             </p>
@@ -69,9 +71,9 @@ export default function AboutPage() {
 
           <section id="pricing" className="mt-16 scroll-mt-8 border-t border-line pt-8">
             <p className="eyebrow">02 / Pricing</p>
-            <h2 className="mt-4 font-display text-3xl font-semibold tracking-heading">0% platform commission.</h2>
-            <p className="mt-5 max-w-2xl leading-relaxed text-muted">{copy.pricing} Earned lifetime free access is exempt.</p>
-            <p className="mt-4 max-w-2xl leading-relaxed text-muted">
+            <Heading size="section" className="mt-3">0% platform commission.</Heading>
+            <p className="mt-5 max-w-2xl leading-relaxed text-prose">{copy.pricing} Earned lifetime free access is exempt.</p>
+            <p className="mt-4 max-w-2xl leading-relaxed text-prose">
               The subscription is intended to cover infrastructure costs, save toward acquiring buymeatoken.com,
               and support better hosting if there is enough demand. These are plans, not completed purchases or
               guaranteed milestones.
@@ -80,14 +82,14 @@ export default function AboutPage() {
 
           <section id="lifetime-free" className="mt-16 scroll-mt-8 rounded-panel bg-lilac p-6 sm:p-10">
             <p className="eyebrow">03 / Our commitment</p>
-            <h2 className="mt-4 font-display text-3xl font-semibold tracking-heading">Early pages stay free.</h2>
-            <p className="mt-5 max-w-2xl leading-relaxed text-ink/75">
+            <Heading size="section" className="mt-3">Early pages stay free.</Heading>
+            <p className="mt-5 max-w-2xl leading-relaxed text-prose">
               Creator pages created during the testing period receive lifetime free access. Pages already created
               when this commitment was introduced receive the same benefit. The right belongs to the creator account
               and is recorded when its page name is successfully claimed; signing in, applying or receiving approval
               alone does not qualify. You do not need to receive a contribution to qualify.
             </p>
-            <p className="mt-4 max-w-2xl leading-relaxed text-ink/75">
+            <p className="mt-4 max-w-2xl leading-relaxed text-prose">
               Lifetime free access covers the platform subscription for all current and future creator features for
               as long as buymeatokens operates, including after you receive more than $5 in support. Closing the testing
               period or introducing subscriptions will not remove an earned benefit. Payment provider and network
@@ -102,8 +104,8 @@ export default function AboutPage() {
 
           <section id="project" className="mt-16 scroll-mt-8 border-t border-line pt-8">
             <p className="eyebrow">04 / The project</p>
-            <h2 className="mt-4 font-display text-3xl font-semibold tracking-heading">Built independently by Renan.</h2>
-            <div className="mt-5 max-w-2xl space-y-4 leading-relaxed text-muted">
+            <Heading size="section" className="mt-3">Built independently by Renan.</Heading>
+            <div className="mt-5 max-w-2xl space-y-4 leading-relaxed text-prose">
               <p>
                 buymeatokens is an early project exploring whether developers need a simple way to receive support
                 for the AI tools they build with. The full source code is open on{" "}
@@ -121,13 +123,13 @@ export default function AboutPage() {
                 the current service and the free access commitment in plain words.
               </p>
             </div>
-            <h3 className="mt-8 text-xl font-semibold">If the service closes</h3>
-            <p className="mt-3 max-w-2xl leading-relaxed text-muted">
+            <Heading as="h3" size="card" className="mt-8">If the service closes</Heading>
+            <p className="mt-3 max-w-2xl leading-relaxed text-prose">
               Lifetime access lasts for the operating life of the platform; it does not guarantee that the service
               will operate forever. Because buymeatokens does not hold funds, money you have already received remains
               in your connected account or wallet, subject to your provider&apos;s own rules.
             </p>
-            <TextLink look="arrow" href="/#faq" className="mt-8">More questions? Read the FAQs</TextLink>
+            <TextLink look="arrow" href="/#faq" className="mt-8">More questions? Read the FAQs <ArrowUpRight /></TextLink>
           </section>
         </div>
       </main>

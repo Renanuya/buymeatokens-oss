@@ -2,7 +2,6 @@
 // the page editor renders the same thing from unsaved form values as a preview, so the two can't drift apart.
 // No hooks and no server-only imports, so it renders on the server and inside client components alike.
 
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { SupportForm } from "@/app/[username]/support-form";
 import { Avatar } from "@/components/avatar";
@@ -12,11 +11,14 @@ import { SolidGlyph } from "@/components/glyph";
 import { PinnedColumn } from "@/components/pinned-column";
 import { ProfileMarkdown } from "@/components/profile-markdown";
 import { Rise } from "@/components/reveal";
-import { buttonClass } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { shortName } from "@/lib/format";
 import type { RepoStats } from "@/lib/github";
 import { tokenUseItems, type GoalPeriod } from "@/lib/profile";
 import type { Socials } from "@/lib/socials";
+import { Card } from "@/components/ui/card";
+import { Heading } from "@/components/ui/heading";
+import { IconTile } from "@/components/ui/icon-tile";
 
 export type PageSupporter = {
   id: string;
@@ -70,7 +72,7 @@ function nameSize(name: string) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-[28px]">{title}</h2>
+      <Heading size="section">{title}</Heading>
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -96,7 +98,7 @@ export function CreatorPageBody({
   preview?: boolean;
   edit?: PageEditSlot;
   pinned?: boolean;
-  /** A small control at the end of the header, such as the report button: level with the name, on phones under it. */
+  /** A small control at the end of the header, such as the report button: at its top, on phones under the name. */
   action?: ReactNode;
 }) {
   const firstName = shortName(page.name) || page.name;
@@ -115,9 +117,7 @@ export function CreatorPageBody({
       {page.name}.
     </Name>
   );
-  const avatar = (
-    <Avatar name={page.name} url={page.avatarUrl} className="size-20 rounded-[20px]! text-2xl max-[360px]:size-16 max-[360px]:rounded-2xl! max-[360px]:text-xl sm:size-32 sm:rounded-[26px]! sm:text-[32px]" />
-  );
+  const avatar = <Avatar name={page.name} url={page.avatarUrl} size="hero" />;
 
   // Not in the editor or its preview, where following a link would drop unsaved changes.
   const moreSupporters = !edit && !preview && page.supporters.length < Math.min(page.stats.supporters, SUPPORTERS_MAX);
@@ -144,24 +144,26 @@ export function CreatorPageBody({
   // The editor draws a frame around each part, so there the parts get the room for one.
   return (
     <div
-      className={`grid grid-cols-1 pt-8 md:pt-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:gap-x-16 xl:gap-x-24 ${edit ? "gap-16" : "gap-10"}`}
+      className={`grid grid-cols-1 md:pt-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:gap-x-16 xl:gap-x-24 ${edit ? "gap-16 pt-10" : "gap-12 pt-8"}`}
     >
       <section className="min-w-0 lg:col-start-1 lg:row-start-1">
         {reveal(
           <div
             className={`${action ? "grid grid-cols-[auto_minmax(0,1fr)] gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] big-text:flex" : "flex"} items-center gap-x-4 sm:gap-x-6 lg:gap-x-4 xl:gap-x-6 big-text:flex-col big-text:items-start big-text:gap-y-4`}
           >
-            {action ? <div className="row-span-2 sm:row-span-1">{avatar}</div> : edit ? edit("avatar", avatar) : avatar}
+            {/* On phones the text beside it is taller, so there the two start at the same height. The editor's photo
+                is as tall as the row, so that what it has to say goes under the row. */}
+            <div className={`flex shrink-0 ${edit ? "self-stretch" : "self-start sm:self-center"} ${action ? "row-span-2 sm:row-span-1" : ""}`}>{edit ? edit("avatar", avatar) : avatar}</div>
             <div className={`min-w-0 ${fontSize ? "@container flex-1" : ""}`}>
               {edit ? edit("name", name) : name}
               {/* A new page shows no zeros; the supporters card below invites the first one. */}
-              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 empty:hidden">
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 empty:hidden">
                 {totals.units > 0 && <TokenCount units={totals.units} label="AI tokens received" />}
                 {totals.supporters > 0 && (
-                  <ProfileStat icon="users" value={totals.supporters} label={totals.supporters === 1 ? "supporter" : "supporters"} />
+                  <ProfileStat icon="users" value={totals.supporters.toLocaleString("en-US")} label={totals.supporters === 1 ? "supporter" : "supporters"} />
                 )}
               </div>
-              <div className="mt-2.5 empty:hidden">
+              <div className="mt-3 empty:hidden">
                 <CreatorBadges lifetimeFreeAt={page.lifetimeFreeAt} contributor={page.contributor} />
               </div>
             </div>
@@ -185,7 +187,7 @@ export function CreatorPageBody({
           "about",
           page.bio.trim() ? (
             <Section title="About">
-              <div className="text-lg leading-relaxed text-ink/85">
+              <div className="text-lg leading-relaxed text-prose">
                 <ProfileMarkdown>{page.bio}</ProfileMarkdown>
               </div>
             </Section>
@@ -210,32 +212,34 @@ export function CreatorPageBody({
 
         {reveal(
           <section id="supporters" className="scroll-mt-8">
-            <h2 className="text-2xl font-semibold leading-tight tracking-tight sm:text-[28px]">
-              Supporters{totals.supporters > 0 && <span className="text-muted"> {totals.supporters}</span>}
-            </h2>
-            <div className="card-inset mt-4 rounded-[18px] border border-line bg-surface">
+            <Heading size="section">
+              Supporters{totals.supporters > 0 && <span className="text-muted"> {totals.supporters.toLocaleString("en-US")}</span>}
+            </Heading>
+            <Card inset="standard" className="mt-4">
               {/* No reveal of its own on the page: it shows with the supporters card around it. */}
               {(edit ?? ((_part: EditablePart, content: ReactNode | null) => content))(
                 "thank-you",
                 page.thankYou ? (
                 // The creator's own words, with their face and name on it, so it can't pass for a message from the site.
-                <div className="flex items-start gap-3 rounded-2xl border border-lilac/60 bg-lilac-soft/50 p-4 sm:p-5">
-                  <Avatar name={page.name} url={page.avatarUrl} className="size-10 shrink-0 rounded-xl! text-sm" />
+                <div className="flex items-start gap-3 rounded-xl bg-lilac-soft p-4">
+                  <Avatar name={page.name} url={page.avatarUrl} size="sm" />
                   <div className="min-w-0 flex-1">
                     <p className="flex items-start gap-2 text-sm font-semibold leading-5 text-ink">
                       <SolidGlyph name="pin" className="mt-0.5 size-4 shrink-0 text-muted" />
-                      <span>Pinned note from {firstName}</span>
+                      <span className="min-w-0 wrap-anywhere">Pinned note from {firstName}</span>
                     </p>
-                    <p className="mt-2 text-sm leading-relaxed text-ink/85 [overflow-wrap:anywhere]">{page.thankYou}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-prose [overflow-wrap:anywhere]">{page.thankYou}</p>
                   </div>
                 </div>
                 ) : null,
               )}
               {page.supporters.length === 0 ? (
-                <div className={`flex items-center gap-4 rounded-2xl bg-tile p-5 ${page.thankYou || edit ? "mt-5" : ""}`}>
-                  <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-lilac text-ink">
+                // Not an <EmptyState>: on this page a dashed box is the editor's mark for a part to fill in. There the note
+                // above has such a frame around it, which takes 12px of the space.
+                <div className={`flex items-center gap-4 rounded-xl bg-tile p-4 ${edit ? "mt-6" : page.thankYou ? "mt-4" : ""}`}>
+                  <IconTile size="lg" tone="strong">
                     <SolidGlyph name="heart" className="size-5" />
-                  </span>
+                  </IconTile>
                   <div>
                     <p className="font-semibold">Support {firstName}&apos;s work</p>
                     <p className="mt-0.5 text-sm text-muted">Help pay for the AI tokens behind it.</p>
@@ -264,18 +268,19 @@ export function CreatorPageBody({
               )}
               {moreSupporters && (
                 <div className="mt-5 text-center">
-                  <Link
+                  <Button
+                    look="secondary"
+                    size="sm"
                     href={`/${page.username}?supporters=${page.supporters.length + SUPPORTERS_STEP}`}
                     scroll={false}
                     prefetch={false}
                     rel="nofollow"
-                    className={buttonClass("secondary", "sm")}
                   >
                     Show more
-                  </Link>
+                  </Button>
                 </div>
               )}
-            </div>
+            </Card>
           </section>,
         )}
       </div>

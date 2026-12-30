@@ -6,21 +6,21 @@ const METHOD: Record<HistoryMethod, string> = { stripe: "Stripe", paypal: "PayPa
 
 const STATE: Record<ConfirmedPayment["state"] | "unresolved", { label: string; color: string }> = {
   settled: { label: "Settled", color: "text-muted" },
-  partially_refunded: { label: "Partially refunded", color: "text-iris-ink" },
+  partially_refunded: { label: "Partially refunded", color: "text-accent-text" },
   reversed: { label: "Reversed", color: "text-danger-text" },
-  unresolved: { label: "Unresolved", color: "text-iris-ink" },
+  unresolved: { label: "Unresolved", color: "text-accent-text" },
 };
 
 function Entry({ title, detail, amount, state }: { title: string; detail: string; amount: ReactNode; state: keyof typeof STATE }) {
   return (
     <li className="flex items-start justify-between gap-4 py-3">
       <div className="min-w-0">
-        <p className="font-semibold text-ink [overflow-wrap:anywhere]">{title}</p>
-        <p className="mt-0.5 text-sm leading-snug text-muted">{detail}</p>
+        <p className="text-sm font-semibold text-ink [overflow-wrap:anywhere]">{title}</p>
+        <p className="mt-0.5 leading-snug text-muted">{detail}</p>
       </div>
       <div className="shrink-0 text-right">
-        <p className="font-semibold tabular-nums text-ink">{amount}</p>
-        <p className={`mt-0.5 text-sm leading-snug ${STATE[state].color}`}>{STATE[state].label}</p>
+        <p className="text-sm font-semibold tabular-nums text-ink">{amount}</p>
+        <p className={`mt-0.5 leading-snug ${STATE[state].color}`}>{STATE[state].label}</p>
       </div>
     </li>
   );
@@ -47,7 +47,7 @@ export function PaymentHistory({ history }: { history: History }) {
   const { confirmed, more, unresolved, unresolvedTotal, pending } = history;
   const hidden = unresolvedTotal - unresolved.length;
   return (
-    <div id="payments" className="scroll-mt-24 px-4 py-1 text-sm text-muted sm:px-5">
+    <div id="payments" className="scroll-mt-24 px-4 py-1 text-note text-muted sm:px-5">
       {confirmed.length === 0 ? (
         <p className="py-3">No confirmed payments yet.</p>
       ) : (
@@ -60,7 +60,7 @@ export function PaymentHistory({ history }: { history: History }) {
       {more && <p className="border-t border-line py-3">These are the latest {confirmed.length}. The file below has all of them.</p>}
       {unresolved.length > 0 && (
         <div className="border-t border-line pt-4">
-          <h3 className="font-semibold text-ink">Unresolved</h3>
+          <h3 className="text-sm font-semibold text-ink">Unresolved</h3>
           <p className="mt-1">
             We never got a final answer on these, so they don&apos;t count but may have been paid. Look for them in your own
             account.

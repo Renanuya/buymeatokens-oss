@@ -44,7 +44,6 @@ function emailName({ kind, reminder, payments }: SentEmail): string {
 
 function EmailTable({ emails }: { emails: SentEmail[] }) {
   const cell = "px-3 py-3 first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6";
-  const focus = "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
   const creatorHref = (email: SentEmail) => `/admin/creators/${encodeURIComponent(email.creator.id)}`;
   const tries = (email: SentEmail) => (email.attempts > 1 ? `${email.attempts.toLocaleString("en-US")} tries` : null);
   return (
@@ -62,8 +61,8 @@ function EmailTable({ emails }: { emails: SentEmail[] }) {
           {emails.map((email) => (
             <tr key={email.key} className="transition-colors hover:bg-tile">
               <td className={cell}>
-                <Link href={creatorHref(email)} className={`flex w-fit items-center gap-3 font-semibold hover:underline ${focus}`}>
-                  <Avatar name={email.creator.name} url={email.creator.avatarUrl} className="size-8 text-xs" />
+                <Link href={creatorHref(email)} className="flex w-fit items-center gap-3 font-semibold hover:underline">
+                  <Avatar name={email.creator.name} url={email.creator.avatarUrl} size="xs" />
                   <span className="wrap-anywhere">{email.creator.name}</span>
                 </Link>
               </td>
@@ -80,14 +79,14 @@ function EmailTable({ emails }: { emails: SentEmail[] }) {
       <ul className="divide-y divide-line text-sm md:hidden">
         {emails.map((email) => (
           <li key={email.key} className="flex items-start gap-3 px-5 py-3">
-            <Avatar name={email.creator.name} url={email.creator.avatarUrl} className="size-9 text-xs" />
+            <Avatar name={email.creator.name} url={email.creator.avatarUrl} size="sm" />
             <div className="min-w-0 flex-1">
-              <Link href={creatorHref(email)} className={`font-semibold wrap-anywhere ${focus}`}>{email.creator.name}</Link>
-              <p className="text-muted">{emailName(email)}</p>
+              <Link href={creatorHref(email)} className="font-semibold wrap-anywhere">{email.creator.name}</Link>
+              <p className="text-note leading-5 text-muted">{emailName(email)}</p>
             </div>
-            <div className="grid shrink-0 justify-items-end gap-1">
+            <div className="grid shrink-0 justify-items-end">
               <RowStatus state={DOT[email.state]}>{STATE[email.state]}</RowStatus>
-              <p className="text-muted"><When at={email.at} /></p>
+              <p className="text-note leading-5 text-muted"><When at={email.at} /></p>
             </div>
           </li>
         ))}

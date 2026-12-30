@@ -10,7 +10,7 @@ import { TextButton } from "@/components/ui/text-link";
 export function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-2.5 px-1 text-sm font-semibold text-muted">{title}</h2>
+      <h2 className="mb-2 text-sm font-semibold text-muted">{title}</h2>
       <Card inset="none" className="divide-y divide-line">
         {children}
       </Card>

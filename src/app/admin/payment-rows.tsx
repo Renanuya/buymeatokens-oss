@@ -35,8 +35,6 @@ function Amount({ payment: { state, sentCents, refundedCents } }: { payment: Adm
 const refundLine = ({ state, sentCents, refundedCents }: AdminPayment) =>
   state === "partially_refunded" ? `${formatUsd(refundedCents ?? 0)} of ${formatUsd(sentCents)} refunded` : null;
 
-const FOCUS = "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
-
 /**
  * Payments as a table, and as a list where a table doesn't fit. `compact` is for a card on another page; `showCreator`
  * is off on a creator's own admin page; `action` is what a row can do.
@@ -65,20 +63,20 @@ export function PaymentTable({ payments, compact = false, showCreator = true, ac
             <tr key={payment.id} className="transition-colors hover:bg-tile">
               {showCreator && (
                 <td className={cell}>
-                  <Link href={creatorHref(payment)} className={`flex w-fit items-center gap-3 font-semibold hover:underline ${FOCUS}`}>
-                    <Avatar name={payment.creatorName} url={payment.creatorAvatar} className="size-8 text-xs" />
+                  <Link href={creatorHref(payment)} className="flex w-fit items-center gap-3 font-semibold hover:underline">
+                    <Avatar name={payment.creatorName} url={payment.creatorAvatar} size={compact ? "sm" : "xs"} />
                     <span className="wrap-anywhere">{payment.creatorName}</span>
                   </Link>
                 </td>
               )}
               <td className={`${cell} ${compact ? "" : "max-w-md"}`}>
-                <p className="wrap-anywhere">{payment.supporterName || <span className="text-muted">Someone</span>}</p>
-                {!compact && payment.message && <p className="line-clamp-2 wrap-anywhere text-muted">{payment.message}</p>}
+                <p className="wrap-anywhere">{payment.supporterName || <span className="whitespace-nowrap text-muted">Someone</span>}</p>
+                {!compact && payment.message && <p className="line-clamp-2 text-note leading-5 wrap-anywhere text-muted">{payment.message}</p>}
               </td>
               <td className={`text-muted ${cell}`}>{METHOD[payment.method]}</td>
               <td className={cell}>
                 <RowStatus state={STATE[payment.state].state}>{STATE[payment.state].label}</RowStatus>
-                {!compact && refundLine(payment) && <p className="mt-1 text-xs text-muted">{refundLine(payment)}</p>}
+                {!compact && refundLine(payment) && <p className="text-note leading-5 text-muted">{refundLine(payment)}</p>}
               </td>
               <td className={`whitespace-nowrap text-muted ${cell}`}><When at={payment.at} /></td>
               <td className={`text-right font-semibold tabular-nums ${cell}`}><Amount payment={payment} /></td>
@@ -90,16 +88,16 @@ export function PaymentTable({ payments, compact = false, showCreator = true, ac
       <ul className="divide-y divide-line text-sm md:hidden">
         {payments.map((payment) => (
           <li key={payment.id} className="flex items-start gap-3 px-5 py-3">
-            {showCreator && <Avatar name={payment.creatorName} url={payment.creatorAvatar} className="size-9 text-xs" />}
+            {showCreator && <Avatar name={payment.creatorName} url={payment.creatorAvatar} size="sm" />}
             <div className="min-w-0 flex-1">
-              {showCreator && <Link href={creatorHref(payment)} className={`font-semibold wrap-anywhere ${FOCUS}`}>{payment.creatorName}</Link>}
-              <p className="wrap-anywhere text-muted">
+              {showCreator && <Link href={creatorHref(payment)} className="font-semibold wrap-anywhere">{payment.creatorName}</Link>}
+              <p className={`wrap-anywhere text-muted ${showCreator ? "text-note leading-5" : ""}`}>
                 {showCreator ? "from " : ""}{payment.supporterName || "Someone"}, {showCreator ? <When at={payment.at} /> : formatDate(payment.at)}
               </p>
-              {!compact && payment.message && <p className="mt-0.5 line-clamp-2 wrap-anywhere">{payment.message}</p>}
+              {!compact && payment.message && <p className="mt-0.5 line-clamp-2 text-note leading-5 wrap-anywhere">{payment.message}</p>}
               {action && <div className="mt-1">{action(payment)}</div>}
             </div>
-            <div className="grid shrink-0 justify-items-end gap-1">
+            <div className="grid shrink-0 justify-items-end">
               <p className="font-semibold tabular-nums"><Amount payment={payment} /></p>
               <RowStatus state={STATE[payment.state].state}>{STATE[payment.state].label}</RowStatus>
             </div>

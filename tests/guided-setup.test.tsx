@@ -450,7 +450,7 @@ describe("the payments step", () => {
     expect(words(row(html, "stripe"))).toContain("Test mode, no real money");
     expect(row(html, "stripe")).not.toContain("Connected");
     expect(row(html, "stripe")).not.toContain("setup-pop");
-    expect(html).toMatch(/data-open=""><div><p[^>]*>.*?nobody can pay you until a method is connected/);
+    expect(html).toMatch(/data-open=""><div>(?:(?!data-open).)*?nobody can pay you until a method is connected/);
     expect(html).toContain("Skip for now");
     expect(html).not.toContain("Finish");
   });

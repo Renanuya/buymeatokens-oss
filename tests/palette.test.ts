@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { opsAlertEmail } from "../src/lib/ops";
 import { creatorEmail } from "../src/lib/creator-emails";
+import { usdcPausedEmail } from "../src/lib/usdc-pause-email";
+import { repoAddedEmail, repoOwnerEmail } from "../src/lib/repo-notices";
 import { COIN_COLORS } from "../src/lib/coin";
 import { PALETTE } from "../src/lib/palette";
 import { supportEmail } from "../src/lib/support-emails";
@@ -24,21 +26,40 @@ describe("colours outside the site's pages", () => {
     for (const [name, value] of Object.entries(PALETTE.dark)) expect(value, `dark ${name}`).toBe(token(name, "dark"));
   });
 
-  it("are the only ones in emails", () => {
+  const ada = { name: "Ada", username: "ada" };
+  const support = { id: "1", supporterName: "Grace", message: "Thanks!", amountCents: 1500, units: 15, method: "paypal", test: false, paidAt: 0 };
+  const problem = { key: "1", tag: "[paypal] ipn failed", detail: "TypeError", count: 2, firstAt: 0, lastAt: 0, notifiedAt: null, newCount: 2, prevAt: null, prevCount: 0 };
+  const repo = { ...ada, fullName: "grace/compiler" };
+  /** Every email the site sends, with enough in it to draw each of its parts. */
+  const emails = {
+    welcome: creatorEmail(ada, "welcome"),
+    payment: creatorEmail(ada, "payment"),
+    badge: creatorEmail(ada, "badge"),
+    "USDC pause": usdcPausedEmail({ ...ada, otherMethods: [] }),
+    "repo added": repoAddedEmail({ ...repo, owner: "grace", organization: false }),
+    "repo owner": repoOwnerEmail({ ...repo, creator: "Linus", creatorUsername: "linus" }),
+    "one support": supportEmail([support]),
+    "more support": supportEmail([support, { ...support, id: "2" }]),
+    "site alert": opsAlertEmail([problem, { ...problem, key: "2" }]),
+  };
+
+  it.each(Object.entries(emails))("are the only ones in the %s email", (_, { html }) => {
     const allowed = new Set<string>([...Object.values(PALETTE.light), ...Object.values(PALETTE.dark), ...Object.values(COIN_COLORS)]);
-    const emails = [
-      creatorEmail({ name: "Ada", username: "ada" }, "payment"),
-      supportEmail([{ id: "1", supporterName: "Grace", message: "Thanks!", amountCents: 1500, units: 15, method: "paypal", test: false, paidAt: 0 }]),
-      opsAlertEmail([]),
-    ];
-    for (const { html } of emails) {
-      const used = [...html.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase());
-      expect(used.filter((colour) => !allowed.has(colour))).toEqual([]);
-    }
+    const used = [...html.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase());
+    expect(used.filter((colour) => !allowed.has(colour))).toEqual([]);
   });
 
-  it("are not written by hand in link previews and the supporter wall", () => {
-    for (const path of ["src/app/opengraph-image.tsx", "src/app/[username]/opengraph-image.tsx", "src/app/blog/[slug]/opengraph-image.tsx", "src/lib/wall.ts"]) {
+  it.each(Object.entries(emails))("reach the %s email as values, never as the code that names them", (_, { html, text }) => {
+    expect(html).not.toContain("${");
+    expect(text).not.toContain("${");
+  });
+
+  it("split the rows of a site alert with a line", () => {
+    expect(emails["site alert"].html.split(`border-top:1px solid ${PALETTE.light.line}`)).toHaveLength(2);
+  });
+
+  it("are not written by hand in link previews, README badges and the supporter wall", () => {
+    for (const path of ["src/app/opengraph-image.tsx", "src/app/[username]/opengraph-image.tsx", "src/app/blog/[slug]/opengraph-image.tsx", "src/components/coin-mark.tsx", "src/lib/badge.ts", "src/lib/wall.ts"]) {
       expect(source(path), path).not.toMatch(/#[0-9a-f]{6}\b/i);
     }
   });

@@ -52,7 +52,7 @@ export function TokenUseIconPicker({
                 onChange(icon);
                 onClose();
               }}
-              className="relative grid size-10 cursor-pointer place-items-center rounded-lg text-ink/65 transition hover:bg-tile hover:text-ink has-[:checked]:bg-lilac has-[:checked]:text-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-focus"
+              className="relative grid size-10 cursor-pointer place-items-center rounded-lg text-muted transition hover:bg-tile hover:text-ink has-[:checked]:bg-selected-bg has-[:checked]:text-selected-text has-[:checked]:inset-ring-2 has-[:checked]:inset-ring-selected-edge has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-focus"
             >
               {/* `form` points at no form, so the pick itself is never sent: the lines' own field carries it. */}
               <input
@@ -65,7 +65,7 @@ export function TokenUseIconPicker({
                 aria-label={tokenUseIconLabel(icon)}
                 className="sr-only"
               />
-              <TokenUseMark icon={icon} className="size-4.5" />
+              <TokenUseMark icon={icon} />
             </label>
           ))}
         </div>

@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { Message } from "@/components/form-message";
+import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { setDirectoryAction } from "../actions";
@@ -36,7 +37,7 @@ export function DirectoryCard({ initial, ready, categories, languages, onChange 
       <div className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-ink">List my project in the directory</p>
-          <p className="mt-0.5 text-[13px] leading-snug text-muted">
+          <p className="mt-0.5 text-note leading-snug text-muted">
             Let people find your project in the public directory. On by default; you can unlist it any time.
           </p>
         </div>
@@ -49,25 +50,27 @@ export function DirectoryCard({ initial, ready, categories, languages, onChange 
       </div>
       <div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="dir-category" className="label">Category</label>
-            <Select id="dir-category" value={shown.category} disabled={pending} onChange={(e) => save({ ...shown, category: e.target.value })}>
-              <option value="">None</option>
-              {categories.map((c) => <option key={c}>{c}</option>)}
-            </Select>
-          </div>
-          <div>
-            <label htmlFor="dir-language" className="label">Main language</label>
-            <Select id="dir-language" value={shown.language} disabled={pending} onChange={(e) => save({ ...shown, language: e.target.value })}>
-              <option value="">None</option>
-              {languages.map((l) => <option key={l}>{l}</option>)}
-            </Select>
-          </div>
+          <Field id="dir-category" label="Category">
+            {(control) => (
+              <Select {...control} value={shown.category} disabled={pending} onChange={(e) => save({ ...shown, category: e.target.value })}>
+                <option value="">None</option>
+                {categories.map((c) => <option key={c}>{c}</option>)}
+              </Select>
+            )}
+          </Field>
+          <Field id="dir-language" label="Main language">
+            {(control) => (
+              <Select {...control} value={shown.language} disabled={pending} onChange={(e) => save({ ...shown, language: e.target.value })}>
+                <option value="">None</option>
+                {languages.map((l) => <option key={l}>{l}</option>)}
+              </Select>
+            )}
+          </Field>
         </div>
         {failed && <Message role="alert" className="mt-2">Not saved. Try again.</Message>}
       </div>
       {shown.listed && !ready && (
-        <p className="text-xs text-muted">You will show up once your page has a project name or description and a payment method.</p>
+        <Message tone="info">You will show up once your page has a project name or description and a payment method.</Message>
       )}
     </div>
   );

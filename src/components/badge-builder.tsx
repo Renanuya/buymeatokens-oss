@@ -18,14 +18,15 @@ const STYLES: { key: BadgeStyle; label: string }[] = [
   { key: "supporters", label: "Supporters" },
 ];
 
-const THEMES: { key: BadgeTheme; label: string; ring?: string }[] = [
+/** The colours of a badge and of the website button. The hairlines are for the ones that would vanish into the card. */
+export const BADGE_THEMES: { key: BadgeTheme; label: string; ring?: string }[] = [
   { key: "dark", label: "Dark", ring: "dark-theme:ring-1 dark-theme:ring-inset dark-theme:ring-field-edge" },
-  { key: "light", label: "Light", ring: "ring-1 ring-inset ring-ink/15" },
+  { key: "light", label: "Light", ring: "ring-1 ring-inset ring-line" },
   { key: "iris", label: "Iris" },
   { key: "lilac", label: "Lilac" },
-  { key: "paper", label: "Paper", ring: "ring-1 ring-inset ring-ink/15" },
+  { key: "paper", label: "Paper", ring: "ring-1 ring-inset ring-line" },
   { key: "slate", label: "Slate" },
-  { key: "mist", label: "Mist", ring: "ring-1 ring-inset ring-iris/25" },
+  { key: "mist", label: "Mist", ring: "ring-1 ring-inset ring-line" },
 ];
 
 /**
@@ -80,9 +81,9 @@ export function BadgeBuilder({
             </Select>
           </div>
           <div>
-            <p className="label">Colour <span className="ml-1 font-normal text-muted">{THEMES.find((item) => item.key === theme)?.label}</span></p>
+            <p className="label">Colour <span className="ml-1 font-normal text-muted">{BADGE_THEMES.find((item) => item.key === theme)?.label}</span></p>
             <div className="flex min-h-11 items-center">
-              <SwatchPicker label="Badge colours" value={theme} options={THEMES} colors={BADGE_BACKGROUNDS} onChange={setTheme} />
+              <SwatchPicker label="Badge colours" value={theme} options={BADGE_THEMES} colors={BADGE_BACKGROUNDS} onChange={setTheme} />
             </div>
           </div>
         </div>

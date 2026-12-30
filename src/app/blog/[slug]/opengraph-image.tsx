@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
-import { CoinMark } from "@/components/coin-mark";
+import { PREVIEW_PADDING, PreviewLogo } from "@/components/coin-mark";
 import { PALETTE } from "@/lib/palette";
 import { categoryOf } from "@/lib/blog";
 import { cachedPost } from "@/lib/blog-cache";
@@ -16,7 +16,7 @@ export const contentType = "image/png";
 export const revalidate = 300;
 export const generateStaticParams = () => [];
 
-const { ink: INK, paper: PAPER, lilac: LILAC, iris: IRIS, muted: MUTED } = PALETTE.light;
+const { "accent-text": ACCENT, ink: INK, paper: PAPER, "lilac-soft": LILAC_SOFT, muted: MUTED } = PALETTE.light;
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const post = await cachedPost((await params).slug);
@@ -38,29 +38,29 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           flexDirection: "column",
           justifyContent: "space-between",
           background: PAPER,
-          padding: "60px 72px",
+          padding: PREVIEW_PADDING,
           fontFamily: "Inter Tight",
           color: INK,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <CoinMark size={56} />
-            <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: "-1.2px" }}>buymeatokens</div>
-            <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: "-1.2px", color: MUTED }}>/ blog</div>
+            <PreviewLogo />
+            <div style={{ fontSize: 34, fontWeight: 600, letterSpacing: "-0.035em", color: MUTED }}>/ blog</div>
           </div>
-          <div style={{ display: "flex", borderRadius: 999, background: LILAC, padding: "8px 20px", fontSize: 22, fontWeight: 600 }}>
+          {/* <Pill> at twice its size. */}
+          <div style={{ display: "flex", borderRadius: 999, background: LILAC_SOFT, padding: "4px 16px", fontSize: 22, fontWeight: 600, color: ACCENT }}>
             {categoryOf(post).name}
           </div>
         </div>
 
-        <div style={{ display: "flex", fontSize, fontWeight: 700, letterSpacing: "-0.025em", lineHeight: 1.02, maxWidth: 1040, textWrap: "balance" }}>
+        <div style={{ display: "flex", fontSize, fontWeight: 700, letterSpacing: "-0.045em", lineHeight: 1.02, maxWidth: 1040, textWrap: "balance" }}>
           {title}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 26, fontWeight: 600 }}>
-          <div style={{ color: MUTED, letterSpacing: "-0.4px" }}>{`${post.readingMinutes} min read`}</div>
-          <div style={{ display: "flex", color: IRIS, letterSpacing: "-0.4px" }}>buymeatokens.com/blog</div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 28, fontWeight: 600 }}>
+          <div style={{ color: MUTED }}>{`${post.readingMinutes} min read`}</div>
+          <div style={{ display: "flex", color: ACCENT }}>buymeatokens.com/blog</div>
         </div>
       </div>
     ),

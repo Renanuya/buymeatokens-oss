@@ -1,11 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useId, useRef, useState, useTransition, type RefObject } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type RefObject } from "react";
 import { Message } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { CopyIconButton } from "@/components/ui/copy-button";
-import { Dialog } from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/dialog";
 import { Field, Input } from "@/components/ui/field";
 import { Status } from "@/components/ui/status";
 import type { EndpointView } from "@/lib/webhooks";
@@ -35,9 +35,9 @@ function Result({ result, box }: { result: WebhookResult; box: RefObject<HTMLDiv
       <Message tone={result.error ? "error" : "success"} role={result.error ? "alert" : "status"}>
         <p>{result.error ?? result.message}</p>
         {result.secret && (
-          <div className="mt-2 flex items-center gap-2">
-            <code className="min-w-0 flex-1 break-all rounded-lg border border-line bg-paper px-2.5 py-2 font-mono text-xs text-ink">{result.secret}</code>
-            <CopyIconButton value={result.secret} label="Copy secret" />
+          <div className="mt-2 flex min-h-11 items-center gap-2.5 rounded-xl border border-line bg-paper pl-3.5 pr-1">
+            <code className="min-w-0 flex-1 break-all py-2 font-mono text-xs text-ink">{result.secret}</code>
+            <CopyIconButton value={result.secret} label="Copy secret" size="md" tone="inset" />
           </div>
         )}
       </Message>
@@ -45,25 +45,15 @@ function Result({ result, box }: { result: WebhookResult; box: RefObject<HTMLDiv
   );
 }
 
-/** Asks before a new secret or a deletion. Cancel comes first, so Enter on opening changes nothing. */
-export function ConfirmDialog({ question, onAnswer }: { question: Question; onAnswer: (yes: boolean) => void }) {
-  const id = useId();
-  const copy = QUESTIONS[question.kind];
+/** Asks before a new secret or a deletion. */
+export function EndpointQuestion({ question, onAnswer }: { question: Question; onAnswer: (yes: boolean) => void }) {
+  const { title, body, yes, look } = QUESTIONS[question.kind];
   return (
-    <Dialog aria-labelledby={`${id}-title`} aria-describedby={`${id}-body`} onClose={() => onAnswer(false)} className="max-w-sm">
-      <div className="p-5 sm:p-6">
-        <h2 id={`${id}-title`} className="font-display text-xl font-semibold tracking-heading">{copy.title}</h2>
-        <div id={`${id}-body`} className="mt-2 text-sm leading-relaxed text-muted">
-          <p className="break-all font-mono text-note text-ink">{question.endpoint.maskedUrl}</p>
-          <p>Added {addedOn(question.endpoint)}</p>
-          <p className="mt-1">{copy.body}</p>
-        </div>
-        <div className="mt-5 flex flex-wrap justify-end gap-2">
-          <Button look="ghost" size="sm" type="button" onClick={() => onAnswer(false)}>Cancel</Button>
-          <Button look={copy.look} size="sm" type="button" onClick={() => onAnswer(true)}>{copy.yes}</Button>
-        </div>
-      </div>
-    </Dialog>
+    <ConfirmDialog title={title} yes={yes} look={look} onAnswer={onAnswer}>
+      <p className="break-all font-mono text-note text-ink">{question.endpoint.maskedUrl}</p>
+      <p>Added {addedOn(question.endpoint)}</p>
+      <p className="mt-1">{body}</p>
+    </ConfirmDialog>
   );
 }
 
@@ -113,9 +103,11 @@ export function WebhookEndpoints({ endpoints, max }: { endpoints: EndpointView[]
                 <p className="break-all font-mono text-note text-ink">{e.maskedUrl}</p>
                 <p className="flex items-center gap-1.5">
                   <Status state={STATES[e.status].dot} />
-                  {STATES[e.status].text}
-                  {e.status === "failing" && ` (${e.failStreak})`}
-                  <span id={`${e.id}-added`}>· added {addedOn(e)}</span>
+                  <span>
+                    {STATES[e.status].text}
+                    {e.status === "failing" && ` (${e.failStreak})`}{" "}
+                    <span id={`${e.id}-added`}>· added {addedOn(e)}</span>
+                  </span>
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -180,7 +172,7 @@ export function WebhookEndpoints({ endpoints, max }: { endpoints: EndpointView[]
                     autoComplete="off"
                     spellCheck={false}
                     placeholder="https://example.com/hooks/buymeatokens"
-                    className="field-fixed min-w-0 font-mono sm:flex-1"
+                    className="min-w-0 font-mono sm:flex-1"
                   />
                   <SubmitButton look={endpoints.length ? "secondary" : "primary"} size="md" pendingText="Checking…">
                     Add endpoint
@@ -195,7 +187,7 @@ export function WebhookEndpoints({ endpoints, max }: { endpoints: EndpointView[]
         <Result result={shown} box={box} />
       </div>
       {question && (
-        <ConfirmDialog
+        <EndpointQuestion
           question={question}
           onAnswer={(yes) => {
             setQuestion(null);

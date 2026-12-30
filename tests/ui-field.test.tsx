@@ -23,7 +23,7 @@ describe("Field", () => {
       </Field>,
     );
     expect(html).toBe(
-      '<div><label for="email" class="label">Email</label><input id="email" type="email" required="" class="field" name="email"/></div>',
+      '<div><label for="email" class="label">Email</label><input id="email" type="email" required="" class="field field-fixed" name="email"/></div>',
     );
   });
 
