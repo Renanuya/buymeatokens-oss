@@ -44,7 +44,7 @@ const homeFaqs = (copy: ReturnType<typeof accessCopy>): Faq[] => [
   },
   {
     q: "How much does buymeatokens take?",
-    a: `0% platform commission on every payment. ${copy.pricing} Earned lifetime free access remains exempt. Payment provider and network fees may still apply.`,
+    a: `0% platform commission on every payment. ${copy.pricing} Creators with lifetime free access never need one. Payment provider and network fees may still apply.`,
   },
   {
     q: "Who can support me?",

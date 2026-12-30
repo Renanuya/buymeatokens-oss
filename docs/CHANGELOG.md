@@ -21,7 +21,8 @@ this thank you is for you too.
   text stays readable. It is a premium feature, free for early supporters. An admin can switch a look off without taking the
   page offline ([#543](https://github.com/Renanuya/buymeatokens-oss/issues/543)).
 - **Early supporters are the first 1,000 creators.** They keep lifetime free access to everything, premium features included.
-  Until now this had no number. Nobody who has it loses it ([ADR 0004](adr/0004-premium-and-first-1000.md)).
+  Until now this had no number. Nobody who has it loses it, and the site no longer names a planned price
+  ([ADR 0004](adr/0004-premium-and-first-1000.md)).
 - **Articles by creators and a Writer badge.** Creators can write about what they learned under *Articles* in their
   dashboard. We read every article before it goes online at `/blog/creators`, and publish it or send it back with a note.
   A creator with a published article gets the *Writer* badge, and their articles show on their page

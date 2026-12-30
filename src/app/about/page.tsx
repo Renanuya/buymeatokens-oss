@@ -13,7 +13,7 @@ import { USDC_PAUSED_REASON } from "@/lib/usdc-status";
 
 export const metadata: Metadata = {
   title: "About & transparency",
-  description: "Who builds buymeatokens, where payments go, planned pricing and the lifetime free access commitment.",
+  description: "Who builds buymeatokens, where payments go, pricing and the lifetime free access commitment.",
   alternates: { canonical: "/about" },
 };
 
@@ -72,9 +72,9 @@ export default function AboutPage() {
           <section id="pricing" className="mt-16 scroll-mt-8 border-t border-line pt-8">
             <p className="eyebrow">02 / Pricing</p>
             <Heading size="section" className="mt-3">0% platform commission.</Heading>
-            <p className="mt-5 max-w-2xl leading-relaxed text-prose">{copy.pricing} Earned lifetime free access is exempt.</p>
+            <p className="mt-5 max-w-2xl leading-relaxed text-prose">{copy.pricing} Creators with lifetime free access never need one.</p>
             <p className="mt-4 max-w-2xl leading-relaxed text-prose">
-              The subscription is intended to cover infrastructure costs, save toward acquiring buymeatoken.com,
+              A later subscription is intended to cover infrastructure costs, save toward acquiring buymeatoken.com,
               and support better hosting if there is enough demand. These are plans, not completed purchases or
               guaranteed milestones.
             </p>
@@ -91,9 +91,8 @@ export default function AboutPage() {
             <p className="mt-4 max-w-2xl leading-relaxed text-prose">
               Lifetime free access covers the platform subscription for all current and future creator features, premium
               ones such as your own look for your page included, for as long as buymeatokens
-              operates, including after you receive more than $5 in support. Reaching {copy.first} creators or
-              introducing subscriptions will not remove an earned benefit. Payment provider and network fees remain
-              separate.
+              operates, however much support you receive. Reaching {copy.first} creators or introducing subscriptions
+              will not remove an earned benefit. Payment provider and network fees remain separate.
             </p>
             <p className="mt-4 max-w-2xl font-semibold leading-relaxed">
               {copy.open

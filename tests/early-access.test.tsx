@@ -163,7 +163,8 @@ describe("plan wording", () => {
   it("shows the plan on the dashboard only to creators without lifetime free access", async () => {
     expect(accessCopy().offer).toContain("lifetime free access");
     expect(accessCopy().pricing).toContain("Subscriptions are not active");
-    expect(accessCopy().pricing).toContain("$1/month or $9/year");
+    // Nothing is sold yet, so no amount is shown.
+    for (const text of Object.values(accessCopy())) expect(String(text)).not.toMatch(/\$\d/);
 
     const user = await account();
     await claimUsername(user.id, "maker", "Maker", CONSENT);

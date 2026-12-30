@@ -117,9 +117,8 @@ These rules are part of a public promise, so changes to them need an [ADR](adr/)
   (`users.lifetime_free_granted_at`) to the first 1,000 creators (`EARLY_SUPPORTERS`). Nothing later removes it.
 - Premium features (`hasPremium()` in `billing.ts`; today a page's own look) need lifetime free access. There is no way to
   pay for them yet. See [ADR 0004](adr/0004-premium-and-first-1000.md).
-- There are no subscriptions today, so every creator is free and the support button is never paused. The planned
-  pricing for accounts without lifetime access ($1/month or $9/year after $5 of support) is only a plan, shown on
-  `/about`. Building it would need a payment provider for subscriptions and an ADR. A first version with Paddle
+- There are no subscriptions today, so every creator is free and the support button is never paused. No
+  price is decided, and the site shows none. Building a paid plan would need a payment provider for subscriptions and an ADR. A first version with Paddle
   existed until v0.1.0; see that tag if you need it.
 
 ## Deployment

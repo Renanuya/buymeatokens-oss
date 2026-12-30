@@ -14,6 +14,7 @@ is the first feature that is meant to be paid for.
 - A premium feature asks `hasPremium()` in `billing.ts`, on the server too. Today that means lifetime free access.
 - An early supporter is told once, on opening Look for the first time, that it is normally paid and free for them.
 - Nothing is sold yet. A creator without lifetime free access sees that the feature is premium and can't be had yet.
+  The planned price that `/about` and the FAQ named ($1/month or $9/year after $5 of support) is gone from the site.
 
 ## Consequences
 - The promise on `/about` now has a number, and stays true for everyone who has the benefit.
