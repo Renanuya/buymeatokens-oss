@@ -31,6 +31,7 @@ make up a value: see [When something is missing](#when-something-is-missing). A 
 | Status or period links above a public list | `TabLinks variant="section" scroll={false}` | `ui/tab-links` | |
 | A small suggestion to click | `Chip` | `ui/chip` | `rounded-full border px-3 py-1.5 text-xs` |
 | One of a few colours | `SwatchPicker` | `ui/swatch-picker` | |
+| Any colour, picked by a creator for their own page | `ColorInput` inside `Field` | `ui/color-input` | `<input type="color">` on its own |
 | Copy to clipboard | `CopyButton`, or `CopyIconButton` for the icon | `ui/copy-button` | `navigator.clipboard` |
 | A card | `Card`, with `CardHead` for its title row | `ui/card` | `rounded-2xl border border-line bg-surface p-5` |
 | A card that is dark in both themes | `Card tone="night"`, with `NightLabel` and `NightRing` | `ui/card` | `bg-night text-white/60` |
@@ -241,6 +242,9 @@ After:
 - **The homepage's artwork:** the hero's drawings, the shadow and cursor of the payment demo. Also the Atatürk page's
   composition.
 - **Chart bars and choice tiles,** which are buttons but look like data or a picture.
+- **A creator's own look:** on their page, inside `CreatorLook`, a creator's colours, font and corners take the place of the
+  tokens' values. The parts stay the same and still use the tokens. Every colour comes from `src/lib/look.ts`, which keeps
+  text readable in both themes; the site's header and footer are outside it.
 - **Fields on phones** have 16px text, because iOS zooms into anything smaller.
 
 ## When something is missing

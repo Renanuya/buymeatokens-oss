@@ -15,6 +15,10 @@ this thank you is for you too.
 
 ### Added
 
+- **Your own look for your page.** Creators can pick an accent, a card colour, a background or a gradient, a font and the
+  corners under *Page → Look*, see it on the page while picking, and go back to the default at any time. The payment card
+  takes the accent too. Colours are fitted to the light and the dark theme so text stays readable, and an admin can switch
+  a look off without taking the page offline ([#543](https://github.com/Renanuya/buymeatokens-oss/issues/543)).
 - **Articles by creators and a Writer badge.** Creators can write about what they learned under *Articles* in their
   dashboard. We read every article before it goes online at `/blog/creators`, and publish it or send it back with a note.
   A creator with a published article gets the *Writer* badge, and their articles show on their page

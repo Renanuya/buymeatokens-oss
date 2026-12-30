@@ -54,6 +54,11 @@
   --color-primary: #5465ee;
   --color-primary-hover: #4858cf;
   --color-on-primary: #fff;
+  /* The button for payments and photos: iris, and white in the dark theme, where colour is kept for data and for what is
+     on. A creator's own accent takes its place on their page (src/lib/look.ts). */
+  --color-brand: light-dark(#5465ee, #ffffff);
+  --color-brand-hover: light-dark(#4858cf, #e4e4e4);
+  --color-on-brand: light-dark(#fff, #000000);
   --color-action: light-dark(#1c1c1e, #ffffff);
   --color-on-action: light-dark(#fff, #000000);
   --color-action-hover: light-dark(#000, #e4e4e4);
@@ -141,6 +146,9 @@ html[data-theme="dark"], .preview-dark { color-scheme: dark; }
   --color-action: #ffffff;
   --color-on-action: #000000;
   --color-action-hover: #e4e4e4;
+  --color-brand: #ffffff;
+  --color-brand-hover: #e4e4e4;
+  --color-on-brand: #000000;
 }
 
 /* The dark theme, whether it was picked with the button or follows the computer's own setting. */

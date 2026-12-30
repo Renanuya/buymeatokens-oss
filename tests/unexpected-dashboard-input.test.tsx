@@ -93,7 +93,8 @@ describe("the Page tab's address", () => {
     vi.stubGlobal("requestAnimationFrame", (run: () => void) => run());
     // Only the effects that read the address; the others need a browser.
     const reading = mocks.effects.filter((run) => String(run).includes("location.hash"));
-    expect(reading).toHaveLength(2);
+    // The look's row, the page editor and the settings under it.
+    expect(reading).toHaveLength(3);
     reading.forEach((run) => run());
     return found;
   }

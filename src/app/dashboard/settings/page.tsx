@@ -20,13 +20,13 @@ import {
 } from "@/lib/users";
 import { PageEditor } from "./page-editor";
 import { HiddenWhilePreviewing, PreviewScope } from "./preview-scope";
-import { PageSettings } from "./settings-list";
+import { LookSettings, PageSettings } from "./settings-list";
 
 export const metadata: Metadata = { title: "Page" };
 
 /**
  * The Page tab: the creator's real page, edited where each part sits (src/app/dashboard/settings/page-editor.tsx),
- * with the settings that aren't on the page (its address, the directory listing and the support numbers) under it. Payments and the account have
+ * with its look above it and the settings that aren't on the page (its address, the directory listing and the support numbers) under it. Payments and the account have
  * their own tabs.
  */
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -44,8 +44,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const readme = { repo, badgeSrc: `/api/badge/${user.username}`, notice: readmeAnswerNotice(await searchParams, user.id, repo) };
 
   return (
-    <PreviewScope>
+    <PreviewScope look={user.look}>
       <div className="space-y-10">
+        <HiddenWhilePreviewing>
+          <LookSettings off={user.lookOffAt !== null} />
+        </HiddenWhilePreviewing>
         <section id="page-editor" aria-label="Your page" className="scroll-mt-6">
           <h1 className="sr-only">Your page</h1>
           <PageEditor saved={page} repos={repos} aiDrafts={aiDraftEnabled()} readme={readme} address={`${host}/${user.username}`} href={`/${user.username}`} />

@@ -3,6 +3,7 @@ import { newId } from "./crypto";
 import { earlyAccessOpen } from "./config";
 import { SETUP_STEPS } from "./setup";
 import { validateProjectName, type GoalPeriod } from "./profile";
+import { parseLook, type Look } from "./look";
 import { parseSocials, type Socials } from "./socials";
 import { USDC_PAUSED } from "./usdc-status";
 
@@ -59,6 +60,10 @@ export type User = {
   leaderboardOptIn: boolean;
   /** Whether the public sees neither the supporter count nor any token amount: page, preview, badge, wall. Off by default. */
   hideNumbers: boolean;
+  /** The look the creator picked for their page, or null for the site's (src/lib/look.ts). Show visitors shownLook(). */
+  look: Look | null;
+  /** When an admin switched the creator's look off (Unix ms), or null. */
+  lookOffAt: number | null;
   /** When the creator last changed their page address (Unix ms), or null (see changeUsername). */
   usernameChangedAt: number | null;
   /** When an admin took the page offline (Unix ms), or null. See getPublicCreator in page-creator.ts. */
@@ -108,6 +113,8 @@ function mapUser(r: Row): User {
     projectLanguage: str(r.project_language),
     leaderboardOptIn: r.leaderboard_opt_in === true,
     hideNumbers: r.hide_support_numbers === true,
+    look: parseLook(r.look),
+    lookOffAt: num(r.look_off_at),
     usernameChangedAt: num(r.username_changed_at),
     hiddenAt: num(r.hidden_at),
     createdAt: num(r.created_at) ?? 0,
@@ -445,6 +452,14 @@ export async function setLeaderboardOptIn(id: string, on: boolean) {
 export async function setHideNumbers(id: string, hide: boolean) {
   await run("UPDATE users SET hide_support_numbers = (?::int = 1) WHERE id = ?", [hide ? 1 : 0, id]);
 }
+
+/** Null brings the site's own look back. */
+export async function setLook(id: string, look: Look | null) {
+  await run("UPDATE users SET look = ?::text WHERE id = ?", [look && JSON.stringify(look), id]);
+}
+
+/** The look visitors see: the creator's, unless an admin switched it off. */
+export const shownLook = (user: Pick<User, "look" | "lookOffAt">) => (user.lookOffAt === null ? user.look : null);
 
 export async function setPaypalEmail(id: string, email: string | null) {
   await run("UPDATE users SET paypal_email = ? WHERE id = ?", [email, id]);

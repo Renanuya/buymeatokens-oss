@@ -33,7 +33,8 @@ import { uploadAvatarAction } from "./avatar-actions";
 import { guardHistory } from "@/lib/history-guard";
 import { PhotoCropper } from "./photo-cropper";
 import { previewRepoStatsAction } from "./preview-actions";
-import { usePreviewing } from "./preview-scope";
+import { useLook, usePreviewing } from "./preview-scope";
+import { CreatorLook } from "@/components/creator-look";
 
 // The parts with fields that open under them (the photo and the name are edited where they are).
 type FieldPart = Exclude<EditablePart, "avatar" | "name">;
@@ -897,6 +898,7 @@ export function PageEditor({
   const [note, setNote] = useState<string | null>(null);
   // Shared with the Page tab, which hides its settings while the page is previewed.
   const [previewing, setPreviewing] = usePreviewing();
+  const { look } = useLook();
   const [done, setDone] = useState(false);
   const [saving, startSaving] = useTransition();
   // A save that went through, until the page from the server shows it.
@@ -1307,12 +1309,14 @@ export function PageEditor({
         </div>
       </div>
       {/* The editor stays in the page while previewing (hidden), so nothing typed is lost by looking. */}
-      <div hidden={previewing}>{body}</div>
-      {previewing && (
-        <div className="rise-in">
-          <CreatorPageBody page={page} preview />
-        </div>
-      )}
+      <CreatorLook look={look} className={look ? "mt-4 rounded-panel px-4 pb-6 sm:px-8 sm:pb-10" : ""}>
+        <div hidden={previewing}>{body}</div>
+        {previewing && (
+          <div className="rise-in">
+            <CreatorPageBody page={page} preview />
+          </div>
+        )}
+      </CreatorLook>
       <SaveBar
         shown={barShown}
         previewing={previewing}
