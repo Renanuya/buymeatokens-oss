@@ -53,6 +53,7 @@ const PAGE: CreatorPageModel = {
   goal: null,
   lifetimeFreeAt: null,
   contributor: false,
+  articles: [],
   stats: { units: 0, supporters: 0 },
   hideNumbers: false,
   repo: null,

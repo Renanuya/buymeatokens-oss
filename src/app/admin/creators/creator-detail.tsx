@@ -165,6 +165,9 @@ export function CreatorFacts({ data: { entry, user, extras } }: { data: CreatorD
 const ACTION: Record<string, string> = {
   hide_page: "Page hidden",
   show_page: "Page put back online",
+  publish_article: "Article published",
+  return_article: "Article sent back",
+  take_down_article: "Article taken down",
   remove_supporter_text: "A supporter's name and message removed",
 };
 

@@ -9,6 +9,7 @@ const ITEMS = [
   { href: "/dashboard", label: "Overview" },
   { href: "/dashboard/analytics", label: "Analytics" },
   { href: "/dashboard/settings", label: "Page" },
+  { href: "/dashboard/articles", label: "Articles" },
   { href: "/dashboard/stripe", label: "Payments" },
   { href: "/dashboard/account", label: "Account" },
 ];

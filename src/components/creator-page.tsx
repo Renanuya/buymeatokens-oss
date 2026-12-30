@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { SupportForm } from "@/app/[username]/support-form";
 import { Avatar } from "@/components/avatar";
 import { GoalProgress, ProfileStat, ProjectCard, SocialLinks, SupportItem, TokenCount, TokenUse } from "@/components/creator-profile";
+import { PostCard } from "@/components/blog-parts";
 import { CreatorBadges } from "@/components/early-supporter-badge";
 import { SolidGlyph } from "@/components/glyph";
 import { PinnedColumn } from "@/components/pinned-column";
@@ -44,6 +45,8 @@ export type CreatorPageModel = {
   goal: { units: number; reached: number; period: GoalPeriod } | null;
   lifetimeFreeAt: number | null;
   contributor: boolean;
+  /** Their latest published articles. One is enough for the Writer badge. */
+  articles: { slug: string; title: string; summary: string }[];
   stats: { units: number; supporters: number };
   /** The creator hides the supporter count and every token amount, the goal's progress included. */
   hideNumbers: boolean;
@@ -164,7 +167,7 @@ export function CreatorPageBody({
                 )}
               </div>
               <div className="mt-3 empty:hidden">
-                <CreatorBadges lifetimeFreeAt={page.lifetimeFreeAt} contributor={page.contributor} />
+                <CreatorBadges lifetimeFreeAt={page.lifetimeFreeAt} contributor={page.contributor} writer={page.articles.length > 0} />
               </div>
             </div>
             {action && <div className="col-start-2 sm:col-start-3 sm:self-start">{action}</div>}
@@ -208,6 +211,18 @@ export function CreatorPageBody({
               <SocialLinks socials={page.socials} appear={Boolean(edit)} />
             </Section>
           ) : null,
+        )}
+
+        {page.articles.length > 0 && reveal(
+          <Section title="Articles">
+            <ul className="space-y-4">
+              {page.articles.map((article) => (
+                <li key={article.slug}>
+                  <PostCard href={`/blog/creators/${article.slug}`} title={article.title} description={article.summary} />
+                </li>
+              ))}
+            </ul>
+          </Section>,
         )}
 
         {reveal(
