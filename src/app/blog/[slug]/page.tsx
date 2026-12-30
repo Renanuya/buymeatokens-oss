@@ -31,7 +31,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: { absolute: post.title },
     description: post.description,
     keywords: post.keywords,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      types: { "application/rss+xml": [{ url: "/blog/rss.xml", title: "buymeatokens blog" }] },
+    },
     openGraph: {
       type: "article",
       siteName: "buymeatokens",
