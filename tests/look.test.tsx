@@ -42,7 +42,7 @@ vi.mock("../src/lib/github", async (importOriginal) => ({
 
 import { setLookOffAction } from "../src/app/admin/actions";
 import CreatorPage from "../src/app/[username]/page";
-import { setLookAction } from "../src/app/dashboard/actions";
+import { lookIntroSeenAction, setLookAction } from "../src/app/dashboard/actions";
 import SettingsPage from "../src/app/dashboard/settings/page";
 import { SCHEMA, query } from "../src/lib/db";
 import { TERMS_VERSION } from "../src/lib/legal/config";
@@ -54,8 +54,8 @@ import { visibleText } from "./visible-text";
 
 describe("what a look may hold", () => {
   it("keeps known values and drops everything else", () => {
-    expect(parseLook({ accent: "#ABC", background: "ff0000", background2: "#00ff00", surface: "#FFFFFF", font: "serif", corners: "round", extra: 1 })).toEqual({
-      accent: "#aabbcc", background: "#ff0000", background2: "#00ff00", surface: "#ffffff", font: "serif", corners: "round",
+    expect(parseLook({ accent: "#ABC", background: "ff0000", background2: "#00ff00", surface: "#FFFFFF", font: "serif", corners: "round", shadows: "lifted", buttons: "default", shape: ["square"], goal: "#101a33", extra: 1 })).toEqual({
+      accent: "#aabbcc", background: "#ff0000", background2: "#00ff00", surface: "#ffffff", font: "serif", corners: "round", shadows: "lifted", goal: "#101a33",
     });
     for (const bad of [null, undefined, "", "{", "[]", 5, {}, { accent: "red" }, { accent: "url(x)" }, { font: "Comic Sans" }, { corners: "default" }, { background2: "#000000" }]) {
       expect(parseLook(bad), JSON.stringify(bad)).toBeNull();
@@ -65,13 +65,15 @@ describe("what a look may hold", () => {
   });
 
   it("only ever becomes plain colours in CSS", () => {
-    const css = lookCss({ accent: "#ff0000", background: "#00ff00", background2: "#0000ff", surface: "#ffff00" });
+    const css = lookCss({ accent: "#ff0000", background: "#00ff00", background2: "#0000ff", surface: "#ffff00", title: "#ff00ff", goal: "#00ffff", button: "#808080", buttons: "outline" });
     const values = [...css.matchAll(/--color-[a-z0-9-]+:([^;}]+)/g)].map((m) => m[1]);
     expect(values.length).toBeGreaterThan(60);
     for (const value of values) expect(value).toMatch(/^#[0-9a-f]{6}$/);
     expect(css).not.toMatch(/[<>\\]|url|import/);
     expect(lookCss(null)).toBe("");
     expect(lookCss({ font: "mono" })).toBe("");
+    // A button style without a colour changes the button and nothing else.
+    expect(Object.keys(lookTokens({ buttons: "soft" }, "light"))).toEqual(["brand", "brand-hover", "on-brand"]);
   });
 });
 
@@ -109,11 +111,16 @@ describe("the colours of a look", () => {
     need("on-brand", "brand-hover", 4.5);
     need("on-primary", "primary", 4.5);
     need("on-fuel", "fuel", 4.5);
+    if (own.title) for (const bg of ["paper", "surface", ...(own["paper-end"] ? ["paper-end"] : [])]) need("title", bg, 4.5);
     for (const fg of ["field-edge", "selected-edge", "focus"]) need(fg, "surface", 3);
     // The site's messages keep their colours, on the creator's surfaces.
     if (scheme === "dark") need("warning-text", "surface", 4.5);
-    if (wcag(at("fuel"), PAGE_COLORS[scheme].night) < 3) low.push(`${scheme} ${JSON.stringify(look)} fuel on night`);
-    if (wcag(at("fuel-text"), PAGE_COLORS[scheme]["night-tile"]) < 4.5) low.push(`${scheme} ${JSON.stringify(look)} fuel-text on night`);
+    // The goal's card: white, gray and the accent on it and on its small tile, and the bar on its track.
+    const inside = (name: string) => own[name] ?? PAGE_COLORS[scheme][name as "night"] ?? token("muted", scheme, ".on-night");
+    for (const [fg, bg, ratio] of [["#ffffff", "night-tile", 4.5], [inside("night-muted"), "night", 4.5], [inside("fuel-text"), "night-tile", 4.5], [inside("fuel"), "night", 3], [inside("fuel"), "night-track", 3]] as const) {
+      const found = wcag(fg, inside(bg));
+      if (found < ratio) low.push(`${scheme} ${JSON.stringify(look)} ${fg} on ${bg}: ${found.toFixed(2)}`);
+    }
     return low;
   }
 
@@ -122,7 +129,10 @@ describe("the colours of a look", () => {
       ...check({ accent: a }, scheme),
       ...check({ background: a }, scheme),
       ...check({ surface: a }, scheme),
-      ...(PAIRS.includes(a) ? PAIRS : []).flatMap((b) => [...check({ accent: a, surface: b }, scheme), ...check({ accent: a, background: b, background2: a }, scheme), ...check({ background: a, surface: b }, scheme)]),
+      ...check({ goal: a }, scheme),
+      ...check({ button: a }, scheme),
+      ...check({ title: a }, scheme),
+      ...(PAIRS.includes(a) ? PAIRS : []).flatMap((b) => [...check({ accent: a, surface: b }, scheme), ...check({ accent: a, background: b, background2: a }, scheme), ...check({ background: a, surface: b, title: b }, scheme), ...check({ button: a, surface: b, buttons: "soft" }, scheme), ...check({ button: a, surface: b, buttons: "outline" }, scheme), ...check({ accent: a, goal: b }, scheme)]),
     ]);
     expect(low).toEqual([]);
   });
@@ -157,7 +167,7 @@ describe("a creator's look", () => {
     for (const [key, value] of Object.entries(values)) data.set(key, value);
     return data;
   };
-  const LOOK: Look = { accent: "#ff5500", font: "mono", corners: "square" };
+  const LOOK: Look = { accent: "#ff5500", font: "mono", corners: "square", shape: "square" };
 
   beforeAll(async () => {
     mocks.db = new PGlite();
@@ -170,8 +180,8 @@ describe("a creator's look", () => {
     await mocks.db.exec("TRUNCATE users CASCADE");
     for (const id of ["maya", "boss"]) {
       await query(
-        `INSERT INTO users (id, auth_id, login, username, display_name, project_name, paypal_email, setup_done_at, created_at, terms_version, terms_accepted_at, age_confirmed_at)
-         VALUES (?, ?, ?, ?, ?, 'Tool', 'pay@example.com', 1, 1, ?, 1, 1)`,
+        `INSERT INTO users (id, auth_id, login, username, display_name, project_name, paypal_email, setup_done_at, created_at, lifetime_free_granted_at, terms_version, terms_accepted_at, age_confirmed_at)
+         VALUES (?, ?, ?, ?, ?, 'Tool', 'pay@example.com', 1, 1, 1, ?, 1, 1)`,
         [id, `github:${id}`, id, id, id, TERMS_VERSION],
       );
     }
@@ -187,7 +197,7 @@ describe("a creator's look", () => {
   it("is on the page from the first paint, around the page only, and goes with a reset", async () => {
     expect(await setLookAction(LOOK)).toEqual({ ok: true, look: LOOK });
     const html = await page();
-    expect(html).toContain('<div class="creator-look flex-1" data-font="mono" data-corners="square"><style>.creator-look{');
+    expect(html).toContain('<div class="creator-look flex-1" data-font="mono" data-corners="square" data-shape="square"><style>.creator-look{');
     expect(html).toContain("--color-brand:#ff5500");
     expect(html.indexOf("</header>")).toBeLessThan(html.indexOf("creator-look"));
     expect(html.indexOf("<footer")).toBeGreaterThan(html.indexOf("</main></div>"));
@@ -207,6 +217,24 @@ describe("a creator's look", () => {
     await query("UPDATE users SET terms_version = '2000-01-01' WHERE id = 'maya'");
     await expect(setLookAction(LOOK)).rejects.toThrow(/REDIRECT/);
     expect((await setLookAction(null)).ok).toBe(true);
+  });
+
+  it("is a premium feature: only early supporters can save one", async () => {
+    await query("UPDATE users SET lifetime_free_granted_at = NULL WHERE id = 'maya'");
+    expect(await setLookAction(LOOK)).toEqual({ ok: false, look: null });
+    expect((await getUserById("maya"))?.look).toBeNull();
+    expect(await settings()).toContain("LookPremium");
+    expect((await setLookAction(null)).ok).toBe(true);
+  });
+
+  it("remembers that the creator read about premium, once", async () => {
+    expect((await getUserById("maya"))?.lookIntroAt).toBeNull();
+    await lookIntroSeenAction();
+    const seen = (await getUserById("maya"))?.lookIntroAt;
+    expect(seen).toBeTypeOf("number");
+    await Promise.all([lookIntroSeenAction(), lookIntroSeenAction()]);
+    expect((await getUserById("maya"))?.lookIntroAt).toBe(seen);
+    expect((await getUserById("boss"))?.lookIntroAt).toBeNull();
   });
 
   it("can be switched off and on by an admin, with a record, and is kept", async () => {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { TextLink } from "@/components/ui/text-link";
 import { aiDraftEnabled } from "@/lib/ai-draft";
+import { hasPremium } from "@/lib/billing";
 import { appUrl } from "@/lib/config";
 import { loadCreatorPage } from "@/lib/creator-page-data";
 import { CATEGORIES, LANGUAGES, languageFromGitHub } from "@/lib/directory";
@@ -47,7 +48,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     <PreviewScope look={user.look}>
       <div className="space-y-10">
         <HiddenWhilePreviewing>
-          <LookSettings off={user.lookOffAt !== null} />
+          <LookSettings premium={hasPremium(user)} introSeen={user.lookIntroAt !== null} off={user.lookOffAt !== null} />
         </HiddenWhilePreviewing>
         <section id="page-editor" aria-label="Your page" className="scroll-mt-6">
           <h1 className="sr-only">Your page</h1>

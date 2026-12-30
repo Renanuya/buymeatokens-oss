@@ -1,4 +1,4 @@
-// The look a creator gives their own page: a few colours, a font and corners. Only values from here are stored, and only
+// The look a creator gives their own page, part by part: colours, fonts, corners, borders, shadows and buttons, never sizes. Only values from here are stored, and only
 // colours worked out here reach the page, so nothing a creator sends is ever written into CSS as they typed it.
 //
 // A creator picks backgrounds and an accent, never a text colour. For the light and the dark theme each, a picked colour
@@ -6,15 +6,25 @@
 
 import { PAGE_COLORS } from "./palette";
 
-export const LOOK_FONTS = ["default", "serif", "mono"] as const;
-export const LOOK_CORNERS = ["default", "square", "round"] as const;
-export const LOOK_COLORS = ["accent", "background", "background2", "surface"] as const;
+/** What can be picked from a short list. Each becomes a data attribute of the same name; globals.css has what it does. */
+export const LOOK_CHOICES = {
+  font: ["default", "serif", "mono"],
+  titles: ["default", "serif", "mono"],
+  photo: ["default", "square", "circle"],
+  corners: ["default", "square", "round"],
+  edges: ["default", "none", "strong"],
+  shadows: ["default", "none", "lifted"],
+  buttons: ["default", "soft", "outline"],
+  shape: ["default", "rounded", "square"],
+} as const;
+export type LookChoice = keyof typeof LOOK_CHOICES;
+const CHOICES = Object.keys(LOOK_CHOICES) as LookChoice[];
+export const LOOK_COLORS = ["accent", "background", "background2", "title", "surface", "goal", "button"] as const;
 export type LookColor = (typeof LOOK_COLORS)[number];
 
 /** What a creator changed. A key that is missing is the site's own. */
 export type Look = Partial<Record<LookColor, string>> & {
-  font?: Exclude<(typeof LOOK_FONTS)[number], "default">;
-  corners?: Exclude<(typeof LOOK_CORNERS)[number], "default">;
+  [K in LookChoice]?: Exclude<(typeof LOOK_CHOICES)[K][number], "default">;
 };
 type Mode = "light" | "dark";
 
@@ -47,8 +57,10 @@ export function parseLook(value: unknown): Look | null {
   }
   // The second colour of a gradient means nothing without the first.
   if (!look.background) delete look.background2;
-  if (from.font === "serif" || from.font === "mono") look.font = from.font;
-  if (from.corners === "square" || from.corners === "round") look.corners = from.corners;
+  for (const key of CHOICES) {
+    const picked = (LOOK_CHOICES[key] as readonly unknown[]).indexOf(from[key]);
+    if (picked > 0) Object.assign(look, { [key]: from[key] });
+  }
   return Object.keys(look).length ? look : null;
 }
 
@@ -133,21 +145,23 @@ const DARKEST = 0.04;
 /** Where a colour that has to move ends up: a bit past the limit, so a pastel turns deep in the dark theme, not muddy. */
 const MOVED = { light: 0.84, dark: 0.014 };
 
-/** The page's colour tokens (theme.css) for one theme, for a look with at least one colour. */
+/** How far a page or a card may go for text to stay readable on it. A colour past that is moved. */
+function ground(hex: string, mode: Mode): string {
+  const passes = (limit: number) => (c: string) => (mode === "light" ? luminance(c) >= limit : luminance(c) <= limit);
+  return passes(mode === "light" ? LIGHTEST : DARKEST)(hex) ? hex : nearest(hex, passes(MOVED[mode]));
+}
+
+/** The page's colour tokens (theme.css) for one theme. Only what the look changes. */
 export function lookTokens(look: Look, mode: Mode): Record<string, string> {
   const base = PAGE_COLORS[mode];
   const light = mode === "light";
   const labels = { light: PAGE_COLORS.light["on-primary"], dark: PAGE_COLORS.light.ink };
-  const ground = (hex: string) => {
-    const passes = (limit: number) => (c: string) => (light ? luminance(c) >= limit : luminance(c) <= limit);
-    return passes(light ? LIGHTEST : DARKEST)(hex) ? hex : nearest(hex, passes(MOVED[mode]));
-  };
 
   const tokens: Record<string, string> = {};
-  const paper = look.background ? ground(look.background) : base.paper;
-  const end = look.background2 ? ground(look.background2) : paper;
+  const paper = look.background ? ground(look.background, mode) : base.paper;
+  const end = look.background2 ? ground(look.background2, mode) : paper;
   // Without a card colour of their own the cards are a step lighter than the page, as on the rest of the site.
-  const surface = look.surface ? ground(look.surface) : look.background ? mix(paper, labels.light, light ? 0.5 : 0.05) : base.surface;
+  const surface = look.surface ? ground(look.surface, mode) : look.background ? mix(paper, labels.light, light ? 0.5 : 0.05) : base.surface;
   let tile: string = base.tile;
   if (look.background || look.surface) {
     const shade = (amount: number) => mix(surface, base.ink, amount);
@@ -164,59 +178,94 @@ export function lookTokens(look: Look, mode: Mode): Record<string, string> {
   const plain = !own && !light;
   const tint = plain ? base.ink : (own ?? base.primary);
   const lilacSoft = mix(surface, tint, plain ? 0.05 : 0.12);
-  const lilac = nearest(mix(surface, tint, plain ? 0.09 : 0.28), readable([base.ink], TEXT));
   const selected = mix(surface, own ?? base.primary, 0.12);
   const grounds = [paper, end, surface, tile, lilacSoft, selected];
-
   const text = (hex: string, on = grounds) => nearest(hex, readable(on, TEXT));
   const edge = (hex: string) => nearest(hex, readable([paper, end, surface, selected], EDGE));
-  tokens.muted = text(base.muted);
-  tokens.prose = text(mix(surface, base.ink, 0.75));
-  tokens.placeholder = text(base.placeholder);
-  tokens["field-edge"] = edge(base["field-edge"]);
-  tokens["field-hover-edge"] = edge(base["field-hover-edge"]);
 
-  const accentText = text(plain ? base.ink : tint);
-  Object.assign(tokens, {
-    lilac, "lilac-soft": lilacSoft, "accent-text": accentText,
-    "link-hover": plain ? text(base["link-hover"]) : accentText,
-    "selected-bg": selected, "selected-edge": edge(own ?? base["selected-edge"]), "selected-text": text(own ?? base["selected-text"]),
-    focus: edge(own ?? base.focus), "list-marker": edge(own ?? base.primary),
-  });
+  if (own || look.background || look.surface) {
+    const accentText = text(plain ? base.ink : tint);
+    Object.assign(tokens, {
+      muted: text(base.muted), prose: text(mix(surface, base.ink, 0.75)), placeholder: text(base.placeholder),
+      "field-edge": edge(base["field-edge"]), "field-hover-edge": edge(base["field-hover-edge"]),
+      lilac: nearest(mix(surface, tint, plain ? 0.09 : 0.28), readable([base.ink], TEXT)), "lilac-soft": lilacSoft, "accent-text": accentText,
+      "link-hover": plain ? text(base["link-hover"]) : accentText,
+      "selected-bg": selected, "selected-edge": edge(own ?? base["selected-edge"]), "selected-text": text(own ?? base["selected-text"]),
+      focus: edge(own ?? base.focus), "list-marker": edge(own ?? base.primary),
+    });
+  }
+  if (look.title) tokens.title = text(look.title, [paper, end, surface]);
 
-  if (own) {
-    const { l, c, h } = toLch(own);
-    // A button keeps the very colour that was picked while its label can be read and it stands out from the card. A black
-    // one turns light in the dark theme (and the other way round), as the site's own buttons do.
-    const hasLabel = (fill: string) => contrast(labelOn(fill, labels), fill) >= TEXT;
+  // A filled button keeps the very colour that was picked while its label can be read and it stands out from the card. A
+  // black one turns light in the dark theme (and the other way round), as the site's own buttons do.
+  const hasLabel = (fill: string) => contrast(labelOn(fill, labels), fill) >= TEXT;
+  const filled = (picked: string) => {
+    const { l, c, h } = toLch(picked);
     const standsOut = (fill: string) => contrast(fill, surface) >= 1.2 && hasLabel(fill);
-    const fill = nearest(!standsOut(own) && c < 0.04 ? fromLch({ l: 1 - l, c, h }) : own, standsOut);
+    const fill = nearest(!standsOut(picked) && c < 0.04 ? fromLch({ l: 1 - l, c, h }) : picked, standsOut);
     const label = labelOn(fill, labels);
-    const shift = label === labels.light ? -0.05 : 0.05;
     const from = toLch(fill);
+    const shift = label === labels.light ? -0.05 : 0.05;
     const hover = nearest(fromLch({ ...from, l: Math.min(1, Math.max(0, from.l + shift)) }), (hex) => contrast(label, hex) >= TEXT);
-    Object.assign(tokens, { primary: fill, "primary-hover": hover, "on-primary": label, brand: fill, "brand-hover": hover, "on-brand": label });
-    // The goal's card is dark in both themes, so its bar and its small text are measured against that.
-    const fuel = nearest(own, (hex) => readable([base.night, base["night-track"]], EDGE)(hex) && hasLabel(hex));
-    Object.assign(tokens, { fuel, "on-fuel": labelOn(fuel, labels), "fuel-text": nearest(own, readable([base.night, base["night-tile"]], TEXT)) });
+    return { fill, hover, label };
+  };
+  if (own) {
+    const { fill, hover, label } = filled(own);
+    Object.assign(tokens, { primary: fill, "primary-hover": hover, "on-primary": label });
+  }
+  const button = look.button ?? own;
+  if (look.buttons) {
+    // The other two styles are the button's colour as text, on a tint of it or on the card itself.
+    const color = button ?? tint;
+    const [fill, hover] = look.buttons === "soft" ? [mix(surface, color, 0.16), mix(surface, color, 0.24)] : [surface, mix(surface, color, 0.1)];
+    Object.assign(tokens, { brand: fill, "brand-hover": hover, "on-brand": text(color, [fill, hover]) });
+  } else if (button) {
+    const { fill, hover, label } = filled(button);
+    Object.assign(tokens, { brand: fill, "brand-hover": hover, "on-brand": label });
+  }
+
+  // The goal's card is dark in both themes, so its bar and its small text are measured against that.
+  if (own || look.goal) {
+    const night = look.goal ? ground(look.goal, "dark") : base.night;
+    const [nightTile, nightTrack] = look.goal ? [mix(night, labels.light, 0.08), mix(night, labels.dark, 0.4)] : [base["night-tile"], base["night-track"]];
+    if (look.goal) {
+      Object.assign(tokens, {
+        night, "night-tile": nightTile, "night-track": nightTrack, "night-line": mix(night, labels.light, 0.1),
+        "night-muted": nearest(PAGE_COLORS.dark.muted, readable([night, nightTile], TEXT)),
+      });
+    }
+    const fuel = nearest(own ?? base.fuel, (hex) => readable([night, nightTrack], EDGE)(hex) && hasLabel(hex));
+    Object.assign(tokens, { fuel, "on-fuel": labelOn(fuel, labels), "fuel-text": nearest(own ?? base["fuel-text"], readable([night, nightTile], TEXT)) });
   }
   return tokens;
 }
 
 const declarations = (values: Record<string, string>) => Object.entries(values).map(([name, value]) => `${name}:${value}`).join(";");
 
-/** The colours of a look as CSS, for everything inside `.creator-look`. Fonts and corners are in globals.css. */
+/** The colours of a look as CSS, for everything inside `.creator-look`. Everything else about it is in globals.css. */
 export function lookCss(look: Look | null): string {
-  if (!look || !LOOK_COLORS.some((key) => look[key])) return "";
+  if (!look || (!look.buttons && !LOOK_COLORS.some((key) => look[key]))) return "";
   const colors = (mode: Mode) => declarations(Object.fromEntries(Object.entries(lookTokens(look, mode)).map(([name, hex]) => [`--color-${name}`, hex])));
   const dark = colors("dark");
   return `.creator-look{${colors("light")}${look.background2 ? ";background-image:linear-gradient(var(--color-paper),var(--color-paper-end))" : ""}}html[data-theme="dark"] .creator-look{${dark}}@media (prefers-color-scheme:dark){html:not([data-theme]) .creator-look{${dark}}}`;
 }
 
+/** The attributes that globals.css goes by: `data-font="serif"` and so on, and which parts have a colour of their own. */
+export function lookAttributes(look: Look | null): Record<string, string | undefined> {
+  if (!look) return {};
+  return {
+    ...Object.fromEntries(CHOICES.map((key) => [`data-${key}`, look[key]])),
+    "data-title": look.title && "",
+    "data-goal": look.goal && "",
+  };
+}
+
+const GROUNDS = { background: "paper", background2: "paper-end", surface: "surface", goal: "night" } as const;
+
 /** True when a picked background had to change a lot for one of the themes, so the editor can say so. */
-export function lookMoved(look: Look, key: Exclude<LookColor, "accent">, mode: Mode): boolean {
+export function lookMoved(look: Look, key: LookColor, mode: Mode): boolean {
   const picked = look[key];
-  if (!picked) return false;
-  const shown = lookTokens(look, mode)[{ background: "paper", background2: "paper-end", surface: "surface" }[key]];
+  if (!picked || !(key in GROUNDS)) return false;
+  const shown = lookTokens(look, mode)[GROUNDS[key as keyof typeof GROUNDS]];
   return shown !== undefined && Math.abs(toLch(picked).l - toLch(shown).l) > 0.05;
 }

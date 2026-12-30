@@ -1,6 +1,6 @@
 import { isUniqueViolation, num, query, str, type Arg, type Row } from "./db";
 import { newId } from "./crypto";
-import { earlyAccessOpen } from "./config";
+import { EARLY_SUPPORTERS, earlyAccessOpen } from "./config";
 import { SETUP_STEPS } from "./setup";
 import { validateProjectName, type GoalPeriod } from "./profile";
 import { parseLook, type Look } from "./look";
@@ -64,6 +64,8 @@ export type User = {
   look: Look | null;
   /** When an admin switched the creator's look off (Unix ms), or null. */
   lookOffAt: number | null;
+  /** When the creator was told that their own look is a premium feature they get for free (Unix ms), or null. */
+  lookIntroAt: number | null;
   /** When the creator last changed their page address (Unix ms), or null (see changeUsername). */
   usernameChangedAt: number | null;
   /** When an admin took the page offline (Unix ms), or null. See getPublicCreator in page-creator.ts. */
@@ -115,6 +117,7 @@ function mapUser(r: Row): User {
     hideNumbers: r.hide_support_numbers === true,
     look: parseLook(r.look),
     lookOffAt: num(r.look_off_at),
+    lookIntroAt: num(r.look_intro_at),
     usernameChangedAt: num(r.username_changed_at),
     hiddenAt: num(r.hidden_at),
     createdAt: num(r.created_at) ?? 0,
@@ -280,6 +283,9 @@ export type Consent = { version: string; acceptedAt: number };
  * Returns false if the username is already taken. Claiming the name finishes the first setup step and records
  * the creator's consent in the same update, so a page never exists without it.
  *
+ * The first EARLY_SUPPORTERS pages also get lifetime free access. Two that are made at the same moment can both take the
+ * last place: one too many is fine, taking it back from someone who was told they have it is not.
+ *
  * A new page starts on the leaderboard and in the directory; the creator can turn either off. Both are set only here,
  * where the page is created with the consent joining a public list needs (setDirectoryAction), so pages that already
  * exist keep whatever they chose. The usual rules still decide who actually shows (leaderboard.ts, directory.ts).
@@ -288,7 +294,8 @@ export async function claimUsername(id: string, username: string, displayName: s
   try {
     const changed = await run(
       `UPDATE users SET username = ?, display_name = ?,
-       lifetime_free_granted_at = COALESCE(lifetime_free_granted_at, ?),
+       lifetime_free_granted_at = COALESCE(lifetime_free_granted_at,
+         CASE WHEN (SELECT count(*) FROM users WHERE lifetime_free_granted_at IS NOT NULL) < ?::int THEN ?::bigint END),
        setup_progress = GREATEST(setup_progress, 1),
        terms_accepted_at = ?, terms_version = ?, age_confirmed_at = ?,
        leaderboard_opt_in = true, listed_at = COALESCE(listed_at, ?::bigint)
@@ -298,6 +305,7 @@ export async function claimUsername(id: string, username: string, displayName: s
       [
         username,
         displayName,
+        EARLY_SUPPORTERS,
         earlyAccessOpen() ? Date.now() : null,
         consent.acceptedAt,
         consent.version,
@@ -456,6 +464,10 @@ export async function setHideNumbers(id: string, hide: boolean) {
 /** Null brings the site's own look back. */
 export async function setLook(id: string, look: Look | null) {
   await run("UPDATE users SET look = ?::text WHERE id = ?", [look && JSON.stringify(look), id]);
+}
+
+export async function markLookIntroSeen(id: string) {
+  await run("UPDATE users SET look_intro_at = COALESCE(look_intro_at, ?::bigint) WHERE id = ?", [Date.now(), id]);
 }
 
 /** The look visitors see: the creator's, unless an admin switched it off. */

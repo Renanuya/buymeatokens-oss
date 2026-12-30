@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useState } from "react";
 import { BadgeBuilder } from "@/components/badge-builder";
 import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
-import { nextTabIndex } from "@/lib/tab-keys";
 import { WallBuilder } from "@/components/wall-builder";
 import { WebsiteBuilder } from "@/components/website-builder";
-import { sectionOption } from "@/components/ui/tab-links";
+import { PanelTabs } from "@/components/ui/tab-links";
 
 type Tab = "badge" | "wall" | "website";
 
@@ -51,35 +50,9 @@ export function ReadmeTools({
     return () => window.removeEventListener("hashchange", fromHash);
   }, []);
 
-  // Arrows, Home and End select the tab and move focus to it; the other tabs are skipped by Tab.
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const to = nextTabIndex(e.key, TABS.findIndex((t) => t.key === tab), TABS.length);
-    if (to === null) return;
-    e.preventDefault();
-    setTab(TABS[to].key);
-    document.getElementById(`readme-tab-${TABS[to].key}`)?.focus();
-  };
-
   return (
     <div className="mt-3 flex flex-1 flex-col">
-      <div role="tablist" aria-label="Ways to get found" onKeyDown={onKeyDown} className="flex border-b border-line max-sm:*:flex-auto">
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            id={`readme-tab-${t.key}`}
-            aria-selected={tab === t.key}
-            aria-controls={`readme-panel-${t.key}`}
-            tabIndex={tab === t.key ? 0 : -1}
-            onClick={() => setTab(t.key)}
-            className={sectionOption(tab === t.key)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <PanelTabs id="readme" label="Ways to get found" tabs={TABS} current={tab} panelId={(key) => `readme-panel-${key}`} onChange={setTab} />
       {/* All panels size the same grid cell. Only the active one accepts focus or pointer input. */}
       <div className="mt-4 grid min-w-0 flex-1 grid-cols-1">
         {TABS.map(({ key }) => (

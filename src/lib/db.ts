@@ -484,10 +484,12 @@ CREATE INDEX IF NOT EXISTS users_directory_search ON users USING GIN (to_tsvecto
 ALTER TABLE users ADD COLUMN IF NOT EXISTS leaderboard_opt_in BOOLEAN NOT NULL DEFAULT false;
 -- Set on the Page tab: how many supporters there are and how many tokens they sent is left out of everything public.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS hide_support_numbers BOOLEAN NOT NULL DEFAULT false;
--- The creator's own look for their page (src/lib/look.ts): a JSON object of colours, font and corners, or NULL for the
--- site's. look_off_at (Unix ms) is when an admin switched it off; what the creator picked stays.
+-- The creator's own look for their page (src/lib/look.ts): a JSON object of what they changed, or NULL for the site's.
+-- look_off_at (Unix ms) is when an admin switched it off; what the creator picked stays. look_intro_at (Unix ms) is when
+-- they were told that it is a premium feature.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS look TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS look_off_at BIGINT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS look_intro_at BIGINT;
 -- Page address changes (src/lib/users.ts, changeUsername): for 10 days an old handle still leads to its creator, so
 -- they have time to update shared links and README badges, then anyone can take it. One row per handle, for whoever
 -- left it last. username_changed_at limits changes to one per 90 days.

@@ -18,9 +18,9 @@ vi.mock("../src/lib/db", async (importOriginal) => {
 });
 
 import { SCHEMA, query } from "../src/lib/db";
-import { earlyAccessOpen } from "../src/lib/config";
+import { EARLY_SUPPORTERS, earlyAccessOpen } from "../src/lib/config";
 import { accessCopy } from "../src/lib/access-copy";
-import { planState } from "../src/lib/billing";
+import { hasPremium, planState } from "../src/lib/billing";
 import { BillingBanner } from "../src/components/billing-banner";
 import { claimUsername, getUserById, upsertAuthUser } from "../src/lib/users";
 import { listRecentCreators } from "../src/lib/recent-creators";
@@ -97,6 +97,28 @@ describe("lifetime free eligibility", () => {
     vi.stubEnv("EARLY_ACCESS_OPEN", "false");
     expect(await claimUsername(user.id, "new-name", "Other", CONSENT)).toBe(false);
     expect((await getUserById(user.id))?.lifetimeFreeGrantedAt).toBe(NOW);
+  });
+
+  it("is for the first 1,000 creators, and nobody who has it loses it", async () => {
+    await query(
+      `INSERT INTO users (id, auth_id, login, username, created_at, lifetime_free_granted_at)
+       SELECT 'early-' || n, 'github:early-' || n, 'early-' || n, 'early-' || n, 1, 1 FROM generate_series(1, ?::int) n`,
+      [EARLY_SUPPORTERS - 1],
+    );
+    const [last, late] = [await account("last"), await account("late")];
+    await claimUsername(last.id, "last", "Last", CONSENT);
+    expect((await getUserById(last.id))?.lifetimeFreeGrantedAt).toBe(NOW);
+    expect(await claimUsername(late.id, "late", "Late", CONSENT)).toBe(true);
+    const after = (await getUserById(late.id))!;
+    expect(after.lifetimeFreeGrantedAt).toBeNull();
+    expect(hasPremium(after)).toBe(false);
+    expect((await query("SELECT count(*)::int AS n FROM users WHERE lifetime_free_granted_at IS NOT NULL")).rows[0].n).toBe(EARLY_SUPPORTERS);
+  });
+
+  it("takes no place for a claim that fails, and a repeated claim changes nothing", async () => {
+    const [first, second] = [await account(), await account("second")];
+    await Promise.all([claimUsername(first.id, "same", "First", CONSENT), claimUsername(second.id, "same", "Second", CONSENT), claimUsername(first.id, "same", "First", CONSENT)]);
+    expect((await query("SELECT count(*)::int AS n FROM users WHERE lifetime_free_granted_at IS NOT NULL")).rows[0].n).toBe(1);
   });
 
   it("does not grant a benefit on a duplicate or missing account", async () => {

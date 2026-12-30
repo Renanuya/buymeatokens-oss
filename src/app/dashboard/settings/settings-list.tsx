@@ -7,6 +7,8 @@ import { formatTokens } from "@/lib/format";
 import { DirectoryCard } from "./directory-card";
 import { HandleCard } from "./handle-card";
 import { LookCard } from "./look-card";
+import { LookIntro, LookLocked } from "./look-premium";
+import { lookIntroSeenAction } from "../actions";
 import { useLook } from "./preview-scope";
 import { SupportNumbersCard } from "./support-numbers-card";
 import { IconTile } from "@/components/ui/icon-tile";
@@ -50,6 +52,7 @@ function Row({
   icon,
   title,
   summary,
+  marked = true,
   open,
   onToggle,
   children,
@@ -58,6 +61,8 @@ function Row({
   icon: SolidGlyphName;
   title: string;
   summary: ReactNode;
+  /** Sets the open line apart from the others. Off for a line with a card to itself. */
+  marked?: boolean;
   open: boolean;
   onToggle: () => void;
   children: () => ReactNode;
@@ -74,7 +79,7 @@ function Row({
   }, [open]);
 
   return (
-    <div id={id} className={`scroll-mt-24 transition-colors duration-300 ${open ? "bg-tile" : ""}`}>
+    <div id={id} className={`scroll-mt-24 transition-colors duration-300 ${open && marked ? "bg-tile" : ""}`}>
       <button
         type="button"
         id={`${id}-toggle`}
@@ -126,7 +131,14 @@ function useOpenRow(ids: readonly RowId[]) {
 }
 
 /** The page's look, above the page itself, so what is picked can be seen on it. */
-export function LookSettings({ off }: { off: boolean }) {
+export function LookSettings({ premium, introSeen, off }: {
+  premium: boolean;
+  /** Whether the creator was already told that this is a premium feature. */
+  introSeen: boolean;
+  /** An admin switched the look off. */
+  off: boolean;
+}) {
+  const [intro, setIntro] = useState(premium && !introSeen);
   const { look, setLook, saved } = useLook();
   const { open, toggle } = useOpenRow(LOOK_ROWS);
   return (
@@ -135,7 +147,8 @@ export function LookSettings({ off }: { off: boolean }) {
         id="look"
         icon="sparkles"
         title="Look"
-        summary={off ? "Switched off by us" : saved ? "Your own" : "Default"}
+        marked={false}
+        summary={!premium ? "Premium" : off ? "Switched off by us" : saved ? "Your own" : "Default"}
         open={open === "look"}
         onToggle={() => {
           // Closed without saving, the page goes back to how visitors see it.
@@ -143,8 +156,17 @@ export function LookSettings({ off }: { off: boolean }) {
           toggle("look")();
         }}
       >
-        {() => <LookCard off={off} />}
+        {() => (premium ? <LookCard off={off} /> : <LookLocked />)}
       </Row>
+      {intro && open === "look" && (
+        <LookIntro
+          onClose={() => {
+            setIntro(false);
+            // If this doesn't go through, they read it once more next time.
+            lookIntroSeenAction().catch(() => {});
+          }}
+        />
+      )}
     </Card>
   );
 }

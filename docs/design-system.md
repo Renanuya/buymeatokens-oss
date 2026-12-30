@@ -28,6 +28,7 @@ make up a value: see [When something is missing](#when-something-is-missing). A 
 | Light or dark | `LookSwitch` | `ui/look-switch` | a sun and a moon in a pill |
 | A dropdown | `Select` | `ui/select` | a `<select className="field">` |
 | Tabs or a filter that are links | `TabLinks` | `ui/tab-links` | a row of `rounded-full` links |
+| Tabs that switch a panel in place | `PanelTabs` | `ui/tab-links` | `role="tab"` buttons by hand |
 | Status or period links above a public list | `TabLinks variant="section" scroll={false}` | `ui/tab-links` | |
 | A small suggestion to click | `Chip` | `ui/chip` | `rounded-full border px-3 py-1.5 text-xs` |
 | One of a few colours | `SwatchPicker` | `ui/swatch-picker` | |
@@ -242,8 +243,8 @@ After:
 - **The homepage's artwork:** the hero's drawings, the shadow and cursor of the payment demo. Also the Atatürk page's
   composition.
 - **Chart bars and choice tiles,** which are buttons but look like data or a picture.
-- **A creator's own look:** on their page, inside `CreatorLook`, a creator's colours, font and corners take the place of the
-  tokens' values. The parts stay the same and still use the tokens. Every colour comes from `src/lib/look.ts`, which keeps
+- **A creator's own look:** on their page, inside `CreatorLook`, a creator's picks take the place of the
+  tokens' values: colours, and one of the site's own fonts, corners, edges and shadows. Never a size. The parts stay the same and still use the tokens. Every colour comes from `src/lib/look.ts`, which keeps
   text readable in both themes; the site's header and footer are outside it.
 - **Fields on phones** have 16px text, because iOS zooms into anything smaller.
 

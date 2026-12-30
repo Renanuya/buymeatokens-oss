@@ -1,8 +1,9 @@
+import { EARLY_SUPPORTERS } from "@/lib/config";
 import { Badge } from "./ui/badge";
 
 export function EarlySupporterBadge({ grantedAt }: { grantedAt: number | null }) {
   if (grantedAt === null) return null;
-  return <Badge tone="foil" icon="award" href="/about#lifetime-free" title="Joined as a creator during early access. Lifetime free access.">Early supporter</Badge>;
+  return <Badge tone="foil" icon="award" href="/about#lifetime-free" title={`One of the first ${EARLY_SUPPORTERS.toLocaleString("en-US")} creators. Lifetime free access.`}>Early supporter</Badge>;
 }
 
 /** For creators who helped build buymeatokens with commits to the open-source repo. */

@@ -52,7 +52,7 @@ const homeFaqs = (copy: ReturnType<typeof accessCopy>): Faq[] => [
   },
   {
     q: "What does lifetime free access cover?",
-    a: "Pages created during the testing period receive an account benefit covering all current and future creator features, with no platform subscription for as long as buymeatokens operates. Existing creator pages receive the same benefit. Provider and network fees are separate. If the platform closes, money you have already received remains in your own account or wallet.",
+    a: `The first ${copy.first} creators to make a page receive an account benefit covering all current and future creator features, premium ones included, with no platform subscription for as long as buymeatokens operates. Everyone who already has it keeps it. Provider and network fees are separate. If the platform closes, money you have already received remains in your own account or wallet.`,
   },
   {
     q: "Who is behind buymeatokens? Is it open source?",
