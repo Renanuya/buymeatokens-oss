@@ -17,6 +17,10 @@ const link = (html: string, href: string) => html.match(new RegExp(`<a [^>]*href
 const current = (html: string) => [...html.matchAll(/<a [^>]*>/g)].map(([tag]) => tag).filter((tag) => tag.includes('aria-current="page"')).map((tag) => tag.match(/href="([^"]*)"/)![1]);
 
 describe("the site menu", () => {
+  it("names the main navigation landmark", () => {
+    expect(links("/").bar).toMatch(/<nav\b[^>]* aria-label="Main"/);
+  });
+
   it.each([
     ["/leaderboard", ["/leaderboard"]],
     ["/blog/fund-your-ai-tokens", ["/blog"]],
