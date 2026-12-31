@@ -149,7 +149,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
             </div>
             {bottom.kind === "goal" && (
               <div style={{ display: "flex", marginTop: 16, width: 560, height: 16, borderRadius: 8, background: LILAC_SOFT }}>
-                <div style={{ display: "flex", width: `${Math.max(bottom.percent, 3)}%`, height: 16, borderRadius: 8, background: IRIS }} />
+                <div style={{ display: "flex", width: `${reached > 0 ? Math.max(bottom.percent, 3) : 0}%`, height: 16, borderRadius: 8, background: IRIS }} />
               </div>
             )}
           </div>

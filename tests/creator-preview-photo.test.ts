@@ -21,6 +21,7 @@ import Image from "../src/app/[username]/opengraph-image";
 import { saveAvatar } from "../src/lib/avatars";
 import { SCHEMA, query } from "../src/lib/db";
 import { TERMS_VERSION } from "../src/lib/legal/config";
+import { PALETTE } from "../src/lib/palette";
 
 const RED = [204, 51, 51];
 const photo = () => sharp({ create: { width: 512, height: 512, channels: 3, background: "#cc3333" } });
@@ -86,5 +87,35 @@ describe("the photo in a creator's link preview", () => {
     await query("UPDATE users SET avatar_url = 'https://example.com/me.png' WHERE id = 'maker'");
     expect(isRed((await preview()).pixel)).toBe(false);
     expect(github).not.toHaveBeenCalled();
+  });
+});
+
+describe("the goal bar in a creator's link preview", () => {
+  /** The colour at the left end of the bar, where the 3% minimum is drawn. */
+  async function barStart() {
+    const res = await Image({ params: Promise.resolve({ username: "maker" }) });
+    const pixel = await sharp(Buffer.from(await res.arrayBuffer()))
+      .extract({ left: 80, top: 547, width: 1, height: 1 })
+      .removeAlpha()
+      .raw()
+      .toBuffer();
+    return `#${pixel.toString("hex")}`;
+  }
+
+  // Goals and support are in millions of tokens.
+  beforeEach(async () => {
+    await query("UPDATE users SET goal_units = 1000, goal_started_at = 1 WHERE id = 'maker'");
+  });
+
+  it("is empty when nothing has been raised", async () => {
+    expect(await barStart()).toBe(PALETTE.light["lilac-soft"]);
+  });
+
+  it("shows the small minimum for a little support, even when it rounds to 0%", async () => {
+    await query(
+      `INSERT INTO donations (id, creator_id, stripe_mode, stripe_session_id, units, amount_cents, supporter_name, message, status, method, created_at, paid_at)
+       VALUES ('d1', 'maker', 'live', 'cs_1', 1, 100, 'Ada', '', 'paid', 'stripe', 2, 2)`,
+    );
+    expect(await barStart()).toBe(PALETTE.light.iris);
   });
 });
