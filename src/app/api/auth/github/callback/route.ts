@@ -6,7 +6,8 @@ import { finishDiscordVerification, isDiscordState } from "@/lib/discord-roles";
 import { isReadmeState } from "@/lib/readme-badge";
 import { finishReadmeBadge } from "@/lib/readme-badge-callback";
 import { sessionCookie } from "@/lib/session";
-import { upsertAuthUser } from "@/lib/users";
+import { setSignupSource, upsertAuthUser } from "@/lib/users";
+import { readSignupSource, SIGNUP_SOURCE_COOKIE } from "@/lib/signup-source";
 import { enrollCreatorEmails, sendCreatorWelcome } from "@/lib/creator-emails";
 import { reportError } from "@/lib/ops";
 
@@ -86,6 +87,8 @@ export async function GET(req: NextRequest) {
     });
 
     if (user.newlyCreated) {
+      const source = readSignupSource(req.cookies.get(SIGNUP_SOURCE_COOKIE)?.value);
+      if (source) await setSignupSource(user.id, source).catch((error) => reportError("[signup-source]", user.id, error));
       // Persist the two-email flow first; the minute worker recovers a missed immediate send, but not a missed enrollment.
       await enrollCreatorEmails(user.id).catch((error) => reportError("[creator-email] enroll", user.id, error));
       after(async () => {
@@ -97,6 +100,7 @@ export async function GET(req: NextRequest) {
     const cookie = sessionCookie(user.id);
     res.cookies.set(cookie.name, cookie.value, cookie.options);
     res.cookies.delete(STATE_COOKIE);
+    res.cookies.delete(SIGNUP_SOURCE_COOKIE);
     return res;
   } catch (error) {
     await reportError("[github oauth]", error);

@@ -15,6 +15,9 @@ this thank you is for you too.
 
 ### Added
 
+- **Where new accounts come from.** When someone makes an account, the site that sent them or the link's `?ref=` tag is
+  saved with it, so we can tell which places bring creators. Admins see it in the creators export, and the
+  [privacy policy](https://buymeatokens.com/privacy) describes it.
 - **A script policy, on trial.** Pages now tell browsers which scripts, connections and form targets are ours. For now
   browsers only report what doesn't fit and block nothing; admins see the reports under *Alerts*
   ([#460](https://github.com/Renanuya/buymeatokens-oss/issues/460), [ADR 0005](adr/0005-script-policy.md)).

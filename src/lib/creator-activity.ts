@@ -50,6 +50,8 @@ export type Registration = {
   visitors: number;
   projectUrl: string | null;
   projectName: string | null;
+  /** Where the account came from; null if it was made before this was recorded. */
+  signupSource: string | null;
   /** Payment methods that can take a payment now. */
   methods: ("stripe" | "paypal" | "usdc")[];
   /** An automatic email to them failed. */
@@ -179,8 +181,9 @@ export function creatorsCsv(rows: Registration[]): string {
     csvField(row.displayName, { untrusted: true }), csvField(row.login ?? "", { untrusted: true }), row.username ?? "",
     csvField(row.projectUrl ?? "", { untrusted: true }), row.methods.join(" "), row.hiddenAt === null ? "no" : "yes", row.missing ?? "",
     (row.receivedCents / 100).toFixed(2), day(row.lastPaidAt), String(row.visitors), day(row.createdAt),
+    csvField(row.signupSource ?? "", { untrusted: true }),
   ].join(","));
-  return `\uFEFF${["name,github,page,project,payment_methods,hidden,missing_step,received_usd,last_support_utc,visitors_30_days,joined_utc", ...lines].join("\r\n")}\r\n`;
+  return `\uFEFF${["name,github,page,project,payment_methods,hidden,missing_step,received_usd,last_support_utc,visitors_30_days,joined_utc,signup_source", ...lines].join("\r\n")}\r\n`;
 }
 
 /** Confirmed live support of these creators per week, the last WEEKS weeks up to now. */
@@ -206,7 +209,7 @@ async function weeklySupport(ids: string[], now: number): Promise<Map<string, nu
 async function selectRegistrations(tail: string, args: (string | number)[]): Promise<Registration[]> {
   const now = Date.now();
   const result = await query(
-    `SELECT u.id, u.login, u.username, u.display_name, u.avatar_url, u.email, u.created_at,
+    `SELECT u.id, u.login, u.username, u.display_name, u.avatar_url, u.email, u.created_at, u.signup_source,
        COALESCE(b.copies, 0) AS badge_copies,
        COALESCE(b.button_copies, 0) AS button_copies,
        COALESCE(b.compact_copies, 0) AS compact_copies,
@@ -253,6 +256,7 @@ async function selectRegistrations(tail: string, args: (string | number)[]): Pro
     visitors: num(r.visitors) ?? 0,
     projectUrl: str(r.project_url) || null,
     projectName: str(r.project_name) || null,
+    signupSource: str(r.signup_source),
     methods: [r.has_stripe && "stripe", r.has_paypal && "paypal", !USDC_PAUSED && r.has_usdc && "usdc"].filter(Boolean) as Registration["methods"],
     emailFailed: Boolean(r.email_failed),
     readmeCheck: r.readme_status ? { status: r.readme_status as CreatorReadmeSummary["status"], phase: r.readme_phase as CreatorReadmeSummary["phase"],

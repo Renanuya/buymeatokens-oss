@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { HtmlFlags, InlineScript } from "@/components/inline-script";
+import { SignupSource } from "@/components/signup-source";
 import { appUrl } from "@/lib/config";
 import { JS_FLAG_SCRIPT } from "@/lib/csp";
 import { INTRO_SCRIPT } from "@/lib/intro";
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-dvh bg-paper font-sans text-ink antialiased">
         <HtmlFlags />
+        <SignupSource />
         {children}
       </body>
     </html>

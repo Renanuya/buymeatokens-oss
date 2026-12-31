@@ -1,10 +1,10 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ upsertAuthUser: vi.fn(), enrollCreatorEmails: vi.fn(), sendCreatorWelcome: vi.fn(), after: vi.fn(), reportError: vi.fn() }));
+const mocks = vi.hoisted(() => ({ upsertAuthUser: vi.fn(), setSignupSource: vi.fn(), enrollCreatorEmails: vi.fn(), sendCreatorWelcome: vi.fn(), after: vi.fn(), reportError: vi.fn() }));
 vi.mock("next/server", async (original) => ({ ...await original<typeof import("next/server")>(), after: mocks.after }));
 vi.mock("../src/lib/creator-emails", () => ({ enrollCreatorEmails: mocks.enrollCreatorEmails, sendCreatorWelcome: mocks.sendCreatorWelcome }));
-vi.mock("../src/lib/users", () => ({ upsertAuthUser: mocks.upsertAuthUser }));
+vi.mock("../src/lib/users", () => ({ upsertAuthUser: mocks.upsertAuthUser, setSignupSource: mocks.setSignupSource }));
 vi.mock("../src/lib/ops", () => ({ reportError: mocks.reportError }));
 vi.mock("../src/lib/access", () => ({ homePathFor: () => "/dashboard" }));
 vi.mock("../src/lib/session", () => ({
@@ -30,6 +30,7 @@ describe("GitHub email collection", () => {
     mocks.sendCreatorWelcome.mockReset().mockResolvedValue("sent");
     mocks.after.mockReset();
     mocks.reportError.mockReset().mockResolvedValue(undefined);
+    mocks.setSignupSource.mockReset().mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -55,10 +56,34 @@ describe("GitHub email collection", () => {
   }
 
   it("requests only the email scope and keeps the state cookie", async () => {
-    const res = await startLogin();
+    const res = await startLogin(new NextRequest("https://example.com/api/auth/github"));
     const location = new URL(res.headers.get("location")!);
     expect(location.searchParams.get("scope")).toBe("user:email");
     expect(location.searchParams.get("state")).toBe(res.cookies.get("bmt_oauth_state")?.value);
+  });
+
+  it("carries a known signup source through sign-in and saves it for new accounts only", async () => {
+    const start = await startLogin(new NextRequest("https://example.com/api/auth/github?source=tag%3Areel"));
+    expect(start.cookies.get("bmt_signup_source")?.value).toBe("tag:reel");
+    mockGithub(Response.json([]));
+    const request = () => new NextRequest("https://example.com/api/auth/github/callback?code=c&state=test-state", {
+      headers: { cookie: "bmt_oauth_state=test-state; bmt_signup_source=tag:reel" },
+    });
+    mocks.upsertAuthUser.mockResolvedValueOnce({ id: "new-user", newlyCreated: true });
+    await finishLogin(request());
+    await finishLogin(request());
+    expect(mocks.setSignupSource.mock.calls).toEqual([["new-user", "tag:reel"]]);
+  });
+
+  it("keeps the first source when someone cancels on GitHub and tries again", async () => {
+    const cancelled = await finishLogin(new NextRequest("https://example.com/api/auth/github/callback?error=access_denied&state=test-state", {
+      headers: { cookie: "bmt_oauth_state=test-state; bmt_signup_source=tag:reel" },
+    }));
+    expect(cancelled.cookies.get("bmt_signup_source")).toBeUndefined();
+    const retry = await startLogin(new NextRequest("https://example.com/api/auth/github?source=github", {
+      headers: { cookie: "bmt_signup_source=tag:reel" },
+    }));
+    expect(retry.cookies.get("bmt_signup_source")?.value).toBe("tag:reel");
   });
 
   it("saves the verified primary address even when a different public address exists", async () => {
