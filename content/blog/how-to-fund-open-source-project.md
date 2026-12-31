@@ -56,7 +56,7 @@ These programs usually have conditions, such as a minimum of activity or users, 
 
 Foundations and public funds pay for work with a clear public benefit: security, accessibility, protocols, or a library that many others depend on. A grant can fund months of work at once.
 
-These four fund open source work directly. We checked each program's own page in December 2026; amounts and rules change, so read the page before you write anything.
+These four fund open source work directly. We took the details from each program's own page, GitHub's in November and the others in December 2026. Amounts and rules change, so read the page before you write anything.
 
 | Grant | Amount | Who it suits |
 | --- | --- | --- |
@@ -99,17 +99,13 @@ Sometimes one company depends on your project enough to pay for its upkeep, by h
 
 An engineer who likes your project usually can't approve a payment, so give them something to forward:
 
-```text
-Hi [name],
-
-I maintain [project]. I saw that [company] uses it for [what they use it for].
-
-I'm looking for companies to fund its upkeep this year. [Amount] a month
-pays for [for example: security fixes within a week and support for the
-two latest versions].
-
-I can send an invoice. Who would be the right person to ask?
-```
+> Hi [name],
+>
+> I maintain [project]. I saw that [company] uses it for [what they use it for].
+>
+> I'm looking for companies to fund its upkeep this year. [Amount] a month pays for [for example: security fixes within a week and support for the two latest versions].
+>
+> I can send an invoice. Who would be the right person to ask?
 
 Ask for one amount and say what it pays for. "Any help is welcome" leaves them to work out both.
 
