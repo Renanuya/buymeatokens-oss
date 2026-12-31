@@ -75,6 +75,17 @@ describe("GitHub email collection", () => {
     expect(mocks.setSignupSource.mock.calls).toEqual([["new-user", "tag:reel"]]);
   });
 
+  it("keeps the first source when someone cancels on GitHub and tries again", async () => {
+    const cancelled = await finishLogin(new NextRequest("https://example.com/api/auth/github/callback?error=access_denied&state=test-state", {
+      headers: { cookie: "bmt_oauth_state=test-state; bmt_signup_source=tag:reel" },
+    }));
+    expect(cancelled.cookies.get("bmt_signup_source")).toBeUndefined();
+    const retry = await startLogin(new NextRequest("https://example.com/api/auth/github?source=github", {
+      headers: { cookie: "bmt_signup_source=tag:reel" },
+    }));
+    expect(retry.cookies.get("bmt_signup_source")?.value).toBe("tag:reel");
+  });
+
   it("saves the verified primary address even when a different public address exists", async () => {
     mockGithub(Response.json([
       { email: "unverified@example.com", primary: true, verified: false },

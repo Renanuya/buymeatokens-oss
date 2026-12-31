@@ -26,7 +26,8 @@ export async function GET(req: NextRequest) {
     path: "/",
     maxAge: 600,
   });
-  const source = readSignupSource(req.nextUrl.searchParams.get(SIGNUP_SOURCE_PARAM));
+  // The first press wins: someone who cancels on GitHub and tries again would otherwise count as coming from GitHub.
+  const source = readSignupSource(req.cookies.get(SIGNUP_SOURCE_COOKIE)?.value) ?? readSignupSource(req.nextUrl.searchParams.get(SIGNUP_SOURCE_PARAM));
   if (source) {
     res.cookies.set(SIGNUP_SOURCE_COOKIE, source, { httpOnly: true, secure: isProduction(), sameSite: "lax", path: "/", maxAge: 600 });
   } else {
