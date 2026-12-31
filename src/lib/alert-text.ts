@@ -72,6 +72,7 @@ const TEXTS: [prefix: string, text: AlertText][] = [
   ["[directory]", { area: "site", title: "The directory couldn't be loaded", help: "Visitors saw a message instead of the list." }],
   ["[leaderboard]", { area: "site", title: "The leaderboard couldn't be loaded", help: "Visitors saw a message instead of the list." }],
   ["[visit]", { area: "site", title: "A page visit wasn't counted", help: "The visitor noticed nothing. Only the creator's visitor numbers are affected." }],
+  ["[csp]", { area: "site", title: "The script rule would have stopped something", help: "Nothing was blocked: the rule is on trial. If it is ours, allow it in src/lib/csp.ts before the rule is enforced. A visitor's browser extension can cause this too." }],
   ["[cron]", { area: "site", title: "A daily clean-up didn't run", help: "Old data stays a little longer. It runs again tomorrow." }],
 ];
 

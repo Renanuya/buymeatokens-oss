@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { HtmlFlags, InlineScript } from "@/components/inline-script";
 import { appUrl } from "@/lib/config";
+import { JS_FLAG_SCRIPT } from "@/lib/csp";
 import { INTRO_SCRIPT } from "@/lib/intro";
 import { SIGNED_IN_SCRIPT } from "@/lib/signed-in-hint";
 import { countsSiteVisits, SITE_VISITS_SCRIPT, SITE_VISITS_SRC } from "@/lib/site-visits";
@@ -51,9 +52,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
     >
       <head>
+        {/* Every inline script here must be in HEAD_SCRIPTS (csp.ts), which the script policy allows by hash. */}
         <InlineScript html={THEME_SCRIPT} />
-        {/* Lets animations hide content before it reveals, only when JavaScript is running. */}
-        <InlineScript html="document.documentElement.classList.add('js')" />
+        <InlineScript html={JS_FLAG_SCRIPT} />
         {/* Shows "Dashboard" instead of "Create your page" to signed-in visitors on static pages; see signed-in-hint.ts. */}
         <InlineScript html={SIGNED_IN_SCRIPT} />
         {/* Hides the landing intro when it already played on an earlier visit; see intro.ts. */}

@@ -13,7 +13,7 @@ import { PinnedColumn } from "@/components/pinned-column";
 import { ProfileMarkdown } from "@/components/profile-markdown";
 import { Rise } from "@/components/reveal";
 import { Button } from "@/components/ui/button";
-import { shortName } from "@/lib/format";
+import { shortName, withPeriod } from "@/lib/format";
 import type { RepoStats } from "@/lib/github";
 import { tokenUseItems, type GoalPeriod } from "@/lib/profile";
 import type { Socials } from "@/lib/socials";
@@ -68,7 +68,7 @@ export type PageEditSlot = (part: EditablePart, content: ReactNode | null) => Re
 
 /** The size of a name with a long word: as big as fits the word on one line, never above the usual size. */
 function nameSize(name: string) {
-  const longest = Math.max(...`${name}.`.split(/[\s-]+/).map((word) => word.length));
+  const longest = Math.max(...withPeriod(name).split(/[\s-]+/).map((word) => word.length));
   return longest > 10 ? `min(clamp(2rem, 3vw, 3rem), max(1.25rem, ${(100 / (longest * 0.55)).toFixed(2)}cqi))` : undefined;
 }
 
@@ -117,7 +117,7 @@ export function CreatorPageBody({
   const fontSize = nameSize(page.name);
   const name = (
     <Name style={fontSize ? { fontSize } : undefined} className="display text-[clamp(2rem,3vw,3rem)] [overflow-wrap:anywhere]">
-      {page.name}.
+      {withPeriod(page.name)}
     </Name>
   );
   const avatar = <Avatar name={page.name} url={page.avatarUrl} size="hero" />;

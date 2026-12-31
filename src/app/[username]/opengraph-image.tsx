@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 import { CoinMark, PREVIEW_PADDING, PreviewLogo } from "@/components/coin-mark";
 import { PALETTE } from "@/lib/palette";
+import { AVATAR_CACHE, avatarPng, isUploadedAvatar } from "@/lib/avatars";
 import { appUrl } from "@/lib/config";
 import { cardLines, cardName, cardStats } from "@/lib/creator-card";
 import { getStats, goalReached } from "@/lib/donations";
@@ -13,22 +14,26 @@ import { getPublicCreator } from "@/lib/page-creator";
 
 // A creator's own link preview (X, LinkedIn, Discord, Slack, iMessage...): their avatar, name and project, the goal or
 // the totals, and the button. The CDN keeps each card for an hour, so new support shows up without a render per crawl.
+// A card with an uploaded photo is kept only as long as the photo itself.
 
 export const alt = "A creator page on buymeatokens";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+
+/** The avatar's pixels: a little under twice the 160 it is drawn at. */
+const AVATAR_PIXELS = 296;
 
 const {
   "accent-text": ACCENT, action: ACTION, "on-action": ON_ACTION, ink: INK, paper: PAPER, lilac: LILAC, "lilac-soft": LILAC_SOFT, iris: IRIS, muted: MUTED,
 } = PALETTE.light;
 
 /** The GitHub avatar as a data URL, or null (then the card shows initials). Only GitHub's avatar host is fetched. */
-async function avatarData(url: string | null): Promise<string | null> {
+async function githubAvatar(url: string | null): Promise<string | null> {
   if (!url) return null;
   try {
     const src = new URL(url);
     if (src.protocol !== "https:" || !src.hostname.endsWith(".githubusercontent.com")) return null;
-    src.searchParams.set("s", "296");
+    src.searchParams.set("s", String(AVATAR_PIXELS));
     const res = await fetch(src, { signal: AbortSignal.timeout(3000) });
     const type = (res.headers.get("content-type") ?? "").split(";")[0];
     if (!res.ok || !/^image\/(png|jpeg|gif)$/.test(type)) return null;
@@ -45,11 +50,12 @@ export default async function Image({ params }: { params: Promise<{ username: st
 
   const mode = pageMode(creator);
   const hasGoal = creator.goalUnits !== null && creator.goalStartedAt !== null;
+  const uploaded = isUploadedAvatar(creator.id, creator.avatarUrl);
   const font = (name: string) => readFile(join(process.cwd(), "src/assets/fonts", name));
   const [stats, reached, avatar, bold, semibold, boldExt, semiboldExt] = await Promise.all([
     getStats(creator.id, mode),
     goalReached(creator),
-    avatarData(creator.avatarUrl),
+    uploaded ? avatarPng(creator.id, AVATAR_PIXELS) : githubAvatar(creator.avatarUrl),
     font("inter-tight-latin-700-normal.woff"),
     font("inter-tight-latin-600-normal.woff"),
     font("inter-tight-latin-ext-700-normal.woff"),
@@ -157,7 +163,7 @@ export default async function Image({ params }: { params: Promise<{ username: st
     ),
     {
       ...size,
-      headers: { "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400" },
+      headers: { "Cache-Control": uploaded ? AVATAR_CACHE : "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400" },
       fonts: [
         { name: "Inter Tight", data: bold, weight: 700, style: "normal" },
         { name: "Inter Tight", data: semibold, weight: 600, style: "normal" },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compactNumber, formatTokens, formatUsd, initials, oneLine, shortName } from "../src/lib/format";
+import { compactNumber, formatTokens, formatUsd, initials, oneLine, shortName, withPeriod } from "../src/lib/format";
 
 describe("initials", () => {
   it("takes the first letters of the first two words", () => {
@@ -14,6 +14,14 @@ describe("initials", () => {
     expect(initials("Zoë 🚀")).toBe("Z🚀");
     expect(initials("🚀")).toBe("🚀");
     expect(initials("🚀🎉 x").isWellFormed()).toBe(true);
+  });
+});
+
+describe("withPeriod", () => {
+  it("ends a name in one period, and leaves one that already ends a sentence", () => {
+    expect(withPeriod("Ada")).toBe("Ada.");
+    expect(withPeriod("St. Ada")).toBe("St. Ada.");
+    for (const name of ["Ali U.", "Dr.", "Yahoo!", "Who?", "To be…", "Wait..."]) expect(withPeriod(name)).toBe(name);
   });
 });
 

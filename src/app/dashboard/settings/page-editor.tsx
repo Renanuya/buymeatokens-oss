@@ -21,7 +21,7 @@ import { Heading, headingClass } from "@/components/ui/heading";
 import { IconButton } from "@/components/ui/icon-button";
 import { Status } from "@/components/ui/status";
 import { TextLink } from "@/components/ui/text-link";
-import { shortName } from "@/lib/format";
+import { endsSentence, shortName } from "@/lib/format";
 import type { RepoStats, RepoSuggestion } from "@/lib/github";
 import { draftPage, keptName, nameBase, pageShowsSave, settleSave, type PageDraft, type SavedChanges } from "@/lib/page-draft";
 import { githubRepo, hasProjectNameText, normalizeProjectUrl, type GoalPeriod } from "@/lib/profile";
@@ -581,13 +581,14 @@ export function NameEditor({ saved, current, content, onDraft }: { saved: string
     <div id="name" className="scroll-mt-28 pb-3">
       <div className="relative inline-block max-w-full rounded-lg outline-2 outline-offset-10 outline outline-focus">
         {/* The field wraps exactly like the unseen copy of the name behind it, which gives the box its size and ends in the
-            page's period. The period takes no width of its own, only the room both keep for it on the right. */}
+            page's period, hidden when the name ends in its own. The period takes no width of its own, only the room both
+            keep for it on the right. */}
         <h2 className="display relative pr-[0.24em] text-[clamp(2rem,3vw,3rem)] [overflow-wrap:anywhere]">
           <span className="whitespace-pre-wrap">
             <span aria-hidden className="invisible">
               {value || " "}
             </span>
-            <span className="inline-block w-0">.</span>
+            <span className={`inline-block w-0 ${endsSentence(value) ? "invisible" : ""}`}>.</span>
           </span>
           <textarea
             ref={input}
