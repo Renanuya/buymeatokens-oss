@@ -85,6 +85,8 @@ this thank you is for you too.
 
 ### Changed
 
+- **A fuller guide to funding an open source project.** The blog post now names four grants with amounts and who can apply,
+  helps you pick by the kind of project, and has texts to copy for a README and for a company. Five related posts link to it.
 - **Stream alerts moved to the Account tab,** under *Notifications*. Both columns of the Overview now end at the same height.
 - **Everything takes its look from the design system.** Text sizes, corners, shadows, icons, buttons, fields, menus, badges
   and notices that were written by hand now use the shared parts and steps ([design-system.md](design-system.md)), on every

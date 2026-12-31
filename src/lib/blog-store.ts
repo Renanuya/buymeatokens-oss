@@ -38,6 +38,17 @@ export const REFRESHES = [
     slugs: ["codex-for-open-source"],
     from: ["e0a5d81c9abbd835a72ae85bc531ac8a"],
   },
+  {
+    id: "blog-refresh-2026-12-31-funding",
+    slugs: [
+      "how-to-fund-open-source-project", "add-support-button-github-readme", "ai-costs-open-source-maintainers",
+      "fund-your-ai-tokens", "claude-for-open-source", "codex-for-open-source",
+    ],
+    from: [
+      "8101d213317db15e20741c62276bef1a", "0197a3e287a5cf6f1c2ce145d533d8f0", "c7c2bbf1f6aa98b9316a8d3410a7bba7",
+      "bff5b2fafe5d3b18159c29586da663b0", "b146d03b121ff1971fd39bd2c8a736af", "78fd4620d7938417d5d6b51bef2701fe",
+    ],
+  },
 ];
 const UTC_TODAY = "(now() AT TIME ZONE 'UTC')::date";
 const COLUMNS = `slug, title, description, answer, published_on, updated_on, category, keywords, featured, draft, body`;

@@ -74,7 +74,7 @@ Some maintainers share a short monthly note ("this month your tokens went into 1
 
 **Is it worth it for a small project?** Small projects often have the most grateful users per capita. Even a few supporters a month can cover a meaningful part of a typical AI subscription.
 
-**Can companies support me this way?** Yes. Anyone can pay with a card through Stripe or with PayPal, depending on what you enable. For larger, recurring company support, combine it with a sponsorship program.
+**Can companies support me this way?** Yes. Anyone can pay with a card through Stripe or with PayPal, depending on what you enable. For larger, recurring company support, combine it with a sponsorship program or one of the [other ways to fund an open source project](/blog/how-to-fund-open-source-project).
 
 ## Frequently asked questions
 

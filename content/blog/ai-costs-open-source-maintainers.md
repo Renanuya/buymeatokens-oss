@@ -62,6 +62,8 @@ The established options:
 - **Grants and foundations**: for infrastructure-level projects, usually with an application process.
 - **One-off tips**: low friction, good for the long tail of grateful users.
 
+Our guide to [funding an open source project](/blog/how-to-fund-open-source-project) compares these, with the grants that accept applications and what each one asks for.
+
 ## Make the ask concrete
 
 People give more readily when they know what their money does. "Sponsor this project" is abstract. "Help cover the AI tokens I use to triage your issues and fix your bugs" is specific and honest.
