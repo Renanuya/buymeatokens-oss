@@ -95,3 +95,10 @@ jobs:
           # An unreachable database: the build must succeed without one and must never touch real data.
           POSTGRES_URL: postgres://ci:ci@127.0.0.1:9/none
           NEXT_TELEMETRY_DISABLED: "1"
+
+      # The build above in the runner's own Chrome, from signing up to a counted payment. Stripe and PayPal are stand-ins.
+      - name: Test the money path in a browser
+        if: steps.app.outputs.present == 'true'
+        run: npm run test:e2e
+        env:
+          TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
