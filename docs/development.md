@@ -191,6 +191,11 @@ Remove-Item Env:POSTGRES_URL
   `TEST_POSTGRES_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres npm run test:postgres`. Each file gets a new
   database that is removed afterwards; your own data isn't touched. A new test file that mocks `src/lib/db` should use
   `tests/support/test-db.ts`.
+- `npm run test:e2e` goes through the money path in Chrome, on the built site and a real Postgres, as CI does: sign up,
+  connect Stripe or PayPal, pay, and see the support counted. Build first, then run it with the same `TEST_POSTGRES_URL`
+  as above; set `CHROME` if Chrome isn't `google-chrome`. Stripe and PayPal are stand-ins on your machine
+  (`e2e/stripe.ts`), and nothing is sent to the internet. They only know what we believe the providers do, so a change at
+  Stripe or PayPal still needs a payment in their test modes. USDC isn't covered while it is paused.
 - The build prerenders some pages that query the database. Pointing it at an unreachable URL, as above, keeps a
   local build from ever touching real data. CI does the same.
 
