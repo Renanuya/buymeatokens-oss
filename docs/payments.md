@@ -18,7 +18,7 @@ Provider and network fees still apply.
   We reject publishable (`pk_`) and secret (`sk_`) keys.
 - The key is stored encrypted with AES-256-GCM (`ENCRYPTION_KEY`) and is used only to create and read Checkout
   Sessions and to read refunds.
-- **API version.** Every Stripe request sends `Stripe-Version: 2026-12-16.endive`, from `STRIPE_API_VERSION` in
+- **API version.** Every Stripe request sends the `Stripe-Version` header, set from `STRIPE_API_VERSION` in
   `src/lib/stripe.ts`. This keeps Checkout Sessions and refunds on the same version for every creator, regardless of
   their account default. To move to a newer version, read the Stripe API changelog for breaking changes, update the
   constant, then run `npm test` and the Checkout Session connect flow in Stripe test mode before releasing.
