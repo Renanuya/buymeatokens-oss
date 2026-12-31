@@ -8,7 +8,7 @@ import { SocialIcon } from "@/components/social-icons";
 import { choiceClass, Field, Input, InputGroup } from "@/components/ui/field";
 import type { RepoSuggestion } from "@/lib/github";
 import { PROJECT_REPOS_ERROR, type RepoSearchResult } from "@/lib/repo-search";
-import { PROJECT_NAME_MAX_LENGTH, normalizeProjectUrl, projectNameFromUrl } from "@/lib/profile";
+import { PROJECT_NAME_MAX_LENGTH, normalizeProjectUrl, projectNameFromUrl, suggestedProjectName } from "@/lib/profile";
 import { Chip } from "@/components/ui/chip";
 import { TextButton } from "@/components/ui/text-link";
 
@@ -86,7 +86,7 @@ export function ProjectFields({
     return "url" in normalized ? normalized.url : null;
   })();
   const shown = [...(searchEnabled ? result.repos : repos)].sort((a, b) => b.stars - a.stars).slice(0, 3);
-  const suggestion = (searchEnabled ? result.repos : repos).find((repo) => repo.url.toLowerCase() === picked?.toLowerCase())?.name || autoName(url);
+  const suggestion = suggestedProjectName((searchEnabled ? result.repos : repos).find((repo) => repo.url.toLowerCase() === picked?.toLowerCase())?.name || autoName(url));
   const linkCheck = url.trim() ? normalizeProjectUrl(url) : null;
   const linkProblem = linkCheck && "error" in linkCheck ? linkCheck.error : null;
   const linkError = linkTouched ? linkProblem : null;
@@ -98,7 +98,7 @@ export function ProjectFields({
     linkRef.current?.setCustomValidity(linkProblem ?? "");
   }, [linkProblem]);
   // Offered only when it would change something.
-  const offer = searchEnabled && suggestion && suggestion !== name.trim() ? suggestion.slice(0, PROJECT_NAME_MAX_LENGTH) : null;
+  const offer = searchEnabled && suggestion && suggestion !== name.trim() ? suggestion : null;
 
   return (
     <div className="space-y-5">
@@ -148,7 +148,7 @@ export function ProjectFields({
                     form="repo-pick-unsubmitted"
                     value={r.url}
                     checked={active}
-                    onChange={() => update({ url: r.url, name: searchEnabled ? name : nameTouched && name ? name : r.name })}
+                    onChange={() => update({ url: r.url, name: searchEnabled ? name : nameTouched && name ? name : suggestedProjectName(r.name) })}
                     className="sr-only"
                   />
                   <SocialIcon network="github" className="size-4 shrink-0 text-ink" />

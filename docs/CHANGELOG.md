@@ -88,6 +88,9 @@ this thank you is for you too.
 
 ### Changed
 
+- **Project names are up to 30 characters,** down from 80, and get two lines on a creator's page, so a name is no longer cut
+  on most phones. Longer names saved before stay as they are until the creator edits their project
+  ([#490](https://github.com/Renanuya/buymeatokens-oss/issues/490)).
 - **A fuller guide to funding an open source project.** The blog post now names four grants with amounts and who can apply,
   helps you pick by the kind of project, and has texts to copy for a README and for a company. Five related posts link to it.
 - **Stream alerts moved to the Account tab,** under *Notifications*. Both columns of the Overview now end at the same height.
