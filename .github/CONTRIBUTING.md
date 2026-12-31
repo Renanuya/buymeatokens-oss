@@ -105,7 +105,7 @@ These areas move money, grant access or guard data. Changes there get a slower, 
 | Payments and reconciliation | `src/lib/stripe.ts`, `paypal.ts`, `usdc.ts`, `donations.ts`, `reconcile.ts`, `src/app/api/paypal/` |
 | Access rules | `src/lib/billing.ts`, `access.ts`, `users.ts` (lifetime free access) |
 | Auth, sessions, encryption | `src/lib/session.ts`, `crypto.ts`, `github.ts`, `src/app/api/auth/` |
-| Emails and cron endpoints | `src/lib/email.ts`, `email-layout.ts`, `creator-emails.ts`, `support-emails.ts`, `usdc-pause-email.ts`, `src/app/api/cron/` |
+| Emails and cron endpoints | `src/lib/email.ts`, `email-layout.ts`, `email-log.ts`, `creator-emails.ts`, `support-emails.ts`, `usdc-pause-email.ts`, `src/app/api/cron/` |
 | Personal data and legal texts | `src/lib/account-deletion.ts`, `payment-export.ts`, `consent.ts`, `redact.ts`, `ai-draft.ts`, `src/lib/legal/`, `content/legal/` |
 
 For a PR in these areas, explain the failure cases you thought about (retries, duplicate events, a provider
