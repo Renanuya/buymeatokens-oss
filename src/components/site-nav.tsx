@@ -12,7 +12,7 @@ export function currentPage(pathname: string | null, href: string): "page" | und
 export function SiteNav({ links }: { links: { href: string; label: string }[] }) {
   const pathname = usePathname();
   return (
-    <nav className="hidden items-center gap-6 whitespace-nowrap text-note font-medium lg:flex xl:gap-10">
+    <nav aria-label="Main" className="hidden items-center gap-6 whitespace-nowrap text-note font-medium lg:flex xl:gap-10">
       {links.map((link) => (
         <Link
           key={link.href}
