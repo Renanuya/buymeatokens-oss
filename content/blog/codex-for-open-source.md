@@ -48,4 +48,4 @@ Yes. OpenAI says developers can apply for their own projects or nominate another
 
 ## Budget for the work that continues after the grant
 
-Once you've run the same task a few times, write down what it costs and how often you need it. That gives you a concrete figure to share with users who want to help. A support goal for the API calls behind your monthly release notes is easier for someone to understand than a general request to cover AI costs. [How to get your users to cover your AI bill](/blog/fund-your-ai-tokens)
+Once you've run the same task a few times, write down what it costs and how often you need it. That gives you a concrete figure to share with users who want to help. A support goal for the API calls behind your monthly release notes is easier for someone to understand than a general request to cover AI costs. [How to get your users to cover your AI bill](/blog/fund-your-ai-tokens) · [Grants and other ways to fund an open source project](/blog/how-to-fund-open-source-project)

@@ -45,4 +45,4 @@ Yes. The CNCF has its own six-month Ultra offer for maintainers listed on Sandbo
 
 ## Covering the costs your project will keep paying
 
-If Claude helps with work your users depend on, describe that work when you ask for support. For example, a contribution can help cover the time and tools needed to reproduce release-blocking bugs or review fixes for older versions. [Add a support button to your GitHub README](/blog/add-support-button-github-readme)
+If Claude helps with work your users depend on, describe that work when you ask for support. For example, a contribution can help cover the time and tools needed to reproduce release-blocking bugs or review fixes for older versions. [Add a support button to your GitHub README](/blog/add-support-button-github-readme) · [Grants and other ways to fund an open source project](/blog/how-to-fund-open-source-project)
