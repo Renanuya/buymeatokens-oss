@@ -79,9 +79,13 @@ export function normalizeSocial(key: SocialKey, input: string): { url: string | 
       return domain.test(handle) || /^did:plc:[a-z2-7]{24}$/.test(handle) ? { url: `https://bsky.app/profile/${handle}` } : fail;
     }
     case "linkedin": {
-      const path = stripHost(raw, ["linkedin.com", "uk.linkedin.com", "tr.linkedin.com"]);
-      const m = /^(?:(in|company)\/)?([\w%-]{2,100})$/i.exec(path);
-      return m ? { url: `https://www.linkedin.com/${(m[1] ?? "in").toLowerCase()}/${m[2]}` } : fail;
+      // LinkedIn serves the same profile on a two-letter country address (de.) and on m.
+      const path = stripHost(raw.replace(/^(?:https?:\/\/)?(?:www\.)?(?:[a-z]{2}|m)\.(?=linkedin\.com\/)/i, ""), ["linkedin.com"]);
+      // A copied link can go on after the name, e.g. in/ada/details/experience. Drop that only after in/ or
+      // company/, so other addresses such as school/mit stay refused.
+      const m = /^(in|company)\/([\w%-]{2,100})(?:\/.*)?$/i.exec(path);
+      if (m) return { url: `https://www.linkedin.com/${m[1].toLowerCase()}/${m[2]}` };
+      return /^[\w%-]{2,100}$/.test(path) ? { url: `https://www.linkedin.com/in/${path}` } : fail;
     }
     case "youtube": {
       const path = stripHost(raw, ["youtube.com", "m.youtube.com"]);

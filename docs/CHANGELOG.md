@@ -119,6 +119,9 @@ this thank you is for you too.
 
 ### Fixed
 
+- **LinkedIn links from every country are accepted.** Country and mobile addresses such as `de.linkedin.com`, and links to
+  a part of a profile, are saved as the plain profile link
+  ([#465](https://github.com/Renanuya/buymeatokens-oss/issues/465)).
 - **Edit buttons in the page editor sit on their part on phones.** Every part now shows its outline on touch screens, so
   the button no longer floats above the name or hangs over the token goal's card
   ([#547](https://github.com/Renanuya/buymeatokens-oss/issues/547)).
