@@ -38,6 +38,7 @@ import {
   visitorsSince,
 } from "../src/lib/page-visits";
 import { classifyVisit, decodeSource, encodeSource, sourceLabel, tagName } from "../src/lib/visit-source";
+import { SolidGlyph } from "../src/components/glyph";
 import { ShareLinks } from "../src/app/dashboard/analytics/share-links";
 import { shareLinks } from "../src/components/share-buttons";
 import { POST } from "../src/app/api/creators/[username]/visit/route";
@@ -117,6 +118,8 @@ describe("where a visit came from", () => {
     expect(from("https://t.co/abc").source).toBe("x");
     expect(from("https://www.linkedin.com/feed/").source).toBe("linkedin");
     expect(from("https://old.reddit.com/r/opensource").source).toBe("reddit");
+    expect(from("https://bsky.app/profile/maker").source).toBe("bluesky");
+    expect(from("https://go.bsky.app/redirect").source).toBe("bluesky");
     expect(from("https://news.ycombinator.com/item?id=1").source).toBe("hackernews");
     expect(from("https://www.google.co.uk/").source).toBe("search");
     expect(from("https://duckduckgo.com/").source).toBe("search");
@@ -164,6 +167,19 @@ describe("share links", () => {
     expect(classifyVisit({ ref: "youtube" })).toEqual({ source: "youtube", detail: "" });
     expect(classifyVisit({ referrer: "https://www.youtube.com/watch?v=x" })).toEqual({ source: "youtube", detail: "" });
     expect(sourceLabel({ source: "discord", detail: "" })).toBe("Discord");
+  });
+
+  it("knows Bluesky by tag and by referrer, and shows it with its logo", async () => {
+    expect(classifyVisit({ ref: "bluesky" })).toEqual({ source: "bluesky", detail: "" });
+    expect(classifyVisit({ referrer: "bsky.app" })).toEqual({ source: "bluesky", detail: "" });
+    expect(classifyVisit({ referrer: "notbsky.app" })).toEqual({ source: "site", detail: "notbsky.app" });
+    expect(sourceLabel({ source: "bluesky", detail: "" })).toBe("Bluesky");
+
+    mocks.viewerId = "maker";
+    await visit("view", "a", classifyVisit({ referrer: "go.bsky.app" }));
+    const html = renderToStaticMarkup(await AnalyticsPage({ searchParams: Promise.resolve({ range: "7d" }) }));
+    const row = html.match(/<li\b[^>]*>[\s\S]*?<\/li>/g)?.find((item) => item.includes("Bluesky"));
+    expect(row).toContain(renderToStaticMarkup(<SolidGlyph name="bluesky" />).match(/ d="[^"]+"/)![0]);
   });
 
   it("still counts badge links named after a repo as the README badge", () => {

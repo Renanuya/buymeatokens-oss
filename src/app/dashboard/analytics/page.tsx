@@ -168,6 +168,7 @@ const sourceIcons: Record<Exclude<SourceKey, "buymeatokens">, SolidGlyphName> = 
   x: "x-twitter",
   linkedin: "linkedin",
   threads: "threads",
+  bluesky: "bluesky",
   discord: "discord",
   youtube: "youtube",
   reddit: "reddit",
