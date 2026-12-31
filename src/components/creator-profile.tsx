@@ -85,7 +85,7 @@ export function ProjectCard({
         </IconTile>
         <div className="min-w-0 flex-1">
           <p className="eyebrow">Building</p>
-          <Heading as="p" size="card" className="mt-0.5 truncate">{name || displayUrl(url)}</Heading>
+          <Heading as="p" size="card" className="mt-0.5 line-clamp-2 wrap-anywhere">{name || displayUrl(url)}</Heading>
         </div>
         <ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-ink" />
       </div>
