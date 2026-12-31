@@ -63,6 +63,7 @@ const TEXTS: [prefix: string, text: AlertText][] = [
   ["[webhooks]", { area: "webhooks", title: "A creator couldn't change a webhook", help: "Adding, testing or removing a webhook failed on our side." }],
   ["[cron] webhooks", { area: "webhooks", title: "Webhook deliveries stopped for a moment", help: RETRIED }],
 
+  ["[signup-source]", { area: "site", title: "Where a new account came from wasn't saved", help: "The account was made and works normally. Only the sign-up source is missing." }],
   ["[repo notice]", { area: "site", title: "A project's owner wasn't looked up", help: "The project was saved. If it belongs to someone else, they and the creator may not be told." }],
   ["[github oauth]", { area: "site", title: "Someone couldn't sign in with GitHub", help: "GitHub sign-in failed on the way back to the site. If it keeps happening, nobody can sign in." }],
   ["[logout]", { area: "site", title: "A logout wasn't saved", help: "That browser was logged out, but a copy of its login would still work until it expires." }],

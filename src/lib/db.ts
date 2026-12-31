@@ -236,6 +236,8 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS goal_period TEXT NOT NULL DEFAULT 'on
 ALTER TABLE users ADD COLUMN IF NOT EXISTS socials TEXT NOT NULL DEFAULT '{}';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS setup_progress INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS setup_done_at BIGINT;
+-- Where a new account came from, see src/lib/signup-source.ts. NULL for accounts made before this existed.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_source TEXT;
 -- Pages claimed before the guided setup existed are not sent through it. Runs once (ledger), so
 -- creators who are halfway through the setup when a later schema change ships keep their place.
 WITH first_run AS (

@@ -276,6 +276,11 @@ export async function upsertAuthUser(input: {
   return { ...user, newlyCreated: inserted > 0 };
 }
 
+/** Where a new account came from (src/lib/signup-source.ts). Written once, when the account is made. */
+export async function setSignupSource(id: string, source: string) {
+  await run("UPDATE users SET signup_source = ? WHERE id = ? AND signup_source IS NULL", [source, id]);
+}
+
 /** The two boxes a creator ticks before their page exists: Terms/Privacy with the tax note, and age. */
 export type Consent = { version: string; acceptedAt: number };
 
