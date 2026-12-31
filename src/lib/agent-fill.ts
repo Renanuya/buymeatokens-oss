@@ -12,7 +12,7 @@
 import { oneLine } from "./format";
 import {
   BIO_MAX_LENGTH,
-  PROJECT_NAME_MAX_LENGTH,
+  SAVED_PROJECT_NAME_MAX_LENGTH,
   TOKEN_USE_ICONS,
   TOKEN_USE_ITEM_MAX_LENGTH,
   TOKEN_USE_MAX_ITEMS,
@@ -55,7 +55,7 @@ const ABOUT_TARGET_LENGTH = 950;
 function named(project: KnownProject): { url: string; name: string } {
   const link = normalizeProjectUrl(project.url);
   const url = "url" in link && link.url ? link.url : oneLine(project.url, 300);
-  return { url, name: project.name && hasProjectNameText(project.name) ? oneLine(project.name, PROJECT_NAME_MAX_LENGTH) : "" };
+  return { url, name: project.name && hasProjectNameText(project.name) ? oneLine(project.name, SAVED_PROJECT_NAME_MAX_LENGTH) : "" };
 }
 
 /** The repository a prompt for `project` names, as "owner/repo", or null when its link isn't a GitHub repository. */

@@ -9,7 +9,10 @@ export const BIO_MAX_LENGTH = 1_000;
 export const TOKEN_USE_MAX_ITEMS = 6;
 export const TOKEN_USE_ITEM_MAX_LENGTH = 100;
 export const THANK_YOU_MAX_LENGTH = 280;
-export const PROJECT_NAME_MAX_LENGTH = 80;
+/** What fits on the two lines a project card gives the name, on all but the smallest phones. */
+export const PROJECT_NAME_MAX_LENGTH = 30;
+/** Names saved while the limit was higher stay as they are until the creator edits their project. */
+export const SAVED_PROJECT_NAME_MAX_LENGTH = 80;
 /** Goals are in units of 1M tokens; 100,000 units is 100B tokens. */
 export const GOAL_MAX_UNITS = 100_000;
 
@@ -184,12 +187,17 @@ export function githubRepo(url: string | null): string | null {
   return `${m[1]}/${m[2]}`;
 }
 
+/** A name we suggest, cut to the limit without leaving a dash or a dot at its end. */
+export function suggestedProjectName(name: string): string {
+  return name.length > PROJECT_NAME_MAX_LENGTH ? name.slice(0, PROJECT_NAME_MAX_LENGTH).replace(/[-_.\s]+$/, "") : name;
+}
+
 /** A sensible project name from its link: the repo name, or the site's host. */
 export function projectNameFromUrl(url: string): string {
   const repo = githubRepo(url);
-  if (repo) return repo.split("/")[1];
+  if (repo) return suggestedProjectName(repo.split("/")[1]);
   try {
-    return new URL(url).hostname.replace(/^www\./, "");
+    return suggestedProjectName(new URL(url).hostname.replace(/^www\./, ""));
   } catch {
     return "";
   }
@@ -206,7 +214,8 @@ export function hasProjectNameText(name: string): boolean {
 }
 
 export function resolveProjectName(input: string, url: string): { name: string | null } | { error: string } {
-  const typed = input.trim().slice(0, PROJECT_NAME_MAX_LENGTH);
+  const typed = input.trim();
+  if (typed.length > PROJECT_NAME_MAX_LENGTH) return { error: `Please keep your project name to ${PROJECT_NAME_MAX_LENGTH} characters or fewer.` };
   const invalid = validateProjectName(typed);
   if (hasProjectNameText(typed)) return invalid ? { error: invalid } : { name: typed };
   const derived = projectNameFromUrl(url);

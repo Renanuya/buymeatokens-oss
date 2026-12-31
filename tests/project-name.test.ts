@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveProjectName, validateProjectName } from "../src/lib/profile";
+import { projectNameFromUrl, resolveProjectName, validateProjectName } from "../src/lib/profile";
 
 const ACCEPTED = [
   "Scunthorpe Tools", "Essex Maps", "Assassin's Grid", "class-validator", "Analytics", "cockpit", "Cockroach DB",
@@ -36,9 +36,19 @@ describe("validateProjectName", () => {
 });
 
 describe("resolveProjectName", () => {
-  it("keeps a good typed name, trimmed and cut to the limit", () => {
+  it("keeps a good typed name, trimmed", () => {
     expect(resolveProjectName("  Tiny LLM ", "https://github.com/me/tool")).toEqual({ name: "Tiny LLM" });
-    expect(resolveProjectName("x".repeat(100), "https://github.com/me/tool")).toEqual({ name: "x".repeat(80) });
+    expect(resolveProjectName(` ${"x".repeat(30)} `, "https://github.com/me/tool")).toEqual({ name: "x".repeat(30) });
+  });
+
+  it("asks for a shorter name instead of cutting a typed one", () => {
+    expect(resolveProjectName("x".repeat(31), "https://github.com/me/tool")).toEqual({ error: "Please keep your project name to 30 characters or fewer." });
+  });
+
+  it("cuts a name taken from the link to the limit, without a dash at its end", () => {
+    const url = "https://github.com/me/community-management-platform-dashboard";
+    expect(projectNameFromUrl(url)).toBe("community-management-platform");
+    expect(resolveProjectName("", url)).toEqual({ name: "community-management-platform" });
   });
 
   it("rejects a bad typed name", () => {

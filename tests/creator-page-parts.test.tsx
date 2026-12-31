@@ -179,6 +179,13 @@ describe("GitHub numbers", () => {
   });
 });
 
+describe("the project's name", () => {
+  it("gets a second line, and a long word breaks inside the card", () => {
+    const html = renderToStaticMarkup(<ProjectCard url="https://github.com/a/b" name="Buy Me a Tokens" stats={null} />);
+    expect(html).toMatch(/<p class="(?![^"]*truncate)[^"]*line-clamp-2 wrap-anywhere[^"]*">Buy Me a Tokens</);
+  });
+});
+
 describe("deleting a reply", () => {
   const props = { donationId: "d1", supporterName: "Ada", reply: "Thank you!", repliedAt: 1, liked: false, creator: { name: "Maker", avatarUrl: null }, owner: true };
   const view = () => {
