@@ -122,6 +122,15 @@ describe("where a visit came from", () => {
     expect(from("https://duckduckgo.com/").source).toBe("search");
     // Gemini lives on google.com but is an assistant, not a search engine.
     expect(from("https://gemini.google.com/app").source).toBe("ai");
+    expect(from("https://www.google.com/search?q=x").source).toBe("search");
+    expect(from("https://google.co.uk/").source).toBe("search");
+    expect(from("https://images.google.com/").source).toBe("search");
+    // Other Google products are not searches; they keep their host as other sites.
+    for (const host of ["mail.google.com", "docs.google.com", "drive.google.com", "calendar.google.com", "chat.google.com"]) {
+      expect(from(`https://${host}/`)).toEqual({ source: "site", detail: host });
+    }
+    expect(from("https://notebooklm.google.com/").source).toBe("ai");
+    expect(from("https://aistudio.google.com/").source).toBe("ai");
     expect(from("https://chatgpt.com/").source).toBe("ai");
     expect(from("https://buymeatokens.com/blog/x").source).toBe("buymeatokens");
     expect(from("https://WWW.Dev.to/someone/post")).toEqual({ source: "site", detail: "dev.to" });
