@@ -56,8 +56,8 @@ const VALUE = "font-display text-base font-semibold leading-none tracking-headin
 export function HomeHero({ creators }: { creators: CreatorChip[] }) {
   return (
     <section className="relative isolate overflow-hidden">
-      <HeroDepth className="wrap relative flex min-h-[calc(100svh-69px)] flex-col items-center justify-center py-12 text-center md:min-h-[calc(100svh-85px)] [@media(max-height:720px)]:py-6">
-        <div className="mx-auto w-full max-w-[1240px]">
+      <HeroDepth className="wrap relative flex max-w-none min-h-[calc(100svh-69px)] flex-col items-center justify-center py-12 text-center md:min-h-[calc(100svh-85px)] [@media(max-height:720px)]:py-6">
+        <div className="w-full">
           {/* Above the line: new support on the left, the page link on the right. */}
           <div className="mb-7 flex items-end justify-center lg:mb-6 lg:justify-between lg:px-[2%] [@media(max-height:720px)]:lg:mb-3">
             <Piece className="" depth={1} rotate={-5} delay={160}>

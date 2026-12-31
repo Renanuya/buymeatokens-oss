@@ -24,7 +24,7 @@ const WITH_LOG_IN = "md:hidden";
 export function SiteHeader() {
   return (
     <header className="border-b border-line print:hidden">
-      <div className="wrap relative flex h-17 items-center justify-between gap-3 md:h-21 md:gap-6 big-text:px-2">
+      <div className="wrap relative flex h-17 max-w-none items-center justify-between gap-3 md:h-21 md:gap-6 big-text:px-2">
         <Logo />
         <div className="flex items-center gap-3 md:gap-10">
           <SiteNav links={LINKS} />
