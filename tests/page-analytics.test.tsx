@@ -195,10 +195,12 @@ describe("share links", () => {
     }
   });
 
-  it("offers a ready link for Discord, YouTube and a newsletter", () => {
+  it("offers a ready link for Discord, YouTube, Reddit and a newsletter", () => {
     const html = renderToStaticMarkup(<ShareLinks pageUrl="https://buymeatokens.com/maker" display="buymeatokens.com/maker" />);
     // The address and the tag are apart, so on a phone the address is cut and the tag stays readable.
-    for (const tag of ["discord", "youtube", "newsletter"]) expect(html).toContain(`<span>buymeatokens.com/maker</span><span>?ref=${tag}</span>`);
+    for (const tag of ["discord", "youtube", "reddit", "newsletter"]) expect(html).toContain(`<span>buymeatokens.com/maker</span><span>?ref=${tag}</span>`);
+    expect(html).toContain('aria-label="Copy the Reddit link"');
+    expect(classifyVisit({ ref: "reddit" })).toEqual({ source: "reddit", detail: "" });
     expect(html).toContain('placeholder="Name another place"');
   });
 });

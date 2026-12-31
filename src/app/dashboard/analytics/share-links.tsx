@@ -15,6 +15,7 @@ const PLACES: { tag: string; label: string; icon: ReactNode }[] = [
   { tag: "youtube", label: "YouTube", icon: <SocialIcon network="youtube" className="size-4 text-[#ff0000]" /> },
   { tag: "x", label: "X", icon: <SocialIcon network="x" className="size-4 text-ink" /> },
   { tag: "linkedin", label: "LinkedIn", icon: <SocialIcon network="linkedin" className="size-4 text-ink" /> },
+  { tag: "reddit", label: "Reddit", icon: <SolidGlyph name="reddit" className="size-4 text-ink" /> },
   { tag: "newsletter", label: "Newsletter", icon: <SolidGlyph name="at-sign" className="size-4 text-ink" /> },
 ];
 

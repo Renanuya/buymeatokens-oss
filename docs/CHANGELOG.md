@@ -15,6 +15,8 @@ this thank you is for you too.
 
 ### Added
 
+- **A Reddit link among the share links.** The *Share links* card in Analytics has a ready link for Reddit
+  ([#469](https://github.com/Renanuya/buymeatokens-oss/issues/469)).
 - **Where new accounts come from.** When someone makes an account, the site that sent them or the link's `?ref=` tag is
   saved with it, so we can tell which places bring creators. Admins see it in the creators export, and the
   [privacy policy](https://buymeatokens.com/privacy) describes it.
