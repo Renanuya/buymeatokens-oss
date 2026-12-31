@@ -22,6 +22,8 @@ export const ALERT_GAP_MS = 10 * 60 * 1000;
 /** ops_events rows not seen for this long are deleted by the daily cron. */
 export const OPS_KEEP_MS = 30 * 86_400_000;
 const ALERT_GROUPS_MAX = 12;
+/** What browsers report about the script policy (src/app/api/csp-report). Listed for admins but never mailed: anyone can post one. */
+export const CSP_REPORT_TAG = "[csp]";
 
 export type OpsEvent = {
   key: string;
@@ -140,13 +142,13 @@ export async function processOpsAlerts(now = Date.now()): Promise<{ sent: number
   const claimed = await query(
     `WITH due AS (
        SELECT key, notified_at AS prev_at, notified_count AS prev_count FROM ops_events
-       WHERE count > notified_count AND (notified_at IS NULL OR notified_at <= ?)
+       WHERE count > notified_count AND NOT starts_with(tag, ?) AND (notified_at IS NULL OR notified_at <= ?)
        ORDER BY last_at DESC LIMIT ? FOR UPDATE SKIP LOCKED
      )
      UPDATE ops_events o SET notified_at = ?, notified_count = o.count
      FROM due WHERE o.key = due.key
      RETURNING o.*, due.prev_at, due.prev_count`,
-    [now - ALERT_REPEAT_MS, ALERT_GROUPS_MAX, now],
+    [CSP_REPORT_TAG, now - ALERT_REPEAT_MS, ALERT_GROUPS_MAX, now],
   );
   if (!claimed.rows.length) return { sent: 0, groups: 0 };
   const events: DueEvent[] = claimed.rows

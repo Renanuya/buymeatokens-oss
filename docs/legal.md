@@ -59,8 +59,8 @@ The name and message typed into them aren't shown.
 An uploaded photo lives in the database (`user_avatars`) and goes with the account. What we control: `/api/avatar/<id>`
 lets browsers keep it for a minute and the CDN for five, then they ask again (a `304` if it hasn't changed, a `404`
 after deletion), so a deleted or replaced photo can still be served from a cache for a few minutes. The image optimizer
-isn't allowed to fetch it (`images.localPatterns`). Pages that show it are revalidated on upload and deletion, or
-within five minutes after an operator-script deletion.
+isn't allowed to fetch it (`images.localPatterns`). A link preview drawn with the photo is cached just as briefly. Pages
+that show it are revalidated on upload and deletion, or within five minutes after an operator-script deletion.
 
 What we don't control: copies someone has already downloaded, such as a saved file or screenshot, a search engine's
 image cache (the photo's address is in the page's structured data), an image proxy like GitHub's or an email client's

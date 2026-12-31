@@ -15,6 +15,9 @@ this thank you is for you too.
 
 ### Added
 
+- **A script policy, on trial.** Pages now tell browsers which scripts, connections and form targets are ours. For now
+  browsers only report what doesn't fit and block nothing; admins see the reports under *Alerts*
+  ([#460](https://github.com/Renanuya/buymeatokens-oss/issues/460), [ADR 0005](adr/0005-script-policy.md)).
 - **Your own look for your page.** Under *Page → Look* creators can style their page part by part: colours or a gradient,
   fonts, the photo's shape, the cards' corners, borders and shadows, and the buttons. They see it on the page while picking
   and can go back to the default at any time. Sizes stay the same, and colours are fitted to the light and the dark theme so
@@ -116,6 +119,11 @@ this thank you is for you too.
 
 ### Fixed
 
+- **An uploaded photo shows in the link preview.** The picture X, LinkedIn, Discord and Slack show for a creator's page had
+  their initials instead ([#485](https://github.com/Renanuya/buymeatokens-oss/issues/485)).
+- **One period after a name that ends in one.** "Ali U." no longer shows as "Ali U.." on the creator page and in the
+  dashboard's greeting, and names ending in "!", "?" or "…" get none
+  ([#484](https://github.com/Renanuya/buymeatokens-oss/issues/484)).
 - Picking anything in *Look*, such as a square or round photo, no longer moves and narrows the page being edited. A new photo
   is now placed in the shape picked for it, and the creator's small photos on the page follow that shape too.
 - **Pages that kept loading for minutes.** Opening a page that asks the database many things at once, such as the admin

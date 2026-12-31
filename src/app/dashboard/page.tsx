@@ -20,7 +20,7 @@ import { isContributor } from "@/lib/contributors";
 import { isSeededDemoCreator } from "@/lib/demo-seed";
 import { earningsHistory, getStats, goalReached as progressOf, listRecentPaid } from "@/lib/donations";
 import { visitorsSince } from "@/lib/page-visits";
-import { formatTokens, formatUsd, shortName } from "@/lib/format";
+import { formatTokens, formatUsd, shortName, withPeriod } from "@/lib/format";
 import { supportCents } from "@/lib/pricing";
 import { githubRepo } from "@/lib/profile";
 import { readmeAnswerNotice } from "@/lib/readme-answer";
@@ -97,7 +97,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <Reveal className="mb-8 flex items-center gap-4 sm:gap-5">
         <Avatar name={user.displayName} url={user.avatarUrl} size="lg" />
         <div className="min-w-0">
-          <PageTitle title={<>Hey {firstName}.</>} />
+          <PageTitle title={`Hey ${withPeriod(firstName)}`} />
           <div className="mt-3 empty:hidden">
             <CreatorBadges lifetimeFreeAt={user.lifetimeFreeGrantedAt} contributor={contributor} writer={articles.length > 0} />
           </div>

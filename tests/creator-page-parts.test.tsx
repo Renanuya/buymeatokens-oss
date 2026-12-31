@@ -64,6 +64,15 @@ const supporters = (n: number) =>
   Array.from({ length: n }, (_, i) => ({ id: `d${i}`, name: "Ada", units: 1, message: "", at: 0, reply: null, repliedAt: null, likedAt: null }));
 const body = (page: Partial<CreatorPageModel>, props = {}) => renderToStaticMarkup(<CreatorPageBody page={{ ...PAGE, ...page }} {...props} />);
 
+describe("the name", () => {
+  it("ends in one period, on the page and in the editor", () => {
+    const heading = (html: string) => html.match(/<h[12][^>]*>(.*?)<\/h[12]>/)?.[1];
+    expect(heading(body({ name: "Maker" }))).toBe("Maker.");
+    expect(heading(body({ name: "Ali U." }))).toBe("Ali U.");
+    expect(heading(body({ name: "Ali U." }, { edit: (_: string, content: ReactNode) => content }))).toBe("Ali U.");
+  });
+});
+
 describe("the pinned pay column", () => {
   const START = 121;
   /** Scrolls a page like a browser would, and returns where the column's top edge is drawn after each step. */
