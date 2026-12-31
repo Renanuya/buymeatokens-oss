@@ -119,6 +119,9 @@ this thank you is for you too.
 
 ### Fixed
 
+- **Edit buttons in the page editor sit on their part on phones.** Every part now shows its outline on touch screens, so
+  the button no longer floats above the name or hangs over the token goal's card
+  ([#547](https://github.com/Renanuya/buymeatokens-oss/issues/547)).
 - **An uploaded photo shows in the link preview.** The picture X, LinkedIn, Discord and Slack show for a creator's page had
   their initials instead ([#485](https://github.com/Renanuya/buymeatokens-oss/issues/485)).
 - **One period after a name that ends in one.** "Ali U." no longer shows as "Ali U.." on the creator page and in the
