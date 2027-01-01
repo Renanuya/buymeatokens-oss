@@ -135,6 +135,8 @@ this thank you is for you too.
 
 ### Fixed
 
+- **PayPal payments survive a changed address.** A payment started before a creator changed their PayPal address is now
+  counted when PayPal confirms it.
 - **LinkedIn links from every country are accepted.** Country and mobile addresses such as `de.linkedin.com`, and links to
   a part of a profile, are saved as the plain profile link
   ([#465](https://github.com/Renanuya/buymeatokens-oss/issues/465)).
