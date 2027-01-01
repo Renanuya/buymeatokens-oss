@@ -92,11 +92,11 @@ export function readmeForPrompt(readme: string): string {
     return `${fence}\n${lines.slice(0, CODE_BLOCK_MAX_LINES).join("\n")}\n…\n${fence}`;
   });
   text = text
-    .replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, "") // linked badges
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, "") // images
-    .replace(/<img\b[^>]*>/gi, "")
+    .replace(/\[!\[[^[\]]*\]\([^)]*\)\]\([^)]*\)/g, "") // linked badges
+    .replace(/!\[[^[\]]*\]\([^)]*\)/g, "") // images
+    .replace(/<img\b[^<>]*>/gi, "")
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "")
-    .replace(/<\/?[a-z][^>]*>/gi, "") // other HTML tags, keeping their text
+    .replace(/<\/?[a-z][^<>]*>/gi, "") // other HTML tags, keeping their text
     .replace(/\[\s*\]\([^)]*\)/g, "") // links left empty by the above
     .split("\n").map((line) => line.trimEnd()).join("\n")
     .replace(/\n{3,}/g, "\n\n")
