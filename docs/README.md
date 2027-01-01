@@ -6,6 +6,7 @@
 - [Local development](development.md): set up, run and test it on your machine
 - [Contributing](../.github/CONTRIBUTING.md): how a change goes from an idea to production
 - [Languages](languages.md): which pages open in the visitor's language, and how to translate a text
+- [Fix a translation](translations.md): correct a text in your language, with a form or in the browser
 - [Design system](design-system.md): the shared buttons, fields, cards and colours, and when to use which
 
 ## How it works

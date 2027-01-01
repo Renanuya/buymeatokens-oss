@@ -113,6 +113,15 @@ describe("a translated page", () => {
   });
 });
 
+it("lets people correct every language: the form and the guide name them all", () => {
+  const form = readFileSync(".github/ISSUE_TEMPLATE/translation.yml", "utf8");
+  const guide = readFileSync("docs/translations.md", "utf8");
+  for (const language of others) {
+    expect(form).toContain(`        - ${LANGUAGES[language]}\n`);
+    expect(guide).toContain(`/edit/main/src/lib/i18n/${language}.ts)`);
+  }
+});
+
 it("offers the languages only where the page is translated", () => {
   const picker = /<select[^>]*aria-label="Language"/;
   expect(renderToStaticMarkup(<SiteFooter />)).not.toMatch(picker);

@@ -53,6 +53,7 @@ database, because the app changes its tables.
 ## Contributing
 
 Start with the [contributing guide](.github/CONTRIBUTING.md) or a [good first issue](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue).
+Is something wrong in your language? [Fix a translation](docs/translations.md), no coding needed.
 Report security problems [privately](.github/SECURITY.md).
 
 The code is [AGPL-3.0](LICENSE). The name and logo are [not included](docs/TRADEMARKS.md).
