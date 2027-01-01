@@ -1,10 +1,11 @@
 // Counts visits to our own pages with Vercel Web Analytics, so we can see where people come from and where they stop
 // before signing up. It sets no cookies. Creator pages, the dashboard, admin and private links are never sent: only a
-// path whose first part is on this list is. Query strings are cut, because they can carry return paths and tokens.
+// path whose first part is on this list is. The two-letter ones are the homepage in other languages. Query strings are
+// cut, because they can carry return paths and tokens.
 // The Privacy Policy describes exactly this (content/legal/en/privacy.md, sections 2 and 3); change both together.
 
 const COUNTED_PATH =
-  /^\/(?:$|(?:about|apply|blog|directory|faq|leaderboard|login|onboarding|privacy|roadmap|terms)(?:\/|$))/;
+  /^\/(?:$|(?:about|apply|blog|directory|faq|leaderboard|login|onboarding|privacy|roadmap|terms)(?:\/|$)|(?:de|es|fr|pt|tr)$)/;
 
 /** Vercel serves this file itself, only on a deployment, so other hosts don't ask for it. */
 export const SITE_VISITS_SRC = "/_vercel/insights/script.js";

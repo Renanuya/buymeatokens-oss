@@ -21,9 +21,13 @@ const onThisPage = cache((): { t: T } => ({ t: ENGLISH }));
  * server components answers in it too. Never call it on a prerendered page: reading the request would make it dynamic.
  */
 export async function visitorT(): Promise<T> {
-  const language = pickLanguage((await cookies()).get(LANGUAGE_COOKIE)?.value, (await headers()).get("accept-language"));
+  return pageT(pickLanguage((await cookies()).get(LANGUAGE_COOKIE)?.value, (await headers()).get("accept-language")));
+}
+
+/** A language that is known without the request, for a page with an address per language, such as /tr. */
+export function pageT(language: Language): T {
   return (onThisPage().t = translator(language, translationsFor(language)));
 }
 
-/** `useT` from "#language" in server components. Pages that never call visitorT stay English. */
+/** `useT` from "#language" in server components. Pages that call neither stay English. */
 export const useT = (): T => onThisPage().t;

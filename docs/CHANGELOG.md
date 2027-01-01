@@ -15,6 +15,9 @@ this thank you is for you too.
 
 ### Added
 
+- **The homepage in the visitor's language.** It now has an address per language (`/de`, `/es`, `/fr`, `/pt`, `/tr`), all
+  prerendered. `/` stays English and sends visitors whose browser or own pick asks for another one there, so search
+  engines still find it as it was. Blog cards and legal texts stay in English ([languages.md](languages.md)).
 - **Creators' pages in the visitor's language.** A creator's page, its support card and the thank-you page open in German,
   Spanish, French, Portuguese or Turkish when the visitor's browser asks for it, and in English otherwise. A picker in the
   footer changes it by hand. What people write and the legal texts stay as they are ([languages.md](languages.md)).

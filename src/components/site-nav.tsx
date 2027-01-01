@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useT } from "#language";
 
 /** For aria-current: "page" when this link leads to the page on screen, or to the section it is in (a blog post). */
 export function currentPage(pathname: string | null, href: string): "page" | undefined {
@@ -11,8 +12,9 @@ export function currentPage(pathname: string | null, href: string): "page" | und
 /** The links in the marketing header on wide screens. The one for the current page is underlined. */
 export function SiteNav({ links }: { links: { href: string; label: string }[] }) {
   const pathname = usePathname();
+  const t = useT();
   return (
-    <nav aria-label="Main" className="hidden items-center gap-6 whitespace-nowrap text-note font-medium lg:flex xl:gap-10">
+    <nav aria-label={t("Main")} className="hidden items-center gap-6 whitespace-nowrap text-note font-medium lg:flex xl:gap-10">
       {links.map((link) => (
         <Link
           key={link.href}

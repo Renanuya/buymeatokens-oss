@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { listArticleSlugs } from "@/lib/articles";
 import { cachedPosts } from "@/lib/blog-cache";
 import { appUrl } from "@/lib/config";
+import { homePath, OTHER_LANGUAGES } from "@/lib/i18n/languages";
 import { listIndexableCreators, PRODUCT_IMAGE } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const newestPost = posts.reduce((latest, post) => (post.updated > latest ? post.updated : latest), "");
   return [
     { url: base, changeFrequency: "weekly", priority: 1, images: [`${base}${PRODUCT_IMAGE}`] },
+    ...OTHER_LANGUAGES.map((language) => ({ url: `${base}${homePath(language)}`, changeFrequency: "weekly" as const, priority: 0.9 })),
     { url: `${base}/blog`, lastModified: newestPost || undefined, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/about`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/ataturk`, changeFrequency: "yearly", priority: 0.5 },

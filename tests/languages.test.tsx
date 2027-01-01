@@ -2,22 +2,28 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cookies } from "next/headers";
+import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { pickLanguageAction } from "../src/app/language-action";
 import { SupportForm } from "../src/app/[username]/support-form";
 import { SupportItem } from "../src/components/creator-profile";
 import { SiteFooter } from "../src/components/site-footer";
+import { accessCopy } from "../src/lib/access-copy";
 import { timeAgo } from "../src/lib/format";
 import { LanguageProvider } from "../src/lib/i18n/client";
-import { LANGUAGE_COOKIE, LANGUAGES, pickLanguage, type Language } from "../src/lib/i18n/languages";
+import { homeFaqs } from "../src/lib/i18n/home-faq";
+import { LANGUAGE_COOKIE, LANGUAGES, OTHER_LANGUAGES, pickLanguage, type Language } from "../src/lib/i18n/languages";
 import { translationsFor } from "../src/lib/i18n/server";
 import { ENGLISH, translator } from "../src/lib/i18n/text";
 import { tr } from "../src/lib/i18n/tr";
 import { legalCopy } from "../src/lib/legal/copy";
+import { proxy } from "../src/proxy";
 
+vi.mock("../src/lib/recent-creators", () => ({ listRecentCreators: async () => [] }));
+vi.mock("../src/lib/blog-store", () => ({ getPublishedPosts: async () => [] }));
 vi.mock("next/headers", () => ({ cookies: vi.fn(), headers: vi.fn() }));
 
-const others = (Object.keys(LANGUAGES) as Language[]).filter((language) => language !== "en");
+const others = OTHER_LANGUAGES;
 const names = (text: string) => [...text.matchAll(/\{([a-z]+)\}/g)].map((m) => m[1]).sort();
 
 describe("which language a visitor gets", () => {
@@ -113,6 +119,49 @@ it("offers the languages only where the page is translated", () => {
   expect(renderToStaticMarkup(<SiteFooter languages />)).toMatch(picker);
 });
 
+describe("the homepage", () => {
+  const visit = (headers: Record<string, string>, address = "https://buymeatokens.com/?ref=readme") => proxy(new NextRequest(address, { headers }));
+
+  it("sends a visitor to the one in their language, and keeps where they came from", () => {
+    const answer = visit({ "accept-language": "tr-TR,en;q=0.5" });
+    expect(answer.status).toBe(307);
+    expect(answer.headers.get("location")).toBe("https://buymeatokens.com/tr?ref=readme");
+    // It differs per visitor, so nothing in between may keep it.
+    expect(answer.headers.get("cache-control")).toBe("private, no-store");
+    expect(visit({ "accept-language": "tr-TR", cookie: `${LANGUAGE_COOKIE}=de` }).headers.get("location")).toBe("https://buymeatokens.com/de?ref=readme");
+  });
+
+  it("stays at its own address in English, which is also what search engines get", () => {
+    for (const headers of [{}, { "accept-language": "en-US,tr;q=0.5" }, { "accept-language": "ja" }, { "accept-language": "tr", cookie: `${LANGUAGE_COOKIE}=en` }]) {
+      expect(visit(headers as Record<string, string>).headers.get("location")).toBeNull();
+    }
+  });
+
+  it.each(Object.keys(LANGUAGES) as Language[])("has an address in %s, in that language, that names the others", async (language) => {
+    const page = await import(language === "en" ? "../src/app/page.tsx" : `../src/app/${language}/page.tsx`);
+    const own = language === "en" ? "/" : `/${language}`;
+    expect(page.metadata.alternates.canonical).toBe(own);
+    expect(page.metadata.alternates.languages).toEqual({ en: "/", de: "/de", es: "/es", fr: "/fr", pt: "/pt", tr: "/tr", "x-default": "/" });
+    const html = renderToStaticMarkup(await page.default());
+    const t = translator(language, translationsFor(language));
+    expect(html).toContain(`<div lang="${language}"`);
+    for (const text of ["See it in action.", "Every payment goes straight to them.", "Join the Discord"] as const) {
+      expect(html).toContain(renderToStaticMarkup(<>{t(text)}</>));
+    }
+    expect(html).not.toMatch(/\{[a-z]+\}</); // a value nobody filled in
+  });
+
+  it("asks the same questions in every language", () => {
+    const english = homeFaqs("en", accessCopy());
+    for (const language of others) {
+      const faqs = homeFaqs(language, accessCopy(translator(language, translationsFor(language))));
+      expect(faqs.map((faq) => [names(faq.a), Boolean(faq.links)])).toEqual(english.map((faq) => [names(faq.a), Boolean(faq.links)]));
+      // What the answers state in figures is the same too.
+      expect(faqs.map((faq) => faq.a.includes("AGPL-3.0"))).toEqual(english.map((faq) => faq.a.includes("AGPL-3.0")));
+    }
+  });
+});
+
 describe("picking a language by hand", () => {
   it("remembers one we have and nothing else", async () => {
     const set = vi.fn();
@@ -120,6 +169,8 @@ describe("picking a language by hand", () => {
     await pickLanguageAction("fr");
     await pickLanguageAction("xx");
     await pickLanguageAction({} as never);
-    expect(set.mock.calls.map(([name, value]) => [name, value])).toEqual([[LANGUAGE_COOKIE, "fr"]]);
+    // The homepage has an address per language, so there the pick leads to it.
+    await expect(pickLanguageAction("tr", true)).rejects.toMatchObject({ digest: expect.stringContaining(";/tr;") });
+    expect(set.mock.calls.map(([name, value]) => [name, value])).toEqual([[LANGUAGE_COOKIE, "fr"], [LANGUAGE_COOKIE, "tr"]]);
   });
 });

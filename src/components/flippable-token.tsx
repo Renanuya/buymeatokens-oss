@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useT } from "#language";
 import { SPARK_PATH } from "@/lib/coin";
 import styles from "./flippable-token.module.css";
 
@@ -37,6 +38,7 @@ export function CoinBody({ unlocked = false }: { unlocked?: boolean }) {
 
 /** A little coin toss: once found, the rare metallic BMT token stays unlocked. */
 export function FlippableToken() {
+  const t = useT();
   const busy = useRef(false);
   const [back, setBack] = useState(false);
   const [flip, setFlip] = useState<{
@@ -85,7 +87,7 @@ export function FlippableToken() {
         busy.current = false;
       }, HOLOGRAM_MS);
     } else busy.current = false;
-    setAnnouncement(result ? (back ? "Metallic BMT token." : "BMT! You found the rare metallic token.") : "AI token. Flip again!");
+    setAnnouncement(t(result ? (back ? "Metallic BMT token." : "BMT! You found the rare metallic token.") : "AI token. Flip again!"));
     if (result) {
       try { localStorage.setItem(METALLIC_KEY, "1"); } catch { /* Keep the in-memory unlock. */ }
     }
@@ -129,9 +131,9 @@ export function FlippableToken() {
       <button
         type="button"
         className={styles.button}
-        aria-label="Flip the BMT token"
+        aria-label={t("Flip the BMT token")}
         aria-disabled={Boolean(flip) || settling}
-        title="Flip the token"
+        title={t("Flip the token")}
         data-flipping={Boolean(flip)}
         data-idle={idle ?? "none"}
         data-face={back ? "bmt" : "spark"}
