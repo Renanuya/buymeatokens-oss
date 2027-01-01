@@ -89,13 +89,15 @@ export async function createPendingDonation(input: {
   supporterName: string;
   message: string;
   method?: "stripe" | "paypal";
+  /** The PayPal address the supporter is sent to pay. The payment only counts when it went there. */
+  paypalReceiver?: string;
   /** Where the supporter's visit came from, for Analytics (src/lib/visit-source.ts). */
   visitSource?: string | null;
 }): Promise<string> {
   const id = newId();
   await query(
-    `INSERT INTO donations (id, creator_id, stripe_mode, method, units, amount_cents, currency, supporter_name, message, status, created_at, visit_source)
-     VALUES (?, ?, ?, ?, ?, ?, 'usd', ?, ?, 'pending', ?, ?)`,
+    `INSERT INTO donations (id, creator_id, stripe_mode, method, units, amount_cents, currency, supporter_name, message, status, created_at, visit_source, paypal_receiver)
+     VALUES (?, ?, ?, ?, ?, ?, 'usd', ?, ?, 'pending', ?, ?, ?)`,
     [
       id,
       input.creatorId,
@@ -107,6 +109,7 @@ export async function createPendingDonation(input: {
       input.message,
       Date.now(),
       input.visitSource ?? null,
+      input.paypalReceiver ?? null,
     ],
   );
   return id;
@@ -114,11 +117,14 @@ export async function createPendingDonation(input: {
 
 export async function getPaypalDonation(
   id: string,
-): Promise<{ id: string; creatorId: string; status: string; units: number; amountCents: number } | null> {
-  const rs = await query("SELECT id, creator_id, status, units, amount_cents FROM donations WHERE id = ? AND method = 'paypal'", [id]);
+): Promise<{ id: string; creatorId: string; status: string; units: number; amountCents: number; receiver: string | null } | null> {
+  const rs = await query("SELECT id, creator_id, status, units, amount_cents, paypal_receiver FROM donations WHERE id = ? AND method = 'paypal'", [id]);
   const row = rs.rows[0];
   return row
-    ? { id: String(row.id), creatorId: String(row.creator_id), status: String(row.status), units: Number(row.units), amountCents: Number(row.amount_cents) }
+    ? {
+        id: String(row.id), creatorId: String(row.creator_id), status: String(row.status), units: Number(row.units),
+        amountCents: Number(row.amount_cents), receiver: str(row.paypal_receiver),
+      }
     : null;
 }
 

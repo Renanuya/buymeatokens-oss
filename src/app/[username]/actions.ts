@@ -44,6 +44,7 @@ export async function startPaypal(formData: FormData) {
     creatorId: creator.id,
     stripeMode: "live",
     method: "paypal",
+    paypalReceiver: creator.paypalEmail,
     units,
     amountCents,
     supporterName,
