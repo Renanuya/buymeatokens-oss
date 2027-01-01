@@ -74,6 +74,12 @@ describe("README detection", () => {
     '<script data-user="maker" data-src="https://buymeatokens.com/widget.js"></script>',
   ])("rejects non-integrations: %s", (text) => expect(readmeUsernames(text)).toEqual([]));
 
+  it.each(["<script<".repeat(125_000), "<script ".repeat(125_000), `https://buymeatokens.com/${".".repeat(999_000)}x`])("reads an awkward 1 MB README quickly (%#)", (readme) => {
+    const started = performance.now();
+    expect(readmeUsernames(`${readme}\n[Support](https://buymeatokens.com/maker).`)).toEqual(["maker"]);
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
+
   it("normalizes duplicates and records multiple creators deterministically", () => {
     expect(readmeUsernames("https://buymeatokens.com/Zebra https://buymeatokens.com/maker https://buymeatokens.com/maker")).toEqual(["maker", "zebra"]);
     expect(parseRepositories(`${URL}\nhttps://github.com/OWNER/PROJECT.git,${URL}/tree/main`)).toEqual(["owner/project"]);
@@ -106,6 +112,25 @@ describe("fresh public GitHub reads", () => {
     expect((await checkReadme("owner/project")).usernames).toBeNull();
     fetchMock.mockResolvedValueOnce(Response.json({ private: false })).mockResolvedValueOnce(new Response("x".repeat(1_000_001)));
     expect((await checkReadme("owner/project")).usernames).toBeNull();
+  });
+
+  it("tells a repository without a public README from one that may answer later", async () => {
+    const fetchMock = provider();
+    const answers: [Response, object][] = [
+      [new Response(null, { status: 404 }), { missing: true }],
+      [new Response(null, { status: 301, headers: { location: "https://api.github.com/repositories/1" } }), { missing: true }],
+      [Response.json({ private: true }), { missing: true }],
+      [new Response(null, { status: 502 }), {}],
+    ];
+    for (const [response, extra] of answers) {
+      fetchMock.mockClear();
+      fetchMock.mockResolvedValueOnce(response);
+      expect(await checkReadme("owner/project")).toEqual({ usernames: null, retryAt: 0, ...extra });
+      // A redirect isn't followed.
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    }
+    provider("x".repeat(1_000_001));
+    expect(await checkReadme("owner/project")).toEqual({ usernames: null, retryAt: 0, tooLarge: true });
   });
 
   it("honors rate reset and retry-after headers and never falls back to more requests", async () => {
@@ -147,7 +172,7 @@ describe("persistent adoption tracking", () => {
   it("filters only successful never-integrated checks for initial outreach", async () => {
     provider("# My project");
     await trackRepositories(["owner/project", "owner/queued"]);
-    await scanReadmes("owner/project");
+    await scanReadmes(["owner/project"]);
     expect((await listIntegrations("outreach")).map((r) => r.repo)).toEqual(["owner/project"]);
     expect((await listIntegrations("pending")).map((r) => r.repo)).toEqual(["owner/queued"]);
     expect((await repoIntegration(URL))?.status).toBe("not_integrated");
@@ -164,9 +189,9 @@ describe("persistent adoption tracking", () => {
     now += 60_001;
     expect((await scanReadmes()).checked).toBe(3);
     now += 60_001;
-    expect((await scanReadmes("owner/repo0")).checked).toBe(0);
+    expect((await scanReadmes(["owner/repo0"])).checked).toBe(0);
     now += 300_001;
-    expect((await scanReadmes("owner/repo0")).checked).toBe(1);
+    expect((await scanReadmes(["owner/repo0"])).checked).toBe(1);
     await query("UPDATE readme_scan_control SET lease_until = ?, retry_at = 0", [now + 90_000]);
     expect((await scanReadmes()).deferred).toBe(true);
     now += 86_400_001;
@@ -222,6 +247,17 @@ describe("admin and cron entry points", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("checks the repositories that were picked, not others that are due", async () => {
+    const fetchMock = provider();
+    await trackRepositories(["owner/a-due", "owner/b-due", "owner/picked"]);
+    expect((await scanReadmes(["owner/picked"])).checked).toBe(1);
+    now += 300_001;
+    fetchMock.mockClear();
+    expect((await scanReadmesAction({}, form("https://github.com/owner/picked"))).message).toContain("1 repositories queued. 1 checked.");
+    expect(fetchMock.mock.calls.every(([url]) => String(url).includes("/owner/picked"))).toBe(true);
+    expect((await listIntegrations("pending")).map((r) => r.repo)).toEqual(["owner/a-due", "owner/b-due"]);
+  });
+
   it("rejects invalid bulk input atomically and renders status filters and detected creators", async () => {
     provider();
     expect((await scanReadmesAction({}, form(`${URL},https://evil.test/o/r`))).error).toBeTruthy();
@@ -237,7 +273,7 @@ describe("admin and cron entry points", () => {
   });
 
   it("exports the requested status with timestamps and safe CSV, independently of UI pagination", async () => {
-    provider("Nothing here"); await trackRepositories(["owner/project", "owner/pending"]); await scanReadmes("owner/project");
+    provider("Nothing here"); await trackRepositories(["owner/project", "owner/pending"]); await scanReadmes(["owner/project"]);
     const res = await exportCsv(new Request("http://localhost/admin/readme/export?status=outreach"));
     expect(res.headers.get("content-type")).toContain("text/csv");
     expect(res.headers.get("cache-control")).toBe("private, no-store");
