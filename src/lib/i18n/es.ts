@@ -1,4 +1,4 @@
-// Spanish. It speaks to one person: "tú". How translations work: docs/languages.md.
+// Spanish. It speaks to one person: "tú". How to correct a text: docs/translations.md.
 
 import type { Translations } from "./text";
 

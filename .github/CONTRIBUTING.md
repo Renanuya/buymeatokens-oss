@@ -10,6 +10,7 @@ By taking part you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 - **Report a bug** with the [bug form](https://github.com/Renanuya/buymeatokens-oss/issues/new?template=bug_report.yml).
 - **Fix something small:** typos, docs, broken links, an obvious bug. Open a pull request directly.
+- **Fix a translation** in your language, with a form or in the browser: [how to](../docs/translations.md). No coding needed.
 - **Pick up an issue** labelled [`good first issue`](https://github.com/Renanuya/buymeatokens-oss/labels/good%20first%20issue)
   or [`help wanted`](https://github.com/Renanuya/buymeatokens-oss/labels/help%20wanted).
 - **Share an idea** in [Discussions → Ideas](https://github.com/Renanuya/buymeatokens-oss/discussions/categories/ideas),
@@ -74,7 +75,8 @@ can be as messy as you like, but write them in English.
 - **Write the pull request in English:** title, description and commit messages.
 - **A UI change must include before and after screenshots**, on desktop (1440px) and mobile (390px), of the
   affected screen, component or email. For a brand-new screen the "after" screenshots are enough. A pull request
-  that changes what people see and has no screenshots isn't ready for review.
+  that changes what people see and has no screenshots isn't ready for review. Corrections to translations are the exception:
+  they need none.
 
 ### UI changes
 

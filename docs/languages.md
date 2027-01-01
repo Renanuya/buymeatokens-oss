@@ -1,5 +1,7 @@
 # Languages
 
+To correct a text in your language, see [translations.md](translations.md). This page is about the code.
+
 The homepage and creators' pages, paying included, open in the visitor's language: English, German, Spanish, French,
 Brazilian Portuguese or Turkish. The rest of the site is still in English.
 
@@ -10,7 +12,9 @@ Brazilian Portuguese or Turkish. The rest of the site is still in English.
 3. Otherwise English. Search engines and link previews ask for no language, so they always read English.
 
 A creator's page keeps its address in every language. The homepage has one per language: `/` in English, `/tr` in Turkish
-and so on (`homePath()`). Whoever opens `/` with another language is sent to theirs by `src/proxy.ts`. What creators and supporters write is never translated, and neither are the legal texts
+and so on (`homePath()`). Whoever opens `/` with another language is sent to theirs by `src/proxy.ts`.
+
+What creators and supporters write is never translated, and neither are the legal texts
 ([legal.md](legal.md#texts-and-translations)): they stay in English, marked with `lang="en"`.
 
 ## Write a text that gets translated
@@ -51,6 +55,6 @@ Without `visitorT()` or `pageT()` every shared part stays English, so a page is 
 ## Add a language
 
 Add it to `LANGUAGES` in `src/lib/i18n/languages.ts`, copy a file such as `es.ts`, translate it, and add it to
-`TRANSLATIONS` in `server.ts` and to `home-faq.ts`. For the homepage, copy `src/app/tr/` under the new code, and add the code
+`TRANSLATIONS` in `server.ts` and to `home-faq.ts`, to the form in `.github/ISSUE_TEMPLATE/translation.yml` and to the table in `translations.md`. For the homepage, copy `src/app/tr/` under the new code, and add the code
 to the lists in `src/proxy.ts` and `src/lib/site-visits.ts`. Look at the homepage at 390px and 1440px: the headline has room for
 two lines there, four on a phone. Have someone who speaks it read the page.
