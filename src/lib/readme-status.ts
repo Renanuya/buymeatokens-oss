@@ -29,6 +29,13 @@ export type CreatorReadmeSummary = {
 const HANDLE = "[a-z0-9](?:[a-z0-9-]{1,28})[a-z0-9]";
 const VALID_HANDLE = new RegExp(`^${HANDLE}$`);
 
+/** Without the punctuation that ends a sentence, not a link. A loop: /[.,;]+$/ gets slow on a long run of dots. */
+function linkText(text: string): string {
+  let end = text.length;
+  while (end > 0 && ".,;".includes(text[end - 1])) end--;
+  return text.slice(0, end);
+}
+
 /** Extract exact BuyMeATokens destinations from Markdown, HTML badges, walls and widget snippets. */
 export function readmeUsernames(readme: string): string[] {
   const names = new Set<string>();
@@ -38,14 +45,15 @@ export function readmeUsernames(readme: string): string[] {
   };
   for (const match of readme.matchAll(/https?:\/\/[^\s<>"'`)\]]+/gi)) {
     try {
-      const url = new URL(match[0].replace(/&amp;/g, "&").replace(/[.,;]+$/, ""));
+      const url = new URL(linkText(match[0].replace(/&amp;/g, "&")));
       if (!["buymeatokens.com", "www.buymeatokens.com"].includes(url.hostname.toLowerCase()) || url.username || url.password || url.port) continue;
       const path = decodeURIComponent(url.pathname);
       const name = /^\/(?:api\/(?:badge|wall)\/)?([^/]+)\/?$/.exec(path)?.[1];
       if (name) add(name);
     } catch { /* An invalid URL is not an integration. */ }
   }
-  for (const tag of readme.matchAll(/<script\b[^>]*>/gi)) {
+  // Stops at the next "<", so a README full of unclosed tags is still read once.
+  for (const tag of readme.matchAll(/<script\b[^<>]*>/gi)) {
     const src = /\ssrc\s*=\s*["'](https?:\/\/[^"']+)["']/i.exec(tag[0])?.[1];
     const user = /\sdata-user\s*=\s*["']([^"']+)["']/i.exec(tag[0])?.[1];
     if (!src || !user) continue;

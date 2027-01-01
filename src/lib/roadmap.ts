@@ -18,7 +18,7 @@ export const ROADMAP_LABEL = "roadmap";
 export const NOW_LABEL = "roadmap: now";
 
 /** What .github/ISSUE_TEMPLATE puts on a new issue by itself; whoever opens the issue gets these. */
-export const TEMPLATE_LABELS = ["type: bug", "type: feature", "status: needs triage"];
+export const TEMPLATE_LABELS = ["type: bug", "type: feature", "area: translations", "status: needs triage"];
 
 export const STAGES = [
   { key: "planned", label: "Planned" },
@@ -35,7 +35,7 @@ export const AREAS = [
   { key: "emails", label: "Emails", from: ["area: emails"] },
   { key: "integrations", label: "Integrations", from: ["area: api"] },
   { key: "sign-in", label: "Sign-in", from: ["area: auth"] },
-  { key: "site", label: "Site", from: ["area: site"] },
+  { key: "site", label: "Site", from: ["area: site", "area: translations"] },
   { key: "technical", label: "Technical", from: ["area: database", "area: infra"] },
   { key: "other", label: "Other", from: [] },
 ] as const;

@@ -18,7 +18,9 @@ The two-hour window is frozen at the first attempt so resumed batches use the sa
 progress live in the RLS-protected `creator_readme_checks` table and cascade on account deletion. Each tick uses
 at most five steps (a README, repo-list page or phase transition) within an eight-second budget. Large accounts
 continue on later ticks; concurrent workers share the repository scanner's database lease. A failed request
-is retried after five minutes, or GitHub's longer cooldown. Failure is never presented as absence. A completed
+is retried after five minutes, or GitHub's longer cooldown. A repository that was deleted, renamed or made private has no
+public README, so the check moves on to the recent repositories; a README over 1 MB ends the check as failed. Neither is
+asked for again. Failure is never presented as absence. A completed
 signup check runs once; the separate daily scan below continues checking tracked repositories for removals.
 
 **Admin → Registrations → README adoption** shows each creator's scheduled/pending/failed/found/not-found
@@ -29,7 +31,8 @@ the repository screen and public project status below continue describing adopti
 
 Admins open **README scan** in the admin area (`/admin/readme`). Paste one to 100 public GitHub
 repository URLs, separated by whitespace or commas, then choose **Queue and check**. URLs are normalized
-and deduplicated. An empty input processes the next due batch; each row also has **Recheck**.
+and deduplicated. Up to five of them are checked right away, except those checked in the last five minutes; choose it again
+for the next five. **Check README** for picked creators works the same way. An empty input processes the next due batch; each row also has **Recheck**.
 Creators can check their saved GitHub project from **Dashboard → Get found → Check my README**.
 Their public profile shows the stored result below the project card. Profile visits never trigger a scan.
 

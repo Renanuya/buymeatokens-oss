@@ -1,4 +1,4 @@
-// Turkish. It speaks to one person: "sen". How translations work: docs/languages.md.
+// Turkish. It speaks to one person: "sen". How to correct a text: docs/translations.md.
 // This file also lists which texts there are (see Text in text.ts): a new text is added here first.
 
 export const tr = {

@@ -146,6 +146,30 @@ describe("automatic creator README checks", () => {
     expect((await saved()).status).toBe("integrated");
   });
 
+  it.each([
+    ["deleted or private", () => new Response(null, { status: 404 })],
+    ["renamed", () => new Response(null, { status: 301 })],
+  ])("goes on to the recent repos when the saved project is %s", async (_, answer) => {
+    await creator();
+    const fetchMock = provider({ "maker/recent": LINK }, [[repo("maker/recent")]]);
+    fetchMock.mockResolvedValueOnce(answer());
+    await processCreatorReadmeChecks();
+    expect(await saved()).toMatchObject({ status: "integrated", matched_repo: "maker/recent" });
+  });
+
+  it("ends as failed, without asking again, when the README is too large to read", async () => {
+    await creator();
+    const fetchMock = provider({ "maker/project": "x".repeat(1_000_001) });
+    expect((await processCreatorReadmeChecks()).completed).toBe(1);
+    expect(await saved()).toMatchObject({ status: "check_failed" });
+    fetchMock.mockClear();
+    now += HOUR;
+    await processCreatorReadmeChecks();
+    expect(fetchMock).not.toHaveBeenCalled();
+    const { registrations } = await registrationOverview();
+    expect(renderToStaticMarkup(<CreatorReadmeStatus check={registrations[0].readmeCheck} setupDoneAt={NOW - HOUR} />)).not.toContain("retry scheduled");
+  });
+
   it("persists GitHub throttling across both automatic and manual scanner entry points", async () => {
     await creator();
     const fetchMock = provider();
