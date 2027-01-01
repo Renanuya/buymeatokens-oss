@@ -305,6 +305,23 @@ describe("POST /api/paypal/ipn", () => {
       expect(await alerts()).toEqual(["[paypal ipn] not verified by PayPal"]);
     });
 
+    it.each(["new@example.com", null])("about nothing when the creator's address became %s after the checkout: the payment counts", async (email) => {
+      await query("UPDATE donations SET paypal_receiver = ? WHERE id = ?", [PAYPAL_EMAIL, DONATION_ID]);
+      await query("UPDATE users SET paypal_email = ? WHERE id = ?", [email, CREATOR_ID]);
+      await postIpn(ipnBody());
+      await postIpn(ipnBody());
+      expect(await alerts()).toEqual([]);
+      expect(await donationRow()).toMatchObject({ status: "paid", amount_cents: 1500 });
+      expect(await getStats(CREATOR_ID, "live")).toMatchObject({ cents: 1500, supporters: 1 });
+    });
+
+    it("about money sent to the creator's new address through a checkout for the old one", async () => {
+      await query("UPDATE donations SET paypal_receiver = 'old@example.com' WHERE id = ?", [DONATION_ID]);
+      await postIpn(ipnBody());
+      expect(await alerts()).toEqual(["[paypal ipn] payment does not match the support"]);
+      expect((await donationRow()).status).toBe("pending");
+    });
+
     it("about money that went to another receiver or currency", async () => {
       await postIpn(ipnBody({ mc_currency: "EUR" }));
       await postIpn(ipnBody({ business: "x@example.com", receiver_email: "x@example.com" }));

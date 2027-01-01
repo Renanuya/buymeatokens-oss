@@ -46,6 +46,8 @@ Provider and network fees still apply.
   "Buy Now" link (`cmd=_xclick`), so the money goes straight to the creator and no platform PayPal account is needed.
 - The link carries a `notify_url`. PayPal posts an IPN to `/api/paypal/ipn`, and we post the message back with
   `_notify-validate`. A payment counts only if PayPal confirms it **and** the receiver email and USD amount match.
+  The receiver is the address the checkout used (`donations.paypal_receiver`), so a payment still counts if the creator
+  changes or removes their PayPal email before PayPal confirms it.
 - Each PayPal transaction counts once. If someone pays the same link again, that is a new transaction and is recorded as
   its own support, with the name but without the message. A completed payment on a support that's already paid that isn't
   an ordinary button payment isn't counted; the operator gets an alert.
