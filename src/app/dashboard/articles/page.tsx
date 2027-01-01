@@ -4,6 +4,7 @@ import { Message } from "@/components/form-message";
 import { CompactTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { articleName } from "@/lib/article-rules";
 import { listOwnArticles } from "@/lib/articles";
 import { first, formatDate } from "@/lib/format";
 import { requireCreator } from "@/lib/session";
@@ -37,11 +38,11 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
               <SettingRow
                 key={article.id}
                 heading="h2"
-                title={article.title}
+                title={articleName(article.title)}
                 status={<ArticleStatus status={article.status} />}
                 line={article.status === "published" ? `Published ${formatDate(article.publishedAt!)}` : `Edited ${formatDate(article.updatedAt)}`}
                 control={
-                  <Button look="secondary" size="xs" href={`/dashboard/articles/${article.id}`} aria-label={`${editable ? "Edit" : "Open"}: ${article.title}`}>
+                  <Button look="secondary" size="xs" href={`/dashboard/articles/${article.id}`} aria-label={`${editable ? "Edit" : "Open"}: ${articleName(article.title)}`}>
                     {editable ? "Edit" : "Open"}
                   </Button>
                 }

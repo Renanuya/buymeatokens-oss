@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ActionState } from "@/components/form-message";
 import { Button } from "@/components/ui/button";
 import { Card, CardHead } from "@/components/ui/card";
+import { articleName } from "@/lib/article-rules";
 import { IN_REVIEW_MAX, getOwnArticle } from "@/lib/articles";
 import { first } from "@/lib/format";
 import { requireCreator } from "@/lib/session";
@@ -50,7 +51,7 @@ export default async function OwnArticlePage({ params, searchParams }: Props) {
           />
         )}
         {!editable && <TakeBackRow id={id} published={status === "published"} />}
-        <DeleteRow id={id} title={title} />
+        <DeleteRow id={id} title={articleName(title)} />
       </Card>
     </ArticlePage>
   );

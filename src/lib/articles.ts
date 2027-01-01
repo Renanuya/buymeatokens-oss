@@ -81,14 +81,14 @@ export async function getOwnArticle(userId: string, id: string): Promise<Article
   return row ? toArticle(row) : null;
 }
 
-/** Saves a new draft. Null when the creator has as many articles as one can have. */
-export async function createArticle(userId: string, text: ArticleText, now = Date.now()): Promise<string | null> {
+/** Saves a new draft. Null when the creator has as many articles as one can have, or the id is taken. */
+export async function createArticle(userId: string, text: ArticleText, now = Date.now(), id = newId()): Promise<string | null> {
   const rs = await query(
     `INSERT INTO creator_articles (id, user_id, title, summary, body, created_at, updated_at)
      SELECT ?::text, ?::text, ?::text, ?::text, ?::text, ?::bigint, ?::bigint
      WHERE (SELECT COUNT(*) FROM creator_articles WHERE user_id = ?) < ?::int
-     RETURNING id`,
-    [newId(), userId, text.title, text.summary, text.body, now, now, userId, ARTICLES_PER_CREATOR],
+     ON CONFLICT (id) DO NOTHING RETURNING id`,
+    [id, userId, text.title, text.summary, text.body, now, now, userId, ARTICLES_PER_CREATOR],
   );
   return str(rs.rows[0]?.id);
 }
