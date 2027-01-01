@@ -1,4 +1,4 @@
-// Portuguese (Brazil). It says "você". How translations work: docs/languages.md.
+// Portuguese (Brazil). It says "você". How to correct a text: docs/translations.md.
 
 import type { Translations } from "./text";
 

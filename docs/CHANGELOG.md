@@ -17,6 +17,8 @@ this thank you is for you too.
 
 - **Articles save themselves.** What a creator writes is kept as a draft a few seconds after they type, and when they leave
   the page. If saving fails, the editor says so and asks before they leave.
+- **Anyone can correct a translation.** There is a form for it on GitHub, and a guide for changing a text in the browser without
+  knowing how to code ([translations.md](translations.md)).
 - **The homepage in the visitor's language.** It now has an address per language (`/de`, `/es`, `/fr`, `/pt`, `/tr`), all
   prerendered. `/` stays English and sends visitors whose browser or own pick asks for another one there, so search
   engines still find it as it was. Blog cards and legal texts stay in English ([languages.md](languages.md)).
