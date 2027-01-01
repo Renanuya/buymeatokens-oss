@@ -4,6 +4,7 @@ import { POST } from "@/app/api/blog/publish/route";
 import { GET as rss } from "@/app/blog/rss.xml/route";
 import sitemap from "@/app/sitemap";
 import { getBundledPublishedPosts, readBundledPosts } from "@/lib/blog";
+import * as blogCache from "@/lib/blog-cache";
 import { getPublishedPost, getPublishedPosts, REFRESHES } from "@/lib/blog-store";
 import { SCHEMA } from "@/lib/db";
 
@@ -54,6 +55,33 @@ beforeAll(async () => {
 
 afterAll(async () => { await mocks.db?.close(); });
 afterEach(() => { vi.unstubAllEnvs(); });
+
+describe("blog RSS feed", () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it("reports the most recent edit once on the channel, regardless of publication order", async () => {
+    const [post] = getBundledPublishedPosts();
+    vi.spyOn(blogCache, "cachedPosts").mockResolvedValueOnce([
+      { ...post, slug: "newer", date: "2026-03-10", updated: "2026-03-10" },
+      { ...post, slug: "older", date: "2026-02-01", updated: "2026-03-12" },
+      { ...post, slug: "oldest", date: "2026-01-01", updated: "2026-03-11" },
+    ]);
+
+    const xml = await (await rss()).text();
+    expect(xml.match(/<lastBuildDate>/g)).toHaveLength(1);
+    expect(xml.split("<item>")[0]).toContain("<lastBuildDate>Thu, 12 Mar 2026 09:00:00 GMT</lastBuildDate>");
+    expect(xml).toContain("<pubDate>Sun, 01 Feb 2026 09:00:00 GMT</pubDate>");
+  });
+
+  it("keeps the channel without a build date when there are no posts", async () => {
+    vi.spyOn(blogCache, "cachedPosts").mockResolvedValueOnce([]);
+    const xml = await (await rss()).text();
+    expect(xml).toContain("<channel>");
+    expect(xml).toContain("</channel>");
+    expect(xml).not.toContain("<lastBuildDate");
+    expect(xml).not.toContain("<item>");
+  });
+});
 
 describe("database-backed blog", () => {
   it("imports the bundled slugs once under concurrent reads and preserves an existing edit", async () => {
