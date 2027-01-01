@@ -11,6 +11,11 @@ vi.mock("../src/app/dashboard/support-actions", () => ({ likeSupportAction: vi.f
 vi.mock("../src/app/[username]/actions", () => ({ confirmUsdcPayment: vi.fn(), startCheckout: vi.fn(), startPaypal: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 // With `live` on, a component can be called as a function: its state is kept in `slots` between calls.
+// Called as functions here, components have no context to read the language from.
+vi.mock("#language", async () => {
+  const { ENGLISH } = await import("../src/lib/i18n/text");
+  return { useT: () => ENGLISH };
+});
 vi.mock("react", async (importOriginal) => {
   const react = await importOriginal<typeof import("react")>();
   const slot = (initial: unknown) => {

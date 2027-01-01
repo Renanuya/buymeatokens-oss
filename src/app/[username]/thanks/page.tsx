@@ -10,6 +10,8 @@ import { redirectOldHandle } from "@/lib/handle-redirect";
 import { syncDonation } from "@/lib/reconcile";
 import { reportError } from "@/lib/ops";
 import { getUserByUsername } from "@/lib/users";
+import { VisitorLanguage } from "@/components/visitor-language";
+import { visitorT } from "@/lib/i18n/server";
 import { Button } from "@/components/ui/button";
 
 type Props = {
@@ -19,7 +21,8 @@ type Props = {
 
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   const creator = await getUserByUsername((await params).username);
-  return { title: creator?.username ? "Thank you" : "Not found", robots: { index: false, follow: true } };
+  const t = await visitorT();
+  return { title: creator?.username ? t("Thank you") : "Not found", robots: { index: false, follow: true } };
 }
 
 export default async function ThanksPage({ params, searchParams }: Props) {
@@ -43,53 +46,50 @@ export default async function ThanksPage({ params, searchParams }: Props) {
     }
   }
 
+  const t = await visitorT();
   const name = creator.displayName || creator.username;
   const paid = donation && status === "paid";
   const pending = donation && status === "pending";
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <VisitorLanguage language={t.language} className="flex min-h-dvh flex-col">
       <AppHeader />
       <main className="wrap flex flex-1 flex-col justify-center py-20">
         <PageTitle
-          eyebrow={paid ? "Payment complete" : pending ? "Processing" : "buymeatokens"}
+          eyebrow={paid ? t("Payment complete") : pending ? t("Processing") : "buymeatokens"}
           title={
             paid ? (
               <>
-                Thank you.
+                {t("Thank you.")}
                 <br />
                 <TokenTile className="mr-[0.14em] h-[0.8em] w-[1em] -translate-y-[0.06em]" />
-                AI tokens funded.
+                {t("AI tokens funded.")}
               </>
             ) : pending ? (
-              <>
-                Almost
-                <br />
-                there.
-              </>
+              t.rich("Almost{br}there.", { br: <br /> })
             ) : (
-              <>
-                Thanks for
-                <br />
-                stopping by.
-              </>
+              t.rich("Thanks for{br}stopping by.", { br: <br /> })
             )
           }
         >
           {paid && donation
-            ? `You just bought ${name} ${formatTokens(donation.units)} AI tokens (${formatUsd(donation.amountCents)}). That's real fuel for their next build.`
+            ? t("You just bought {name} {units} AI tokens ({amount}). That's real fuel for their next build.", {
+                name,
+                units: formatTokens(donation.units),
+                amount: formatUsd(donation.amountCents),
+              })
             : pending
-              ? `Your payment is still processing. It will show up on ${name}'s page in a few minutes.`
-              : "We couldn't find a completed payment for this visit."}
+              ? t("Your payment is still processing. It will show up on {name}'s page in a few minutes.", { name })
+              : t("We couldn't find a completed payment for this visit.")}
         </PageTitle>
         <div className="mt-8">
           <Button look="primary" size="xl" href={`/${creator.username}`} className="max-w-full">
-            <span className="min-w-0 [overflow-wrap:anywhere]">Back to {name}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">{t("Back to {name}", { name })}</span>
             <ArrowUpRight />
           </Button>
         </div>
       </main>
-      <LegalFooter />
-    </div>
+      <LegalFooter languages />
+    </VisitorLanguage>
   );
 }

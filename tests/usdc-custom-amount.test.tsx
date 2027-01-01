@@ -9,6 +9,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ custom: "", direct: false, calls: 0 }));
 
+// Called as functions here, components have no context to read the language from.
+vi.mock("#language", async () => {
+  const { ENGLISH } = await import("../src/lib/i18n/text");
+  return { useT: () => ENGLISH };
+});
 vi.mock("react", async (importOriginal) => {
   const real = await importOriginal<typeof import("react")>();
   return {

@@ -5,6 +5,12 @@
   "engines": {
     "node": "26.x"
   },
+  "imports": {
+    "#language": {
+      "react-server": "./src/lib/i18n/server.ts",
+      "default": "./src/lib/i18n/client.tsx"
+    }
+  },
   "scripts": {
     "check:typography": "node scripts/check-typography.mjs",
     "check:ui": "node scripts/check-ui.mjs",

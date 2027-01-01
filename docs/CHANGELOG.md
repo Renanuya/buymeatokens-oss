@@ -15,6 +15,9 @@ this thank you is for you too.
 
 ### Added
 
+- **Creators' pages in the visitor's language.** A creator's page, its support card and the thank-you page open in German,
+  Spanish, French, Portuguese or Turkish when the visitor's browser asks for it, and in English otherwise. A picker in the
+  footer changes it by hand. What people write and the legal texts stay as they are ([languages.md](languages.md)).
 - **A Reddit link among the share links.** The *Share links* card in Analytics has a ready link for Reddit
   ([#469](https://github.com/Renanuya/buymeatokens-oss/issues/469)).
 - **Where new accounts come from.** When someone makes an account, the site that sent them or the link's `?ref=` tag is

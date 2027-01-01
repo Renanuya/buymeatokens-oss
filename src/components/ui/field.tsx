@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import { useT } from "#language";
 import { SolidGlyph } from "../glyph";
 import { Message } from "@/components/form-message";
 
@@ -42,6 +43,7 @@ export function Field({
   aside?: ReactNode;
   children: (control: FieldControl) => ReactNode;
 }) {
+  const t = useT();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const name = (
@@ -50,7 +52,7 @@ export function Field({
       {optional && (
         <>
           {" "}
-          <span className="font-normal text-muted">(optional)</span>
+          <span className="font-normal text-muted">{t("(optional)")}</span>
         </>
       )}
     </label>

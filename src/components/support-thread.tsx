@@ -3,19 +3,21 @@
 import { unstable_rethrow } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
+import { useT } from "#language";
 import { likeSupportAction, replyToSupportAction, type ThreadResult } from "@/app/dashboard/support-actions";
 import { Message } from "@/components/form-message";
 import { SolidGlyph } from "@/components/glyph";
 import { Button, Working } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
 import { timeAgo } from "@/lib/format";
+import type { T } from "@/lib/i18n/text";
 
 const REPLY_MAX = 500;
 
 /** A lost connection rejects the call instead of answering it. A redirect does too, and has to go on. */
-const lost = (error: unknown): ThreadResult => {
+const lost = (t: T) => (error: unknown): ThreadResult => {
   unstable_rethrow(error);
-  return { ok: false, error: "Not saved. Try again." };
+  return { ok: false, error: t("Not saved. Try again.") };
 };
 
 export type ThreadCreator = { name: string; avatarUrl: string | null };
@@ -41,6 +43,7 @@ export function SupportThread({
   creator: ThreadCreator;
   owner: boolean;
 }) {
+  const t = useT();
   const [liked, setLiked] = useState(savedLiked);
   const [reply, setReply] = useState(savedReply);
   const [repliedAt, setRepliedAt] = useState(savedRepliedAt);
@@ -65,7 +68,7 @@ export function SupportThread({
     setLiked(next);
     setError(null);
     startTransition(async () => {
-      const result = await likeSupportAction(donationId, next).catch(lost);
+      const result = await likeSupportAction(donationId, next).catch(lost(t));
       if (!result.ok) {
         setLiked(!next);
         setError(result.error);
@@ -76,7 +79,7 @@ export function SupportThread({
   const save = (text: string) => {
     setError(null);
     startTransition(async () => {
-      const result = await replyToSupportAction(donationId, text).catch(lost);
+      const result = await replyToSupportAction(donationId, text).catch(lost(t));
       if (!result.ok) {
         setError(result.error);
         return;
@@ -110,7 +113,7 @@ export function SupportThread({
               <span key={String(liked)} className={liked ? "setup-pop" : ""}>
                 <SolidGlyph name="heart" className="size-3" />
               </span>
-              {liked ? "Liked" : "Like"}
+              {t(liked ? "Liked" : "Like")}
             </Button>
             {!reply && !editing && (
               <Button
@@ -123,7 +126,7 @@ export function SupportThread({
                 }}
               >
                 <SolidGlyph name="reply" className="size-3" />
-                Reply
+                {t("Reply")}
               </Button>
             )}
           </div>
@@ -147,22 +150,22 @@ export function SupportThread({
                 if (e.key === "Escape") setEditing(false);
                 if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && draft.trim()) save(draft);
               }}
-              placeholder={`Reply to ${supporterName || "your supporter"}…`}
-              aria-label="Your reply"
+              placeholder={supporterName ? t("Reply to {name}…", { name: supporterName }) : t("Reply to your supporter…")}
+              aria-label={t("Your reply")}
               className="resize-none"
             />
             <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
               <span className="mr-auto text-xs tabular-nums text-muted">
                 {draft.length}/{REPLY_MAX}
-                <span className="pointer-coarse:hidden"> · Ctrl+Enter to send</span>
+                <span className="pointer-coarse:hidden"> · {t("Ctrl+Enter to send")}</span>
               </span>
               {/* Kept together, so on a narrow screen Cancel and Reply move to the next line as a pair. */}
               <div className="flex items-center gap-2">
                 <Button look="ghost" size="xs" type="button" onClick={() => setEditing(false)}>
-                  Cancel
+                  {t("Cancel")}
                 </Button>
                 <Button look="primary" size="xs" type="submit" disabled={pending || !draft.trim()} aria-busy={pending || undefined}>
-                  {pending ? <Working size="xs">{reply ? "Save" : "Reply"}</Working> : reply ? "Save" : "Reply"}
+                  {pending ? <Working size="xs">{t(reply ? "Save" : "Reply")}</Working> : t(reply ? "Save" : "Reply")}
                 </Button>
               </div>
             </div>
@@ -171,10 +174,10 @@ export function SupportThread({
       </div>
 
       {reply && !editing && (
-        <div data-support-reply role="group" aria-label={`Reply from ${creator.name} to ${supporterName || "supporter"}`} className="support-reply rise-in mt-3 min-w-0 pl-5">
+        <div data-support-reply role="group" aria-label={t("Reply from {creator} to {supporter}", { creator: creator.name, supporter: supporterName || t("Someone") })} className="support-reply rise-in mt-3 min-w-0 pl-5">
           <p className="support-reply-meta flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm leading-5">
             <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{creator.name}</span>
-            {repliedAt && <span className="text-xs text-muted" suppressHydrationWarning>{timeAgo(repliedAt)}</span>}
+            {repliedAt && <span className="text-xs text-muted" suppressHydrationWarning>{timeAgo(repliedAt, Date.now(), t)}</span>}
           </p>
           <p className="support-reply-message mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-prose [overflow-wrap:anywhere]">
             {reply}
@@ -182,18 +185,18 @@ export function SupportThread({
           {owner && asking && (
             <div
               role="group"
-              aria-label="Delete this reply?"
+              aria-label={t("Delete this reply?")}
               onKeyDown={(e) => {
                 if (e.key === "Escape" && !pending) keepReply();
               }}
               className="mt-2 flex flex-wrap items-center gap-2"
             >
-              <span className="mr-1 text-sm text-ink">Delete this reply?</span>
+              <span className="mr-1 text-sm text-ink">{t("Delete this reply?")}</span>
               <Button look="danger" size="xs" type="button" disabled={pending} aria-busy={pending || undefined} onClick={() => save("")}>
-                {pending ? <Working size="xs">Delete</Working> : "Delete"}
+                {pending ? <Working size="xs">{t("Delete")}</Working> : t("Delete")}
               </Button>
               <Button look="ghost" size="xs" type="button" autoFocus disabled={pending} onClick={keepReply}>
-                Cancel
+                {t("Cancel")}
               </Button>
             </div>
           )}
@@ -208,7 +211,7 @@ export function SupportThread({
                   setEditing(true);
                 }}
               >
-                Edit
+                {t("Edit")}
               </Button>
               <Button
                 look="ghost"
@@ -218,7 +221,7 @@ export function SupportThread({
                 disabled={pending}
                 onClick={() => setAsking(true)}
               >
-                Delete
+                {t("Delete")}
               </Button>
             </div>
           )}

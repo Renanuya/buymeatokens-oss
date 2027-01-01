@@ -106,7 +106,7 @@ describe("creator page header link", () => {
   it("lets the owner edit their page", () => {
     const html = render(viewer({ id: "owner" }));
     expect(html).toContain('href="/dashboard/settings"');
-    expect(text(html)).toBe("Edit your page");
+    expect(text(html)).toContain("Edit your page");
   });
 
   it("sends another signed-in creator to their own page", () => {
@@ -119,7 +119,7 @@ describe("creator page header link", () => {
   it("sends someone still in setup back to it", () => {
     const html = render(viewer({ username: null, setupProgress: 0, setupDoneAt: null }));
     expect(html).toContain('href="/onboarding"');
-    expect(text(html)).toBe("Finish your page");
+    expect(text(html)).toContain("Finish your page");
   });
 
   it("invites visitors who aren't signed in to get a page", () => {

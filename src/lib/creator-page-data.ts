@@ -6,12 +6,13 @@ import { getStats, goalReached, listRecentPaid } from "./donations";
 import { repoStats } from "./github";
 import { reportError } from "./ops";
 import { pageMode } from "./page-mode";
+import { ENGLISH, type T } from "./i18n/text";
 import { githubRepo } from "./profile";
 import { USDC_PAUSED_REASON } from "./usdc-status";
 import { hasPaymentMethod, type User } from "./users";
 
 /** Everything the public page shows for `creator`, with the latest `supporters`, read from the database and GitHub. */
-export async function loadCreatorPage(creator: User, supporters = SUPPORTERS_SHOWN): Promise<CreatorPageModel> {
+export async function loadCreatorPage(creator: User, supporters = SUPPORTERS_SHOWN, t: T = ENGLISH): Promise<CreatorPageModel> {
   const mode = pageMode(creator);
   const hasGoal = creator.goalUnits !== null && creator.goalStartedAt !== null;
   const repo = creator.projectUrl ? githubRepo(creator.projectUrl) : null;
@@ -31,7 +32,7 @@ export async function loadCreatorPage(creator: User, supporters = SUPPORTERS_SHO
     ? null
     : creator.usdcAddress
       ? USDC_PAUSED_REASON
-      : `${name} hasn't connected payments yet. Check back soon!`;
+      : t("{name} hasn't connected payments yet. Check back soon!", { name });
 
   return {
     username: creator.username ?? "",

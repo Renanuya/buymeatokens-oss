@@ -1,4 +1,4 @@
-import { legalCopy } from "@/lib/legal/copy";
+import { DEFAULT_LOCALE, legalCopy } from "@/lib/legal/copy";
 import { Message } from "./form-message";
 import { Notice } from "./ui/notice";
 import { TextLink } from "./ui/text-link";
@@ -24,7 +24,7 @@ export function CreatorPaymentNotice({ className = "" }: { className?: string })
 /** Next to the pay button on a creator's page. */
 export function SupporterPaymentNotice({ className = "" }: { className?: string }) {
   return (
-    <p className={`text-balance text-center text-xs leading-relaxed text-muted ${className}`}>
+    <p lang={DEFAULT_LOCALE} className={`text-balance text-center text-xs leading-relaxed text-muted ${className}`}>
       {legalCopy().supporterPaymentNotice}
     </p>
   );

@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // A click whose request never gets an answer. No DOM here: state is backed by an array, the component is called as a
 // function, and its buttons are pressed through their handlers.
 const slots = vi.hoisted(() => ({ values: [] as unknown[], next: 0, work: [] as Promise<void>[] }));
+// Called as functions here, components have no context to read the language from.
+vi.mock("#language", async () => {
+  const { ENGLISH } = await import("../src/lib/i18n/text");
+  return { useT: () => ENGLISH };
+});
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
   useId: () => "id",
