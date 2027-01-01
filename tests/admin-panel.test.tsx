@@ -17,6 +17,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 import { hidePagesAction, removeSupporterTextAction, setPageHiddenAction } from "../src/app/admin/actions";
 import CreatorAdminPage from "../src/app/admin/creators/[id]/page";
 import { GET as exportCreators } from "../src/app/admin/creators/export/route";
+import { loadCreator } from "../src/app/admin/creators/creator-detail";
 import CreatorsPage from "../src/app/admin/creators/page";
 import PaymentsPage from "../src/app/admin/payments/page";
 import { GET as wall } from "../src/app/api/wall/[username]/route";
@@ -138,6 +139,19 @@ describe("payments of every creator", () => {
     expect(all.payments).toMatchObject([{ id: "p3", state: "reversed", sentCents: 500 }]);
     expect((await listPayments(ALL_PAYMENTS, 99, 2)).page).toBe(2);
     expect((await listPayments(ALL_PAYMENTS, NaN, 2)).page).toBe(1);
+  });
+
+  it("keeps one creator's payments apart from an account whose login is their address", async () => {
+    await account("bob");
+    await query("UPDATE users SET login = 'ada' WHERE id = 'bob'");
+    await payment("hers", "ada");
+    await payment("his", "bob");
+    const shown = async (id: string) => (await loadCreator(id, 10))!.recent.payments.map((p) => p.id);
+    expect(await shown("ada")).toContain("hers");
+    expect(await shown("ada")).not.toContain("his");
+    expect(await shown("bob")).toEqual(["his"]);
+    // The search box still finds both.
+    expect((await listPayments(paymentFilters({ creator: "ada" }))).payments.map((p) => p.id)).toEqual(expect.arrayContaining(["hers", "his"]));
   });
 
   it("is a 404 for everyone but admins", async () => {
@@ -264,5 +278,24 @@ describe("removing what a supporter wrote", () => {
     const { actions, received } = await creatorExtras("ada");
     expect(actions).toMatchObject([{ action: "remove_supporter_text", reason: "" }]);
     expect(received).toMatchObject({ cents: 1000, payments: 2 });
+  });
+
+  it("clears the copy in the USDC payment's record, and no one else's", async () => {
+    await account("linus");
+    for (const [creator, id] of [["ada", "p1"], ["ada", "p2"], ["linus", "p3"]]) {
+      // A hash is public, so someone can have submitted the same one on another page.
+      const hash = id === "p3" ? "0xp1" : `0x${id}`;
+      await query(
+        `INSERT INTO usdc_payments (id, creator_id, address, tx_hash, status, supporter_name, message, created_at, expires_at)
+         VALUES (?, ?, '0xa', ?, 'confirmed', 'Sam', 'Nice work', ?, ?)`, [id, creator, hash, NOW, NOW]);
+    }
+    await payment("p1", "ada", { method: "usdc" });
+    await query("UPDATE donations SET tx_hash = '0xp1' WHERE id = 'p1'");
+    await removeSupporterText("boss", "p1", NOW);
+    expect((await query("SELECT id, supporter_name, message FROM usdc_payments ORDER BY id")).rows).toEqual([
+      { id: "p1", supporter_name: "", message: "" },
+      { id: "p2", supporter_name: "Sam", message: "Nice work" },
+      { id: "p3", supporter_name: "Sam", message: "Nice work" },
+    ]);
   });
 });
