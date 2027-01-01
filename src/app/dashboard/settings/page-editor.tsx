@@ -30,7 +30,7 @@ import type { ReadmeBadgeNotice } from "@/lib/readme-badge";
 import { mayAddAfterSave } from "@/lib/readme-check";
 import { updateProfileAction } from "../actions";
 import { uploadAvatarAction } from "./avatar-actions";
-import { guardHistory } from "@/lib/history-guard";
+import { useLeaveGuard } from "@/components/use-leave-guard";
 import { PhotoCropper } from "./photo-cropper";
 import { previewRepoStatsAction } from "./preview-actions";
 import { useLook, usePreviewing } from "./preview-scope";
@@ -975,35 +975,7 @@ export function PageEditor({
   // The repository on the page right now, typed or saved: the README answer and its button are about this one.
   const shownRepo = githubRepo(page.projectUrl);
 
-  // Leaving with unsaved changes asks first: closing or reloading the tab, links to other pages of the site, and
-  // the browser's Back and Forward.
-  useEffect(() => {
-    if (!changed) return;
-    const leave = () => window.confirm("Leave without saving? Your changes to your page will be lost.");
-    const unguard = guardHistory(leave);
-    const beforeUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    const click = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const anchor = (e.target as Element | null)?.closest?.("a[href]");
-      if (!(anchor instanceof HTMLAnchorElement) || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
-      const to = new URL(anchor.href, window.location.href);
-      if (to.origin !== window.location.origin || (to.pathname === window.location.pathname && to.search === window.location.search)) return;
-      if (!leave()) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    };
-    window.addEventListener("beforeunload", beforeUnload);
-    document.addEventListener("click", click, true);
-    return () => {
-      unguard();
-      window.removeEventListener("beforeunload", beforeUnload);
-      document.removeEventListener("click", click, true);
-    };
-  }, [changed]);
+  useLeaveGuard(changed, "Leave without saving? Your changes to your page will be lost.");
 
   // The bar's "Saved" stays a moment, then the bar goes down.
   useEffect(() => {

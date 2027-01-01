@@ -13,13 +13,14 @@ import { openTestDb } from "./support/test-db";
 import { decideArticleAction } from "../src/app/admin/articles/actions";
 import AdminArticlesPage from "../src/app/admin/articles/page";
 import CreatorArticlePage from "../src/app/blog/creators/[slug]/page";
-import { deleteArticleAction, saveArticleAction, takeBackArticleAction } from "../src/app/dashboard/articles/actions";
+import { autosaveArticleAction, deleteArticleAction, saveArticleAction, takeBackArticleAction } from "../src/app/dashboard/articles/actions";
 import ArticlePage from "../src/app/dashboard/articles/[id]/page";
+import ArticlesPage from "../src/app/dashboard/articles/page";
 import { BlogMarkdown } from "../src/components/blog-markdown";
 import { CreatorBadges } from "../src/components/early-supporter-badge";
 import { deleteAccount } from "../src/lib/account-deletion";
 import { ARTICLE_BODY_MIN, articleError } from "../src/lib/article-rules";
-import { ARTICLES_PER_CREATOR, IN_REVIEW_MAX, articleSlug, articlesBy, articlesToReview, createArticle, decideArticle, getOwnArticle, getPublicArticle, listArticleSlugs, listOwnArticles, listPublicArticles, submitArticle, takeBackArticle, updateArticle } from "../src/lib/articles";
+import { ARTICLES_PER_CREATOR, IN_REVIEW_MAX, articleSlug, articlesBy, articlesToReview, createArticle, decideArticle, deleteArticle, getOwnArticle, getPublicArticle, listArticleSlugs, listOwnArticles, listPublicArticles, submitArticle, takeBackArticle, updateArticle } from "../src/lib/articles";
 import { SCHEMA, query } from "../src/lib/db";
 import { TERMS_VERSION } from "../src/lib/legal/config";
 
@@ -169,6 +170,37 @@ describe("the author's actions", () => {
     expect((await saveArticleAction({}, form({ id: draft.id, title: "A title", summary: "S", body: "short", intent: "send" }))).error).toContain("1,000");
     await expect(saveArticleAction({}, form({ id: draft.id, ...TEXT, intent: "send" }))).rejects.toThrow("NEXT_REDIRECT");
     expect(await getOwnArticle("maker", draft.id)).toMatchObject({ status: "in_review", summary: "Slowly." });
+  });
+
+  it("save what is being written, unfinished too, and make one draft of it however often it is sent", async () => {
+    const id = "3f2a9c1e-5b7d-4e8a-9c21-7d4e5f6a8b90";
+    const write = (body: string, more = {}) => autosaveArticleAction({ id, isNew: true, title: "", summary: "", body, ...more });
+    expect(await Promise.all([write("First"), write("First")])).toEqual([{}, {}]);
+    expect(await write("First words")).toEqual({});
+    expect(await listOwnArticles("maker")).toMatchObject([{ id, title: "", body: "First words", status: "draft" }]);
+    expect(renderToStaticMarkup(await ArticlesPage({ searchParams: params({}) }))).toContain("Untitled");
+    // The button, before the page took the draft's address.
+    await expect(saveArticleAction({}, form({ newId: id, ...TEXT, intent: "send" }))).rejects.toThrow("NEXT_REDIRECT");
+    expect(await listOwnArticles("maker")).toMatchObject([{ id, status: "in_review" }]);
+    // Another tab that is still open can't change what is in review.
+    expect((await write("Late")).error).toContain("can't be edited");
+    expect((await getOwnArticle("maker", id))?.body).toBe(TEXT.body.trim());
+  });
+
+  it("don't save over someone else's article or bring a deleted one back", async () => {
+    const theirs = (await createArticle("other", TEXT))!;
+    for (const isNew of [true, false]) expect((await autosaveArticleAction({ id: theirs, isNew, ...TEXT, title: "Mine now" })).error).toBeTruthy();
+    expect(await getOwnArticle("other", theirs)).toMatchObject({ title: TEXT.title });
+    const mine = (await createArticle("maker", TEXT))!;
+    await deleteArticle("maker", mine);
+    expect((await autosaveArticleAction({ id: mine, isNew: false, ...TEXT })).error).toBeTruthy();
+    expect((await autosaveArticleAction({ id: "nope", isNew: true, ...TEXT })).error).toBeTruthy();
+    expect(await listOwnArticles("maker")).toEqual([]);
+  });
+
+  it("keep the author on the page when they were logged out", async () => {
+    mocks.user = null;
+    expect((await autosaveArticleAction({ id: "x", isNew: false, ...TEXT })).error).toContain("logged out");
   });
 
   it("wait for the current Terms", async () => {

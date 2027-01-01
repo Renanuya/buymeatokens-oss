@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { FormMessage, type ActionState } from "@/components/form-message";
+import { useEffect, useRef, useState } from "react";
+import { FormMessage, Message, type ActionState } from "@/components/form-message";
 import { MarkdownToolbar, markdownShortcut } from "@/components/markdown-toolbar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,23 +9,25 @@ import { Field, Input, Textarea } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
 import { ARTICLE_BODY_MAX, ARTICLE_BODY_MIN, ARTICLE_SUMMARY_MAX, ARTICLE_TITLE_MAX, type ArticleText as Text } from "@/lib/article-rules";
 import { ARTICLE_TOOLS } from "@/lib/markdown-format";
-import { saveArticleAction } from "./actions";
+import { useLeaveGuard } from "@/components/use-leave-guard";
+import { useArticleSaving } from "./use-article-saving";
 import { ArticleText } from "@/components/article-text";
 
 const count = (n: number) => n.toLocaleString("en-US");
 
-/** Write and preview an article, save it as a draft or send it for review. */
+/** Write and preview an article and send it for review. It saves itself as a draft along the way. */
 export function ArticleEditor({ id, saved, initial = {} }: { id?: string; saved: Text; initial?: ActionState }) {
-  const [state, action, pending] = useActionState(saveArticleAction, initial);
   const [article, setArticle] = useState(saved);
+  const { state, action, pending, save, unsaved } = useArticleSaving({ id, saved, article, initial });
   const body = useRef<HTMLTextAreaElement>(null);
   const [view, setView] = useState<"write" | "preview">("write");
   // What the last answer was about: an edit after it makes "Draft saved." old news.
   const [answered, setAnswered] = useState({ state, article });
   if (answered.state !== state) setAnswered({ state, article });
   const fresh = answered.article === article;
-  const unsaved = article !== saved && !(fresh && state.message);
 
+  // Saving didn't work, so leaving would lose the text.
+  useLeaveGuard(unsaved && !pending && save.state === "failed", "Leave without saving? Your latest changes to this article will be lost.");
   useEffect(() => {
     if (!unsaved || pending) return;
     const ask = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -36,7 +38,6 @@ export function ArticleEditor({ id, saved, initial = {} }: { id?: string; saved:
   const set = (part: keyof Text) => (event: { target: { value: string } }) => setArticle({ ...article, [part]: event.target.value });
   return (
     <form action={action}>
-      {id && <input type="hidden" name="id" value={id} />}
       <Card inset="standard">
         <div className="@container">
           <Segmented label="View" value={view} options={[{ key: "write", label: "Write" }, { key: "preview", label: "Preview" }]} onChange={setView} />
@@ -64,8 +65,12 @@ export function ArticleEditor({ id, saved, initial = {} }: { id?: string; saved:
         <div className="mt-6 flex flex-wrap gap-2">
           <Button look="primary" size="md" type="submit" name="intent" value="send" disabled={pending}>Send for review</Button>
           <Button look="secondary" size="md" type="submit" name="intent" value="save" disabled={pending}>Save draft</Button>
+          {save.state !== "idle" && save.state !== "failed" && (
+            <p className="self-center text-sm text-muted">{unsaved ? "Saving…" : "Saved as a draft"}</p>
+          )}
         </div>
-        {fresh && <FormMessage state={state} className="mt-2" />}
+        {fresh && (state.error || state.message) ? <FormMessage state={state} className="mt-2" />
+          : save.state === "failed" && <Message role="alert" className="mt-2">{save.error}</Message>}
       </Card>
       <p className="mt-5 text-pretty text-note leading-relaxed text-muted">
         Write from your own experience, in your own words. We read it before it goes online. By sending it you confirm that you
