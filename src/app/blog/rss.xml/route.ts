@@ -8,9 +8,15 @@ function escapeXml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
 
+function rssDate(date: string): string {
+  return new Date(`${date}T09:00:00Z`).toUTCString();
+}
+
 export async function GET() {
   const base = appUrl();
   const posts = await cachedPosts();
+  const newestPost = posts.reduce((latest, post) => (post.updated > latest ? post.updated : latest), "");
+  const lastBuildDate = newestPost ? `    <lastBuildDate>${rssDate(newestPost)}</lastBuildDate>\n` : "";
   const items = posts
     .map((post) => {
       const url = `${base}/blog/${post.slug}`;
@@ -21,7 +27,7 @@ export async function GET() {
         `      <guid isPermaLink="true">${url}</guid>`,
         `      <description>${escapeXml(post.description)}</description>`,
         `      <category>${escapeXml(categoryOf(post).name)}</category>`,
-        `      <pubDate>${new Date(`${post.date}T09:00:00Z`).toUTCString()}</pubDate>`,
+        `      <pubDate>${rssDate(post.date)}</pubDate>`,
         "    </item>",
       ].join("\n");
     })
@@ -34,7 +40,7 @@ export async function GET() {
     <atom:link href="${base}/blog/rss.xml" rel="self" type="application/rss+xml" />
     <description>Practical guides to spending fewer AI tokens and shipping more code.</description>
     <language>en</language>
-${items}
+${lastBuildDate}${items}
   </channel>
 </rss>
 `;
