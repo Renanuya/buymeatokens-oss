@@ -47,11 +47,11 @@ describe("script policy", () => {
     expect(second.headers.get(CSP_HEADER)).not.toBe(policy);
   });
 
-  it("covers the pages rendered per request, and none that are prerendered", () => {
-    for (const path of ["/maker", "/a-b-1", "/maker/thanks", "/login", "/apply", "/dashboard", "/dashboard/stripe", "/admin/creators/1", "/onboarding/name", "/alerts/bmta_x", "/discord/roles"]) {
+  it("covers the pages rendered per request and '/', and none that are prerendered", () => {
+    for (const path of ["/maker", "/a-b-1", "/maker/thanks", "/login", "/apply", "/dashboard", "/dashboard/stripe", "/admin/creators/1", "/onboarding/name", "/alerts/bmta_x", "/discord/roles", "/"]) {
       expect(proxied(path), path).toBe(true);
     }
-    for (const path of ["/", "/faq/taxes", "/blog/post", "/leaderboard/daily", "/roadmap/planned/payments", "/widget.js", "/favicon.ico", "/_next/static/a.js", "/api/avatar/x", "/opengraph-image"]) {
+    for (const path of ["/tr", "/faq/taxes", "/blog/post", "/leaderboard/daily", "/roadmap/planned/payments", "/widget.js", "/favicon.ico", "/_next/static/a.js", "/api/avatar/x", "/opengraph-image"]) {
       expect(proxied(path), path).toBe(false);
     }
     // A new page with one part in its address is either rendered per request or on the proxy's list of those that aren't.

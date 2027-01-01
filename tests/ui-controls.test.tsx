@@ -16,6 +16,11 @@ import { Switch } from "../src/components/ui/switch";
 // No DOM environment is set up in this repo, so controls are called directly. While `hooks.on`, useState and
 // useRef keep their values here between calls, which is enough to click a button and look at it again.
 const hooks = vi.hoisted(() => ({ on: false, slots: [] as unknown[], next: 0 }));
+// Called as functions here, components have no context to read the language from.
+vi.mock("#language", async () => {
+  const { ENGLISH } = await import("../src/lib/i18n/text");
+  return { useT: () => ENGLISH };
+});
 vi.mock("react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("react")>();
   const slot = (initial: unknown) => {

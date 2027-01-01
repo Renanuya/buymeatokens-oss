@@ -16,16 +16,22 @@ export type T = {
 
 const VALUE = /\{([a-z]+)\}/g;
 
-/** `translations` is null for English. A value that wasn't given stays visible as {name}. */
+/** The text with each {name} filled in. A value that wasn't given stays visible as {name}. */
+export const fill = (text: string, values: Record<string, string | number>): string =>
+  text.replace(VALUE, (match, name: string) => (Object.hasOwn(values, name) ? String(values[name]) : match));
+
+/** The same with elements as values. */
+export const fillRich = (text: string, values: Record<string, ReactNode>): ReactNode =>
+  // Split by a pattern with one group: every second piece is a name.
+  text
+    .split(VALUE)
+    .map((piece, i) => createElement(Fragment, { key: i }, i % 2 === 0 ? piece : Object.hasOwn(values, piece) ? values[piece] : `{${piece}}`));
+
+/** `translations` is null for English. */
 export function translator(language: Language, translations: Translations | null): T {
   const find = (text: Text) => translations?.[text] ?? text;
-  const t = (text: Text, values: Record<string, string | number> = {}) =>
-    find(text).replace(VALUE, (match, name: string) => (Object.hasOwn(values, name) ? String(values[name]) : match));
-  const rich = (text: Text, values: Record<string, ReactNode>) =>
-    // Split by a pattern with one group: every second piece is a name.
-    find(text)
-      .split(VALUE)
-      .map((piece, i) => createElement(Fragment, { key: i }, i % 2 && Object.hasOwn(values, piece) ? values[piece] : i % 2 ? `{${piece}}` : piece));
+  const t = (text: Text, values: Record<string, string | number> = {}) => fill(find(text), values);
+  const rich = (text: Text, values: Record<string, ReactNode>) => fillRich(find(text), values);
   return Object.assign(t, { rich, language });
 }
 

@@ -11,11 +11,18 @@ export const LANGUAGES = {
 } as const;
 export type Language = keyof typeof LANGUAGES;
 export const DEFAULT_LANGUAGE: Language = "en";
+export const OTHER_LANGUAGES = (Object.keys(LANGUAGES) as Language[]).filter((language) => language !== DEFAULT_LANGUAGE);
 
 /** The language a visitor picked by hand. Without it the site follows their browser. */
 export const LANGUAGE_COOKIE = "bmt_language";
 
 export const isLanguage = (code: string): code is Language => Object.hasOwn(LANGUAGES, code);
+
+/** The homepage in a language: "/" in English, else "/tr". No creator can have such a name: theirs take three letters or more. */
+export const homePath = (language: Language) => (language === DEFAULT_LANGUAGE ? "/" : `/${language}`);
+
+/** The homepage's addresses in every language. All of them show creators, so they are refreshed together. */
+export const HOME_PATHS = (Object.keys(LANGUAGES) as Language[]).map(homePath);
 
 /**
  * The language to show: the visitor's own pick, or the first one their browser asks for that we have ("tr-TR" counts as

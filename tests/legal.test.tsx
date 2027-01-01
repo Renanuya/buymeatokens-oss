@@ -301,7 +301,7 @@ describe("footer", () => {
     const app = join(ROOT, "src", "app");
     // The stream alerts widget is a transparent OBS browser source: no site chrome on purpose.
     const pages = files(app, (p) => (/[/\\]page\.tsx$/.test(p) || /[/\\]not-found\.tsx$/.test(p)) && !/[/\\]alerts[/\\]/.test(p));
-    const hasFooter = (source: string) => /<(SiteFooter|LegalFooter|LegalPage)\b/.test(source);
+    const hasFooter = (source: string) => /<(SiteFooter|LegalFooter|LegalPage)\b|HomePage\(/.test(source);
     const missing = pages.filter((page) => {
       if (hasFooter(readFileSync(page, "utf8"))) return false;
       for (let dir = dirname(page); dir.startsWith(app); dir = dirname(dir)) {

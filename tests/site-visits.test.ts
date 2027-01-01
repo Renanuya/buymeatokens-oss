@@ -16,7 +16,7 @@ function filter(): (visit: Visit) => Visit | null {
 const send = (path: string) => filter()({ type: "pageview", url: `https://buymeatokens.com${path}` });
 
 describe("site visits", () => {
-  it.each(["/", "/blog/what-is-a-token-in-ai", "/login", "/onboarding/page", "/directory"])("counts %s", (path) => {
+  it.each(["/", "/tr", "/blog/what-is-a-token-in-ai", "/login", "/onboarding/page", "/directory"])("counts %s", (path) => {
     expect(send(path)).toEqual({ type: "pageview", url: `https://buymeatokens.com${path}` });
   });
 

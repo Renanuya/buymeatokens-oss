@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { useT } from "#language";
 import { MenuIcon } from "./icons";
 import { currentPage } from "./site-nav";
 import { ThemePicker } from "./theme-picker";
@@ -13,6 +14,7 @@ import { MENU, MenuControl, MenuLine, MenuLink } from "./ui/menu";
  * `className` is for the widths where the header shows the same link beside the menu.
  */
 export function MobileMenu({ links }: { links: { href: string; label: string; className?: string }[] }) {
+  const t = useT();
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const close = () => menu.current?.removeAttribute("open");
@@ -40,7 +42,7 @@ export function MobileMenu({ links }: { links: { href: string; label: string; cl
     // The button is bigger than its icon: the margin puts the icon, not the empty space around it, on the page's edge.
     <details ref={menu} className="-mr-3 lg:hidden big-text:-mr-2">
       <summary
-        aria-label="Menu"
+        aria-label={t("Menu")}
         className="grid size-11 cursor-pointer list-none place-items-center rounded-full big-text:size-9 [&::-webkit-details-marker]:hidden"
       >
         <MenuIcon />
@@ -53,7 +55,7 @@ export function MobileMenu({ links }: { links: { href: string; label: string; cl
           </MenuLink>
         ))}
         <MenuLine />
-        <MenuControl label="Theme"><ThemePicker /></MenuControl>
+        <MenuControl label={t("Theme")}><ThemePicker /></MenuControl>
       </div>
     </details>
   );

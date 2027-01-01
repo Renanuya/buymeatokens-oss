@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { noticeProject } from "@/app/notice-project";
 import type { ActionState } from "@/components/form-message";
 import { assertConsent, CONSENT_FIELDS, consentFromForm, PRIVACY_CONSENT_FIELD } from "@/lib/consent";
+import { HOME_PATHS } from "@/lib/i18n/languages";
 import { normalizeProjectUrl, resolveProjectName } from "@/lib/profile";
 import { parseProfileForm } from "@/lib/profile-form";
 import { canOpenStep, finishedAfter, isSetupSlug, nextPath, resumePath, stepPath, type SetupSlug } from "@/lib/setup";
@@ -79,7 +80,7 @@ export async function claimUsernameAction(_prev: ActionState, formData: FormData
     return { error: "That name is taken. Try another one." };
   }
 
-  revalidatePath("/");
+  for (const path of HOME_PATHS) revalidatePath(path);
   refreshPages(username);
   redirect(nextPath("name", user));
 }

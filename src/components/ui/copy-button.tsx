@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useT } from "#language";
 import { trackBadgeCopy } from "@/app/dashboard/badge-actions";
 import { CopyFailure } from "@/components/copy-failure";
 import { SolidGlyph } from "@/components/glyph";
@@ -24,6 +25,7 @@ type Owned = "ref" | "type" | "value" | "onClick" | "disabled" | "aria-busy" | "
  * note and the failure popover) next to it. `resetAfter` is how long "copied" shows, in ms.
  */
 export function useCopy({ value, badgeStyle, resetAfter }: CopyOptions & { resetAfter: number }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState(false);
@@ -63,7 +65,7 @@ export function useCopy({ value, badgeStyle, resetAfter }: CopyOptions & { reset
     trigger: { ref: button, type: "button", onClick: copy, disabled: pending, "aria-busy": pending } as const,
     feedback: (
       <>
-        <span role="status" className="sr-only">{copied ? "Copied to clipboard." : ""}</span>
+        <span role="status" className="sr-only">{copied ? t("Copied to clipboard.") : ""}</span>
         {failed ? (
           <CopyFailure triggerRef={button} onRetry={() => void copy()} onDismiss={() => setFailed(false)} />
         ) : null}
@@ -101,7 +103,8 @@ export function CopyIconButton({
   label?: string;
 } & IconButtonLook & Omit<ComponentProps<"button">, Owned | "title" | "aria-label" | "className">) {
   const { copied, failed, trigger, feedback } = useCopy({ value, badgeStyle, resetAfter: 1600 });
-  const name = copied ? "Copied" : failed ? "Copy failed. Try again." : label;
+  const t = useT();
+  const name = copied ? t("Copied") : failed ? t("Copy failed. Try again.") : label;
   return (
     <span className="inline-flex shrink-0">
       <button

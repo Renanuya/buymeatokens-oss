@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useT } from "#language";
 import { Avatar } from "./avatar";
 import { ArrowUpRight, GitHubIcon } from "./icons";
 import { SolidGlyph } from "./glyph";
@@ -13,21 +14,22 @@ export type CreatorChip = { username: string; displayName: string; avatarUrl: st
 
 /** Straight into GitHub sign-in, then onboarding. A visitor who is signed in already gets their dashboard. */
 export function StartButton() {
+  const t = useT();
   return (
     <SignedInSwitch
       signedOut={
         <Button look="primary" size="xl" href="/api/auth/github" className={BUTTON}>
           <span className="inline-flex items-center gap-2">
             <GitHubIcon />
-            <span className="sm:hidden">Continue with GitHub</span>
-            <span className="hidden sm:inline">Create your page with GitHub</span>
+            <span className="sm:hidden">{t("Continue with GitHub")}</span>
+            <span className="hidden sm:inline">{t("Create your page with GitHub")}</span>
           </span>
           {ARROW}
         </Button>
       }
       signedIn={
         <Button look="primary" size="xl" href="/dashboard" className={BUTTON}>
-          <span>Go to your dashboard</span>
+          <span>{t("Go to your dashboard")}</span>
           {ARROW}
         </Button>
       }
@@ -53,6 +55,7 @@ const OVERLAP = "-ml-2";
 
 /** Up to four real creators who already have a page, each linking to it, and the next spot: sign-up. */
 function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; className?: string }) {
+  const t = useT();
   return (
     <div className={`isolate flex items-center ${className}`}>
       {creators.slice(0, 4).map((c, i) => (
@@ -60,7 +63,7 @@ function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; cl
           key={c.username}
           href={`/${c.username}`}
           title={c.displayName || c.username}
-          aria-label={`Visit ${c.displayName || c.username}'s page`}
+          aria-label={t("Visit {name}'s page", { name: c.displayName || c.username })}
           className={`relative flex rounded-full ring-3 ring-paper transition-transform duration-200 hover:z-10 hover:-translate-y-1 focus-visible:z-10 focus-visible:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus motion-reduce:transform-none motion-reduce:transition-none ${i > 0 ? OVERLAP : ""} ${i === 3 ? "max-xs:hidden" : ""}`}
         >
           <Avatar
@@ -80,7 +83,7 @@ function CreatorsRow({ creators, className = "" }: { creators: CreatorChip[]; cl
             className={`${OVERLAP} relative inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-dashed border-selected-edge bg-lilac-soft px-3 max-xs:gap-1 text-sm font-semibold text-accent-text ring-3 ring-paper transition-colors hover:border-accent-text hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus`}
           >
             <SolidGlyph name="plus" className="size-3" />
-            Next spot is yours
+            {t("Next spot is yours")}
           </a>
         }
         signedIn={null}

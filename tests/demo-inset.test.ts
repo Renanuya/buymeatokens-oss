@@ -16,7 +16,7 @@ function inset(file: string, utility: string) {
 
 describe("homepage demo insets", () => {
   it("never narrows the form as the screen widens from 320px to the sm breakpoint", () => {
-    const panel = inset("src/app/page.tsx", "px");
+    const panel = inset("src/app/home-page.tsx", "px");
     const usable = (width: number) => width - 2 * panel(width);
 
     for (let width = 321; width < 640; width++) {

@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/components/form-message";
 import { deleteAccount } from "@/lib/account-deletion";
+import { HOME_PATHS } from "@/lib/i18n/languages";
 import { SESSION_COOKIE, requireCreator } from "@/lib/session";
 import { connectDiscordWebhook, sendDiscordTest } from "@/lib/discord-notifications";
 import { reportError } from "@/lib/ops";
@@ -29,7 +30,7 @@ export async function deleteAccountAction(_prev: ActionState, formData: FormData
   jar.delete(SESSION_COOKIE);
   jar.delete(SIGNED_IN_HINT);
   revalidatePath(`/${user.username}`);
-  revalidatePath("/");
+  for (const path of HOME_PATHS) revalidatePath(path);
   revalidatePath("/sitemap.xml");
   revalidatePath("/directory");
   revalidatePath("/leaderboard", "layout");

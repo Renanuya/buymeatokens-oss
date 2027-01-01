@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useT } from "#language";
 import { Avatar } from "./avatar";
 import { SolidGlyph, PaymentMark } from "./glyph";
 import { PlatformFee } from "./platform-fee";
@@ -101,6 +102,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
   badge?: string;
   className?: string;
 }) {
+  const t = useT();
   const [preset, setPreset] = useState<number>(FIRST);
   const [custom, setCustom] = useState("");
   // As in the real form: null while the custom amount isn't a whole number in range, and nothing can be paid then.
@@ -262,7 +264,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
         press();
         setTyping("message");
       });
-      const noted = typeInto(setMessage, "Thanks for building this!", named + 1100, 55);
+      const noted = typeInto(setMessage, t("Thanks for building this!"), named + 1100, 55);
       at(noted + 300, () => {
         setTyping(null);
         moveTo(target("[data-demo-pay]", 0.7));
@@ -279,7 +281,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
     };
     loop(300);
     return () => timers.forEach(clearTimeout);
-  }, [inView, manual, pay, playKey, playedKey, resetScript]);
+  }, [inView, manual, pay, playKey, playedKey, resetScript, t]);
 
   const takeOver = () => {
     loadBadge();
@@ -296,7 +298,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
 
   const done = status === "done";
   const busy = status === "processing";
-  const amount = units === null ? "" : `$${units * PRICE} `;
+  const amount = units === null ? null : `$${units * PRICE}`;
 
   return (
     <div data-resetting={resetting || undefined} className={`support-demo w-full max-w-[380px] ${className}`}>
@@ -310,12 +312,12 @@ export function DemoSupportCard({ badge = "", className = "" }: {
         <div className="flex items-center gap-3">
           <Avatar name="renanuya" url="https://avatars.githubusercontent.com/u/69991160?v=4" imageSize={44} />
           <div className="min-w-0">
-            <Heading as="p" size="card" className="text-balance">Buy renanuya some AI tokens</Heading>
-            <p className="mt-0.5 text-sm text-muted">1M AI tokens = ${PRICE}</p>
+            <Heading as="p" size="card" className="text-balance">{t("Buy {name} some AI tokens", { name: "renanuya" })}</Heading>
+            <p className="mt-0.5 text-sm text-muted">{t("1M AI tokens = {amount}", { amount: `$${PRICE}` })}</p>
           </div>
         </div>
 
-        <div role="group" aria-label="How many AI tokens" className="mt-4 grid grid-cols-4 gap-2 max-xs:gap-1 big-text:grid-cols-2">
+        <div role="group" aria-label={t("How many AI tokens")} className="mt-4 grid grid-cols-4 gap-2 max-xs:gap-1 big-text:grid-cols-2">
           {SUPPORT_BUNDLES.map((n) => {
             const active = !custom && preset === n;
             return (
@@ -344,9 +346,9 @@ export function DemoSupportCard({ badge = "", className = "" }: {
               <input
                 inputMode="numeric"
                 maxLength={CUSTOM_DIGITS}
-                aria-label="Custom amount in millions of AI tokens"
+                aria-label={t("Custom amount in millions of AI tokens")}
                 aria-invalid={units === null}
-                placeholder="Other"
+                placeholder={t("Other")}
                 value={custom}
                 disabled={busy}
                 onChange={(event) => {
@@ -366,8 +368,8 @@ export function DemoSupportCard({ badge = "", className = "" }: {
         <div className="mt-3 space-y-2">
           <Input
             data-demo-name
-            aria-label="Your name"
-            placeholder="Your name"
+            aria-label={t("Your name")}
+            placeholder={t("Your name")}
             value={name}
             onChange={(e) => { setName(e.target.value); if (done) setStatus("idle"); }}
             className={`support-card-field ${typing === "name" ? "border-focus ring-4 ring-focus/15" : ""}`}
@@ -375,8 +377,8 @@ export function DemoSupportCard({ badge = "", className = "" }: {
           />
           <Input
             data-demo-message
-            aria-label="Message"
-            placeholder="Say something nice"
+            aria-label={t("Message")}
+            placeholder={t("Say something nice")}
             value={message}
             onChange={(e) => { setMessage(e.target.value); if (done) setStatus("idle"); }}
             className={`support-card-field ${typing === "message" ? "border-focus ring-4 ring-focus/15" : ""}`}
@@ -384,9 +386,9 @@ export function DemoSupportCard({ badge = "", className = "" }: {
           />
         </div>
 
-        <div role="group" aria-label="Demo payment method" className={`mt-3 grid grid-cols-2 gap-1 rounded-full ${TRACK} big-text:grid-cols-1! big-text:rounded-panel`}>
+        <div role="group" aria-label={t("Demo payment method")} className={`mt-3 grid grid-cols-2 gap-1 rounded-full ${TRACK} big-text:grid-cols-1! big-text:rounded-panel`}>
           {(["paypal", "usdc"] as const).map((option) => (
-            <button key={option} type="button" aria-pressed={method === option} disabled={busy || (USDC_PAUSED && option === "usdc")} title={USDC_PAUSED && option === "usdc" ? USDC_PAUSED_REASON : undefined} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`${METHOD_CHOICE} ${USDC_PAUSED && option === "usdc" ? METHOD_OFF : method === option ? METHOD_SELECTED : "text-muted enabled:hover:text-ink"}`}>
+            <button key={option} type="button" aria-pressed={method === option} disabled={busy || (USDC_PAUSED && option === "usdc")} title={USDC_PAUSED && option === "usdc" ? t(USDC_PAUSED_REASON) : undefined} onClick={() => { takeOver(); setMethod(option); setStatus("idle"); }} className={`${METHOD_CHOICE} ${USDC_PAUSED && option === "usdc" ? METHOD_OFF : method === option ? METHOD_SELECTED : "text-muted enabled:hover:text-ink"}`}>
               <PaymentMark method={option} className="size-4 shrink-0" />
               {option === "paypal" ? "PayPal" : "USDC"}
             </button>
@@ -407,7 +409,7 @@ export function DemoSupportCard({ badge = "", className = "" }: {
             aria-busy={busy}
             type="button"
             data-demo-pay
-            title="This is a demo"
+            title={t("This is a demo")}
             disabled={busy || units === null}
             onClick={() => {
               if (!busy && units !== null) {
@@ -424,22 +426,24 @@ export function DemoSupportCard({ badge = "", className = "" }: {
               {done ? (
                 <>
                   <SolidGlyph name="check" className="size-4 shrink-0" />
-                  {units}M AI tokens funded for renanuya
+                  {t("{units} AI tokens funded for {name}", { units: `${units}M`, name: "renanuya" })}
                 </>
               ) : busy ? (
-                <Working size="xl">Paying…</Working>
+                <Working size="xl">{t("Paying…")}</Working>
               ) : (
                 <>
-                  {method === "paypal" ? `Pay ${amount}with PayPal` : `Support with ${amount}USDC`} <ArrowUpRight />
+                  {method === "paypal"
+                    ? amount === null ? t("Pay with PayPal") : t("Pay {amount} with PayPal", { amount })
+                    : t("Support with {amount}", { amount: amount === null ? "USDC" : `${amount} USDC` })} <ArrowUpRight />
                 </>
               )}
             </span>
           </Button>
         </div>
         <div className="mt-3">
-          <PlatformFee>{method === "paypal" ? "Straight to renanuya’s PayPal." : "Straight to renanuya’s wallet."}</PlatformFee>
+          <PlatformFee>{t(method === "paypal" ? "Straight to {name}'s PayPal." : "Straight to {name}'s wallet.", { name: "renanuya" })}</PlatformFee>
         </div>
-        <span role="status" className="sr-only">{done ? `${units}M AI tokens added in the demo.` : ""}</span>
+        <span role="status" className="sr-only">{done ? t("{units} AI tokens added in the demo.", { units: `${units}M` }) : ""}</span>
         <Cursor at={cursor.at} visible={cursor.visible && !manual} pressed={cursor.pressed} />
       </Card>
 
