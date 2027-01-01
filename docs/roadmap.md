@@ -25,8 +25,8 @@ So, day to day:
 ### Issues from outside the project
 
 Anyone can open an issue on a public repository, so one from somebody who isn't the owner, a member or a collaborator
-stays off the page **until a maintainer labels it**. `type: bug`, `type: feature` and `status: needs triage` don't count:
-the issue forms add those by themselves. An `area:` label or `status: accepted` does. If a form gets another label,
+stays off the page **until a maintainer labels it**. `type: bug`, `type: feature`, `area: translations` and
+`status: needs triage` don't count: the issue forms add those by themselves. Any other `area:` label or `status: accepted` does. If a form gets another label,
 add it to `TEMPLATE_LABELS` in `src/lib/roadmap.ts` (a test reminds you).
 
 Titles are always shown as plain text and cut when they are long. The writer can still change the title later, so take

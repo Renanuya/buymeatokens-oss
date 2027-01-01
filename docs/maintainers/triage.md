@@ -28,6 +28,13 @@ flowchart LR
    **Horizon** (Now / Next / Later) and, for launch work, a milestone.
 6. Small, well-described, low-risk issues also get `good first issue`. Bigger ones we'd welcome help on get `help wanted`.
 
+## Translation reports
+
+The [translation form](../../.github/ISSUE_TEMPLATE/translation.yml) adds `area: translations`. Ask a second person who speaks
+the language when the meaning changes, above all about money. Otherwise a correction from a native speaker needs no
+further discussion: change the text and close the issue with the pull request. Put the steps for contributors in
+[translations.md](../translations.md), not in replies.
+
 ## Labels
 
 The labels are defined in [`.github/labels.json`](../../.github/labels.json) and synced by a workflow. Change them there.
@@ -35,7 +42,7 @@ The labels are defined in [`.github/labels.json`](../../.github/labels.json) and
 | Group | Labels | Meaning |
 |---|---|---|
 | Type | `type: bug`, `type: feature`, `type: docs`, `type: chore`, `type: security` | What kind of work it is. Exactly one per issue. |
-| Area | `area: payments`, `area: billing`, `area: auth`, `area: database`, `area: emails`, `area: creator-pages`, `area: badges`, `area: site`, `area: api`, `area: infra` | Which part of the product it touches. |
+| Area | `area: payments`, `area: billing`, `area: auth`, `area: database`, `area: emails`, `area: creator-pages`, `area: badges`, `area: site`, `area: translations`, `area: api`, `area: infra` | Which part of the product it touches. |
 | Status | `status: needs triage`, `status: accepted`, `status: needs decision`, `status: needs design`, `status: blocked` | Where it is in the flow. |
 | Community | `good first issue`, `help wanted` | Invitations to contributors. GitHub surfaces these. |
 

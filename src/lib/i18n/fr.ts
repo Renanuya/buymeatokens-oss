@@ -1,4 +1,4 @@
-// French. It says "vous". How translations work: docs/languages.md.
+// French. It says "vous". How to correct a text: docs/translations.md.
 
 import type { Translations } from "./text";
 

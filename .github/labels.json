@@ -13,6 +13,7 @@
   { "name": "area: creator-pages", "color": "c5def5", "description": "Public creator pages, setup and the dashboard" },
   { "name": "area: badges", "color": "c5def5", "description": "README badges and embeds" },
   { "name": "area: site", "color": "c5def5", "description": "Home page, blog, SEO, roadmap and other public pages" },
+  { "name": "area: translations", "color": "c5def5", "description": "The site's texts in other languages" },
   { "name": "area: api", "color": "c5def5", "description": "Developer API, webhooks and integrations" },
   { "name": "area: infra", "color": "c5def5", "description": "CI, deploys, local development, repository settings" },
 
