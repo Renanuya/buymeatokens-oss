@@ -76,11 +76,14 @@ export function aiDraftEnabled(env: Env = process.env): boolean {
 // 8,000 tokens a minute per model, and a non-English README can take a token for every 3 characters, so this keeps
 // one draft near 2,500 tokens and leaves room for the next.
 const README_MAX_CHARS = 6_000;
+/** How much of the raw README is looked at to get there: badges, images and comments are taken out of it. */
+const README_READ_CHARS = 5 * README_MAX_CHARS;
 const CODE_BLOCK_MAX_LINES = 6;
 
 /** The README without what a model can't use: images, badges, HTML, comments and long code blocks. */
 export function readmeForPrompt(readme: string): string {
-  let text = readme.replace(/\r\n?/g, "\n");
+  // Cut first: some patterns below take time that grows with the square of the length.
+  let text = readme.slice(0, README_READ_CHARS).replace(/\r\n?/g, "\n");
   text = text.replace(/<!--[\s\S]*?-->/g, "");
   // Shorten fenced code blocks: a few lines show what it looks like in use.
   text = text.replace(/^(```|~~~)[^\n]*\n([\s\S]*?)^\1[ \t]*$/gm, (block, fence: string, body: string) => {
@@ -89,13 +92,13 @@ export function readmeForPrompt(readme: string): string {
     return `${fence}\n${lines.slice(0, CODE_BLOCK_MAX_LINES).join("\n")}\n…\n${fence}`;
   });
   text = text
-    .replace(/\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)/g, "") // linked badges
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, "") // images
+    .replace(/\[!\[[^[\]]*\]\([^)]*\)\]\([^)]*\)/g, "") // linked badges
+    .replace(/!\[[^[\]]*\]\([^)]*\)/g, "") // images
     .replace(/<img\b[^>]*>/gi, "")
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, "")
     .replace(/<\/?[a-z][^>]*>/gi, "") // other HTML tags, keeping their text
     .replace(/\[\s*\]\([^)]*\)/g, "") // links left empty by the above
-    .replace(/[ \t]+$/gm, "")
+    .split("\n").map((line) => line.trimEnd()).join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
   return text.length > README_MAX_CHARS ? `${text.slice(0, README_MAX_CHARS)}\n…` : text;

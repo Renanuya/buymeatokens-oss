@@ -130,6 +130,12 @@ describe("what the model reads", () => {
     expect(readmeForPrompt("word ".repeat(10_000)).length).toBeLessThanOrEqual(6_002);
   });
 
+  it.each(["a" + " ".repeat(200_000) + "b", "![".repeat(100_000), "<img ".repeat(40_000), "<!--".repeat(50_000)])("reads an awkward 200 KB README quickly (%#)", (readme) => {
+    const started = performance.now();
+    readmeForPrompt(readme);
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
+
   it("gives the repo details and fences the README off as data", () => {
     const [system, user] = draftMessages("bio", BRIEF);
     expect(system.content).toContain("About the project");

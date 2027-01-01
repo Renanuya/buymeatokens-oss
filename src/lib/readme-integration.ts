@@ -95,8 +95,11 @@ export async function saveReadmeCheck(repo: string, result: ReadmeCheck, lease: 
   return Boolean(saved.rowsAffected);
 }
 
-/** One bounded worker shared by manual checks and cron. Every fetch is fresh and time-limited. */
-export async function scanReadmes(repo?: string): Promise<{ checked: number; deferred: boolean }> {
+/**
+ * One bounded worker shared by manual checks and cron. Every fetch is fresh and time-limited. With `repos` it only
+ * checks those, and again after five minutes instead of a day.
+ */
+export async function scanReadmes(repos: string[] = []): Promise<{ checked: number; deferred: boolean }> {
   const now = Date.now();
   const lease = await claimReadmeScan();
   if (!lease) return { checked: 0, deferred: true };
@@ -104,8 +107,8 @@ export async function scanReadmes(repo?: string): Promise<{ checked: number; def
   let deferred = false;
   try {
     const due = await query(`SELECT repo FROM readme_integrations
-      WHERE (checked_at IS NULL OR checked_at <= ?) ${repo ? "AND repo = ?" : ""}
-      ORDER BY checked_at ASC NULLS FIRST, repo LIMIT ?`, [now - (repo ? 300_000 : DAY), ...(repo ? [repo] : []), SCAN_BATCH]);
+      WHERE (checked_at IS NULL OR checked_at <= ?) ${repos.length ? `AND repo IN (${repos.map(() => "?").join(", ")})` : ""}
+      ORDER BY checked_at ASC NULLS FIRST, repo LIMIT ?`, [now - (repos.length ? 300_000 : DAY), ...repos, SCAN_BATCH]);
     for (const row of due.rows) {
       const result = await checkReadme(String(row.repo));
       if (!await saveReadmeCheck(String(row.repo), result, lease)) { deferred = true; break; }

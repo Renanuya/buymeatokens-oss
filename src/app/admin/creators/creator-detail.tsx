@@ -29,7 +29,7 @@ export async function loadCreator(id: string, payments: number) {
   const filters = { ...ALL_PAYMENTS, creator: user.username ?? user.login?.toLowerCase() ?? "" };
   const [extras, recent, visitors] = await Promise.all([
     creatorExtras(id),
-    listPayments(filters, 1, payments),
+    listPayments({ ...filters, creatorId: id }, 1, payments),
     visitorsSince(id, Date.now() - 29 * DAY_MS),
   ]);
   return { entry, user, filters, extras, recent, visitors, name: creatorName(entry) };

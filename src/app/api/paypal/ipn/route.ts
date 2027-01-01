@@ -62,13 +62,15 @@ export async function POST(req: Request) {
     return ok();
   }
   const creator = await getUserById(donation.creatorId);
-  if (!creator?.username || !creator.paypalEmail) {
+  // Where the checkout sent the supporter. The creator may have changed or removed their address since.
+  const receiver = donation.receiver ?? creator?.paypalEmail;
+  if (!creator?.username || !receiver) {
     await reportError("[paypal ipn] completed payment for a creator without PayPal", donation.id);
     return ok();
   }
 
   // The money must have gone to this creator's PayPal, in USD.
-  const email = creator.paypalEmail.toLowerCase();
+  const email = receiver.toLowerCase();
   const paidTo = [ipn.get("business"), ipn.get("receiver_email")].map((v) => (v ?? "").toLowerCase());
   const cents = toCents(ipn.get("mc_gross"));
   if (!paidTo.includes(email) || ipn.get("mc_currency") !== "USD" || cents === null || cents < 100) {

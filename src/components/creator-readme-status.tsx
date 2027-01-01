@@ -8,7 +8,7 @@ export function CreatorReadmeStatus({ check, setupDoneAt }: { check: CreatorRead
   const dueAt = check?.dueAt ?? setupDoneAt + 60 * 60 * 1000;
   const label = check?.status === "integrated" ? "Added"
     : check?.status === "not_integrated" ? "Not found"
-    : check?.status === "check_failed" ? "Check failed · retry scheduled"
+    : check?.status === "check_failed" ? (check.completedAt === null ? "Check failed · retry scheduled" : "Check failed")
     : dueAt > Date.now() ? `Check in ${Math.max(1, Math.ceil((dueAt - Date.now()) / 60_000))}m`
     : check?.phase === "recent" ? "Checking recent repositories" : "Check queued";
   return (

@@ -144,15 +144,21 @@ export type AdminPayment = {
   at: number;
 };
 
-/** One page of payments, newest first. `creator` matches a page address or GitHub login exactly. */
-export async function listPayments(filters: PaymentFilters = ALL_PAYMENTS, requestedPage = 1, size = PAYMENTS_PAGE_SIZE) {
+/**
+ * One page of payments, newest first. `creator` matches a page address or GitHub login exactly, which can be two
+ * accounts: one's address can be the other's login. `creatorId` is one account, whatever `creator` says.
+ */
+export async function listPayments(filters: PaymentFilters & { creatorId?: string } = ALL_PAYMENTS, requestedPage = 1, size = PAYMENTS_PAGE_SIZE) {
   const where = ["u.auth_id LIKE 'github:%'", "donations.stripe_mode = ?"];
   const args: string[] = [filters.test ? "test" : "live"];
   if (filters.method) {
     where.push("donations.method = ?");
     args.push(filters.method);
   }
-  if (filters.creator) {
+  if (filters.creatorId) {
+    where.push("u.id = ?");
+    args.push(filters.creatorId);
+  } else if (filters.creator) {
     where.push("(u.username = ? OR lower(u.login) = ?)");
     args.push(filters.creator, filters.creator);
   }
@@ -279,7 +285,9 @@ export async function setLookOff(adminId: string, userId: string, off: boolean, 
 }
 
 /**
- * Takes the name and message a supporter typed off a payment, for someone who asked us to (Privacy Policy, "Your rights"). The payment itself stays and keeps counting. Can't be undone: the text isn't kept anywhere here.
+ * Takes the name and message a supporter typed off a payment, for someone who asked us to (Privacy Policy, "Your rights"). The payment itself stays and keeps counting.
+ * The copy in the USDC payment's record goes too. The one in the creator's webhook events goes with the event, after 30
+ * days at most (webhook-delivery.ts). Can't be undone.
  * Returns the creator's page address, or null when there was nothing to remove.
  */
 export async function removeSupporterText(adminId: string, donationId: string, now = Date.now()): Promise<{ username: string | null } | null> {
@@ -287,7 +295,10 @@ export async function removeSupporterText(adminId: string, donationId: string, n
   const rs = await query(
     `WITH changed AS (
        UPDATE donations SET supporter_name = '', message = ''
-       WHERE id = ? AND (supporter_name <> '' OR message <> '') RETURNING creator_id
+       WHERE id = ? AND (supporter_name <> '' OR message <> '') RETURNING id, creator_id, tx_hash
+     ), usdc AS (
+       UPDATE usdc_payments p SET supporter_name = '', message = ''
+       FROM changed WHERE p.creator_id = changed.creator_id AND p.tx_hash = changed.tx_hash
      ), logged AS (
        INSERT INTO admin_actions (id, user_id, admin_id, action, created_at)
        SELECT ?::text, creator_id, ?::text, 'remove_supporter_text', ?::bigint FROM changed

@@ -130,6 +130,8 @@ describe("starting a checkout", () => {
     const urls = await Promise.all(Array.from({ length: 45 }, () => press(startPaypal)));
     expect(urls.filter((url) => url === "/maker?error=busy")).toHaveLength(15);
     expect(await count("donations")).toBe(30);
+    // Each one keeps the address it was sent to.
+    expect(await count("donations d JOIN users u ON u.id = d.creator_id AND u.paypal_email = d.paypal_receiver")).toBe(30);
   });
 
   it("has no limit when there is no address", async () => {
