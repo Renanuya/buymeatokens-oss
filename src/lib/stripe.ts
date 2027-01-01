@@ -34,6 +34,13 @@ function encode(params: Params, prefix = "", out = new URLSearchParams()): URLSe
   return out;
 }
 
+/**
+ * Every request pins this API version so a creator's account default cannot
+ * change how a checkout works. Move it only together with the changelog review
+ * in docs/payments.md.
+ */
+export const STRIPE_API_VERSION = "2026-12-16.endive";
+
 /** A Stripe call that hangs must not hold a page (or the cron) forever. */
 const STRIPE_TIMEOUT_MS = 15_000;
 
@@ -52,6 +59,7 @@ async function stripeFetch<T>(
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/x-www-form-urlencoded",
+      "Stripe-Version": STRIPE_API_VERSION,
     },
     body: method === "POST" ? body : undefined,
     cache: "no-store",
