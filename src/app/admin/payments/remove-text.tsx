@@ -22,8 +22,9 @@ export function RemoveText({ paymentId, name, creator }: { paymentId: string; na
           <form action={action} className={DIALOG_BODY}>
             <Heading id={title} size="card">Remove this name and message?</Heading>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              What {name || "the supporter"} wrote to {creator} leaves the site for good. The payment stays and still counts.
-              Copies already sent by email, Discord or webhooks can&apos;t be taken back.
+              What {name || "the supporter"} wrote to {creator} leaves the site. The payment stays and still counts.
+              If {creator} has webhooks, our record of what was sent is deleted within 30 days. Copies already sent by email,
+              Discord or webhooks can&apos;t be taken back.
             </p>
             <input type="hidden" name="paymentId" value={paymentId} />
             <FormMessage state={state} className="mt-2" />
