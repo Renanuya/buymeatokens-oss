@@ -53,6 +53,11 @@ export async function processCreatorReadmeChecks(deadline = Date.now() + 8000) {
         const check = await checkReadme(repo, deadline);
         if (!await saveReadmeCheck(repo, check, lease)) { result.deferred = true; break; }
         result.checked++;
+        // Too large to read, today and tomorrow: the check ends as failed, which isn't the same as "not found".
+        if (check.tooLarge && !check.retryAt) {
+          if (await saveProgress(userId, lease, "status = 'check_failed', completed_at = ?", [Date.now()])) result.completed++;
+          continue;
+        }
         if (check.retryAt || (check.usernames === null && !check.missing)) {
           const retryAt = Math.max(Date.now() + RETRY_DELAY, check.retryAt);
           await saveProgress(userId, lease, "status = 'check_failed', retry_at = ?", [retryAt]);

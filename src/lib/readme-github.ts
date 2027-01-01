@@ -1,15 +1,21 @@
 import { readmeUsernames } from "./readme-status";
 
-export type ReadmeCheck = { usernames: string[] | null; retryAt: number; missing?: boolean };
+/**
+ * `usernames` is null when the README couldn't be read. Then `missing` means there is no public README at this address
+ * and `tooLarge` that it is over MAX_BYTES: asking again soon gets the same answer.
+ */
+export type ReadmeCheck = { usernames: string[] | null; retryAt: number; missing?: boolean; tooLarge?: boolean };
 const MAX_BYTES = 1_000_000;
+/** GitHub's answers for a repository that was renamed or moved, deleted, made private or blocked. */
+const GONE = [301, 404, 410, 451];
 
-async function githubGet(path: string, accept: string, deadline: number): Promise<{ response: Response; retryAt: number }> {
+async function githubGet(path: string, accept: string, deadline: number, redirect: "error" | "manual" = "error"): Promise<{ response: Response; retryAt: number }> {
   const headers: Record<string, string> = { "User-Agent": "buymeatokens", Accept: accept };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const remaining = deadline - Date.now();
   if (remaining <= 0) throw new Error("README worker time budget exhausted");
   const response = await fetch(`https://api.github.com${path}`, {
-    headers, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(Math.min(4000, remaining)),
+    headers, cache: "no-store", redirect, signal: AbortSignal.timeout(Math.min(4000, remaining)),
   });
   let retryAt = 0;
   const now = Date.now();
@@ -40,22 +46,25 @@ async function boundedText(res: Response): Promise<string | null> {
 /** Only GitHub's API is contacted; redirects and oversized responses fail closed. No raw-host fallback. */
 export async function checkReadme(repo: string, deadline = Infinity): Promise<ReadmeCheck> {
   let retryAt = 0;
-  const get = async (path: string, accept: string) => {
-    const result = await githubGet(`/repos/${repo}${path}`, accept, deadline);
+  const get = async (path: string, accept: string, redirect?: "manual") => {
+    const result = await githubGet(`/repos/${repo}${path}`, accept, deadline, redirect);
     retryAt = Math.max(retryAt, result.retryAt);
     return result.response;
   };
   try {
     // A token with extra scopes must not expose private repository adoption.
-    const meta = await get("", "application/vnd.github+json");
+    // A redirect (a renamed repository) is only seen, never followed.
+    const meta = await get("", "application/vnd.github+json", "manual");
+    if (GONE.includes(meta.status) && !retryAt) return { usernames: null, retryAt, missing: true };
     if (!meta.ok) return { usernames: null, retryAt };
     const data = JSON.parse(await boundedText(meta) ?? "null");
+    if (data?.private === true && !retryAt) return { usernames: null, retryAt, missing: true };
     if (data?.private !== false || retryAt > 0) return { usernames: null, retryAt };
     const res = await get("/readme", "application/vnd.github.raw+json");
     if (res.status === 404 && !retryAt) return { usernames: null, retryAt, missing: true };
     if (!res.ok || !res.body) return { usernames: null, retryAt };
     const text = await boundedText(res);
-    return { usernames: text === null ? null : readmeUsernames(text), retryAt };
+    return text === null ? { usernames: null, retryAt, tooLarge: true } : { usernames: readmeUsernames(text), retryAt };
   } catch {
     return { usernames: null, retryAt };
   }

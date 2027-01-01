@@ -15,6 +15,8 @@ this thank you is for you too.
 
 ### Added
 
+- **Anyone can correct a translation.** There is a form for it on GitHub, and a guide for changing a text in the browser without
+  knowing how to code ([translations.md](translations.md)).
 - **The homepage in the visitor's language.** It now has an address per language (`/de`, `/es`, `/fr`, `/pt`, `/tr`), all
   prerendered. `/` stays English and sends visitors whose browser or own pick asks for another one there, so search
   engines still find it as it was. Blog cards and legal texts stay in English ([languages.md](languages.md)).
@@ -135,6 +137,8 @@ this thank you is for you too.
 
 ### Fixed
 
+- **PayPal payments survive a changed address.** A payment started before a creator changed their PayPal address is now
+  counted when PayPal confirms it.
 - **LinkedIn links from every country are accepted.** Country and mobile addresses such as `de.linkedin.com`, and links to
   a part of a profile, are saved as the plain profile link
   ([#465](https://github.com/Renanuya/buymeatokens-oss/issues/465)).

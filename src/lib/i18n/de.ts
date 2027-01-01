@@ -1,4 +1,4 @@
-// German. It speaks to one person: "du". How translations work: docs/languages.md.
+// German. It speaks to one person: "du". How to correct a text: docs/translations.md.
 
 import type { Translations } from "./text";
 

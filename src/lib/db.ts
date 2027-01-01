@@ -142,6 +142,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS donations_tx_hash ON donations(tx_hash);
 
 -- PayPal: creators add their PayPal email; tx_hash holds PayPal's txn_id for method 'paypal'.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS paypal_email TEXT;
+-- The address this checkout sent the supporter to: the creator can change theirs before PayPal confirms the payment.
+-- NULL on supports from before this column, and on other methods.
+ALTER TABLE donations ADD COLUMN IF NOT EXISTS paypal_receiver TEXT;
 
 -- From when a page needed an approved application. Nothing reads access_status or writes new applications any more;
 -- the rows stay until their account is deleted (src/lib/account-deletion.ts).

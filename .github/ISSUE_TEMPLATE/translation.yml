@@ -1,0 +1,48 @@
+name: Fix a translation
+description: A word or sentence on the site is wrong or sounds odd in your language. No coding needed.
+labels: ["type: bug", "area: translations", "status: needs triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Most translations haven't been read by a native speaker yet, so every correction helps.
+
+        You can write in your own language. Several corrections for one language can go in one report.
+        Prefer to change the text yourself? You can do it in the browser: [how to fix a translation](https://github.com/Renanuya/buymeatokens-oss/blob/main/docs/translations.md).
+
+        What creators and supporters write is never translated, and the legal texts stay in English on purpose.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Deutsch
+        - Español
+        - Français
+        - Português
+        - Türkçe
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What does it say now?
+      description: Copy the text from the site, or add a screenshot. Leave out names and messages of real people.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: What should it say?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where did you see it?
+      placeholder: e.g. https://buymeatokens.com/de, or the button on a creator's page
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is yours better?
+      description: For example a typo, the wrong meaning, or nobody says it that way. Optional, but it helps whoever doesn't speak the language.
