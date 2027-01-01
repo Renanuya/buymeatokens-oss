@@ -1,3 +1,5 @@
+import { ENGLISH, type T } from "./i18n/text";
+
 export function formatUsd(cents: number): string {
   const whole = cents % 100 === 0;
   return new Intl.NumberFormat("en-US", {
@@ -19,20 +21,20 @@ export function formatTokens(units: number): string {
   return Number(billions.toFixed(1)) < 1000 ? `${oneDecimal(billions)}B` : `${oneDecimal(billions / 1000)}T`;
 }
 
-export function formatDate(ms: number): string {
-  return new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+export function formatDate(ms: number, language = "en-US"): string {
+  return new Date(ms).toLocaleDateString(language, { month: "short", day: "numeric", year: "numeric" });
 }
 
-export function timeAgo(ms: number, now = Date.now()): string {
+export function timeAgo(ms: number, now = Date.now(), t: T = ENGLISH): string {
   const seconds = Math.max(1, Math.round((now - ms) / 1000));
-  if (seconds < 60) return "just now";
+  if (seconds < 60) return t("just now");
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return t("{n}m ago", { n: minutes });
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return t("{n}h ago", { n: hours });
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  return formatDate(ms);
+  if (days < 30) return t("{n}d ago", { n: days });
+  return formatDate(ms, t.language);
 }
 
 export function initials(name: string): string {
@@ -55,7 +57,7 @@ export function first(value: string | string[] | undefined): string | undefined 
 }
 
 /** The message for a code from the address. Only the list's own codes count, not names every object inherits. */
-export function messageFor(messages: Record<string, string>, code: string | undefined): string | undefined {
+export function messageFor<M extends string>(messages: Record<string, M>, code: string | undefined): M | undefined {
   return code !== undefined && Object.hasOwn(messages, code) ? messages[code] : undefined;
 }
 

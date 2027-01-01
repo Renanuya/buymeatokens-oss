@@ -4,6 +4,8 @@
 //
 // {name} marks a link that the component fills in, e.g. {terms} becomes a "Terms of Service" link.
 
+import type { Text } from "../i18n/text";
+
 export const LOCALES = ["en"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";
@@ -11,7 +13,7 @@ export const DEFAULT_LOCALE: Locale = "en";
 export type FaqEntry = { q: string; a: string };
 
 export type LegalCopy = {
-  links: { terms: string; privacy: string; taxes: string; termsOfService: string; privacyPolicy: string; dashboard: string };
+  links: { terms: Text; privacy: Text; taxes: Text; termsOfService: string; privacyPolicy: string; dashboard: string };
   /** Small text in the footer of every page. */
   footerNotice: string;
   /** Above the payment-method forms, for creators. */

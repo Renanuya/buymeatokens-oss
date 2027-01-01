@@ -1,13 +1,16 @@
 import type { ReactNode } from "react";
+import { useT } from "#language";
 import { DISCORD_URL, SOURCE_URL } from "@/lib/config";
-import { LEGAL_LINKS, legalCopy } from "@/lib/legal/copy";
+import { DEFAULT_LOCALE, LEGAL_LINKS, legalCopy } from "@/lib/legal/copy";
+import type { Text } from "@/lib/i18n/text";
+import { LanguagePicker } from "./language-picker";
 import { Logo } from "./logo";
 import { ThemePicker } from "./theme-picker";
 import { TextLink } from "./ui/text-link";
 
 const copy = legalCopy();
 
-const GROUPS = [
+const GROUPS: { title: Text; links: { href: string; label: Text }[] }[] = [
   {
     title: "Explore",
     links: [
@@ -32,9 +35,11 @@ const GROUPS = [
 /**
  * The footer of every page: the logo and the payments notice beside three groups of links, then the copyright line with
  * the theme switch. The notice and the legal links must be on every page. `lead` is something only this page has to
- * say, such as picture credits; it goes into the last line, and on phones into a line of its own under it.
+ * say, such as picture credits; it goes into the last line, and on phones into a line of its own under it. `languages`
+ * adds the language picker: only on pages that are translated, or picking one would change nothing.
  */
-export function SiteFooter({ lead }: { lead?: ReactNode }) {
+export function SiteFooter({ lead, languages = false }: { lead?: ReactNode; languages?: boolean }) {
+  const t = useT();
   return (
     <footer className="border-t border-line print:hidden">
       <div className="wrap">
@@ -45,14 +50,14 @@ export function SiteFooter({ lead }: { lead?: ReactNode }) {
           </div>
           <div className="grid grid-cols-3 gap-x-4 sm:gap-x-12 lg:row-span-2 lg:grid-cols-[repeat(3,auto)] lg:gap-x-20">
             {GROUPS.map((group) => (
-              <nav key={group.title} aria-label={group.title}>
-                <p className="mb-2 text-sm font-semibold">{group.title}</p>
+              <nav key={group.title} aria-label={t(group.title)}>
+                <p className="mb-2 text-sm font-semibold">{t(group.title)}</p>
                 <ul>
                   {group.links.map((link) => (
                     <li key={link.href}>
                       {/* Not loaded ahead: the footer is on every page, and few visitors open these. */}
                       <TextLink look="quiet" href={link.href} prefetch={false} className="inline-block py-1">
-                        {link.label}
+                        {t(link.label)}
                       </TextLink>
                     </li>
                   ))}
@@ -60,12 +65,14 @@ export function SiteFooter({ lead }: { lead?: ReactNode }) {
               </nav>
             ))}
           </div>
-          <p className="max-w-lg text-xs leading-relaxed text-muted">{copy.footerNotice}</p>
+          {/* Legal texts are never machine-translated (docs/legal.md). */}
+          <p lang={DEFAULT_LOCALE} className="max-w-lg text-xs leading-relaxed text-muted">{copy.footerNotice}</p>
         </div>
         <div className="flex min-h-16 flex-wrap items-center gap-x-5 gap-y-1 border-t border-line py-3 text-xs text-muted">
-          <p className="max-sm:flex-1">© {new Date().getFullYear()} buymeatokens. Made for builders.</p>
+          <p className={languages ? "max-sm:w-full" : "max-sm:flex-1"}>© {new Date().getFullYear()} buymeatokens. {t("Made for builders.")}</p>
           {lead && <div className="max-sm:order-last max-sm:w-full">{lead}</div>}
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-3">
+            {languages && <LanguagePicker />}
             <ThemePicker />
           </div>
         </div>

@@ -1,6 +1,7 @@
 // Pieces of a creator's public page, some shared with the dashboard. No hooks, so they render on the server.
 
 import type { ReactNode } from "react";
+import { useT } from "#language";
 import { avatarClass, type AvatarSize } from "@/components/avatar";
 import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import { ArrowUpRight, GitHubIcon, LinkIcon } from "@/components/icons";
@@ -20,10 +21,11 @@ import { socialEntries, type Socials } from "@/lib/socials";
 /** One card per network: logo, network name, and the handle or address. */
 /** `appear` (the page editor) lets each link rise in as it's added. `narrow` is for a column too slim for three cards in a row. */
 export function SocialLinks({ socials, className = "", appear = false, narrow = false }: { socials: Socials; className?: string; appear?: boolean; narrow?: boolean }) {
+  const t = useT();
   const entries = socialEntries(socials);
   if (!entries.length) return null;
   return (
-    <ul className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${narrow ? "" : "xl:grid-cols-3"} ${className}`} aria-label="Links">
+    <ul className={`grid grid-cols-1 gap-2 sm:grid-cols-2 ${narrow ? "" : "xl:grid-cols-3"} ${className}`} aria-label={t("Links")}>
       {entries.map((s) => (
         <li key={s.key} className={`min-w-0 ${appear ? "rise-in" : ""}`}>
           <a
@@ -36,7 +38,7 @@ export function SocialLinks({ socials, className = "", appear = false, narrow = 
               <SocialIcon network={s.key} />
             </IconTile>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold leading-5">{s.label}</span>
+              <span className="block text-sm font-semibold leading-5">{s.key === "website" ? t("Website") : s.label}</span>
               <span className="block truncate text-xs text-muted">{s.detail ?? displayUrl(s.url)}</span>
             </span>
             <ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-ink" />
@@ -71,6 +73,7 @@ export function ProjectCard({
   stats: RepoStats | null;
   className?: string;
 }) {
+  const t = useT();
   const isGithub = Boolean(githubRepo(url));
   return (
     <a
@@ -84,7 +87,7 @@ export function ProjectCard({
           {isGithub ? <GitHubIcon className="size-5" /> : <LinkIcon className="size-5" />}
         </IconTile>
         <div className="min-w-0 flex-1">
-          <p className="eyebrow">Building</p>
+          <p className="eyebrow">{t("Building")}</p>
           <Heading as="p" size="card" className="mt-0.5 line-clamp-2 wrap-anywhere">{name || displayUrl(url)}</Heading>
         </div>
         <ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-ink" />
@@ -94,13 +97,13 @@ export function ProjectCard({
         // Four in a row only when the card itself is wide enough for the longest label on one line.
         <div className="@container mt-5 border-t border-line pt-5">
           <div className="grid grid-cols-2 gap-y-5 @xl:grid-cols-4 @xl:divide-x @xl:divide-line">
-            <RepoStat icon="star" value={compactNumber(stats.stars)} label={stats.stars === 1 ? "Star" : "Stars"} />
-            <RepoStat icon="fork" value={compactNumber(stats.forks)} label={stats.forks === 1 ? "Fork" : "Forks"} />
-            <RepoStat icon="issue" value={compactNumber(stats.openIssues)} label="Open issues" />
+            <RepoStat icon="star" value={compactNumber(stats.stars)} label={t(stats.stars === 1 ? "Star" : "Stars")} />
+            <RepoStat icon="fork" value={compactNumber(stats.forks)} label={t(stats.forks === 1 ? "Fork" : "Forks")} />
+            <RepoStat icon="issue" value={compactNumber(stats.openIssues)} label={t("Open issues")} />
             <RepoStat
               icon="pull-request"
               value={stats.openPulls === null ? "–" : compactNumber(stats.openPulls)}
-              label="Pull requests"
+              label={t("Pull requests")}
             />
           </div>
         </div>
@@ -116,7 +119,7 @@ export function ProjectCard({
         {stats?.pushedAt && (
           <span className="inline-flex items-center gap-1.5">
             <SolidGlyph name="clock" className="size-3 shrink-0" />
-            Updated {timeAgo(stats.pushedAt)}
+            {t("Updated {ago}", { ago: timeAgo(stats.pushedAt, Date.now(), t) })}
           </span>
         )}
       </p>
@@ -165,6 +168,7 @@ export function GoalProgress({
   period?: GoalPeriod;
   className?: string;
 }) {
+  const t = useT();
   const percent = goalPercent(reached, goal);
   const done = reached >= goal;
   return (
@@ -172,7 +176,7 @@ export function GoalProgress({
       <NightRing className={GOAL_RING} />
       <div className={GOAL_HEAD}>
         <NightLabel>
-          Token goal{period === "monthly" && " · this month"}
+          {period === "monthly" ? t("Token goal · this month") : t("Token goal")}
         </NightLabel>
         <Pill tone="accent">{percent}%</Pill>
       </div>
@@ -182,18 +186,18 @@ export function GoalProgress({
       <ProgressBar
         percent={reached > 0 ? Math.max(3, percent) : 0}
         role="progressbar"
-        aria-label="Token goal"
+        aria-label={t("Token goal")}
         aria-valuemin={0}
         aria-valuemax={goal}
         aria-valuenow={Math.min(reached, goal)}
-        aria-valuetext={`${formatTokens(reached)} of ${formatTokens(goal)} tokens`}
+        aria-valuetext={t("{reached} of {goal} tokens", { reached: formatTokens(reached), goal: formatTokens(goal) })}
         className="relative mt-4"
       />
       <p className="relative mt-3 text-xs text-muted">
         {done ? (
-          <span className="font-semibold text-accent-text">Goal reached. Thank you, everyone!</span>
+          <span className="font-semibold text-accent-text">{t("Goal reached. Thank you, everyone!")}</span>
         ) : (
-          `${formatTokens(Math.max(0, goal - reached))} AI tokens to go${period === "monthly" ? " this month" : ""}`
+          t(period === "monthly" ? "{units} AI tokens to go this month" : "{units} AI tokens to go", { units: formatTokens(Math.max(0, goal - reached)) })
         )}
       </p>
     </Card>
@@ -235,7 +239,7 @@ export function SupporterAvatar({ name, size = "sm" }: { name: string; size?: Av
 }
 
 function SupportReaction({ creatorName, className = "" }: { creatorName: string; className?: string }) {
-  const label = `Liked by ${shortName(creatorName) || creatorName}`;
+  const label = useT()("Liked by {name}", { name: shortName(creatorName) || creatorName });
   return (
     <span role="img" aria-label={label} title={label} className={`inline-grid size-5 shrink-0 place-items-center rounded-full border border-line bg-surface text-selected-text ${className}`}>
       <SolidGlyph name="heart" className="size-3" />
@@ -272,17 +276,23 @@ export function SupportItem({
   /** The creator's like and reply; `owner` adds the buttons to change them. */
   thread?: { donationId: string; reply: string | null; repliedAt: number | null; liked: boolean; creator: ThreadCreator; owner: boolean };
 }) {
+  const t = useT();
   return (
     <li className={`support-item flex items-start gap-3.5 ${compact ? "py-3.5" : "py-4"}`}>
       <SupporterAvatar name={name} />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
-          <p className="min-w-0 text-lead leading-snug [overflow-wrap:anywhere]">
-            <span className="font-semibold">{name || "Someone"}</span>{" "}
-            <span className="text-muted">bought</span>{" "}
-            <span className={`font-semibold text-accent-text ${test ? "mr-2" : ""}`}>{units === null ? "" : `${formatTokens(units)} `}AI tokens</span>
+          <p className="min-w-0 text-lead leading-snug text-muted [overflow-wrap:anywhere]">
+            {t.rich("{name} bought {tokens}", {
+              name: <span className="font-semibold text-ink">{name || t("Someone")}</span>,
+              tokens: (
+                <span className={`font-semibold text-accent-text ${test ? "mr-2" : ""}`}>
+                  {units === null ? t("AI tokens") : t("{units} AI tokens", { units: formatTokens(units) })}
+                </span>
+              ),
+            })}
             {test && (
-              <Pill tone="accent" className="align-middle">test</Pill>
+              <Pill tone="accent" className="align-middle">{t("test")}</Pill>
             )}
           </p>
           {amountCents !== undefined ? (
@@ -293,8 +303,8 @@ export function SupportItem({
         </div>
         <div className="mt-0.5 flex items-center gap-2">
           <p className="text-xs text-muted">
-            {timeAgo(at)}
-            {refundedCents > 0 && ` · ${formatUsd(refundedCents)} refunded`}
+            {timeAgo(at, Date.now(), t)}
+            {refundedCents > 0 && ` · ${t("{amount} refunded", { amount: formatUsd(refundedCents) })}`}
           </p>
           {!message && thread?.liked && !thread.owner && <SupportReaction creatorName={thread.creator.name} />}
         </div>

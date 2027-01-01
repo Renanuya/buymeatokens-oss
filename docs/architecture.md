@@ -101,6 +101,7 @@ Key modules in `src/lib`:
 | `blog.ts`, `blog-store.ts`, `blog-cache.ts` | Blog format, the `blog_posts` table, and the 5-minute cache the pages read, refreshed when a post is published |
 | `articles.ts`, `article-rules.ts` | Articles by creators: drafts, the review queue at `/admin/articles`, and what is public. Only an admin can publish, and a published article goes back to a draft before it can be edited, so nothing unread is ever online. A published article is what gives the Writer badge |
 | `page-creator.ts` | The creator in a page's address, read once per request |
+| `i18n/` | The visitor's language and the translations ([languages.md](languages.md)) |
 | `legal/`, `consent.ts` | Legal values and copy, Terms acceptance and its version ([legal.md](legal.md)) |
 | `webhooks.ts`, `webhook-events.ts`, `webhook-url.ts`, `webhook-sign.ts`, `webhook-send.ts`, `webhook-delivery.ts` | Signed webhooks to creators' endpoints: enqueued by the confirming statement, SSRF-checked, sent by the minute worker ([webhooks.md](webhooks.md)) |
 | `reports.ts`, `report-reasons.ts` | Reports about creator pages: saving them, 5 per address and clock hour, the operator alert, and the admins' queue at `/admin/reports`. Reports never change a page by themselves |

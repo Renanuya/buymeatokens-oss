@@ -84,7 +84,8 @@ can be as messy as you like, but write them in English.
   setup step is one centered white card with an icon tile, a short title and one muted line, then the fields.
   Controls in a row share one height. Please don't add step lists, big side headlines, decorative previews or
   mockups; they have been tried and rejected.
-- All product copy is in English. Keep it short and plain.
+- Product copy is written in English. Keep it short and plain. Creators' pages are also translated
+  ([languages](../docs/languages.md)).
 - UI icons must be filled, including small labels and pinned notes. Use `SolidGlyph` and extend its filled
   silhouettes as needed; do not introduce outline icons or fill stroke-only geometry. Outline icon additions
   are grounds for rejection in review.

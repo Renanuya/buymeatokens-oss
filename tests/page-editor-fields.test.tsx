@@ -11,6 +11,11 @@ const hooks = vi.hoisted(() => ({
   nextState: 0,
   nextRef: 0,
 }));
+// Called as functions here, components have no context to read the language from.
+vi.mock("#language", async () => {
+  const { ENGLISH } = await import("../src/lib/i18n/text");
+  return { useT: () => ENGLISH };
+});
 vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
   useId: () => "id",

@@ -42,7 +42,8 @@ POSTGRES_URL=postgres://x:y@127.0.0.1:9/none npm run build   # an unreachable UR
 - **UI:** app screens (setup, dashboard) are calm and compact, in the site's palette (paper, ink, lilac, iris).
   Setup steps live in one centered white card: an icon tile, a short title and one muted line, then the fields.
   Controls in a row share one height. Don't add step lists, big side headlines, decorative previews, fake mockups or
-  rotated cards; they have been tried and rejected. All copy is in English.
+  rotated cards; they have been tried and rejected. Copy is written in English; creators' pages are
+  also translated, see [docs/languages.md](docs/languages.md).
 - **Pull requests are in English.** The title, description and commit messages are all English,
   whatever language the discussion happened in.
 - **UI pull requests need before and after screenshots.** Any PR that changes what a person sees must show the

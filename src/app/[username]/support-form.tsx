@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useT } from "#language";
 import { Avatar } from "@/components/avatar";
 import { Message } from "@/components/form-message";
 import { PaymentMark, SolidGlyph } from "@/components/glyph";
@@ -10,6 +11,7 @@ import { SupporterPaymentNotice } from "@/components/payment-notices";
 import { SubmitButton } from "@/components/submit-button";
 import { CUSTOM_DIGITS, METHOD_CHOICE, METHOD_OFF, METHOD_SELECTED, bundleTile } from "@/components/support-controls";
 import { formatUsd, shortName } from "@/lib/format";
+import type { Text } from "@/lib/i18n/text";
 import { MAX_SUPPORT_UNITS, SUPPORTER_NAME_MAX, SUPPORT_BUNDLES, SUPPORT_MESSAGE_MAX, TOKEN_PRICE_CENTS, parseCustomUnits, supportCents } from "@/lib/pricing";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { reportVisit, visitContext } from "@/lib/visit-client";
@@ -23,7 +25,7 @@ import { TRACK } from "@/components/ui/tab-links";
 import { TextLink } from "@/components/ui/text-link";
 
 type Method = "card" | "paypal" | "usdc";
-const LABELS: Record<Method, string> = { card: "Card", paypal: "PayPal", usdc: "USDC" };
+const LABELS: Record<Method, Text> = { card: "Card", paypal: "PayPal", usdc: "USDC" };
 
 export function SupportForm({
   username,
@@ -45,6 +47,7 @@ export function SupportForm({
   /** The page editor's preview: everything works except paying. */
   preview?: boolean;
 }) {
+  const t = useT();
   const shown = (["card", "paypal", "usdc"] as const).filter((m) =>
     m === "card" ? cardEnabled : m === "paypal" ? paypalEnabled : Boolean(usdcAddress),
   );
@@ -63,7 +66,7 @@ export function SupportForm({
   const units = custom ? parseCustomUnits(custom) : preset;
   const amountCents = supportCents(units ?? 0);
   const amountError = units === null;
-  const supportLabel = units === null ? "Support" : `Support with ${formatUsd(amountCents)}`;
+  const supportLabel = units === null ? t("Support") : t("Support with {amount}", { amount: formatUsd(amountCents) });
   const fieldId = useId();
   const methodName = useId();
   const audienceId = useId();
@@ -98,13 +101,13 @@ export function SupportForm({
         <Avatar name={displayName} url={avatarUrl} size="md" creator />
         <div className="min-w-0">
           <Heading as="p" size="card" className="text-balance [overflow-wrap:anywhere]">
-            Buy {firstName} some AI tokens
+            {t("Buy {name} some AI tokens", { name: firstName })}
           </Heading>
-          <p className="mt-0.5 text-sm text-muted">1M AI tokens = {formatUsd(TOKEN_PRICE_CENTS)}</p>
+          <p className="mt-0.5 text-sm text-muted">{t("1M AI tokens = {amount}", { amount: formatUsd(TOKEN_PRICE_CENTS) })}</p>
         </div>
       </div>
 
-      <div role="group" aria-label="How many AI tokens" className="mt-6 grid grid-cols-4 gap-2 big-text:grid-cols-2">
+      <div role="group" aria-label={t("How many AI tokens")} className="mt-6 grid grid-cols-4 gap-2 big-text:grid-cols-2">
         {SUPPORT_BUNDLES.map((n) => {
           const active = !custom && preset === n;
           return (
@@ -133,13 +136,13 @@ export function SupportForm({
             {/* What is typed shows here, on one line with its "M"; the field over it is exactly as wide and shows its caret. */}
             <span className="relative min-w-0 overflow-hidden">
               <span aria-hidden className={`whitespace-pre ${custom ? "pr-px text-ink" : "invisible font-sans text-sm tracking-normal"}`}>
-                {custom || "Other"}
+                {custom || t("Other")}
               </span>
               <input
                 inputMode="numeric"
                 maxLength={CUSTOM_DIGITS}
-                aria-label="Custom amount in millions of AI tokens"
-                placeholder="Other"
+                aria-label={t("Custom amount in millions of AI tokens")}
+                placeholder={t("Other")}
                 value={custom}
                 aria-invalid={amountError}
                 aria-describedby={amountError ? errorId : undefined}
@@ -157,13 +160,13 @@ export function SupportForm({
       <div aria-live="polite">
         {amountError && (
           <Message id={errorId} className="mt-2">
-            Enter a whole number from 1 to {MAX_SUPPORT_UNITS}.
+            {t("Enter a whole number from 1 to {max}.", { max: MAX_SUPPORT_UNITS })}
           </Message>
         )}
       </div>
 
       <div className="mt-5 space-y-4">
-        <Field id={`${fieldId}name`} label="Your name">
+        <Field id={`${fieldId}name`} label={t("Your name")}>
           {(control) => (
             <Input
               {...control}
@@ -174,7 +177,7 @@ export function SupportForm({
             />
           )}
         </Field>
-        <Field id={`${fieldId}message`} label="Message">
+        <Field id={`${fieldId}message`} label={t("Message")}>
           {(control) => (
             <>
               <Textarea
@@ -184,7 +187,7 @@ export function SupportForm({
                 maxLength={SUPPORT_MESSAGE_MAX}
                 aria-describedby={audienceId}
                 rows={3}
-                placeholder={`Say something nice to ${firstName}`}
+                placeholder={t("Say something nice to {name}", { name: firstName })}
                 className="resize-none"
               />
               <span className="mt-2 block text-right text-xs tabular-nums text-muted">
@@ -194,11 +197,13 @@ export function SupportForm({
           )}
         </Field>
         <p id={audienceId} className="text-sm leading-relaxed text-muted">
-          Your name and message are public on this page. {firstName} can also share them on stream and in community
-          notifications, and your name in a README. Leave the name empty to appear as “Someone”.{" "}
+          {t(
+            "Your name and message are public on this page. {name} can also share them on stream and in community notifications, and your name in a README. Leave the name empty to appear as “Someone”.",
+            { name: firstName },
+          )}{" "}
           {/* A new tab, so a half-written message isn't lost. */}
           <TextLink look="inline" href="/privacy" target="_blank">
-            Privacy Policy
+            {t("Privacy Policy")}
           </TextLink>
         </p>
       </div>
@@ -206,7 +211,7 @@ export function SupportForm({
       {showTabs && (
         <div
           role="radiogroup"
-          aria-label="Payment method"
+          aria-label={t("Payment method")}
           className={`mt-5 grid gap-1 rounded-full ${TRACK} big-text:grid-cols-1! big-text:rounded-panel`}
           style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}
         >
@@ -235,24 +240,24 @@ export function SupportForm({
                 className="sr-only"
               />
               {m === "card" ? <SolidGlyph name="card" className="size-4 shrink-0" /> : <PaymentMark method={m} className="size-4 shrink-0" />}
-              {LABELS[m]}
+              {t(LABELS[m])}
             </label>
           ))}
         </div>
       )}
       {usdcPaused && (
         <Message tone="info" id={pausedId} className="mt-2">
-          {USDC_PAUSED_REASON}
+          {t(USDC_PAUSED_REASON)}
         </Message>
       )}
 
       {preview && !disabledReason ? (
         <>
-          <Button look="brand" size="xl" type="button" disabled title="Payments are off in the preview" className={payClass}>
-            {method === "paypal" && units !== null ? `Pay ${formatUsd(amountCents)} with PayPal` : supportLabel} {arrow}
+          <Button look="brand" size="xl" type="button" disabled title={t("Payments are off in the preview")} className={payClass}>
+            {method === "paypal" && units !== null ? t("Pay {amount} with PayPal", { amount: formatUsd(amountCents) }) : supportLabel} {arrow}
           </Button>
           <SecureNote>
-            Straight to {firstName}&apos;s {method === "paypal" ? "PayPal" : method === "usdc" ? "wallet" : "Stripe"}.
+            {t(method === "paypal" ? "Straight to {name}'s PayPal." : method === "usdc" ? "Straight to {name}'s wallet." : "Straight to {name}'s Stripe.", { name: firstName })}
           </SecureNote>
         </>
       ) : disabledReason ? (
@@ -278,18 +283,18 @@ export function SupportForm({
       ) : method === "paypal" ? (
         <form action={startPaypal} onSubmit={onPay}>
           {hidden}
-          <SubmitButton look="brand" size="xl" pendingText="Opening PayPal…" disabled={amountError} className={payClass}>
-            {units === null ? "Pay with PayPal" : `Pay ${formatUsd(amountCents)} with PayPal`} {arrow}
+          <SubmitButton look="brand" size="xl" pendingText={t("Opening PayPal…")} disabled={amountError} className={payClass}>
+            {units === null ? t("Pay with PayPal") : t("Pay {amount} with PayPal", { amount: formatUsd(amountCents) })} {arrow}
           </SubmitButton>
-          <SecureNote>Straight to {firstName}&apos;s PayPal, by balance or card.</SecureNote>
+          <SecureNote>{t("Straight to {name}'s PayPal, by balance or card.", { name: firstName })}</SecureNote>
         </form>
       ) : (
         <form action={startCheckout} onSubmit={onPay}>
           {hidden}
-          <SubmitButton look="brand" size="xl" pendingText="Opening secure checkout…" disabled={amountError} className={payClass}>
+          <SubmitButton look="brand" size="xl" pendingText={t("Opening secure checkout…")} disabled={amountError} className={payClass}>
             {supportLabel} {arrow}
           </SubmitButton>
-          <SecureNote>Card payment, straight to {firstName}&apos;s Stripe.</SecureNote>
+          <SecureNote>{t("Card payment, straight to {name}'s Stripe.", { name: firstName })}</SecureNote>
         </form>
       )}
     </Card>

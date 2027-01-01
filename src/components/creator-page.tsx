@@ -1,8 +1,10 @@
 // The body of a creator's public page, from plain data. The page at /<username> renders it from the database;
 // the page editor renders the same thing from unsaved form values as a preview, so the two can't drift apart.
-// No hooks and no server-only imports, so it renders on the server and inside client components alike.
+// No hooks but useT, which works in both, and no server-only imports, so it renders on the server and inside client
+// components alike.
 
 import type { ReactNode } from "react";
+import { useT } from "#language";
 import { SupportForm } from "@/app/[username]/support-form";
 import { Avatar } from "@/components/avatar";
 import { GoalProgress, ProfileStat, ProjectCard, SocialLinks, SupportItem, TokenCount, TokenUse } from "@/components/creator-profile";
@@ -104,6 +106,7 @@ export function CreatorPageBody({
   /** A small control at the end of the header, such as the report button: at its top, on phones under the name. */
   action?: ReactNode;
 }) {
+  const t = useT();
   const firstName = shortName(page.name) || page.name;
   // Don't repeat the GitHub description when the creator used it as their bio.
   const repo =
@@ -161,9 +164,9 @@ export function CreatorPageBody({
               {edit ? edit("name", name) : name}
               {/* A new page shows no zeros; the supporters card below invites the first one. */}
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 empty:hidden">
-                {totals.units > 0 && <TokenCount units={totals.units} label="AI tokens received" />}
+                {totals.units > 0 && <TokenCount units={totals.units} label={t("AI tokens received")} />}
                 {totals.supporters > 0 && (
-                  <ProfileStat icon="users" value={totals.supporters.toLocaleString("en-US")} label={totals.supporters === 1 ? "supporter" : "supporters"} />
+                  <ProfileStat icon="users" value={totals.supporters.toLocaleString(t.language)} label={t(totals.supporters === 1 ? "supporter" : "supporters")} />
                 )}
               </div>
               <div className="mt-3 empty:hidden">
@@ -189,7 +192,7 @@ export function CreatorPageBody({
         {part(
           "about",
           page.bio.trim() ? (
-            <Section title="About">
+            <Section title={t("About")}>
               <div className="text-lg leading-relaxed text-prose">
                 <ProfileMarkdown>{page.bio}</ProfileMarkdown>
               </div>
@@ -199,7 +202,7 @@ export function CreatorPageBody({
         {part(
           "token-use",
           tokenUseItems(page.tokenUse).length ? (
-            <Section title="Where the tokens go">
+            <Section title={t("Where the tokens go")}>
               <TokenUse text={page.tokenUse} className={tokenUseItems(page.tokenUse).length > 1 ? "sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2" : ""} />
             </Section>
           ) : null,
@@ -207,14 +210,14 @@ export function CreatorPageBody({
         {part(
           "links",
           Object.values(page.socials).some(Boolean) ? (
-            <Section title={`Find ${firstName} on`}>
+            <Section title={t("Find {name} on", { name: firstName })}>
               <SocialLinks socials={page.socials} appear={Boolean(edit)} />
             </Section>
           ) : null,
         )}
 
         {page.articles.length > 0 && reveal(
-          <Section title="Articles">
+          <Section title={t("Articles")}>
             <ul className="space-y-4">
               {page.articles.map((article) => (
                 <li key={article.slug}>
@@ -228,7 +231,7 @@ export function CreatorPageBody({
         {reveal(
           <section id="supporters" className="scroll-mt-8">
             <Heading size="section">
-              Supporters{totals.supporters > 0 && <span className="text-muted"> {totals.supporters.toLocaleString("en-US")}</span>}
+              {t("Supporters")}{totals.supporters > 0 && <span className="text-muted"> {totals.supporters.toLocaleString(t.language)}</span>}
             </Heading>
             <Card inset="standard" className="mt-4">
               {/* No reveal of its own on the page: it shows with the supporters card around it. */}
@@ -241,7 +244,7 @@ export function CreatorPageBody({
                   <div className="min-w-0 flex-1">
                     <p className="flex items-start gap-2 text-sm font-semibold leading-5 text-ink">
                       <SolidGlyph name="pin" className="mt-0.5 size-4 shrink-0 text-muted" />
-                      <span className="min-w-0 wrap-anywhere">Pinned note from {firstName}</span>
+                      <span className="min-w-0 wrap-anywhere">{t("Pinned note from {name}", { name: firstName })}</span>
                     </p>
                     <p className="mt-2 text-sm leading-relaxed text-prose [overflow-wrap:anywhere]">{page.thankYou}</p>
                   </div>
@@ -256,8 +259,8 @@ export function CreatorPageBody({
                     <SolidGlyph name="heart" className="size-5" />
                   </IconTile>
                   <div>
-                    <p className="font-semibold">Support {firstName}&apos;s work</p>
-                    <p className="mt-0.5 text-sm text-muted">Help pay for the AI tokens behind it.</p>
+                    <p className="font-semibold">{t("Support {name}'s work", { name: firstName })}</p>
+                    <p className="mt-0.5 text-sm text-muted">{t("Help pay for the AI tokens behind it.")}</p>
                   </div>
                 </div>
               ) : (
@@ -291,7 +294,7 @@ export function CreatorPageBody({
                     prefetch={false}
                     rel="nofollow"
                   >
-                    Show more
+                    {t("Show more")}
                   </Button>
                 </div>
               )}
