@@ -64,8 +64,10 @@ export function messageFor<M extends string>(messages: Record<string, M>, code: 
 /** "Ada Lovelace" -> "Ada", but "The Octocat" stays whole (no "Buy The some AI tokens"). */
 export function shortName(displayName: string): string {
   const name = displayName.trim();
-  const first = name.split(/\s+/)[0] ?? "";
-  return !first || /^(the|a|an)$/i.test(first) ? name : first;
+  const [first = "", second] = name.split(/\s+/, 2);
+  if (/^(the|a|an)$/i.test(first)) return name;
+  const word = second && /^(dr|prof|mr|mrs|ms)\.?$/i.test(first) ? second : first;
+  return word.replace(/,$/, "");
 }
 
 /** Whether text already ends like a sentence does: "Ali U.", "Yahoo!", "Who?", "To be…". */
