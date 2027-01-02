@@ -247,6 +247,10 @@ function SupportReaction({ creatorName, className = "" }: { creatorName: string;
   );
 }
 
+/** The full date and time in UTC, such as "Dec 24, 2026, 3:05 PM UTC", so the server and the browser print the same text. */
+const exactTime = (ms: number) =>
+  `${new Date(ms).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "UTC" })} UTC`;
+
 /**
  * One payment with its message. The public page shows the tokens; the dashboard (`amountCents`) also shows the
  * money, like the landing page's payment cards.
@@ -303,7 +307,9 @@ export function SupportItem({
         </div>
         <div className="mt-0.5 flex items-center gap-2">
           <p className="text-xs text-muted">
-            {timeAgo(at, Date.now(), t)}
+            <time dateTime={new Date(at).toISOString()} title={exactTime(at)}>
+              {timeAgo(at, Date.now(), t)}
+            </time>
             {refundedCents > 0 && ` · ${t("{amount} refunded", { amount: formatUsd(refundedCents) })}`}
           </p>
           {!message && thread?.liked && !thread.owner && <SupportReaction creatorName={thread.creator.name} />}
