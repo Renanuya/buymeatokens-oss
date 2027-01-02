@@ -15,6 +15,8 @@ this thank you is for you too.
 
 ### Added
 
+- **Report something on Discord.** Members of the community server can right-click a message or a member, open *Apps* and
+  choose *Report message* or *Report user*. The report opens a post in the moderators' private forum.
 - **Your own support amounts.** Under *Page → Support amounts* creators choose the three amounts supporters see first, from $1
   to $500. Pages keep $5, $10 and $25 until then, and supporters can still type any other amount.
 - **Articles save themselves.** What a creator writes is kept as a draft a few seconds after they type, and when they leave
@@ -47,7 +49,7 @@ this thank you is for you too.
   dashboard. We read every article before it goes online at `/blog/creators`, and publish it or send it back with a note.
   A creator with a published article gets the *Writer* badge, and their articles show on their page
   ([#529](https://github.com/Renanuya/buymeatokens-oss/issues/529)).
-- **The team hears about articles waiting for review.** Admins get an email and the team's Discord channel a message.
+- **The team hears about articles waiting for review.** Admins get an email, and each article gets its own post in the team's Discord forum.
 - **A test site for every pull request.** A pull request from a branch of this repository gets its own copy of the site,
   with its own database and made-up creators, linked in a comment. It can't send emails or take real payments, and its
   database is deleted when the pull request closes ([previews.md](maintainers/previews.md)).

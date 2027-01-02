@@ -6,14 +6,14 @@ vi.mock("../src/lib/ops", () => ({ reportError: vi.fn(), recordOpsEvent: vi.fn()
 import { BATCH_MS, SETTLE_MS, processArticleNotices } from "../src/lib/article-notices";
 import { createArticle, submitArticle, takeBackArticle } from "../src/lib/articles";
 import { SCHEMA, query } from "../src/lib/db";
-import { DISCORD_REVIEW_CHANNEL_ID } from "../src/lib/discord-roles";
+import { DISCORD_ARTICLES_FORUM_ID } from "../src/lib/discord-roles";
 import { recordOpsEvent } from "../src/lib/ops";
 import { openTestDb, type TestDb } from "./support/test-db";
 
 let now = 0;
 let db: TestDb;
 let mails: { to: string; subject: string; text: string; html: string }[] = [];
-let posts: { url: string; token: string; text: string; body: { allowed_mentions: unknown } }[] = [];
+let posts: { url: string; token: string; text: string; body: { name: string; message: { allowed_mentions: unknown } } }[] = [];
 let discordStatus = 200;
 let mailStatus = 200;
 
@@ -70,7 +70,7 @@ afterEach(() => {
 });
 
 describe("articles waiting for review", () => {
-  it("are told to every admin by email and to the team's channel, once", async () => {
+  it("are told to every admin by email and to the team's forum, once", async () => {
     await send("lena", "My <b>title</b>");
     await tick(0);
     expect([mails, posts]).toEqual([[], []]);
@@ -80,13 +80,13 @@ describe("articles waiting for review", () => {
     expect(mails[0].text).toContain("/admin/articles");
     expect(mails[0].html).toContain("My &lt;b&gt;title&lt;/b&gt;");
     expect(posts).toHaveLength(1);
-    expect(posts[0]).toMatchObject({ url: `https://discord.com/api/v10/channels/${DISCORD_REVIEW_CHANNEL_ID}/messages`, token: "Bot bot-test" });
-    expect(posts[0].body.allowed_mentions).toEqual({ parse: [] });
+    expect(posts[0]).toMatchObject({ url: `https://discord.com/api/v10/channels/${DISCORD_ARTICLES_FORUM_ID}/threads`, token: "Bot bot-test" });
+    expect(posts[0].body.message.allowed_mentions).toEqual({ parse: [] });
     expect(posts[0].text).toContain("lena");
     expect(posts[0].text).not.toContain("title");
   });
 
-  it("wait ten minutes and go out together", async () => {
+  it("wait ten minutes, then share an email and get a post each", async () => {
     await send("lena", "One");
     await tick();
     await send("lena", "Two");
@@ -95,7 +95,7 @@ describe("articles waiting for review", () => {
     await tick();
     expect(posts).toHaveLength(1);
     await tick(BATCH_MS);
-    expect(posts).toHaveLength(2);
+    expect(posts.map((p) => p.body.name)).toEqual(["Article by lena", "Article by lena", "Article by ali"]);
     expect(mails).toHaveLength(4);
     expect(mails[2].subject).toBe("2 articles are waiting for review");
     expect(mails[2].text).not.toContain("One");
@@ -136,9 +136,9 @@ describe("articles waiting for review", () => {
     discordStatus = 500;
     await send("lena", "Two");
     await tick();
-    expect(posts[3].text).toContain("2 articles are");
+    expect(posts).toHaveLength(5);
     await tick(60 * 60 * 1000);
-    expect(posts).toHaveLength(4);
+    expect(posts).toHaveLength(5);
   });
 
   it("stay quiet where live email is off", async () => {

@@ -548,6 +548,19 @@ CREATE TABLE IF NOT EXISTS discord_replies (
 CREATE INDEX IF NOT EXISTS discord_replies_created ON discord_replies(created_at);
 ALTER TABLE discord_replies ENABLE ROW LEVEL SECURITY;
 
+-- "Report message" and "Report user" in the Discord server (src/lib/discord-reports.ts): what was reported, kept while
+-- the reporter fills in the form and to limit reports per member. The target is encrypted. The next
+-- report or the daily cron deletes rows older than an hour.
+CREATE TABLE IF NOT EXISTS discord_reports (
+  id TEXT PRIMARY KEY,
+  reporter TEXT NOT NULL,
+  target TEXT NOT NULL,
+  created_at BIGINT NOT NULL,
+  sent_at BIGINT
+);
+CREATE INDEX IF NOT EXISTS discord_reports_created ON discord_reports(created_at);
+ALTER TABLE discord_reports ENABLE ROW LEVEL SECURITY;
+
 CREATE TABLE IF NOT EXISTS blog_posts (
   slug TEXT PRIMARY KEY CHECK (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   title TEXT NOT NULL CHECK (length(btrim(title)) > 0),
@@ -671,8 +684,8 @@ CREATE INDEX IF NOT EXISTS creator_articles_user ON creator_articles(user_id, up
 CREATE INDEX IF NOT EXISTS creator_articles_status ON creator_articles(status, published_at DESC);
 ALTER TABLE creator_articles ENABLE ROW LEVEL SECURITY;
 
--- Messages to the team's Discord channel about articles waiting for review (src/lib/article-notices.ts). One row per
--- message, claimed before it is posted. up_to is the submitted_at of the newest article in it (Unix ms).
+-- Posts in the team's Discord forum about articles waiting for review (src/lib/article-notices.ts). One row per
+-- post, claimed before it is sent. up_to is the article's submitted_at (Unix ms).
 CREATE TABLE IF NOT EXISTS article_review_posts (
   up_to BIGINT PRIMARY KEY,
   status TEXT NOT NULL CHECK (status IN ('sending', 'sent', 'failed', 'unknown')),

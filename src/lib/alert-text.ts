@@ -53,10 +53,11 @@ const TEXTS: [prefix: string, text: AlertText][] = [
   ["[cron] alert emails", { area: "emails", title: "Alert emails to you stopped for a moment", help: RETRIED }],
 
   ["[discord roles]", { area: "webhooks", title: "A Discord role wasn't given", help: "Someone asked for the creator or contributor role and it failed. They can ask again." }],
+  ["[discord reports]", { area: "webhooks", title: "A report from Discord didn't reach the moderators", help: "The member was asked to try again. Check that the tickets forum is private and that the bot can see it and create posts there." }],
   ["[discord] webhook stopped working", { area: "webhooks", title: "A creator's Discord channel stopped working", help: "Discord no longer accepts messages there. The creator has to connect it again." }],
   ["[discord] saved webhook", { area: "webhooks", title: "A saved Discord channel can't be read", help: "The stored address can't be decrypted. The creator has to connect it again." }],
   ["[discord] card refused, sent", { area: "webhooks", title: "A Discord message went out as plain text", help: "Discord refused the designed card, so the creator got the simple version." }],
-  ["[discord] article notice", { area: "webhooks", title: "The team's Discord channel wasn't told about an article", help: "An article waits for review. If the message below says \"gone\", the bot can't see the channel or can't write in it.", link: { href: "/admin/articles", label: "See articles" } }],
+  ["[discord] article notice", { area: "webhooks", title: "The team's Discord forum wasn't told about an article", help: "An article waits for review. If the message below says \"gone\", the bot can't see the forum or can't create posts in it.", link: { href: "/admin/articles", label: "See articles" } }],
   ["[discord]", { area: "webhooks", title: "A Discord message wasn't sent", help: "Discord refused a message to a creator's channel or couldn't be reached." }],
   ["[cron] discord", { area: "webhooks", title: "Discord messages stopped for a moment", help: RETRIED }],
   ["[webhook]", { area: "webhooks", title: "A creator's webhook was turned off", help: "Their server failed too many times in a row. It goes on again when the creator sends a test that works." }],
