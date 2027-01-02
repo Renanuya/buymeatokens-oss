@@ -135,6 +135,12 @@ describe("where a visit came from", () => {
     expect(from("https://notebooklm.google.com/").source).toBe("ai");
     expect(from("https://aistudio.google.com/").source).toBe("ai");
     expect(from("https://chatgpt.com/").source).toBe("ai");
+    expect(from("https://grok.com/").source).toBe("ai");
+    expect(from("https://chat.mistral.ai/").source).toBe("ai");
+    expect(from("https://meta.ai/").source).toBe("ai");
+    expect(from("https://poe.com/").source).toBe("ai");
+    expect(from("https://docs.mistral.ai/")).toEqual({ source: "site", detail: "docs.mistral.ai" });
+    expect(from("https://mistral.ai/")).toEqual({ source: "site", detail: "mistral.ai" });
     expect(from("https://buymeatokens.com/blog/x").source).toBe("buymeatokens");
     expect(from("https://WWW.Dev.to/someone/post")).toEqual({ source: "site", detail: "dev.to" });
     // Look-alike domains are other sites, not GitHub.
