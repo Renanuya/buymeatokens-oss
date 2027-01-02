@@ -73,7 +73,7 @@ const HOST_SOURCES: [SourceKey, (host: string) => boolean][] = [
     "search",
     (h) =>
       /^(images\.)?google\.[a-z]{2,3}(\.[a-z]{2})?$/.test(h) ||
-      ["bing.com", "duckduckgo.com", "search.yahoo.com", "ecosia.org", "search.brave.com", "startpage.com", "kagi.com", "baidu.com", "yandex.com", "yandex.ru", "qwant.com"].some(
+      ["bing.com", "duckduckgo.com", "search.yahoo.com", "ecosia.org", "search.brave.com", "startpage.com", "kagi.com", "baidu.com", "yandex.com", "yandex.ru", "qwant.com", "search.naver.com", "search.seznam.cz", "search.yahoo.co.jp", "yandex.com.tr"].some(
         (d) => on(h, d),
       ),
   ],

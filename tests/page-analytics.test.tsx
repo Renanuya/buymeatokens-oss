@@ -123,6 +123,12 @@ describe("where a visit came from", () => {
     expect(from("https://news.ycombinator.com/item?id=1").source).toBe("hackernews");
     expect(from("https://www.google.co.uk/").source).toBe("search");
     expect(from("https://duckduckgo.com/").source).toBe("search");
+    expect(from("https://search.naver.com/").source).toBe("search");
+    expect(from("https://search.seznam.cz/").source).toBe("search");
+    expect(from("https://search.yahoo.co.jp/").source).toBe("search");
+    expect(from("https://yandex.com.tr/").source).toBe("search");
+    expect(from("https://blog.naver.com/")).toEqual({ source: "site", detail: "blog.naver.com" });
+    expect(from("https://news.yahoo.co.jp/")).toEqual({ source: "site", detail: "news.yahoo.co.jp" });
     // Gemini lives on google.com but is an assistant, not a search engine.
     expect(from("https://gemini.google.com/app").source).toBe("ai");
     expect(from("https://www.google.com/search?q=x").source).toBe("search");
