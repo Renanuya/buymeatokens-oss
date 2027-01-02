@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // A click whose request never gets an answer. No DOM here: state is backed by an array, the component is called as a
 // function, and its buttons are pressed through their handlers.
-const slots = vi.hoisted(() => ({ values: [] as unknown[], next: 0, work: [] as Promise<void>[] }));
+const slots = vi.hoisted(() => ({
+  values: [] as unknown[], next: 0, work: [] as Promise<void>[], submit: undefined as ((data: FormData) => void) | undefined,
+}));
 // Called as functions here, components have no context to read the language from.
 vi.mock("#language", async () => {
   const { ENGLISH } = await import("../src/lib/i18n/text");
@@ -20,12 +22,24 @@ vi.mock("react", async (importOriginal) => ({
     return [slots.values[i], (v: unknown) => (slots.values[i] = v)];
   },
   useTransition: () => [false, (job: () => Promise<void>) => slots.work.push(job())],
+  useActionState: (action: (previous: unknown, data: FormData) => Promise<unknown>, initial: unknown) => {
+    const i = slots.next++;
+    if (i >= slots.values.length) slots.values.push(initial);
+    const submit = (data: FormData) => {
+      slots.work.push(action(slots.values[i], data).then((value) => { slots.values[i] = value; }));
+    };
+    slots.submit = submit;
+    return [slots.values[i], submit, false];
+  },
 }));
 
-const actions = vi.hoisted(() => ({ like: vi.fn(), reply: vi.fn(), enable: vi.fn(), disable: vi.fn() }));
+const actions = vi.hoisted(() => ({ like: vi.fn(), reply: vi.fn(), enable: vi.fn(), disable: vi.fn(), report: vi.fn() }));
 vi.mock("../src/app/dashboard/support-actions", () => ({ likeSupportAction: actions.like, replyToSupportAction: actions.reply }));
 vi.mock("../src/app/dashboard/actions", () => ({ enableAlertsAction: actions.enable, disableAlertsAction: actions.disable }));
+vi.mock("../src/app/[username]/report-action", () => ({ reportPageAction: actions.report }));
 
+const { ReportDialog } = await import("../src/app/[username]/report-page");
+const { FormMessage } = await import("../src/components/form-message");
 const { SupportThread } = await import("../src/components/support-thread");
 const { Button } = await import("../src/components/ui/button");
 const { Textarea } = await import("../src/components/ui/field");
@@ -59,6 +73,7 @@ const redirect = Object.assign(new Error("NEXT_REDIRECT"), { digest: "NEXT_REDIR
 beforeEach(() => {
   slots.values = [];
   slots.work = [];
+  slots.submit = undefined;
   vi.resetAllMocks();
 });
 
@@ -134,5 +149,53 @@ describe("Stream alerts", () => {
 
   it("previews the alert as viewers see it, without the options that are off", () => {
     expect(card(true).all.find((e) => e.type === Button && e.props.href)!.props.href).toBe("/alerts/preview?test=1");
+  });
+});
+
+describe("reporting a creator page without a connection", () => {
+  const dialog = () => draw(() => ReportDialog({ username: "maker", name: "Maker", onClose: () => {} }));
+  const message = () => dialog().all.find((e) => e.type === FormMessage)?.props.state;
+  const report = () => {
+    const data = new FormData();
+    data.set("username", "maker");
+    data.set("reason", "other");
+    data.set("details", "This page needs a review.");
+    data.set("email", "reader@example.test");
+    return data;
+  };
+  const submit = (data: FormData) => {
+    dialog();
+    slots.submit!(data);
+  };
+
+  it("keeps the form open after a lost request and allows a retry", async () => {
+    const error = "We couldn't send your report. Please try again in a moment.";
+    actions.report.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce({ message: "sent" });
+    const data = report();
+    submit(data);
+    await settle();
+    expect(message()).toEqual({ error });
+    const form = dialog().all.find((e) => e.type === "form");
+    expect(form?.props.onSubmit).toBeTypeOf("function");
+    expect(form?.props.action).toBeUndefined(); // React must not reset the inputs after a failed action.
+    expect(actions.report).toHaveBeenNthCalledWith(1, {}, data);
+    submit(data);
+    await settle();
+    expect(actions.report).toHaveBeenNthCalledWith(2, { error }, data);
+    expect(dialog().all.find((e) => e.type === "form")).toBeUndefined();
+    expect(dialog().all.some((e) => e.props.children === "Thanks, we got your report.")).toBe(true);
+  });
+
+  it("keeps server validation messages", async () => {
+    actions.report.mockResolvedValueOnce({ error: "Check your email address, or leave it empty." });
+    submit(report());
+    await settle();
+    expect(message()).toEqual({ error: "Check your email address, or leave it empty." });
+  });
+
+  it("lets a Next.js redirect through", async () => {
+    actions.report.mockRejectedValueOnce(redirect);
+    submit(report());
+    await expect(settle()).rejects.toBe(redirect);
   });
 });
