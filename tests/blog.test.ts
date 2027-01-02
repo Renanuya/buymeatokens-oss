@@ -144,4 +144,57 @@ describe("structured data", () => {
     expect(data.mainEntity.description).toBe("Bold link bio");
     expect(data.dateCreated).toBeUndefined();
   });
+
+  it("cleans markdown from the description and keeps underscore names whole", () => {
+    const markdownBio =
+      "**Fast** [viewer](https://example.com) is a tool for pg_stat_viewer " +
+      "and many other things. " +
+      "Another sentence to push the bio past the length limit. ".repeat(10);
+
+    const data = JSON.parse(jsonLdScript(creatorJsonLd({
+      username: "ada",
+      displayName: "Ada",
+      bio: markdownBio,
+      avatarUrl: null,
+      login: "ada",
+      createdAt: 0,
+    })));
+
+    const desc = data.mainEntity.description as string;
+    expect(desc).not.toMatch(/[*[\]()]/);
+    expect(desc).toContain("pg_stat_viewer");
+    expect(desc.length).toBeLessThanOrEqual(300);
+  });
+
+  it("cuts the description at a sentence or whole word", () => {
+    const markdownBio =
+      "**Fast** [viewer](https://example.com) is a tool for pg_stat_viewer " +
+      "and many other things. " +
+      "Another sentence to push the bio past the length limit. ".repeat(10);
+
+    const data = JSON.parse(jsonLdScript(creatorJsonLd({
+      username: "ada",
+      displayName: "Ada",
+      bio: markdownBio,
+      avatarUrl: null,
+      login: "ada",
+      createdAt: 0,
+    })));
+
+    const desc = data.mainEntity.description as string;
+    expect(desc).toMatch(/limit\.$/);
+  });
+
+  it("omits the description for a picture-only bio", () => {
+    const data = JSON.parse(jsonLdScript(creatorJsonLd({
+      username: "ada",
+      displayName: "Ada",
+      bio: "![alt](https://example.com/pic.png)",
+      avatarUrl: null,
+      login: "ada",
+      createdAt: 0,
+    })));
+
+    expect(data.mainEntity.description).toBeUndefined();
+  });
 });

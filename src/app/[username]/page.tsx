@@ -21,6 +21,7 @@ import { shownLook } from "@/lib/users";
 import { clampInt } from "@/lib/validation";
 import { ReportPage } from "./report-page";
 import { VisitBeacon } from "./visit-beacon";
+import { plainText, wordCut } from "@/lib/creator-card";
 
 type Props = {
   params: Promise<{ username: string }>;
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const name = creator.displayName || creator.username;
   const title = t("Buy {name} some AI tokens", { name });
   const description =
-    creator.bio ||
+    wordCut(plainText(creator.bio), 200) ||
     (creator.projectName ? `${t("{name} is building {project}.", { name, project: creator.projectName })} ` : "") +
       t("Support {name} by buying them AI tokens.", { name });
   return {

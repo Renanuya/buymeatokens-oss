@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { accessCopy } from "./access-copy";
 import { appUrl, devLoginEnabled, DISCORD_URL, SOURCE_URL } from "./config";
 import { query, str } from "./db";
+import { plainText, wordCut } from "./creator-card";
 
 // Search and AI-assistant facing facts about buymeatokens. Structured data, llms.txt and the homepage
 // all read from here so the product is described the same way everywhere.
@@ -132,12 +133,7 @@ export function creatorJsonLd(creator: ProfileInput): JsonLd {
   const base = appUrl();
   const url = `${base}/${creator.username}`;
   const name = creator.displayName || creator.username;
-  const plainBio = creator.bio
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/[#*_`>]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 300);
+  const plainBio = wordCut(plainText(creator.bio), 300);
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
