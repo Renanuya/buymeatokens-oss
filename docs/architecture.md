@@ -25,7 +25,8 @@ flowchart LR
   app -->|repo stats, README| ghapi[GitHub API]
   app -->|"Write with AI" drafts| ai[Gemini / Groq]
 
-  vcron[Vercel Cron<br/>daily] -->|/api/cron/reconcile| app
+  vcron[Vercel Cron<br/>daily] -->|04:00 UTC /api/cron/reconcile| app
+  vcron -->|05:00 UTC /api/cron/readme-integrations| app
   pgcron[pg_cron + pg_net<br/>every minute] -->|/api/cron/emails| app
   db --- pgcron
 ```
@@ -61,11 +62,18 @@ src/
     api/
       auth/                  GitHub OAuth and the development login
       alerts/[token]/        stream alerts feed (JSON), read with the creator's secret token
+      avatar/[id]/           the creator's uploaded photo
       badge/[username]/      README badge (SVG)
+      blog/publish/          publish a Markdown blog post and refresh the blog cache
       wall/[username]/       README supporter wall (SVG)
       creators/[username]/   the signed-in creator's payment history (CSV); page visit counting (visit/)
+      csp-report/            collect browser reports of Content Security Policy violations
+      discord/interactions/  handle clicks on the Discord role button
+      discord/verify/        confirm the Discord account and start GitHub verification
+      github/repos/          search the signed-in creator's GitHub repositories
       paypal/ipn/            PayPal payment notifications (validated with PayPal)
       cron/reconcile/        daily check of pending Stripe sessions
+      cron/readme-integrations/  daily check for buymeatokens links in project READMEs
       cron/emails/           minute worker for creator emails
   components/                shared React components
   lib/                       domain logic, with no React; see below
@@ -96,7 +104,7 @@ Key modules in `src/lib`:
 | `setup.ts`, `profile.ts`, `socials.ts`, `validation.ts` | Guided setup, profile fields, reserved usernames |
 | `directory.ts` | Opt-in project directory: fixed category and language lists, word-prefix full-text search on a partial GIN index, 24 per page up to page 20 |
 | `look.ts` | A creator's own look (`users.look`): what may be stored, and the readable colours worked out from it for both themes |
-| `leaderboard.ts` | The leaderboard query: opted-in (`users.leaderboard_opt_in`), not hiding their numbers (`users.hide_support_numbers`), listable (`LISTABLE_SQL` in `seo.ts`), live-mode creators ranked by tokens of confirmed live support over rolling 24h / 7d / 30d / all-time windows, top 50, one grouped query per period served by `donations_paid_at`. Pages revalidate every 5 minutes. It shows only what the creator's page already shows (name, avatar, tokens, supporter count), never dollars. It ranks recorded support, not verified popularity: payers are not verified, so self-support can't be prevented |
+| `leaderboard.ts` | The leaderboard query: opted-in (`users.leaderboard_opt_in`), not hiding their numbers (`users.hide_support_numbers`), listable (`indexableSql()` in `seo.ts`), live-mode creators ranked by tokens of confirmed live support over rolling 24h / 7d / 30d / all-time windows, top 50, one grouped query per period served by `donations_paid_at`. Pages revalidate every 5 minutes. It shows only what the creator's page already shows (name, avatar, tokens, supporter count), never dollars. It ranks recorded support, not verified popularity: payers are not verified, so self-support can't be prevented |
 | `seo.ts` | Structured data and sitemap inputs |
 | `blog.ts`, `blog-store.ts`, `blog-cache.ts` | Blog format, the `blog_posts` table, and the 5-minute cache the pages read, refreshed when a post is published |
 | `articles.ts`, `article-rules.ts` | Articles by creators: drafts, the review queue at `/admin/articles`, and what is public. Only an admin can publish, and a published article goes back to a draft before it can be edited, so nothing unread is ever online. A published article is what gives the Writer badge |
@@ -127,6 +135,7 @@ These rules are part of a public promise, so changes to them need an [ADR](adr/)
 
 - Production runs on Vercel and the database on Supabase. A merge to `main` deploys by itself
   once CI passes. See [maintainers/releasing.md](maintainers/releasing.md).
-- Vercel Cron calls `/api/cron/reconcile` daily, authenticated with `CRON_SECRET`.
+- Vercel Cron calls `/api/cron/reconcile` at 04:00 UTC and `/api/cron/readme-integrations` at 05:00 UTC
+  every day. Both use `CRON_SECRET`.
 - Supabase `pg_cron` + `pg_net` call `/api/cron/emails` every minute with `EMAIL_CRON_SECRET`. That secret lives in
   Supabase Vault, not in the cron command.
