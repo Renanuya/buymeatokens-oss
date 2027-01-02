@@ -96,6 +96,19 @@ describe("compactNumber", () => {
 });
 
 describe("shortName", () => {
+  it("skips a title only when a name follows", () => {
+    for (const title of ["Dr.", "Prof", "MR.", "Mrs", "ms."]) {
+      expect(shortName(`${title} Ada Lovelace`)).toBe("Ada");
+    }
+    expect(shortName("Dr")).toBe("Dr");
+    expect(shortName("Drake Smith")).toBe("Drake");
+  });
+
+  it("drops a trailing comma from the chosen word", () => {
+    expect(shortName("Ada, PhD")).toBe("Ada");
+    expect(shortName("Dr. Ada, PhD")).toBe("Ada");
+  });
+
   it("takes the first word, but keeps a name that starts with an article whole", () => {
     expect(shortName(" Ada  Lovelace ")).toBe("Ada");
     expect(shortName("The Octocat")).toBe("The Octocat");
