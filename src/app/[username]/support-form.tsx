@@ -35,6 +35,7 @@ export function SupportForm({
   paypalEnabled,
   usdcAddress,
   disabledReason,
+  amounts = SUPPORT_BUNDLES,
   preview = false,
 }: {
   username: string;
@@ -44,6 +45,8 @@ export function SupportForm({
   paypalEnabled: boolean;
   usdcAddress: string | null;
   disabledReason: string | null;
+  /** The amounts to pick from, in millions of tokens; the first is picked to start with. */
+  amounts?: readonly number[];
   /** The page editor's preview: everything works except paying. */
   preview?: boolean;
 }) {
@@ -54,7 +57,8 @@ export function SupportForm({
   // While USDC is paused, creators who connected a wallet still show it, but it can't be picked.
   const usdcPaused = USDC_PAUSED && Boolean(usdcAddress);
   const methods = shown.filter((m) => m !== "usdc" || !usdcPaused);
-  const [preset, setPreset] = useState<number>(SUPPORT_BUNDLES[0]);
+  // Which of the amounts, not how much: in the page editor the creator can change them while this is open.
+  const [preset, setPreset] = useState(0);
   const [custom, setCustom] = useState("");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
@@ -63,7 +67,7 @@ export function SupportForm({
 
   const errorId = useId();
   // null while the custom field holds something that isn't a whole amount in range; nothing can be paid then.
-  const units = custom ? parseCustomUnits(custom) : preset;
+  const units = custom ? parseCustomUnits(custom) : amounts[preset];
   const amountCents = supportCents(units ?? 0);
   const amountError = units === null;
   const supportLabel = units === null ? t("Support") : t("Support with {amount}", { amount: formatUsd(amountCents) });
@@ -108,8 +112,8 @@ export function SupportForm({
       </div>
 
       <div role="group" aria-label={t("How many AI tokens")} className="mt-6 grid grid-cols-4 gap-2 big-text:grid-cols-2">
-        {SUPPORT_BUNDLES.map((n) => {
-          const active = !custom && preset === n;
+        {amounts.map((n, i) => {
+          const active = !custom && preset === i;
           return (
             <button
               key={n}
@@ -117,12 +121,12 @@ export function SupportForm({
               data-units={n}
               aria-pressed={active}
               onClick={() => {
-                setPreset(n);
+                setPreset(i);
                 setCustom("");
               }}
               className={bundleTile("regular", active)}
             >
-              <span className="font-display text-lg font-semibold leading-none tracking-heading text-ink">{n}M</span>
+              <span className="font-display text-lg font-semibold leading-none tracking-heading text-ink max-xs:text-base">{n}M</span>
               <span className={`mt-1 text-sm font-medium ${active ? "text-selected-text" : "text-muted"}`}>
                 {formatUsd(supportCents(n))}
               </span>

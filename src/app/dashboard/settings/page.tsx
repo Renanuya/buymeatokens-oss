@@ -27,7 +27,7 @@ export const metadata: Metadata = { title: "Page" };
 
 /**
  * The Page tab: the creator's real page, edited where each part sits (src/app/dashboard/settings/page-editor.tsx),
- * with its look above it and the settings that aren't on the page (its address, the directory listing and the support numbers) under it. Payments and the account have
+ * with its look above it and the settings that aren't on the page (its address, the directory listing, the support amounts and the support numbers) under it. Payments and the account have
  * their own tabs.
  */
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -77,6 +77,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               // A wallet still counts while USDC is paused, as in indexableSql().
               ready: (hasPaymentMethod(user) || user.usdcAddress !== null) && Boolean(user.projectName?.trim() || user.bio.trim()),
             }}
+            amounts={page.amounts}
             supportNumbers={{ shown: !user.hideNumbers, supporters: stats.supporters, units: stats.units }}
           />
           <p className="text-note text-muted">

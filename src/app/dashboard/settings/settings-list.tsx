@@ -3,13 +3,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { SolidGlyph, type SolidGlyphName } from "@/components/glyph";
 import styles from "@/components/payment-feedback.module.css";
-import { formatTokens } from "@/lib/format";
+import { formatTokens, formatUsd } from "@/lib/format";
+import { supportCents } from "@/lib/pricing";
 import { DirectoryCard } from "./directory-card";
 import { HandleCard } from "./handle-card";
 import { LookCard } from "./look-card";
 import { LookIntro, LookLocked } from "./look-premium";
 import { lookIntroSeenAction } from "../actions";
 import { useLook } from "./preview-scope";
+import { SupportAmountsCard } from "./support-amounts-card";
 import { SupportNumbersCard } from "./support-numbers-card";
 import { IconTile } from "@/components/ui/icon-tile";
 import { Card } from "@/components/ui/card";
@@ -28,11 +30,11 @@ type DirectoryPick = { listed: boolean; category: string; language: string };
 type SupportNumbers = { shown: boolean; supporters: number; units: number };
 type Directory = { initial: DirectoryPick; ready: boolean; categories: string[]; languages: string[] };
 
-// /dashboard/settings#look, #address, #directory and #support-numbers open their row; the page's own parts are opened by the page editor.
-const ROW_IDS = ["look", "address", "directory", "support-numbers"] as const;
+// /dashboard/settings#look, #address, #directory, #support-amounts and #support-numbers open their row; the page's own parts are opened by the page editor.
+const ROW_IDS = ["look", "address", "directory", "support-amounts", "support-numbers"] as const;
 type RowId = (typeof ROW_IDS)[number];
 const LOOK_ROWS: readonly RowId[] = ["look"];
-const LIST_ROWS: readonly RowId[] = ["address", "directory", "support-numbers"];
+const LIST_ROWS: readonly RowId[] = ["address", "directory", "support-amounts", "support-numbers"];
 const isRowId = (value: string): value is RowId => (ROW_IDS as readonly string[]).includes(value);
 
 function Tile({ icon }: { icon: SolidGlyphName }) {
@@ -171,8 +173,14 @@ export function LookSettings({ premium, introSeen, off }: {
   );
 }
 
-/** What isn't edited on the page itself: its address, the project directory and the support numbers, as lines of one card, each opening under itself. */
-export function PageSettings({ address, directory, supportNumbers }: { address: Address; directory: Directory; supportNumbers: SupportNumbers }) {
+/** What isn't edited on the page itself: its address, the project directory, the support amounts and the support numbers, as lines of one card, each opening under itself. */
+export function PageSettings({ address, directory, amounts, supportNumbers }: {
+  address: Address;
+  directory: Directory;
+  /** The three amounts on the support card, in millions of tokens. */
+  amounts: number[];
+  supportNumbers: SupportNumbers;
+}) {
   const { open, toggle } = useOpenRow(LIST_ROWS);
   const [listing, setListing] = useState(directory.initial);
   const [numbersShown, setNumbersShown] = useState(supportNumbers.shown);
@@ -191,6 +199,16 @@ export function PageSettings({ address, directory, supportNumbers }: { address: 
         onToggle={toggle("directory")}
       >
         {() => <DirectoryCard {...directory} initial={listing} onChange={setListing} />}
+      </Row>
+      <Row
+        id="support-amounts"
+        icon="token"
+        title="Support amounts"
+        summary={amounts.map((n) => formatUsd(supportCents(n))).join(" · ")}
+        open={open === "support-amounts"}
+        onToggle={toggle("support-amounts")}
+      >
+        {() => <SupportAmountsCard initial={amounts} />}
       </Row>
       <Row
         id="support-numbers"

@@ -52,6 +52,8 @@ export type CreatorPageModel = {
   stats: { units: number; supporters: number };
   /** The creator hides the supporter count and every token amount, the goal's progress included. */
   hideNumbers: boolean;
+  /** The amounts on the support card, in millions of tokens; the first is picked to start with. */
+  amounts: number[];
   repo: RepoStats | null;
   supporters: PageSupporter[];
   payments: { cardEnabled: boolean; paypalEnabled: boolean; usdcAddress: string | null; disabledReason: string | null };
@@ -140,6 +142,7 @@ export function CreatorPageBody({
           paypalEnabled={page.payments.paypalEnabled}
           usdcAddress={page.payments.usdcAddress}
           disabledReason={page.payments.disabledReason}
+          amounts={page.amounts}
           preview={preview}
         />,
         180,

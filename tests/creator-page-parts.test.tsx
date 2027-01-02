@@ -61,6 +61,7 @@ const PAGE: CreatorPageModel = {
   articles: [],
   stats: { units: 0, supporters: 0 },
   hideNumbers: false,
+  amounts: [5, 10, 25],
   repo: null,
   supporters: [],
   payments: { cardEnabled: true, paypalEnabled: false, usdcAddress: null, disabledReason: null },
