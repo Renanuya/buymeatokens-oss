@@ -12,6 +12,7 @@ import { requireCreator } from "@/lib/session";
 import { StripeApiError, canReadRefunds, keyMode, verifyRestrictedKey } from "@/lib/stripe";
 import { hasPremium } from "@/lib/billing";
 import { parseLook, type Look } from "@/lib/look";
+import { MAX_SUPPORT_UNITS, SUPPORT_BUNDLES, parseSupportAmounts } from "@/lib/pricing";
 import { BASE, isEvmAddress } from "@/lib/usdc";
 import { USDC_PAUSED, USDC_PAUSED_REASON } from "@/lib/usdc-status";
 import { isEmail } from "@/lib/paypal";
@@ -28,6 +29,7 @@ import {
   setLook,
   setPaypalEmail,
   setStripeKey,
+  setSupportAmounts,
   setUsdcAddress,
   updateProfile,
   usernameHeld,
@@ -91,6 +93,18 @@ export async function setSupportNumbersAction(show: boolean): Promise<{ ok: bool
   await setHideNumbers(user.id, !show);
   refresh(user.username);
   return { ok: true };
+}
+
+/** Saves the three amounts on the creator's support card, as typed. Null brings the site's own back. Answers with what the card now shows. */
+export async function setSupportAmountsAction(input: string[] | null): Promise<{ amounts: number[] } | { error: string }> {
+  const user = await requireCreator();
+  const amounts = input === null ? [...SUPPORT_BUNDLES] : parseSupportAmounts(input);
+  if (!amounts) return { error: `Enter three different whole amounts from $1 to $${MAX_SUPPORT_UNITS}.` };
+  assertConsent(user);
+  // The site's own amounts aren't a pick, so a page that shows them follows if they ever change.
+  await setSupportAmounts(user.id, amounts.join() === SUPPORT_BUNDLES.join() ? null : amounts);
+  refresh(user.username);
+  return { amounts };
 }
 
 /** Saves the look of the creator's page, a premium feature. Null brings the site's own back, which anyone may. Answers with what was saved, without anything invalid. */

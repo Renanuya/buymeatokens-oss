@@ -12,7 +12,7 @@ export const PRODUCT_IMAGE = "/images/creator-support-preview.webp";
 
 export const SITE_SUMMARY =
   "Buy Me a Tokens (buymeatokens) is an open-source support platform for developers and makers: supporters send them AI tokens " +
-  "(5M, 10M or 25M, at 1M tokens = $1) to help cover the AI tools behind their work. Payments go directly to the " +
+  "(usually 5M, 10M or 25M, at 1M tokens = $1) to help cover the AI tools behind their work. Payments go directly to the " +
   "creator's own Stripe or PayPal account, and buymeatokens takes a 0% platform commission.";
 
 /** For addresses with nothing behind them: no "index, follow" and no canonical link beside Next's own noindex. */
@@ -27,7 +27,7 @@ export function siteFacts(): string[] {
   const copy = accessCopy();
   return [
     "Creators sign in with GitHub, pick a page name (buymeatokens.com/<name>) and connect Stripe or PayPal. USDC on Base is inactive for now.",
-    "Supporters choose 5M, 10M or 25M AI tokens or any amount; every page uses the same rate, 1M AI tokens = $1.",
+    "Supporters choose one of three amounts (5M, 10M and 25M AI tokens unless the creator sets others) or any amount; every page uses the same rate, 1M AI tokens = $1.",
     "Money goes straight to the creator. buymeatokens never holds funds and takes 0% platform commission; payment provider and network fees still apply.",
     "Tokens are a unit of thanks: the creator receives money to spend on their own AI tools. buymeatokens does not sell or issue AI provider credits.",
     "Every page comes with a README badge that shows a live count of the tokens the community has bought.",

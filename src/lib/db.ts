@@ -489,6 +489,9 @@ CREATE INDEX IF NOT EXISTS users_directory_search ON users USING GIN (to_tsvecto
 ALTER TABLE users ADD COLUMN IF NOT EXISTS leaderboard_opt_in BOOLEAN NOT NULL DEFAULT false;
 -- Set on the Page tab: how many supporters there are and how many tokens they sent is left out of everything public.
 ALTER TABLE users ADD COLUMN IF NOT EXISTS hide_support_numbers BOOLEAN NOT NULL DEFAULT false;
+-- The three amounts the creator picked for their support card, in millions of tokens ("5,50,100"), or NULL for the
+-- site's (SUPPORT_BUNDLES in src/lib/pricing.ts).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS support_amounts TEXT;
 -- The creator's own look for their page (src/lib/look.ts): a JSON object of what they changed, or NULL for the site's.
 -- look_off_at (Unix ms) is when an admin switched it off; what the creator picked stays. look_intro_at (Unix ms) is when
 -- they were told that it is a premium feature.

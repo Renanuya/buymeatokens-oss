@@ -15,6 +15,8 @@ this thank you is for you too.
 
 ### Added
 
+- **Your own support amounts.** Under *Page → Support amounts* creators choose the three amounts supporters see first, from $1
+  to $500. Pages keep $5, $10 and $25 until then, and supporters can still type any other amount.
 - **Articles save themselves.** What a creator writes is kept as a draft a few seconds after they type, and when they leave
   the page. If saving fails, the editor says so and asks before they leave.
 - **Anyone can correct a translation.** There is a form for it on GitHub, and a guide for changing a text in the browser without

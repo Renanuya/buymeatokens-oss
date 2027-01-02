@@ -4,6 +4,7 @@ import { EARLY_SUPPORTERS, earlyAccessOpen } from "./config";
 import { SETUP_STEPS } from "./setup";
 import { validateProjectName, type GoalPeriod } from "./profile";
 import { parseLook, type Look } from "./look";
+import { parseSupportAmounts } from "./pricing";
 import { parseSocials, type Socials } from "./socials";
 import { USDC_PAUSED } from "./usdc-status";
 
@@ -60,6 +61,8 @@ export type User = {
   leaderboardOptIn: boolean;
   /** Whether the public sees neither the supporter count nor any token amount: page, preview, badge, wall. Off by default. */
   hideNumbers: boolean;
+  /** The three amounts they picked for their support card, in millions of tokens, or null for the site's. */
+  supportAmounts: number[] | null;
   /** The look the creator picked for their page, or null for the site's (src/lib/look.ts). Show visitors shownLook(). */
   look: Look | null;
   /** When an admin switched the creator's look off (Unix ms), or null. */
@@ -115,6 +118,7 @@ function mapUser(r: Row): User {
     projectLanguage: str(r.project_language),
     leaderboardOptIn: r.leaderboard_opt_in === true,
     hideNumbers: r.hide_support_numbers === true,
+    supportAmounts: parseSupportAmounts(str(r.support_amounts)?.split(",")),
     look: parseLook(r.look),
     lookOffAt: num(r.look_off_at),
     lookIntroAt: num(r.look_intro_at),
@@ -464,6 +468,11 @@ export async function setLeaderboardOptIn(id: string, on: boolean) {
 
 export async function setHideNumbers(id: string, hide: boolean) {
   await run("UPDATE users SET hide_support_numbers = (?::int = 1) WHERE id = ?", [hide ? 1 : 0, id]);
+}
+
+/** Null brings the site's own amounts back. */
+export async function setSupportAmounts(id: string, amounts: number[] | null) {
+  await run("UPDATE users SET support_amounts = ?::text WHERE id = ?", [amounts && amounts.join(","), id]);
 }
 
 /** Null brings the site's own look back. */

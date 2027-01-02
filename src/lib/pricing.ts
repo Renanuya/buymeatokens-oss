@@ -5,7 +5,7 @@
 /** Cents per 1M AI tokens. */
 export const TOKEN_PRICE_CENTS = 100;
 
-/** The amounts on a creator's page, in millions of tokens; the first is picked to start with. */
+/** The amounts on a creator's page until they pick their own, in millions of tokens; the first is picked to start with. */
 export const SUPPORT_BUNDLES = [5, 10, 25] as const;
 
 /** The most one support can be, in millions of tokens (so $500). Checked again on the server. */
@@ -26,6 +26,17 @@ export function parseCustomUnits(input: string): number | null {
   if (!/^\d+$/.test(text)) return null;
   const units = Number(text);
   return units >= 1 && units <= MAX_SUPPORT_UNITS ? units : null;
+}
+
+/**
+ * The amounts a creator picked for their page, smallest first, or null when they aren't three different amounts
+ * someone can pay. Takes what was typed as well as what is saved.
+ */
+export function parseSupportAmounts(input: unknown): number[] | null {
+  if (!Array.isArray(input) || input.length !== SUPPORT_BUNDLES.length) return null;
+  const amounts = input.map((value) => parseCustomUnits(String(value)));
+  if (!amounts.every((n) => n !== null) || new Set(amounts).size !== amounts.length) return null;
+  return amounts.sort((a, b) => a - b);
 }
 
 /** Tokens, in millions, for an amount paid. At least 1M, since payments under $1 aren't counted. */

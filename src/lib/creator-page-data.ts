@@ -7,6 +7,7 @@ import { repoStats } from "./github";
 import { reportError } from "./ops";
 import { pageMode } from "./page-mode";
 import { ENGLISH, type T } from "./i18n/text";
+import { SUPPORT_BUNDLES } from "./pricing";
 import { githubRepo } from "./profile";
 import { USDC_PAUSED_REASON } from "./usdc-status";
 import { hasPaymentMethod, type User } from "./users";
@@ -50,6 +51,7 @@ export async function loadCreatorPage(creator: User, supporters = SUPPORTERS_SHO
     articles,
     stats: { units: stats.units, supporters: stats.supporters },
     hideNumbers: creator.hideNumbers,
+    amounts: creator.supportAmounts ?? [...SUPPORT_BUNDLES],
     repo: repoInfo,
     supporters: recent.map((d) => ({
       id: d.id,
