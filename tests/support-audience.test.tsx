@@ -75,6 +75,14 @@ describe("support left without a name", () => {
   });
 });
 
+describe("support time", () => {
+  it("marks the relative time up with the exact UTC date and time", () => {
+    const at = Date.UTC(2026, 11, 24, 15, 5);
+    const html = renderToStaticMarkup(<SupportItem name="Ada" units={3} message="Hi" at={at} />);
+    expect(html).toContain('<time dateTime="2026-12-24T15:05:00.000Z" title="Dec 24, 2026, 3:05 PM UTC">');
+  });
+});
+
 describe("audience disclosure", () => {
   const form = renderToStaticMarkup(
     <SupportForm username="demo" displayName="Ada Lovelace" avatarUrl={null} cardEnabled paypalEnabled={false} usdcAddress={null} disabledReason={null} />,
