@@ -96,6 +96,12 @@ describe("validateUsername", () => {
 });
 
 describe("suggestUsername", () => {
+  it("drops a dash at the 30-character cutoff", () => {
+    const prefix = "a".repeat(29);
+    expect(suggestUsername(`${prefix}-more`)).toBe(prefix);
+    expect(suggestUsername(`${prefix}b-more`)).toBe(`${prefix}b`);
+  });
+
   it("never suggests a name the claim would refuse", () => {
     expect(suggestUsername("OpenAI")).toBe("");
     expect(suggestUsername("ataturk")).toBe("");

@@ -28,8 +28,9 @@ export function suggestUsername(login: string | null): string {
     .toLowerCase()
     .replace(/[^a-z0-9-]/g, "-")
     .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 30);
+    .replace(/^-/, "")
+    .slice(0, 30)
+    .replace(/-$/, "");
   // Never suggest a name the claim would refuse.
   return validateUsername(cleaned) === null ? cleaned : "";
 }
