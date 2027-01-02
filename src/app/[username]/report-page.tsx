@@ -1,8 +1,9 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
 import { useT } from "#language";
-import { FormMessage } from "@/components/form-message";
+import { FormMessage, type ActionState } from "@/components/form-message";
 import { SolidGlyph } from "@/components/glyph";
 import { Button, Working } from "@/components/ui/button";
 import { Dialog, DIALOG_BODY, DialogActions } from "@/components/ui/dialog";
@@ -48,7 +49,14 @@ export function ReportPage({ username, name }: { username: string; name: string 
 export function ReportDialog({ username, name, onClose }: { username: string; name: string; onClose: () => void }) {
   const t = useT();
   const id = useId();
-  const [state, action, pending] = useActionState(reportPageAction, {});
+  const [state, action, pending] = useActionState(async (previous: ActionState, data: FormData): Promise<ActionState> => {
+    try {
+      return await reportPageAction(previous, data);
+    } catch (error) {
+      unstable_rethrow(error);
+      return { error: t("We couldn't send your report. Please try again in a moment.") };
+    }
+  }, {});
   const [reason, setReason] = useState("");
   const done = useRef<HTMLHeadingElement>(null);
   const sent = Boolean(state.message);
