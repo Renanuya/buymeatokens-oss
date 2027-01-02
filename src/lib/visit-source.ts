@@ -65,7 +65,7 @@ const HOST_SOURCES: [SourceKey, (host: string) => boolean][] = [
   [
     "ai",
     (h) =>
-      ["chatgpt.com", "chat.openai.com", "perplexity.ai", "claude.ai", "gemini.google.com", "notebooklm.google.com", "aistudio.google.com", "copilot.microsoft.com", "chat.deepseek.com", "phind.com", "you.com"].some(
+      ["chatgpt.com", "chat.openai.com", "perplexity.ai", "claude.ai", "gemini.google.com", "notebooklm.google.com", "aistudio.google.com", "copilot.microsoft.com", "chat.deepseek.com", "phind.com", "you.com", "grok.com", "chat.mistral.ai", "meta.ai", "poe.com"].some(
         (d) => on(h, d),
       ),
   ],
