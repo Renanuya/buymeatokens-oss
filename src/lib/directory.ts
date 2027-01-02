@@ -8,7 +8,7 @@ import { pageModeSql } from "./page-mode";
 import { indexableSql } from "./seo";
 
 export const CATEGORIES = ["Developer tools", "AI & ML", "Web", "Mobile", "Data", "Infrastructure", "Security", "Games", "Education", "Other"];
-export const LANGUAGES = ["TypeScript", "JavaScript", "Python", "Go", "Rust", "Java", "Kotlin", "Swift", "C", "C++", "C#", "PHP", "Ruby", "Other"];
+export const LANGUAGES = ["TypeScript", "JavaScript", "Python", "Go", "Rust", "Java", "Kotlin", "Swift", "C", "C++", "C#", "PHP", "Ruby", "Dart", "Elixir", "Lua", "Scala", "Shell", "Zig", "Other"];
 
 export const PAGE_SIZE = 24;
 /** Offset paging is cheap up to here (480 rows); deeper results are reached by searching more precisely. */

@@ -206,6 +206,14 @@ describe("filters", () => {
     expect(languageFromGitHub("Jupyter Notebook")).toBe("Other");
     expect(languageFromGitHub(null)).toBe("");
   });
+
+  it("lists the languages GitHub reports for Dart, Elixir, Lua, Scala, Shell and Zig, not as Other", () => {
+    for (const language of ["Dart", "Elixir", "Lua", "Scala", "Shell", "Zig"]) {
+      expect(LANGUAGES).toContain(language);
+      expect(languageFromGitHub(language)).toBe(language);
+    }
+    expect(LANGUAGES.at(-1)).toBe("Other");
+  });
 });
 
 describe("ordering and pages", () => {
