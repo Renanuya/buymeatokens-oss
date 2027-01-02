@@ -1,5 +1,6 @@
 import { pruneCheckoutLimits } from "@/lib/checkout-limit";
 import { safeEqual } from "@/lib/crypto";
+import { pruneDiscordReports } from "@/lib/discord-reports";
 import { pruneUnpaidDonations } from "@/lib/donations";
 import { pruneVisitorMarks } from "@/lib/page-visits";
 import { syncAll, syncRefunds } from "@/lib/reconcile";
@@ -29,6 +30,7 @@ export async function GET(req: Request) {
   const started = Date.now();
   await pruneVisitorMarks().catch((error) => reportError("[cron] visitor marks", error));
   await pruneOpsEvents().catch((error) => reportError("[cron] prune alerts", error));
+  await pruneDiscordReports().catch((error) => reportError("[cron] prune discord reports", error));
   await pruneWebhookDeliveries().catch((error) => reportError("[cron] prune webhooks", error));
   await pruneReleasedUsernames().catch((error) => reportError("[cron] prune released names", error));
   await pruneCheckoutLimits().catch((error) => reportError("[cron] prune checkout limits", error));

@@ -2,26 +2,27 @@ import { adminAuthIds } from "./access";
 import { appUrl } from "./config";
 import { deliverOnce } from "./creator-emails";
 import { num, query } from "./db";
-import { postAsBot, reviewCard } from "./discord";
-import { DISCORD_REVIEW_CHANNEL_ID } from "./discord-roles";
+import { openForumPost, reviewCard } from "./discord";
+import { DISCORD_ARTICLES_FORUM_ID } from "./discord-roles";
 import { emailConfigured, liveEmailEnabled } from "./email";
 import { detailRows, mailButton, mailText, renderMail } from "./email-layout";
 import { formatDate } from "./format";
 import { recordOpsEvent } from "./ops";
 
-// Tells the team that articles wait for review: an email to every admin and a message in the team's Discord channel,
-// sent by the minute worker. Each of them gets at most one message per BATCH_MS, with everything sent for review since
-// the last one, so nobody can fill an inbox by sending the same article again and again.
+// Tells the team that articles wait for review: an email to every admin and a post per article in the team's Discord
+// forum, sent by the minute worker. An admin gets at most one email per BATCH_MS, with everything sent for review since
+// the last one, and the forum is filled at most as often, so nobody can flood either by sending the same article again
+// and again.
 //
-// What was announced is remembered as the submitted_at of the newest article in a message. That number is also the
-// message's claim, so overlapping workers can't send it twice.
+// What was announced is remembered as the submitted_at of the (newest) article in an email or post. That number is also
+// its claim, so overlapping workers can't send it twice.
 
 export const BATCH_MS = 10 * 60 * 1000;
 /** An article taken back right away tells nobody. It also keeps one from slipping in behind a newer one. */
 export const SETTLE_MS = 60 * 1000;
 const MAX_ATTEMPTS = 3;
-/** The channel's refusals are mostly a missing permission, which takes a person to fix. */
-const CHANNEL_RETRY_MS = 60 * 60 * 1000;
+/** The forum's refusals are mostly a missing permission, which takes a person to fix. */
+const FORUM_RETRY_MS = 60 * 60 * 1000;
 const TEMPLATE = "article-review-v1:";
 const LISTED = 10;
 
@@ -75,26 +76,31 @@ async function emailAdmin(admin: { id: string; email: string }, now: number) {
   return result;
 }
 
-async function postToChannel(now: number) {
+/** Opens a post per article, oldest first. It stops at a refusal, so the articles after it can't hide the one that failed. */
+async function postToForum(now: number, deadline: number) {
   if (!process.env.DISCORD_BOT_TOKEN) return "none";
   const last = (await query("SELECT MAX(up_to) AS up_to, MAX(attempted_at) AS at FROM article_review_posts WHERE status <> 'failed'")).rows[0];
   if ((num(last?.at) ?? 0) > now - BATCH_MS) return "none";
   const articles = await waitingSince(num(last?.up_to) ?? 0, now);
-  if (!articles.length) return "none";
-  const upTo = newest(articles);
-  const claim = await query(
-    `INSERT INTO article_review_posts (up_to, status, attempted_at) VALUES (?, 'sending', ?)
-     ON CONFLICT (up_to) DO UPDATE SET status = 'sending', attempted_at = excluded.attempted_at, attempt_count = article_review_posts.attempt_count + 1
-     WHERE article_review_posts.status = 'failed' AND article_review_posts.attempt_count < ? AND article_review_posts.retry_at <= ?
-     RETURNING up_to`,
-    [upTo, now, MAX_ATTEMPTS, now],
-  );
-  if (!claim.rows.length) return "skipped";
-  const outcome = await postAsBot(DISCORD_REVIEW_CHANNEL_ID, reviewCard(articles, reviewUrl()));
-  const status = outcome.status === "sent" || outcome.status === "unknown" ? outcome.status : "failed";
-  const wait = outcome.status === "rate_limited" ? outcome.retryAfterMs : CHANNEL_RETRY_MS;
-  await query("UPDATE article_review_posts SET status = ?, retry_at = ? WHERE up_to = ?", [status, status === "failed" ? now + wait : null, upTo]);
-  if (status !== "sent") await recordOpsEvent("[discord] article notice not sent", [`status ${outcome.status}`]);
+  let status = "none";
+  for (const article of articles.slice(0, LISTED)) {
+    if (Date.now() >= deadline) break;
+    const claim = await query(
+      `INSERT INTO article_review_posts (up_to, status, attempted_at) VALUES (?, 'sending', ?)
+       ON CONFLICT (up_to) DO UPDATE SET status = 'sending', attempted_at = excluded.attempted_at, attempt_count = article_review_posts.attempt_count + 1
+       WHERE article_review_posts.status = 'failed' AND article_review_posts.attempt_count < ? AND article_review_posts.retry_at <= ?
+       RETURNING up_to`,
+      // Each further article waiting gives the first one new attempts.
+      [article.submittedAt, now, MAX_ATTEMPTS * articles.length, now],
+    );
+    if (!claim.rows.length) return status === "none" ? "skipped" : status;
+    const outcome = await openForumPost(DISCORD_ARTICLES_FORUM_ID, `Article by ${article.author}`, reviewCard(article, reviewUrl()));
+    status = outcome.status === "sent" || outcome.status === "unknown" ? outcome.status : "failed";
+    const wait = outcome.status === "rate_limited" ? outcome.retryAfterMs : FORUM_RETRY_MS;
+    await query("UPDATE article_review_posts SET status = ?, retry_at = ? WHERE up_to = ?", [status, status === "failed" ? now + wait : null, article.submittedAt]);
+    if (status !== "sent") await recordOpsEvent("[discord] article notice not sent", [`status ${outcome.status}`]);
+    if (status === "failed") break;
+  }
   return status;
 }
 
@@ -102,7 +108,7 @@ async function postToChannel(now: number) {
 export async function processArticleNotices(deadline = Infinity): Promise<{ discord: string; emails: string[] }> {
   const result = { discord: "none", emails: [] as string[] };
   if (!liveEmailEnabled()) return result;
-  if (Date.now() < deadline) result.discord = await postToChannel(Date.now());
+  if (Date.now() < deadline) result.discord = await postToForum(Date.now(), deadline);
   const ids = adminAuthIds();
   if (!ids.length || !emailConfigured()) return result;
   const admins = await query(`SELECT id, email FROM users WHERE auth_id IN (${ids.map(() => "?").join(", ")}) AND NULLIF(email, '') IS NOT NULL ORDER BY id`, ids);

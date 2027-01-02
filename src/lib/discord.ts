@@ -225,16 +225,51 @@ export function discordCard(items: DiscordItem[], pageUrl: string, kind: Discord
   };
 }
 
-/** For the team's own channel: who sent an article for review and when. Not the title: nobody has read it yet. */
-export function reviewCard(articles: { author: string; submittedAt: number }[], reviewUrl: string) {
+/** For the team's own forum: who sent an article for review and when. Not the title: nobody has read it yet. */
+export function reviewCard(article: { author: string; submittedAt: number }, reviewUrl: string) {
   const button = linkButton(reviewUrl, "Review");
-  const more = articles.length - LISTED;
   return {
     components: [{ type: 17, components: [
-      textDisplay(`## ${articles.length === 1 ? "An article is" : `${articles.length} articles are`} waiting for review`),
+      textDisplay("## An article is waiting for review"),
       divider(),
-      ...articles.slice(0, LISTED).map((a, i) => textDisplay(`${i + 1}\\. By **${discordText(a.author, NAME_MAX, ESCAPED_NAME_MAX)}**\n-# ${discordTime(a.submittedAt)}`)),
-      ...(more > 0 ? [textDisplay(`…and ${more} more`)] : []),
+      textDisplay(`By **${discordText(article.author, NAME_MAX, ESCAPED_NAME_MAX)}**\n-# ${discordTime(article.submittedAt)}`),
+      ...(button ? [button] : []),
+    ] }],
+    allowed_mentions: { parse: [] as string[] },
+    flags: IS_COMPONENTS_V2 | 4,
+  };
+}
+
+export type DiscordReport = {
+  /** The reported member, or the author of the reported message. */
+  user: { id: string; name: string };
+  message: { id: string; channelId: string; text: string; attachments: number } | null;
+  /** The Discord id of the member who reported. */
+  reporter: string;
+  reason: string;
+};
+
+const REPORT_TEXT_MAX = 1000;
+const REPORT_ESCAPED_MAX = 1400;
+
+/** For the moderators: what a member reported. Ids become names in Discord; what people typed stays inert. */
+export function discordReportCard({ user, message, reporter, reason }: DiscordReport, guildId: string) {
+  const quote = (text: string) => `> ${discordText(text, REPORT_TEXT_MAX, REPORT_ESCAPED_MAX)}`;
+  const button = message && linkButton(`https://discord.com/channels/${guildId}/${message.channelId}/${message.id}`, "Open the message");
+  const files = message?.attachments ? `-# ${message.attachments} ${message.attachments === 1 ? "attachment" : "attachments"}` : null;
+  const name = discordText(user.name, NAME_MAX, ESCAPED_NAME_MAX);
+  return {
+    components: [{ type: 17, components: [
+      textDisplay(message ? "## Reported message" : "## Reported user"),
+      textDisplay([
+        `**${message ? "Author" : "User"}:** <@${user.id}>${name ? ` (${name})` : ""}`,
+        ...(message ? [`**Channel:** <#${message.channelId}>`] : []),
+        `**Reported by:** <@${reporter}>`,
+      ].join("\n")),
+      divider(),
+      ...(message ? [textDisplay(["**Message**", message.text.trim() ? quote(message.text) : "> (no text)", ...(files ? [files] : [])].join("\n"))] : []),
+      textDisplay(reason.trim() ? `**Reason**\n${quote(reason)}` : "**Reason**\n> (none given)"),
+      textDisplay("-# The members involved don't see what you write here."),
       ...(button ? [button] : []),
     ] }],
     allowed_mentions: { parse: [] as string[] },
@@ -293,20 +328,43 @@ export async function postToDiscord(rawUrl: string, payload: unknown, options: {
   }
 }
 
-/** Posts a payload to a channel of the community server as the site's own bot (DISCORD_BOT_TOKEN). */
-export async function postAsBot(channelId: string, payload: unknown): Promise<DiscordOutcome> {
+const botRequest = (path: string, init: RequestInit = {}) =>
+  fetch(`https://discord.com/api/v10${path}`, {
+    ...init,
+    headers: { "Content-Type": "application/json", Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` },
+    redirect: "manual",
+    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+    cache: "no-store",
+  });
+
+/** Discord's limit for a post's title. */
+const POST_NAME_MAX = 100;
+/** Minutes without a message after which a post moves to the older ones: a week, the longest Discord offers. */
+const POST_ARCHIVE_MINUTES = 10_080;
+
+/** Opens a post in a forum of the community server as the site's own bot (DISCORD_BOT_TOKEN). */
+export async function openForumPost(forumId: string, name: string, message: unknown): Promise<DiscordOutcome> {
   try {
-    const res = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` },
-      body: JSON.stringify(payload),
-      redirect: "manual",
-      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-      cache: "no-store",
-    });
-    return await outcomeOf(res);
+    const title = Array.from(name).slice(0, POST_NAME_MAX).join("");
+    const body = JSON.stringify({ name: title, auto_archive_duration: POST_ARCHIVE_MINUTES, message });
+    return await outcomeOf(await botRequest(`/channels/${forumId}/threads`, { method: "POST", body }));
   } catch {
     return { status: "unknown" };
+  }
+}
+
+const VIEW_CHANNEL = 1n << 10n;
+
+/** Whether a channel is hidden from @everyone, whose role has the server's id. False when Discord doesn't say so. */
+export async function isPrivateChannel(channelId: string, guildId: string): Promise<boolean> {
+  try {
+    const res = await botRequest(`/channels/${channelId}`);
+    if (!res.ok) return false;
+    const channel = (await res.json()) as { permission_overwrites?: { id: string; deny: string }[] };
+    const everyone = channel.permission_overwrites?.find((overwrite) => overwrite.id === guildId);
+    return Boolean(everyone && BigInt(everyone.deny) & VIEW_CHANNEL);
+  } catch {
+    return false;
   }
 }
 

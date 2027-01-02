@@ -55,10 +55,11 @@ again every ten minutes for a week. Emails wait five minutes, so a project picke
 ## Articles waiting for review
 
 When a creator sends an article for review, the minute worker tells the team (`src/lib/article-notices.ts`): an email to
-every account in `ADMIN_GITHUB_IDS` that has an address, and a message from the site's bot (`DISCORD_BOT_TOKEN`) in the
-channel `DISCORD_REVIEW_CHANNEL_ID`. The bot needs *View Channel* and *Send Messages* there.
+every account in `ADMIN_GITHUB_IDS` that has an address, and a post per article from the site's bot (`DISCORD_BOT_TOKEN`) in the
+forum `DISCORD_ARTICLES_FORUM_ID`. The bot needs *View Channel* and *Create Posts* there.
 
-- Each admin and the channel get at most one message every ten minutes, with everything sent since the last one. An
+- Each admin gets at most one email every ten minutes, with everything sent since the last one. New posts are opened at
+  most as often, one per article. An
   article waits a minute first, so one taken back right away tells nobody.
 - An article that is sent again after changes is announced again.
 - The Discord message names the author, not the title: nobody has read the article yet.

@@ -15,12 +15,13 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { appUrl, githubConfigured, isProduction, SOURCE_REPO } from "./config";
 import { decrypt, encrypt, randomToken, safeEqual, sign } from "./crypto";
 import { query } from "./db";
+import { handleReport, type ReportInteraction } from "./discord-reports";
 import { logError } from "./redact";
 import { reportError } from "./ops";
 
 export const DISCORD_GUILD_ID = "1575540719676817499";
-/** The team's channel that hears about articles waiting for review (src/lib/article-notices.ts). */
-export const DISCORD_REVIEW_CHANNEL_ID = "1587661231433580575";
+/** The team's forum that gets a post for each article waiting for review (src/lib/article-notices.ts). */
+export const DISCORD_ARTICLES_FORUM_ID = "1588914578668916878";
 /** The channel with the role message; "Back to Discord" links go here. The button works in any channel of the server. */
 export const DISCORD_ROLE_CHANNEL_ID = "1578252118987382865";
 export const DISCORD_ROLE_CHANNEL_URL = `https://discord.com/channels/${DISCORD_GUILD_ID}/${DISCORD_ROLE_CHANNEL_ID}`;
@@ -159,15 +160,9 @@ export function verifyDiscordSignature(
   }
 }
 
-type Interaction = {
-  type?: number;
-  application_id?: string;
-  token?: string;
+type Interaction = ReportInteraction & {
   guild_id?: string;
-  channel_id?: string;
-  channel?: { id?: string };
   member?: { user?: { id?: string; username?: unknown } };
-  data?: { custom_id?: string };
 };
 
 /** Discord usernames have up to 32 characters. Without invisible ones, which could make a name read like another. */
@@ -199,6 +194,10 @@ export async function handleInteraction(req: Request, now = Date.now()): Promise
   if (event.type === 1) return json({ type: 1 });
 
   const user = event.member?.user?.id;
+  if (event.guild_id === DISCORD_GUILD_ID && user && /^\d{15,25}$/.test(user)) {
+    const report = handleReport(event, user, DISCORD_GUILD_ID, now);
+    if (report) return json(report);
+  }
   const name = cleanUsername(event.member?.user?.username);
   if (
     event.type !== 3 ||
